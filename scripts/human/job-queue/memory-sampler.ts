@@ -27,12 +27,15 @@ export function isSafeProcessName(name: string): boolean {
  * `{"t":ms,"p":[[pid,startMs,privateBytes,workingSetBytes,"name"],...]}`; when a process appears that it has not
  * reported, the line also has `"new":{"<pid>":"<command line>"}` and `"table":[[pid,ppid,createdMs],...]`, read from
  * one Win32_Process query (about a second), so that the walk up to a job needs nothing else. A failure inside a turn is
- * written as `{"error":"..."}`; the program ends when the process `parentPid` is gone.
+ * written as `{"error":"..."}`; the program ends when the process `parentPid` is gone. The console is set to UTF-8
+ * first (the default code page of a Japanese Windows is Shift_JIS, whose second bytes include the backslash, which
+ * breaks the JSON a command line sits in), and a process counts as announced only after its line has been written.
  */
 export function samplerScript(names: readonly string[], parentPid: number, periodMs: number): string {
   const list = names.map((name) => `'${name}'`).join(",");
   return String.raw`
 $ProgressPreference = 'SilentlyContinue'
+try { [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false) } catch { }
 $parentPid = ${parentPid}
 $names = @(${list})
 function ToMs($d) { [long]([DateTimeOffset]$d).ToUnixTimeMilliseconds() }
@@ -72,8 +75,8 @@ while ($true) {
     }
     $next = @{}
     foreach ($k in $live.Keys) { if ($known.ContainsKey($k) -or $cimOk) { $next[$k] = $true } }
-    $known = $next
     [Console]::Out.WriteLine('{"t":' + [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() + ',"p":[' + ($rows -join ',') + ']' + $extra + '}')
+    $known = $next
   } catch {
     [Console]::Out.WriteLine('{"error":' + (ConvertTo-Json -Compress -InputObject ([string]$_.Exception.Message)) + '}')
   }
@@ -179,6 +182,8 @@ export interface SamplerOptions {
   restartMs?: { first: number; longest: number };
   /** How long a silent child is left; a self-test shortens it. */
   silentMs?: number;
+  /** Called with each wait before a restart, in ms (a self-test reads the doubling from it instead of the clock). */
+  onRestartWait?: (ms: number) => void;
 }
 
 /**
@@ -338,6 +343,7 @@ export class MemorySampler {
     }
     const wait = Math.min(longest, first * 2 ** this.failures);
     this.failures++;
+    this.options.onRestartWait?.(wait);
     this.restartTimer = setTimeout(() => {
       this.restartTimer = null;
       if (!this.stopped) {

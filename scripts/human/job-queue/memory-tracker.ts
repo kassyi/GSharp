@@ -141,7 +141,11 @@ export class MemoryTracker {
   private readonly live = new Map<string, Held>();
   /** The processes of the sampled names that no holder claims, by `pid:startMs` (not asked again). */
   private readonly unclaimed = new Set<string>();
-  /** The worktree each attributable holder key belongs to, remembered while the scheduler runs. */
+  /**
+   * The worktree each attributable holder key belongs to, remembered while the scheduler runs. Known limit: the key (the
+   * pipe) follows where the project's Directory.Build.targets is, but the worktree is the one of the client that
+   * started the build, so a build of another worktree's project run from here maps its pipe to here.
+   */
   private readonly worktreeOf = new Map<string, string>();
   private readonly tracks = new Map<number, JobTrack>();
   private readonly failed = new Set<string>();

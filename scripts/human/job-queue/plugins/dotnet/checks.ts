@@ -459,19 +459,19 @@ function checkClassifyShortNameAndApi(assert: AssertModule): void {
 
 /** The compiler servers the scheduler samples: their pipe is the key, and only the repository's pipes name a worktree. */
 async function checkCompilerServerHolder(assert: AssertModule, config: QueueConfig, configRoot: string): Promise<void> {
-  const command = (pipe: string): string => `"C:/sdk/bincore/VBCSCompiler.exe" "-pipename:${pipe}"`;
+  const command = (pipe: string): string => `"X:/__dummy__/sdk/bincore/VBCSCompiler.exe" "-pipename:${pipe}"`;
   assert.deepStrictEqual(compilerServerIdentity(command("gsharp-d108bf2a")), {
     key: "gsharp-d108bf2a",
     attributable: true,
   });
   const sdkPipe = "E9ymGUDEzdoNCi7GP8BpuuhePmCs85MKp2Dq1o9qzhs";
   assert.deepStrictEqual(compilerServerIdentity(command(sdkPipe)), { key: sdkPipe, attributable: false });
-  assert.deepStrictEqual(compilerServerIdentity('"C:/sdk/bincore/VBCSCompiler.exe"'), {
+  assert.deepStrictEqual(compilerServerIdentity('"X:/__dummy__/sdk/bincore/VBCSCompiler.exe"'), {
     key: "default",
     attributable: false,
   });
   assert.strictEqual(
-    compilerServerIdentity('"C:/Program Files/dotnet/dotnet.exe" build x.csproj -pipename:gsharp-aa'),
+    compilerServerIdentity('"X:/__dummy__/dotnet/dotnet.exe" build x.csproj -pipename:gsharp-aa'),
     undefined,
     "a process that is not a compiler server",
   );

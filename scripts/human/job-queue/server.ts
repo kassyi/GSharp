@@ -527,9 +527,19 @@ export class JobServer {
         actualMs,
       );
       const context = { cwd: job.cwd, worktree: job.worktree, places: job.places };
-      // The growth of the worktree's compiler server is learned only from a run that had it to itself
+      // The growth of the worktree's compiler server is learned only from a run that had it to itself; a failed run
+      // often stops before the whole compile, so it may raise the learned value but not lower it
       const compileMb = compile !== null && !compile.shared ? (compile.growthMb ?? undefined) : undefined;
-      targetHistory.record(job.command, actualMs, this.nextId, Date.now(), context, job.keys, compileMb);
+      targetHistory.record(
+        job.command,
+        actualMs,
+        this.nextId,
+        Date.now(),
+        context,
+        job.keys,
+        compileMb,
+        outcome === "succeeded",
+      );
     }
     this.scheduler.detach(job);
     if (job.quarantine !== undefined) {

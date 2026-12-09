@@ -240,10 +240,15 @@ sequenceDiagram
     unattributed. While a job runs, the tracker keeps per server of its worktree the private MB at the grant (or at first
     sight) and the peak; the growth is the sum of peak minus start. A worktree with two running jobs at once is shared and
     learns nothing. At the end of a run that ended by itself the growth goes into `history.json` as `compileMb` of the
-    command (`learnCompileMb`: up at once, down by a fifth), found again by the same fallback keys as the run times; a
+    command (`learnCompileMb`: up at once, down by a fifth; a failed run stops early, so it may raise the value but never
+    lowers it), found again by the same fallback keys as the run times; a
     command with none takes the median of its fallback group, else the largest learned value, else
     `compilerMemory.unknownMb` (3800). An older history without the field loads as it is. `status --json` shows `compileMb`,
     `compileFrom` and the running `compileGrowthMb`, and the `grant` line the worktree's server in MB.
+    The mapping has two known limits. The pipe is decided by where the project's `Directory.Build.targets` is, but the
+    owner comes from the client's directory, so a build of another worktree's project run from the main checkout maps
+    that worktree's pipe to the main checkout. A server that was alive when the scheduler started stays unmapped until it
+    exits (the scheduler never saw its parents' jobs), so a busy worktree may go long without learning.
 -   **A slot follows the command**: when a client dies while its command runs on, the scheduler keeps the slot and polls
     the processes until the command has exited.
 

@@ -28,7 +28,7 @@ import { JobServer } from "./server.ts";
 
 type AssertModule = typeof Assert;
 
-const Windows: KeyContext = { cwd: "C:\\work\\repo\\wt\\feat-a", worktree: "c:\\work\\repo\\wt\\feat-a" };
+const Windows: KeyContext = { cwd: "X:\\__dummy__\\repo\\wt\\feat-a", worktree: "x:\\__dummy__\\repo\\wt\\feat-a" };
 const ScriptA = "scripts/human/app.js";
 const ScriptB = "scripts/human/other.ts";
 
@@ -56,6 +56,9 @@ export function checkCompileMemoryLearning(assert: AssertModule): void {
   assert.strictEqual(learnCompileMb(200, 100), 180, "down by a fifth of the distance");
   assert.strictEqual(learnCompileMb(180, 180), 180, "the same stays");
   assert.strictEqual(learnCompileMb(180, 0), 144, "a run that grew nothing still moves it only a fifth");
+  assert.strictEqual(learnCompileMb(200, 100, false), 200, "a run that may not lower it leaves it");
+  assert.strictEqual(learnCompileMb(100, 200, false), 200, "but may raise it");
+  assert.strictEqual(learnCompileMb(undefined, 100, false), 100, "or give the first value");
   withDirectory((directory) => {
     const file = path.join(directory, "history.json");
     const history = new RunHistory(file, () => {});
@@ -65,6 +68,16 @@ export function checkCompileMemoryLearning(assert: AssertModule): void {
     assert.strictEqual(history.commands[RunHistory.key(command)]?.compileMb, 180);
     history.record(command, 1000, undefined, 3, Windows);
     assert.strictEqual(history.commands[RunHistory.key(command)]?.compileMb, 180, "a run without a sample leaves it");
+    history.record(command, 1000, undefined, 3, Windows, undefined, 10, false);
+    assert.strictEqual(history.commands[RunHistory.key(command)]?.compileMb, 180, "a failed run does not lower it");
+    history.record(command, 1000, undefined, 3, Windows, undefined, 190, false);
+    assert.strictEqual(history.commands[RunHistory.key(command)]?.compileMb, 190, "a failed run may raise it");
+    history.record(command, 1000, undefined, 3, Windows, undefined, 180);
+    assert.strictEqual(
+      history.commands[RunHistory.key(command)]?.compileMb,
+      188,
+      "a succeeded run lowers it by a fifth",
+    );
     history.record(command, 1000, undefined, 4, Windows, undefined, 500);
     assert.strictEqual(
       new RunHistory(file, () => {}).commands[RunHistory.key(command)]?.compileMb,
@@ -447,14 +460,13 @@ export async function checkMemorySamplerChild(assert: AssertModule): Promise<voi
   {
     // A child that ends is started again, after a wait that doubles
     const starts: number[] = [];
-    const ends: number[] = [];
+    const waits: number[] = [];
     let samples = 0;
     const sampler = new MemorySampler({
       names: ["Srv"],
-      log: (text) => {
-        if (text.includes("ended")) ends.push(Date.now());
-      },
+      log: () => {},
       onSample: () => samples++,
+      onRestartWait: (ms) => waits.push(ms),
       spawnChild: nodeChild(OneLine, () => starts.push(Date.now())),
       restartMs: { first: 60, longest: 200 },
     });
@@ -464,11 +476,7 @@ export async function checkMemorySamplerChild(assert: AssertModule): Promise<voi
     } finally {
       sampler.stop();
     }
-    // The wait runs from the end of one child to the start of the next; the start-up of node is not part of it
-    const gaps = starts.slice(1, 4).map((at, i) => at - (ends[i] as number));
-    assert.ok(ends.length >= 3, "the end of each child is logged");
-    assert.ok((gaps[1] as number) >= (gaps[0] as number) + 20, `the wait grows: ${gaps.join(", ")}`);
-    assert.ok((gaps[2] as number) >= 150, `and stops at the longest wait: ${gaps.join(", ")}`);
+    assert.deepStrictEqual(waits.slice(0, 3), [60, 120, 200], "the wait doubles, and stops at the longest");
   }
   {
     // A child that cannot be started is tried again; one that goes silent is stopped and started again
@@ -517,6 +525,12 @@ export async function checkMemorySamplerPowerShell(assert: AssertModule): Promis
   }
   const samples: MemorySample[] = [];
   const logs: string[] = [];
+  // A process whose command line has a character that Shift_JIS ends with a backslash byte (the console of a Japanese
+  // Windows writes that code page unless the sampler sets UTF-8): the line it is in must still parse
+  const wide = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)", "\u8868"], {
+    stdio: "ignore",
+    windowsHide: true,
+  });
   const sampler = new MemorySampler({
     names: ["node"],
     log: (text) => logs.push(text),
@@ -534,6 +548,7 @@ export async function checkMemorySamplerPowerShell(assert: AssertModule): Promis
     );
   } finally {
     sampler.stop();
+    wide.kill();
   }
   const first = samples.find((sample) => sample.commands?.has(process.pid));
   assert.ok(first !== undefined, `this process is new in one sample (${logs.join(" | ")})`);
@@ -541,6 +556,10 @@ export async function checkMemorySamplerPowerShell(assert: AssertModule): Promis
   assert.ok(own !== undefined && own.privateMb > 10 && own.workingSetMb > 10, "its memory is read");
   assert.ok(own.startMs > 0 && own.startMs <= Date.now(), "and its start time");
   assert.ok((first.commands?.get(process.pid) ?? "").length > 0, "with its command line");
+  assert.ok(
+    (first.commands?.get(wide.pid ?? -1) ?? "").endsWith("\u8868"),
+    `a command line with a non-ASCII character arrives whole (${first.commands?.get(wide.pid ?? -1)})`,
+  );
   assert.ok(
     first.table?.get(process.pid)?.ppid !== undefined && (first.table?.size ?? 0) > 10,
     "and the process table",
@@ -580,7 +599,7 @@ export async function checkCompileMemoryInServer(assert: AssertModule): Promise<
       [process.pid, { ppid: 1, created: -1 }],
       [9001, { ppid: process.pid, created: -1 }],
     ]);
-  const run = async (samples: MemorySample[]) => {
+  const run = async (samples: MemorySample[], exitCode = 0) => {
     const c = await connectRaw(port);
     clients.push(c);
     c.send({ ...registration(command, 1, process.pid), cwd: directory });
@@ -591,7 +610,7 @@ export async function checkCompileMemoryInServer(assert: AssertModule): Promise<
       server.memory.tracker.ingest(sample, server.scheduler.running);
     }
     const view = server.compileView(record);
-    c.send({ type: "done", completed: true, exitCode: 0 });
+    c.send({ type: "done", completed: true, exitCode });
     await c.until("done-ok");
     c.close();
     return { view, record };
@@ -615,6 +634,15 @@ export async function checkCompileMemoryInServer(assert: AssertModule): Promise<
       lines.some((line) => line.startsWith("grant ") && line.includes("compiler-server 300 MB")),
       "the grant line says what the server held",
     );
+    // A failed run stops early: it may raise the learned value, never lower it
+    await run([reading([proc(9001, 5000, 300)])], 1);
+    assert.strictEqual(
+      server.history.commands[key]?.compileMb,
+      240,
+      "a failed run that grew nothing does not lower it",
+    );
+    await run([reading([proc(9001, 5000, 700)])], 1);
+    assert.strictEqual(server.history.commands[key]?.compileMb, 400, "a failed run that grew more raises it");
     // A run whose worktree had two jobs at once learns nothing
     const a = await connectRaw(port);
     const b = await connectRaw(port);
@@ -629,7 +657,7 @@ export async function checkCompileMemoryInServer(assert: AssertModule): Promise<
     await a.until("done-ok");
     b.send({ type: "done", completed: true, exitCode: 0 });
     await b.until("done-ok");
-    assert.strictEqual(server.history.commands[key]?.compileMb, 240, "two jobs of one worktree: not learned from");
+    assert.strictEqual(server.history.commands[key]?.compileMb, 400, "two jobs of one worktree: not learned from");
   } finally {
     server.stopping = true;
     for (const c of clients) {

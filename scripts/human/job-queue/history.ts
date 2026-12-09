@@ -30,10 +30,14 @@ const LargestCompileMb = 1_000_000;
 /**
  * The learned compile memory after a run that measured `sampleMb`: a larger sample is taken at once, a smaller one moves
  * the value by CompileMemoryDecay of the distance (so one cheap run does not forget what a full compile needs).
+ * `mayLower` false (a run that failed, which often stops before the whole compile): a smaller sample leaves the value.
  */
-export function learnCompileMb(previous: number | undefined, sampleMb: number): number {
+export function learnCompileMb(previous: number | undefined, sampleMb: number, mayLower = true): number {
   if (previous === undefined || sampleMb > previous) {
     return sampleMb;
+  }
+  if (!mayLower) {
+    return previous;
   }
   return previous + CompileMemoryDecay * (sampleMb - previous);
 }
@@ -143,6 +147,7 @@ export class RunHistory {
   /**
    * `context`: the directory and worktree the command ran in, in which its keys are made (none: paths as written).
    * `compileSampleMb`: how far the compiler server of its worktree grew while it ran (absent: nothing was measured).
+   * `compileMayLower`: false for a run that did not succeed, whose sample may raise the learned value but not lower it.
    */
   record(
     command: string,
@@ -152,6 +157,7 @@ export class RunHistory {
     context: KeyContext = { cwd: "", worktree: "" },
     keys?: CommandKeys,
     compileSampleMb?: number,
+    compileMayLower = true,
   ): void {
     this.nextId = Math.max(this.nextId, nextId);
     const key = RunHistory.key(command);
@@ -160,7 +166,7 @@ export class RunHistory {
     entry.lastUsed = now;
     entry.keys = keys ?? entry.keys ?? commandKeys(command, context);
     if (compileSampleMb !== undefined && Number.isFinite(compileSampleMb) && compileSampleMb >= 0) {
-      entry.compileMb = learnCompileMb(entry.compileMb, Math.min(compileSampleMb, LargestCompileMb));
+      entry.compileMb = learnCompileMb(entry.compileMb, Math.min(compileSampleMb, LargestCompileMb), compileMayLower);
     }
     this.commands[key] = entry;
     this._fallback.invalidate();
