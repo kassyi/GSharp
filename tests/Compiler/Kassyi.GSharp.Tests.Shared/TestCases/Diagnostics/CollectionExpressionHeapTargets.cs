@@ -7,7 +7,7 @@ using Kassyi.GSharp.Core;
 
 namespace CollectionExpressionHeapTargetsTest
 {
-    public struct AddBag : IEnumerable
+    public partial struct AddBag : IEnumerable
     {
         public int Total;
 
@@ -17,7 +17,7 @@ namespace CollectionExpressionHeapTargetsTest
         public IEnumerator GetEnumerator() => throw new NotSupportedException();
     }
 
-    public struct PairBag : IEnumerable
+    public partial struct PairBag : IEnumerable
     {
         public int A;
         public int B;
@@ -28,7 +28,7 @@ namespace CollectionExpressionHeapTargetsTest
         public IEnumerator GetEnumerator() => throw new NotSupportedException();
     }
 
-    public struct CtorBag : IEnumerable
+    public partial struct CtorBag : IEnumerable
     {
         public int Total;
 

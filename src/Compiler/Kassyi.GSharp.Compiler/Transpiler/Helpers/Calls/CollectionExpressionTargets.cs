@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
 
 /// <summary>The classification of a collection expression by its target type.</summary>
 /// <param name="Kind">How the collection expression is written.</param>
@@ -55,6 +55,11 @@ internal static class CollectionExpressionTargets
         if (CollectionBuilderMethod.Find(type) is not null)
         {
             return CollectionExpressionTargetKind.Builder;
+        }
+
+        if (CollectionBuilderMethod.TryGetDeclaration(type, out _, out _))
+        {
+            return CollectionExpressionTargetKind.BuilderWithArguments;
         }
 
         return type.IsValueType ? CollectionExpressionTargetKind.AddCalls : CollectionExpressionTargetKind.TypeParameter;

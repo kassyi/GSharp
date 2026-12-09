@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
 
 /// <summary>How G# writes a collection expression, decided by the type it is converted to.</summary>
 internal enum CollectionExpressionTargetKind
@@ -11,6 +11,12 @@ internal enum CollectionExpressionTargetKind
 
     /// <summary>A struct with <c>[CollectionBuilder]</c>: the builder takes the elements as a span.</summary>
     Builder,
+
+    /// <summary>
+    /// A struct with <c>[CollectionBuilder]</c> whose method takes more than the span (the form of a C# 15
+    /// <c>with(...)</c> element): not translated; the braced list reports the <c>with</c> element.
+    /// </summary>
+    BuilderWithArguments,
 
     /// <summary>A struct that implements <c>IEnumerable</c> and has <c>Add</c>: C# calls <c>Add</c> for each element.</summary>
     AddCalls,
