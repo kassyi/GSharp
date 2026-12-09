@@ -17,10 +17,12 @@ namespace Kassyi.GSharp.Tests.Shared.Differential;
 [Collection(TestCollections.DeviceExclusive)]
 public sealed class DelegateNullInvocationDifferentialTests
 {
-    // The null delegate of every form: every thread fails, on every path
+    // The null delegate of every form: every thread fails, on every path. The place in the message is read on the native path
+    // only (the CUDA error record carries no message text), so a case with a message part has a twin that checks the
+    // exception type on CUDA too
     private static DifferentialCase NullCase(string kernel, Action<DiffBuffers, LaunchShape> launch,
-        string? file, int? line, string? messagePart) =>
-        new(DiffKernelNames.Of(typeof(DelegateEmissionDifferentialKernels), kernel))
+        string? file, int? line, string? messagePart, string? suffix = null) =>
+        new(DiffKernelNames.Of(typeof(DelegateEmissionDifferentialKernels), kernel, suffix))
         {
             Shape = LaunchShapes.SingleThread(),
             Seeds = [0],
@@ -118,6 +120,38 @@ public sealed class DelegateNullInvocationDifferentialTests
             null,
             null,
             "DelegateReviewKernels.cu.cs(87,63)"),
+        NullCase(
+            nameof(DelegateEmissionDifferentialKernels.NullLiteralArgumentKernel),
+            static (b, s) => DelegateEmissionDifferentialKernels.LaunchNullLiteralArgumentKernel(
+                b.Get<int>("a"), b.Get<int>("dst"), 1, gridDimX: s.GridX, blockDimX: s.BlockX),
+            null,
+            null,
+            null,
+            "Type"),
+        NullCase(
+            nameof(DelegateEmissionDifferentialKernels.NullLocalArgumentKernel),
+            static (b, s) => DelegateEmissionDifferentialKernels.LaunchNullLocalArgumentKernel(
+                b.Get<int>("a"), b.Get<int>("dst"), 1, gridDimX: s.GridX, blockDimX: s.BlockX),
+            null,
+            null,
+            null,
+            "Type"),
+        NullCase(
+            nameof(DelegateEmissionDifferentialKernels.NullDefaultArgumentKernel),
+            static (b, s) => DelegateEmissionDifferentialKernels.LaunchNullDefaultArgumentKernel(
+                b.Get<int>("a"), b.Get<int>("dst"), 1, gridDimX: s.GridX, blockDimX: s.BlockX),
+            null,
+            null,
+            null,
+            "Type"),
+        NullCase(
+            nameof(DelegateEmissionDifferentialKernels.NullInArgumentKernel),
+            static (b, s) => DelegateEmissionDifferentialKernels.LaunchNullInArgumentKernel(
+                b.Get<int>("a"), b.Get<int>("dst"), 1, gridDimX: s.GridX, blockDimX: s.BlockX),
+            null,
+            null,
+            null,
+            "Type"),
     ];
 
     /// <summary>The names of <see cref="s_nullCases"/>.</summary>
@@ -136,9 +170,19 @@ public class DelegateNullComparisonDifferentialTests
         DelegateEmissionDifferentialKernels.LaunchNullComparisonKernel,
         ["equals_null", "not_equals_null", "closure_equals_null", "closure_not_equals_null", "is_null", "method_group_is_not_null", "call"]);
 
+    internal static readonly DifferentialCase s_nullForms = DelegateDifferentialCases.Case(
+        DelegateEmissionDifferentialKernels.LaunchNullFormsComparisonKernel,
+        ["cast_equals", "default_equals", "default_expression_not_equals", "default_expression_equals", "cast_pattern", "default_expression_not_pattern", "cast_left", "cast_not_equals", "call"]);
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]
     [Scenario(TestScenario.Boundary)]
     public void Delegate_NullTests_MatchTheOracleOnEveryPath() => DifferentialRunner.Run(s_nullComparison);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Delegate_NullTestsWrittenWithACastOrDefault_MatchTheOracleOnEveryPath() => DifferentialRunner.Run(s_nullForms);
 }

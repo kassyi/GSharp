@@ -50,7 +50,8 @@ internal static class DelegateNullCheck
                 return IsProvenNonNull(conditional.WhenTrue, model) && IsProvenNonNull(conditional.WhenFalse, model);
             case AnonymousFunctionExpressionSyntax:
                 return true;
-            // new D(x) is as null as x is: a delegate made from a null delegate is not made
+            // new D(x) is as null as x is: a delegate made from a null delegate is not made (the creation is rejected
+            // in a kernel, GSH0001, so this branch is reached only where that rule has reported already)
             case BaseObjectCreationExpressionSyntax { ArgumentList.Arguments: [var created] }:
                 return IsProvenNonNull(created.Expression, model);
             case IdentifierNameSyntax or MemberAccessExpressionSyntax:
@@ -72,8 +73,9 @@ internal static class DelegateNullCheck
     }
 
     /// <summary>
-    /// The operand that <paramref name="node"/> compares with the <c>null</c> literal when it is a delegate:
-    /// <c>f == null</c>, <c>null != f</c> and the like; <see langword="null"/> otherwise.
+    /// The operand that <paramref name="node"/> compares with a null delegate when it is a delegate:
+    /// <c>f == null</c>, <c>null != f</c>, <c>f == default</c>, <c>f == (Func&lt;int, int&gt;)null</c> and the like;
+    /// <see langword="null"/> otherwise.
     /// </summary>
     public static ExpressionSyntax? GetNullTestOperand(BinaryExpressionSyntax node, SemanticModel model)
     {
@@ -82,14 +84,39 @@ internal static class DelegateNullCheck
             return null;
         }
 
-        if (node.Left.IsKind(SyntaxKind.NullLiteralExpression) && IsDelegate(model.GetTypeSymbol(node.Right)))
+        if (IsNullDelegateLiteral(node.Left) && IsDelegate(model.GetTypeSymbol(node.Right)))
         {
             return node.Right;
         }
 
-        return node.Right.IsKind(SyntaxKind.NullLiteralExpression) && IsDelegate(model.GetTypeSymbol(node.Left))
+        return IsNullDelegateLiteral(node.Right) && IsDelegate(model.GetTypeSymbol(node.Left))
             ? node.Left
             : null;
+    }
+
+    /// <summary>
+    /// Whether <paramref name="expression"/> is written as the null delegate: <c>null</c>, <c>default</c> or
+    /// <c>default(D)</c>, also in parentheses, suppressed with <c>!</c> or cast to a delegate type.
+    /// </summary>
+    public static bool IsNullDelegateLiteral(ExpressionSyntax expression)
+    {
+        switch (expression)
+        {
+            case ParenthesizedExpressionSyntax parenthesized:
+                return IsNullDelegateLiteral(parenthesized.Expression);
+            case CastExpressionSyntax cast:
+                return IsNullDelegateLiteral(cast.Expression);
+            case PostfixUnaryExpressionSyntax suppressed
+                when suppressed.IsKind(SyntaxKind.SuppressNullableWarningExpression):
+                return IsNullDelegateLiteral(suppressed.Operand);
+            case LiteralExpressionSyntax literal:
+                return literal.IsKind(SyntaxKind.NullLiteralExpression) ||
+                       literal.IsKind(SyntaxKind.DefaultLiteralExpression);
+            case DefaultExpressionSyntax:
+                return true;
+            default:
+                return false;
+        }
     }
 
     /// <summary>Whether <paramref name="type"/> is a delegate type.</summary>

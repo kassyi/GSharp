@@ -53,18 +53,18 @@ public sealed class IsPatternExpressionTranspilerRule : SyntaxNodeTranspilerRule
         context.Visitor.DefaultVisit(node);
     }
 
-    // f is null and f is not null of a delegate
+    // f is null and f is not null of a delegate (also f is (Func<int, int>)null and f is default(Func<int, int>))
     private static bool TryTranspileDelegateNullPattern(IsPatternExpressionSyntax node, ref TranspileContext context)
     {
         bool isNull;
-        if (node.Pattern is ConstantPatternSyntax { Expression: LiteralExpressionSyntax literal } &&
-            literal.IsKind(SyntaxKind.NullLiteralExpression))
+        if (node.Pattern is ConstantPatternSyntax { Expression: { } literal } &&
+            DelegateNullCheck.IsNullDelegateLiteral(literal))
         {
             isNull = true;
         }
         else if (node.Pattern is UnaryPatternSyntax { RawKind: (int)SyntaxKind.NotPattern } notPattern &&
-                 notPattern.Pattern is ConstantPatternSyntax { Expression: LiteralExpressionSyntax notLiteral } &&
-                 notLiteral.IsKind(SyntaxKind.NullLiteralExpression))
+                 notPattern.Pattern is ConstantPatternSyntax { Expression: { } notLiteral } &&
+                 DelegateNullCheck.IsNullDelegateLiteral(notLiteral))
         {
             isNull = false;
         }
