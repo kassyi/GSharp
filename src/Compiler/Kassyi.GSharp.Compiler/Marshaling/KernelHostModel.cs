@@ -82,6 +82,13 @@ internal readonly record struct KernelHostModel
     /// </summary>
     public bool WaitsForArrivals { get; init; }
 
+    /// <summary>
+    /// The device functions and local functions that the kernel reaches and that can call themselves
+    /// (<see cref="RecursionCycles.Describe"/>), or <see langword="null"/> when it reaches none. The CUDA launcher notes
+    /// them for the exception of a thread that runs out of stack (<c>RecursiveLaunchNote</c>).
+    /// </summary>
+    public string? ReachedRecursion { get; init; }
+
     /// <summary>The <c>global::</c>-qualified name of the class that declares the kernel, for qualifying sibling members.</summary>
     public string ClassQualifiedName { get; init; }
 
@@ -221,6 +228,7 @@ internal readonly record struct KernelHostModel
                 model != null && SuspensionAnalysis.ReachesWarpShuffleOnStack(kernel, model.Compilation),
             WaitsForArrivals = kernel.IsCooperativeKernel() ||
                                (model != null && SuspensionAnalysis.ReachesArrivalBarrier(kernel, model.Compilation)),
+            ReachedRecursion = model != null ? RecursionCycles.Describe(kernel, model.Compilation) : null,
             ClassQualifiedName = AotHostNames.GetHostClassQualifiedName(kernel.ContainingType),
             HasReservedLaunchParameterName = kernel.Parameters
                 .AsStackEnumerable()

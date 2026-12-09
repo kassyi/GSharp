@@ -56,8 +56,28 @@ internal static class StructPropertyEmitter
         }
         else
         {
-            TranspileWrittenBody(plan.Getter, isVoidExpression: false, ref context);
+            TranspileWrittenBody(plan.Getter, property.GetMethod, isVoidExpression: false, ref context);
         }
+    }
+
+    // The check of a function that can call itself (RecursionStackCheck): the accessor, the place of its declaration
+    // (the accessor, or the property or indexer of an expression body) and the token that names it
+    private static RecursionStackCheck.Entry? FindStackCheck(in PropertyAccessorPlan accessor,
+        IMethodSymbol? accessorSymbol)
+    {
+        if (accessorSymbol is null || (accessor.Block?.Parent ?? accessor.Expression?.Parent?.Parent) is not { } owner)
+        {
+            return null;
+        }
+
+        var identifier = owner switch
+        {
+            AccessorDeclarationSyntax declaration => declaration.Keyword,
+            PropertyDeclarationSyntax property => property.Identifier,
+            IndexerDeclarationSyntax indexer => indexer.ThisKeyword,
+            _ => owner.GetFirstToken()
+        };
+        return new RecursionStackCheck.Entry(accessorSymbol, owner, identifier);
     }
 
     // <struct>:: before the name of an accessor defined outside the struct
@@ -116,7 +136,7 @@ internal static class StructPropertyEmitter
         }
         else
         {
-            TranspileWrittenBody(plan.Setter, isVoidExpression: true, ref context);
+            TranspileWrittenBody(plan.Setter, property.SetMethod, isVoidExpression: true, ref context);
         }
     }
 
@@ -132,8 +152,8 @@ internal static class StructPropertyEmitter
         }
     }
 
-    private static void TranspileWrittenBody(in PropertyAccessorPlan accessor, bool isVoidExpression,
-        ref TranspileContext context)
+    private static void TranspileWrittenBody(in PropertyAccessorPlan accessor, IMethodSymbol? accessorSymbol,
+        bool isVoidExpression, ref TranspileContext context)
     {
         // A written body always carries its tree (PropertyAccessorPlan.Written)
         var syntaxTree = accessor.SyntaxTree ??
@@ -148,7 +168,8 @@ internal static class StructPropertyEmitter
                 ref context,
                 accessor.Block,
                 accessor.Expression,
-                isVoidExpression
+                isVoidExpression,
+                FindStackCheck(accessor, accessorSymbol)
             );
         }
         finally

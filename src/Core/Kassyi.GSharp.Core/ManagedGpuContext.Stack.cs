@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 
 namespace Kassyi.GSharp.Core;
 
@@ -6,6 +7,31 @@ public static partial class ManagedGpuContext
 {
     [ThreadStatic]
     private static ManagedStackThread? t_stackThread;
+
+    /// <summary>
+    /// Fails the calling GPU thread with <see cref="InsufficientExecutionStackException"/> when its stack has less room
+    /// than .NET keeps for a call (<see cref="RuntimeHelpers.TryEnsureSufficientExecutionStack"/>). The first statement
+    /// of a device function that can call itself: C# ends the process with <c>StackOverflowException</c> where the stack
+    /// is gone, and G# fails the call from the place of the function instead. For generated code only.
+    /// </summary>
+    /// <param name="memberName">The name of the function.</param>
+    /// <param name="place">The place of the function in the user's source, <c>File.cu.cs(line,column)</c>.</param>
+    /// <exception cref="InsufficientExecutionStackException">The stack of the calling thread is nearly used up.</exception>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    // ReSharper disable once UnusedMember.Global -- Public API for code generators
+    public static void __gsharp_ensure_stack(string memberName, string place)
+    {
+        if (!RuntimeHelpers.TryEnsureSufficientExecutionStack())
+        {
+            ThrowStackExhausted(memberName, place);
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void ThrowStackExhausted(string memberName, string place) =>
+        throw new InsufficientExecutionStackException(
+            $"Insufficient stack to continue executing the program. in {memberName} at {place}");
 
     /// <summary>
     /// Waits at a block barrier of the managed stack model until every running thread of the block has reached its

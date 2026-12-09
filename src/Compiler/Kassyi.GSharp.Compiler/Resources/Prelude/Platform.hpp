@@ -49,6 +49,13 @@
 #else
 #define __GSHARP_COLD
 #endif
+// The address of the frame of the function that expands it: the stack pointer of the running GPU thread, to compare with the
+// low end of its stack (__gsharp_ensure_stack). No local variable: GCC would keep it in memory
+#if defined(_MSC_VER)
+#define __GSHARP_FRAME_ADDRESS() _AddressOfReturnAddress()
+#elif defined(__GNUC__) || defined(__clang__)
+#define __GSHARP_FRAME_ADDRESS() __builtin_frame_address(0)
+#endif
 #if defined(_MSC_VER)
 #define GSHARP_EXPORT_INLINE inline
 #elif defined(__GNUC__) || defined(__clang__)

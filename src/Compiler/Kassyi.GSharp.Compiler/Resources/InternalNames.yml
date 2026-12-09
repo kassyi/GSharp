@@ -269,6 +269,9 @@ Using:
     Leave: { Value: __gsharp_using_leave, Prelude: ErrorChannel.hpp }
     GuardPrefix: __gsharp_using_guard_
     ResourcePrefix: __gsharp_using_resource_
+    # The exception that the catch of a using in a function that can call itself keeps, to dispose the resource after
+    # the catch (UsingCpuEmitter)
+    PendingPrefix: __gsharp_using_pending_
     # The state that __gsharp_using_enter returns, in the catch of a using
     Outer: __gsharp_using_outer
     # __gsharp_using_exit_<using>_<exit>: the label of a jump out of the body of a using
@@ -461,6 +464,10 @@ Prelude:
     # name that the CUDA prelude defines as well, where the trap stops the thread
     TrapAbort: { Value: __gsharp_trap_abort, Prelude: ErrorChannel.hpp }
     StepAbort: { Value: __gsharp_step_abort, Prelude: ErrorChannel.hpp }
+    # The first statement of a device function, struct member or local function that can call itself (RecursionCycles):
+    # the CPU paths fail with InsufficientExecutionStackException when the stack of the GPU thread is nearly used up, as
+    # C# fails a call with StackOverflowException. Empty on CUDA, where the thread stack is the hardware's
+    EnsureStack: { Value: __gsharp_ensure_stack, Prelude: ErrorChannel.hpp, Managed: ManagedGpuContext.Stack.cs }
     # The array that a C# array read (Length, an element, foreach) goes through: a null array fails with
     # NullReferenceException on every build; declared by ErrorChannel.hpp and the CUDA prelude
     ArrayRef: { Value: __gsharp_array_ref, Prelude: ErrorChannel.hpp }

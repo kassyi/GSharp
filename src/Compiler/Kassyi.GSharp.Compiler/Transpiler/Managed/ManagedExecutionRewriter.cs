@@ -589,9 +589,35 @@ internal sealed partial class ManagedExecutionRewriter(
 
     // A void local function or lambda whose expression body is a null-conditional access that calls an extension
     // method on a binding gets a block body (ManagedConditionalAccessWriter)
-    public override SyntaxNode? VisitLocalFunctionStatement(LocalFunctionStatementSyntax node) =>
-        ConditionalAccessWriter.VisitCallable(node, callable =>
+    // A local function that calls itself fails with InsufficientExecutionStackException where C# overflows the stack
+    public override SyntaxNode? VisitLocalFunctionStatement(LocalFunctionStatementSyntax node)
+    {
+        var visited = ConditionalAccessWriter.VisitCallable(node, callable =>
             VisitNestedCallable((LocalFunctionStatementSyntax)callable, base.VisitLocalFunctionStatement));
+        return visited is LocalFunctionStatementSyntax function && GetRecursiveDeclaration(node) is { } original
+            ? ManagedStackCheck.Add(
+                function,
+                original.Identifier.ValueText,
+                SourcePlace.Format(RecursionStackCheck.GetPlace(semanticModel, original, original.Identifier)))
+            : visited;
+    }
+
+    // The declaration in the user's tree of a local function that calls itself, or null. node may be a copy that
+    // lowering wrote, whose calls no semantic model resolves
+    private LocalFunctionStatementSyntax? GetRecursiveDeclaration(LocalFunctionStatementSyntax node)
+    {
+        if (semanticModel.GetDeclaredSymbol<IMethodSymbol>(node) is not { DeclaringSyntaxReferences.Length: 1 } symbol ||
+            symbol.DeclaringSyntaxReferences[0].GetSyntax() is not LocalFunctionStatementSyntax original)
+        {
+            return null;
+        }
+
+        var compilation = semanticModel.Compilation;
+        return compilation.ContainsSyntaxTree(original.SyntaxTree) &&
+               SuspensionAnalysis.IsRecursiveLocalFunction(original, compilation.GetCachedSemanticModel(original.SyntaxTree))
+            ? original
+            : null;
+    }
 
     public override SyntaxNode? VisitSimpleLambdaExpression(SimpleLambdaExpressionSyntax node) =>
         ConditionalAccessWriter.VisitCallable(node, callable =>

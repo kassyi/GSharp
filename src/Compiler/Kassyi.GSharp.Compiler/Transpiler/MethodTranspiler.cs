@@ -573,6 +573,7 @@ public static class MethodTranspiler
 
                 DynamicSharedMemoryEmitter.WriteKernelPrologue(in plan, ref context);
                 StackWarpEmitter.WriteKernelPrologue(in plan, ref context);
+                RecursionStackCheck.WritePrologue(in plan, ref context);
 
                 if (plan.HasAutoResult)
                 {

@@ -183,6 +183,11 @@ internal static class StructConstructorEmitter
 
             using (context.Emitter.Writer.Scope())
             {
+                if (declaration != null)
+                {
+                    RecursionStackCheck.WriteForMember(constructor, declaration, declaration.Identifier, ref context);
+                }
+
                 context.Emitter.Dialect.AppendType(ref context, structSym);
                 WriteSelfInitialization(structSym, constructor, declaration, saved.Model, ref context);
                 WriteConstructorBody(declaration, ref context);

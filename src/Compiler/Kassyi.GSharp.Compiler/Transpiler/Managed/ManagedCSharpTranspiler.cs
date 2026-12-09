@@ -301,6 +301,15 @@ internal static class ManagedCSharpTranspiler
             method = WithWarpBegin(method, warpLayout.Size, methodSymbol.ReturnsVoid);
         }
 
+        // A function that can call itself fails with InsufficientExecutionStackException where C# overflows the stack
+        if (!isKernel && RecursionCycles.IsRecursive(methodSymbol, semanticModel.Compilation))
+        {
+            method = ManagedStackCheck.Add(
+                method,
+                declaration.Identifier.ValueText,
+                SourcePlace.Format(RecursionStackCheck.GetPlace(semanticModel, declaration, declaration.Identifier)));
+        }
+
         method = method.WithoutTrivia();
 
         using var writer = new SourceWriter();

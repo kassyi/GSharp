@@ -640,7 +640,7 @@ internal static class SuspensionAnalysis
         return false;
     }
 
-    private static bool IsAutoPropertyAccessor(IMethodSymbol method) =>
+    internal static bool IsAutoPropertyAccessor(IMethodSymbol method) =>
         method is { MethodKind: MethodKind.PropertyGet or MethodKind.PropertySet, AssociatedSymbol: IPropertySymbol property } &&
         !property.IsStatic &&
         !property.IsIndexer &&
@@ -740,7 +740,7 @@ internal static class SuspensionAnalysis
         method.ContainingType is { } type &&
         EmittedUserTypes.IsEmittedUserType(type);
 
-    private static bool TryGetReachableBodies(IMethodSymbol method, bool alsoKernels, Compilation compilation,
+    internal static bool TryGetReachableBodies(IMethodSymbol method, bool alsoKernels, Compilation compilation,
         out ImmutableArray<SyntaxNode> bodies)
     {
         var definition = DeviceFunctionEffects.GetDefinition(method);

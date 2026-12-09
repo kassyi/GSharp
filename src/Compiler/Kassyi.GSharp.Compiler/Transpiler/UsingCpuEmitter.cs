@@ -27,6 +27,12 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// <c>__gsharp_using_return</c> meanwhile, as C# evaluates it before the <c>finally</c>. Several declarators are nested
 /// <c>using</c>s, so that a failure of a later initializer disposes the earlier resources, as C# does.
 /// </para>
+/// <para>
+/// A function that can call itself (<see cref="RecursionCycles"/>) writes the failure path differently: its
+/// <c>catch</c> only keeps the exception in a <c>std::exception_ptr</c> and leaves, and the dispose and the rethrow
+/// (<c>std::rethrow_exception</c>) follow it. A <c>catch</c> that disposes and rethrows at every level of a recursion that
+/// ran out of stack uses more stack at each level on MSVC, where the funclet of a catch runs below the frame that threw.
+/// </para>
 /// </remarks>
 internal static class UsingCpuEmitter
 {
@@ -202,12 +208,18 @@ internal static class UsingCpuEmitter
     }
 
     // try { <inner> } catch (...) { <dispose on a failure> } <exit labels> <done label> <resource>.__gsharp_dispose();
+    // or, in a function that can call itself (the catch only keeps the exception):
+    // std::exception_ptr <pending>; try { <inner> } catch (...) { <pending> = std::current_exception(); }
+    // if (<pending>) { <dispose on a failure> } <exit labels> <done label> <resource>.__gsharp_dispose();
     private static void WriteProtected(string resource, UsingLevel inner, UsingExitPlan plan,
         ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
         var number = context.Emitter.UsingCounter++;
         var hasExits = plan.Exits.Length > 0;
+        var keepsException = CanCallItself(plan, ref context);
+        var pending = GSharpInternalNames.Using.PendingPrefix + number;
+        writer.AppendLineIf(keepsException, $"std::exception_ptr {pending};");
         writer.AppendLine("try");
         context.Emitter.UsingScopes.Add(new UsingCpuScope(number, plan));
         try
@@ -223,7 +235,16 @@ internal static class UsingCpuEmitter
             context.Emitter.UsingScopes.RemoveAt(context.Emitter.UsingScopes.Count - 1);
         }
 
-        WriteCatch(resource, ref context);
+        if (keepsException)
+        {
+            WriteKeepException(pending, ref context);
+            WriteDisposeOfKept(resource, pending, ref context);
+        }
+        else
+        {
+            WriteCatch(resource, ref context);
+        }
+
         for (var i = 0; i < plan.Exits.Length; i++)
         {
             writer.AppendLine($"{GSharpInternalNames.Using.ExitPrefix}{number}_{i}:");
@@ -259,6 +280,70 @@ internal static class UsingCpuEmitter
 
             writer.AppendLine($"{GSharpInternalNames.Using.Leave}({GSharpInternalNames.Using.Outer});");
             writer.AppendLine("throw;");
+        }
+    }
+
+    // Whether the function that holds the using can call itself (RecursionCycles): a local function that does, or a
+    // method, constructor, accessor or operator of a cycle
+    private static bool CanCallItself(UsingExitPlan plan, ref TranspileContext context)
+    {
+        var model = context.Query.SemanticModel;
+        var function = plan.Function;
+        if (function is not null && model.Compilation.ContainsSyntaxTree(function.SyntaxTree))
+        {
+            if (function is LocalFunctionStatementSyntax local)
+            {
+                return SuspensionAnalysis.IsRecursiveLocalFunction(local, model);
+            }
+
+            if (model.GetDeclaredSymbol(function) is IMethodSymbol declared)
+            {
+                return RecursionCycles.IsRecursive(declared, model.Compilation);
+            }
+        }
+
+        return context.Emitter.MethodSymbol is { } method && RecursionCycles.IsRecursive(method, model.Compilation);
+    }
+
+    // catch (...) { <pending> = std::current_exception(); }
+    // [WHY] MSVC runs the funclet of a catch below the frame that threw, and the throw inside it starts the next unwinding
+    // lower still: a Dispose and a rethrow in the catch of every level of a recursion that has run out of stack use more
+    // stack at each level (about 8 KiB each), which no margin of the stack check can keep. Leaving the catch first runs
+    // them at the depth of their own level.
+    private static void WriteKeepException(string pending, ref TranspileContext context)
+    {
+        var writer = context.Emitter.Writer;
+        writer.AppendLine("catch (...)");
+        using (writer.Scope())
+        {
+            writer.AppendLine($"{pending} = std::current_exception();");
+        }
+    }
+
+    // if (<pending>) { int __gsharp_using_outer = __gsharp_using_enter(<pending>); try { <resource>.__gsharp_dispose(); }
+    // catch (...) { __gsharp_using_dispose_failed(); } __gsharp_using_leave(__gsharp_using_outer);
+    // std::rethrow_exception(<pending>); }
+    private static void WriteDisposeOfKept(string resource, string pending, ref TranspileContext context)
+    {
+        var writer = context.Emitter.Writer;
+        writer.AppendLine($"if ({pending})");
+        using (writer.Scope())
+        {
+            writer.AppendLine($"int {GSharpInternalNames.Using.Outer} = {GSharpInternalNames.Using.Enter}({pending});");
+            writer.AppendLine("try");
+            using (writer.Scope())
+            {
+                WriteDispose(resource, ref context);
+            }
+
+            writer.AppendLine("catch (...)");
+            using (writer.Scope())
+            {
+                writer.AppendLine($"{GSharpInternalNames.Using.DisposeFailed}();");
+            }
+
+            writer.AppendLine($"{GSharpInternalNames.Using.Leave}({GSharpInternalNames.Using.Outer});");
+            writer.AppendLine($"std::rethrow_exception({pending});");
         }
     }
 
