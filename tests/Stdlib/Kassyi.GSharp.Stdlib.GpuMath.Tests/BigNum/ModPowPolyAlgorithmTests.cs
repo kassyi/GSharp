@@ -206,11 +206,14 @@ public class ModPowPolyAlgorithmTests : IDisposable
     // the second argument): 0 (empty walk, the result is 1), 1 (the top bit is bit 0, no squaring), 3, 2^31 + 1 (top
     // bit 31 of word 0), the same small exponents in 4, 9 and 16 word buffers (zero words above), 2^255 + 1 (top bit 31
     // of word 7, the last word of the first launch), 2^256 + 3 (top word 8, second launch of one word), 2^287 + 5 (top
-    // bit 31 of word 8) and dense random exponents of 160, 288 and 512 bits with their top bit set. Moduli of 16 and
-    // 48 words (transforms of 512 and 2048 points... both on the NTT path).
+    // bit 31 of word 8) and dense random exponents of 160, 288 and 512 bits with their top bit set. Each row runs with
+    // moduli of 16 and 48 words, both on the NTT path (PolyAlgorithmThreshold is set to the modulus width).
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.ModPow.cu.cs:ModPowNttMegaKernel
-    //   `bit <= lastBit` -> `bit < lastBit` (the top multiply is dropped)
+    //   `if (isTopWord && topBit >= 0)` -> `if (false)` (the multiply at the top bit is dropped)
     //   input: every row with a non-zero exponent
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.ModPow.cu.cs:ModPowNttMegaKernel
+    //   `topBit > 0 ? topBit : 0` -> `topBit > 0 ? topBit - 1 : 0` (the top word takes one full step fewer)
+    //   input: every row with a non-zero exponent of two or more bits
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/ModPowExponentPlan.cs:EffectiveWords
     //   `TopWord + 1` -> `TopWord` (the last word is not walked) or `TopWord + 2` (launches past the plan)
     //   input: every row with a non-zero exponent
@@ -220,8 +223,8 @@ public class ModPowPolyAlgorithmTests : IDisposable
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/ModPowExponentPlan.cs:Create
     //   the exponent 0 plans no launch (the result buffer is not written)
     //   input: exponent 0
-    // The skip of the squaring after the top bit does not change the value, so no value test sees it; the
-    // timing check of the change covers it.
+    // The squaring that the peeled top bit leaves out does not change the value, so no value test sees it; the
+    // timing of the change covers it.
     [SkippableTheory]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.Boundary)]
