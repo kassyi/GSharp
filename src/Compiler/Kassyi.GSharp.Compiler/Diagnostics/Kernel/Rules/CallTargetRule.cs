@@ -71,7 +71,10 @@ internal sealed class CallTargetRule :
     // Coll c = [a, b] calls the [CollectionBuilder] method of Coll
     public void Analyze(CollectionExpressionSyntax node, ref ValidationContext context)
     {
-        if (CollectionBuilderMethod.Find(context.SemanticModel.GetConvertedTypeSymbol(node)) is { } builder)
+        // A class that has [CollectionBuilder] is not built on a device (GSH0001, reported where it is written)
+        if (CollectionExpressionTargets.Classify(node, context.SemanticModel) is
+                { Kind: CollectionExpressionTargetKind.Builder, Type: { } type } &&
+            CollectionBuilderMethod.Find(type) is { } builder)
         {
             Report(node, builder, ref context, reportsUnsupportedIntrinsic: true);
         }

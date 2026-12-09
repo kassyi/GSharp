@@ -499,10 +499,10 @@ The compiler accepts `record struct`, `with`, lambdas with natural types, `requi
 | Empty collection expression `[]` for a `Span<int>` or a `ReadOnlySpan<int>` | 12 | Supported |
 | Empty collection expression `[]` for an array | 12 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - a zero-length array cannot be told apart from a null array |
 | Spread element (`[..a, 9]`) | 12 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2519) |
-| Collection expression for `IEnumerable<int>` | 12 | Not supported: [GSH0071](../03_bcl_api/diagnostics/GSH0071.md) - an array seen as `IEnumerable<int>` is an iterator value that may not be passed, returned or reassigned |
-| Collection expression for `List<int>` or `IReadOnlyList<int>` | 12 | Broken: build fails, no diagnostic (#2503) |
+| Collection expression for `IEnumerable<int>`, `IReadOnlyCollection<int>` or `IReadOnlyList<int>` | 12 | Not supported yet: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - device code cannot represent an interface value |
+| Collection expression for `List<int>`, `IList<int>`, `ICollection<int>` or `HashSet<int>` | 12 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - device code cannot represent a class or an interface value |
 | Collection expression for a `[CollectionBuilder]` type | 12 | Supported (a builder that reaches a barrier: #1900) |
-| Collection expression for a struct with an `Add` method | 12 | Broken: build fails, no diagnostic (#1984) |
+| Collection expression for a struct with an `Add` method | 12 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#1984). Until this check, a wrong value without a diagnostic when the elements fit the fields or the collection was empty |
 | `[InlineArray]` struct: indexing, struct elements, as a struct field | 12 | Supported |
 | `[InlineArray]` struct converted to `Span<T>` or `ReadOnlySpan<T>` | 12 | Broken: build fails, no diagnostic (#2502) |
 | `[InlineArray]` struct indexed from the end (`b[^1]`) or by a range | 12 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2511) |
@@ -565,7 +565,7 @@ The compiler builds against Roslyn 5.9 and parses the syntax of C# 13 to 15. Fea
 | User-defined compound assignment operator (`void operator +=`) | 14 | Not supported yet: [GSH0060](../03_bcl_api/diagnostics/GSH0060.md) (#900) |
 | Optional and named arguments in an `Expression` tree | 14 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - an expression tree is a heap graph |
 | Collection expression arguments `[with(...), ..]` on a device `[CollectionBuilder]` type | 15 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2520) |
-| Collection expression arguments on `List<T>` | 15 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - `List<T>` is a heap collection |
+| Collection expression arguments on `List<T>` | 15 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - `List<T>` is a class |
 | Collection expression arguments on an array | 15 | Not applicable: C# rejects it (CS9355) |
 | `union` types: construction, `switch`, `is` | 15 | Not supported yet: [GSH0078](../03_bcl_api/diagnostics/GSH0078.md) (#2527) |
 | `union` declared and not used by the kernel | 15 | Supported |

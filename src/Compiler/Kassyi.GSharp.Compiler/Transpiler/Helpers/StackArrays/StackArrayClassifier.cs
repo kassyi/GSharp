@@ -26,10 +26,9 @@ internal static class StackArrayClassifier
             case StackAllocArrayCreationExpressionSyntax or ImplicitStackAllocArrayCreationExpressionSyntax:
                 return !IsStackArrayDeclarationInitializer(node, model);
             case CollectionExpressionSyntax:
-                var target = ConvertedType(node, model);
+                var target = CollectionExpressionTargets.Classify(ConvertedType(node, model));
                 return !IsStackArrayDeclarationInitializer(node, model) &&
-                       (InitializationSyntaxExtractor.TryGetArrayElementType(target, out _, out _) ||
-                        CollectionBuilderMethod.Find(target) is not null);
+                       target is { Kind: CollectionExpressionTargetKind.Storage or CollectionExpressionTargetKind.Builder, IsNullable: false };
             default:
                 return false;
         }
@@ -137,16 +136,6 @@ internal static class StackArrayClassifier
         } &&
         InitializationSyntaxExtractor.TryGetArrayElementType(model.GetTypeSymbol(declaration.Type), out _, out _);
 
-    // The type that the value is converted to, looked up on the node of the user's source for a lowered node
-    private static ITypeSymbol? ConvertedType(SyntaxNode node, SemanticModel model)
-    {
-        if (!model.TryGetOriginalNode(node, out var original, out var originalModel) ||
-            !model.Compilation.ContainsSyntaxTree(original.SyntaxTree))
-        {
-            return null;
-        }
-
-        var info = originalModel.GetTypeInfo(original);
-        return info.ConvertedType ?? info.Type;
-    }
+    private static ITypeSymbol? ConvertedType(SyntaxNode node, SemanticModel model) =>
+        CollectionExpressionTargets.ConvertedType(node, model);
 }
