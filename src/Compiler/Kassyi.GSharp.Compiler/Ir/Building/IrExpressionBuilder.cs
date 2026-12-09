@@ -240,7 +240,11 @@ internal static class IrExpressionBuilder
     private static IrExpression BuildUnary(IUnaryOperation operation, ITypeSymbol type, IrCategory category,
         IrSource source, IrBuildContext context)
     {
-        if (operation.IsLifted)
+        // The implicit test of a condition through a user-defined operator true / false has the syntax of the condition
+        // itself; the syntax route writes the call of the operator, which the IR does not model yet
+        if (operation.IsLifted ||
+            (operation.OperatorKind is UnaryOperatorKind.True or UnaryOperatorKind.False &&
+             operation.OperatorMethod is not null))
         {
             return Opaque(operation, IrOpaqueReason.UnsupportedShape, category, context);
         }

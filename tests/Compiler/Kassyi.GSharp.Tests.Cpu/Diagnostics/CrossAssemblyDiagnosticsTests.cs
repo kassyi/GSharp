@@ -26,6 +26,9 @@ public class CrossAssemblyDiagnosticsTests
     private static readonly string s_refStructLibrary =
         RoslynTestUtility.ReadTestCase(Folder + "RefStructConversionLibrary.cs");
 
+    private static readonly string s_truthLibrary =
+        RoslynTestUtility.ReadTestCase(Folder + "TruthOperatorLibrary.cs");
+
     private static readonly Dictionary<string, string> s_noExport =
         new() { ["build_property.GSharpExportDeviceCode"] = "false" };
 
@@ -694,6 +697,42 @@ public class CrossAssemblyDiagnosticsTests
         var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + consumer), library);
 
         Assert.Empty(diagnostics.Where(static d => d.Id is "GSH0088" or "GSH0089" or "GSH0090"));
+    }
+
+    // The operator true that C# calls in a condition has no syntax of its own; a struct of another assembly without a
+    // record for it fails at the condition (line 12: the if, line 17: the conditional operator)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryWithoutRecords_TruthOperatorInACondition_ReportsGsh0088AtEachCondition(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_truthLibrary);
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "TruthOperatorKernelConsumer.cs"),
+            library);
+
+        Assert.Equal([(Analyzer, 12, 17, 12, 18), (Analyzer, 17, 23, 17, 24)],
+            diagnostics.Ranges(GSharpDiagnostics.DeviceFunctionNotExported.Id));
+        Assert.Contains(diagnostics, static d =>
+            d.Id == GSharpDiagnostics.DeviceFunctionNotExported.Id &&
+            d.Message.Contains("'Truthy.op_True' is declared in 'XasmLib'", StringComparison.Ordinal));
+    }
+
+    // The getter of the consumer's own struct is no part of the kernel that the analyzer's rule walks: the transpiler
+    // fails at the condition (line 10: Inner)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryWithoutRecords_TruthOperatorInAGetter_ReportsGsh0088(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_truthLibrary);
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "TruthOperatorMemberConsumer.cs"),
+            library);
+
+        Assert.Equal([(Analyzer, 10, 28, 10, 33)], diagnostics.Ranges(GSharpDiagnostics.DeviceFunctionNotExported.Id));
     }
 
     // Partial [GpuDeviceFunction] export divergence matches between PartialDefinitionPart and

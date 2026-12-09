@@ -123,6 +123,9 @@ internal static class StructTranspiler
         return collector;
     }
 
+    private const string TruthOperatorNotRecorded =
+        "a member of the struct tests a value with a user-defined operator true, which its record does not carry";
+
     /// <summary>
     /// Writes the definition of <paramref name="type"/> into a writer of its own, with a set of includes of its own,
     /// and returns it with whether it met a construct that could not be emitted; the includes are also added to the
@@ -145,6 +148,7 @@ internal static class StructTranspiler
         var own = new HashSet<string>(StringComparer.Ordinal);
         var failure = new PartFailure();
         var internalError = "";
+        var usesBefore = context.Emitter.TruthOperatorUses;
         using var structWriter = new SourceWriter();
         context.Emitter.Writer = structWriter;
         context.Emitter.RequiredIncludes = own;
@@ -152,6 +156,14 @@ internal static class StructTranspiler
         try
         {
             WriteStructDefinition(type, ref context, placement);
+            if (context.Emitter.TruthOperatorUses > usesBefore)
+            {
+                // [WHY] The function that a member body calls is defined after the structs, in the text of the method
+                // that uses them, and a record holds no such text yet: the consumer states it at the use (GSH0089)
+                // instead of the native build failing on an undefined function
+                failure.Mark();
+                internalError = TruthOperatorNotRecorded;
+            }
         }
         catch (Exception exception) when (isolate && exception is not OperationCanceledException)
         {

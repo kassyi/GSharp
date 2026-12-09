@@ -28,6 +28,7 @@ internal sealed class TranspilerRuleRegistry
     /// </remarks>
     public ImmutableArray<IExpressionInterceptor> ExpressionInterceptors { get; } =
         ImmutableArray.Create<IExpressionInterceptor>(
+            new TruthOperatorInterceptor(),
             new SpilledExpressionInterceptor(),
             new ArrayNullCheckInterceptor(),
             new ImplicitConversionInterceptor(),

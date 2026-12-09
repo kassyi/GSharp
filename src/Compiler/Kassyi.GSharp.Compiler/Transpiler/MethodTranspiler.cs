@@ -251,6 +251,13 @@ public static class MethodTranspiler
         {
             StructTranspiler.WriteDiscoveredDefinitions(ref context, structSources);
         }
+
+        // [WHY] After every struct definition: a member body of a struct tests a truth operator too, and the function
+        // follows the structs it takes and returns; with the Dispose and comparison definitions it stays in the method's
+        // text, which an export cuts only the Dispose parts off
+        context.Emitter.Writer = disposeWriter;
+        StructTruthOperatorEmitter.WriteTestedDefinitions(ref context);
+        context.Emitter.Writer = mainWriter;
     }
 
     // struct <name>; for each struct of the cycle, then each definition with its member functions only declared, then

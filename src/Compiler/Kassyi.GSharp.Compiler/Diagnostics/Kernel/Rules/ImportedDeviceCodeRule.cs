@@ -80,7 +80,8 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         }
     }
 
-    // A user-defined conversion operator (implicit or explicit) of an imported struct comes with the struct's record
+    // A user-defined conversion operator (implicit or explicit), or the operator true that a condition calls, of an
+    // imported struct comes with the struct's record
     public void Analyze(MethodDeclarationSyntax node, ref ValidationContext context)
     {
         if (context.SemanticModel.GetOperation(node) is not { } rootOperation)
@@ -96,6 +97,18 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
                 IsImportedStruct(type, context.SemanticModel.Compilation))
             {
                 Check(method, method, conversion.Syntax.GetLocation(), ref context);
+            }
+            else if (operation is IUnaryOperation
+                     {
+                         OperatorKind: UnaryOperatorKind.True,
+                         IsImplicit: true,
+                         OperatorMethod: { ContainingType: { } truthType } truthOperator
+                     } unary &&
+                     StructTruthOperatorEmitter.IsTruthOperator(truthOperator) &&
+                     IsImportedStruct(truthType, context.SemanticModel.Compilation))
+            {
+                // The operator that C# calls to test a struct in a condition (if, while, ?:)
+                Check(truthOperator, truthOperator, unary.Syntax.GetLocation(), ref context);
             }
         }
     }
