@@ -259,7 +259,6 @@ public static partial class ManagedGpuContext
     public static void InitializeGrid(int totalBlocks, uint sharedMemBytes, bool blocksRunInPhases,
         ReadOnlySpan<ManagedRaceRange> ranges)
     {
-        ManagedRaceTally.Current?.RecordRanges(ranges);
         // [WHY] A launch that begins while another of this thread is running (a wait of the scheduler that runs it) gets a
         // state of its own, so that it leaves the shared memory and the detector of the waiting launch untouched
         var outer = BlockState;
@@ -304,6 +303,8 @@ public static partial class ManagedGpuContext
         // the launch, and a launch that fails to initialize the grid leaves both as they were for the next one
         t_blockState = state;
         BeginRaceLaunch(state, ranges);
+        // A grid that was rejected above is not one the capture counts
+        ManagedRaceTally.Current?.RecordRanges(ranges);
     }
 
     /// <summary>

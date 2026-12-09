@@ -404,7 +404,7 @@ public class ManagedRaceAccessPlanTests
     [InlineData("NullableStructValue")]
     public void Plan_MemberOfANullableElement_IsReadAsAWholeAndChecked(string name)
     {
-        Assert.Equal("Read", Describe(name).Split(' ')[0]);
+        Assert.Equal("Read", DescribePlans("ManagedRaceAccessCases.Accesses", name)[0]);
         Assert.Equal("", DescribeChecks(name));
     }
 
@@ -470,7 +470,10 @@ public class ManagedRaceAccessPlanTests
         return string.Join(' ', marks);
     }
 
-    private static string DescribeMember(string typeName, string name)
+    private static string DescribeMember(string typeName, string name) =>
+        string.Join(' ', DescribePlans(typeName, name));
+
+    private static List<string> DescribePlans(string typeName, string name)
     {
         var type = s_compilation.GetTypeByMetadataName(typeName) ??
                    throw new InvalidOperationException($"Type '{typeName}' not found.");
@@ -502,6 +505,6 @@ public class ManagedRaceAccessPlanTests
             }
         }
 
-        return string.Join(' ', plans);
+        return plans;
     }
 }

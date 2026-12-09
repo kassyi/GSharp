@@ -440,4 +440,26 @@ public class ManagedRaceRangeTests
         Assert.Equal(ManagedRaceSiteCheck.Checked, site.Check);
         Assert.Equal(("K.cu.cs", 3, 4, "Kernel"), (site.File, site.Line, site.Column, site.Member));
     }
+
+    // A grid that the launch rejects is not one that the capture counts
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void InitializeGrid_RejectedBlockCountBeforeAValidLaunch_CapturesOneLaunch()
+    {
+        var a = Enumerable.Range(0, Threads).ToArray();
+        var output = new int[Threads];
+
+        var capture = ManagedRaceCapture.Begin();
+        try
+        {
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => ManagedGpuContext.InitializeGrid(-1, 0u, false, default));
+            ManagedKernelRun.Run(() => ManagedRaceRangeKernels.LaunchRefArrayKernel(ref a, output, blockDimX: Threads));
+        }
+        finally
+        {
+            capture.Dispose();
+        }
+
+        Assert.Single(capture.Launches);
+    }
 }

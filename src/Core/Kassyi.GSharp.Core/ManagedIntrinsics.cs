@@ -70,7 +70,17 @@ internal static class ManagedIntrinsics
         try
         {
             var block = NativeMemory.Alloc((nuint)(nint)size);
-            ManagedGpuContext.RaceRegisterHeapBlock(block, size);
+            try
+            {
+                ManagedGpuContext.RaceRegisterHeapBlock(block, size);
+            }
+            catch (OutOfMemoryException)
+            {
+                // The detector could not grow its table: the block goes back, and the allocation fails as a whole
+                NativeMemory.Free(block);
+                throw;
+            }
+
             return block;
         }
         catch (OutOfMemoryException)
