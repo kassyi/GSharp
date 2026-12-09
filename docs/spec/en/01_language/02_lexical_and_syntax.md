@@ -59,13 +59,13 @@ var f = 0xF;     // ❌ GSH0009: no 'e'/'E' or u/l suffix
 
 ### 2.2.2 Tuple Swaps, Deconstruction, and `ValueTuple`
 
-Tuple swaps and deconstructions are supported when the right-hand side is a tuple literal or a conditional of tuple literals (including nested tuples and discards `_`). Target locations are evaluated left to right, then the right-hand side, then assignments—so swaps never overwrite unread values.
+Tuple swaps and deconstructions are supported when the right-hand side is a tuple literal, a conditional of tuple literals, or a value of a tuple type (a variable or the result of a device function), including nested tuples and discards `_`. Target locations are evaluated left to right, then the right-hand side, then assignments—so swaps never overwrite unread values.
 
 `ValueTuple` values can be kernel or device function parameters (including `ref`), array elements (`(int, long)[]`), and struct fields, with named elements (`pair.A`) and 8+ elements (`t.Item9`). Because the CLR lays out tuples automatically, launchers copy tuple elements individually into declaration order on the device.
 
-Three tuple forms report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298): deconstructing a `Deconstruct` method or a `ValueTuple` variable, using a deconstruction's result value, and tuple expressions outside deconstruction (literals, returned tuples, `==` on literals). A tuple containing a non-array reference type, such as `(int, string)`, reports [GSH0112](../03_bcl_api/diagnostics/GSH0112.md).
+Tuple literals (typed locals, arguments and return values of device functions, nested and of nine or more elements) and `==` / `!=` on tuples are supported. Two forms report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298): deconstructing a value that has a `Deconstruct` method instead of a tuple type, and using a deconstruction's result value. `==` / `!=` also reports it for a `Nullable` tuple and for an element type that has no `==` in device code (`string`, a struct, `nint`). A tuple containing a non-array reference type, such as `(int, string)`, reports [GSH0112](../03_bcl_api/diagnostics/GSH0112.md).
 
-`==` / `!=` on two tuple variables is not yet diagnosed and fails native/CUDA builds (#2298). A deconstructed variable used after `Gpu.SyncThreads()` stops the managed build (#967).
+A deconstructed variable used after `Gpu.SyncThreads()` stops the managed build (#967).
 
 ```csharp
 // Execution Context: Device (GPU)
@@ -73,8 +73,10 @@ Three tuple forms report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298)
 var (first, (second, _)) = (x, (y, z));       // ✅ Nested deconstruction with discard
 (a, b) = flag ? (b, a) : (a, b);              // ✅ Conditional tuple swap
 
-// ❌ GSH0003: deconstructing a ValueTuple variable is not supported
-(int p, int q) = pair;
+(int p, int q) = pair;                        // ✅ Deconstruction of a ValueTuple variable
+
+// ❌ GSH0003: a Deconstruct method has no device form
+(int u, int v) = point;
 ```
 
 ### 2.2.3 Local Stack Arrays, `stackalloc`, and Collection Expressions

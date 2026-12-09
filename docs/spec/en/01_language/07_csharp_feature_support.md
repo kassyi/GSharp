@@ -295,16 +295,18 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Tuple as a struct field (element assignment) and as a kernel parameter | 7.0 | Supported |
 | Swap of locals `(a, b) = (b, a)` | 7.0 | Supported |
 | `var p = (a, y);` with a `Nullable` element, kept as it is | 7.0 | Supported |
-| Tuple literal held in a typed local (`(int, int) p = (a, b)`, named, nested) or in a struct field initializer | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298) |
+| Tuple literal held in a typed local (`(int, int) p = (a, b)`, `(long, long) w = (x, 2)`, named, nested) | 7.0 | Supported |
+| Tuple literal in a struct field initializer | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298) |
 | Tuple literal as the return value of a device function (`(int, int) Pair(int x) => (x + 1, x * 2)`) | 7.0 | Supported |
-| Tuple literal as the argument of a device function | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298) |
-| Tuple element names inferred from variables (`var p = (a, b); p.a`) | 7.1 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298) |
-| `==` and `!=` on tuples: literals, tuple variables, nested tuples, `Nullable` elements, elements of different types (every element is evaluated, left to right) | 7.3 | Supported |
+| Tuple literal as the argument of a device function | 7.0 | Supported |
+| Tuple element names inferred from variables (`var p = (a, b); p.a`) | 7.1 | Supported |
+| `==` and `!=` on tuples: literals, tuple variables, nested tuples, `Nullable` elements, `null` elements of a literal (`(a, 1) == (null, 1)`), elements of different types (every element is evaluated, left to right) | 7.3 | Supported |
+| `==` and `!=` on a `Nullable` tuple (`(int, int)?`), or on tuples with an element that has no `==` in device code (`string`, a struct, `nint`) | 7.3 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298) |
 | Local array of tuples (`new (int, int)[3]`) | 7.0 | Broken: CPU dialect stops with a wrong message, CUDA builds (#2496) |
 | Deconstruction declaration of a tuple literal (`var (a, b) = (x, y)`, typed, nested, with discards) | 7.0 | Supported (not when a variable is used after a barrier: see the next row) |
 | Deconstruction declaration whose variables are used after a barrier | 7.0 | Broken: managed build fails, no diagnostic (#967) |
 | Deconstruction assignment to existing locals, array elements, fields and a computed property | 7.0 | Supported |
-| Deconstruction of a tuple variable or of a tuple that a device function returns (`var (a, b) = p;`, `var (a, b) = Pair(x);`) | 7.0 | Supported |
+| Deconstruction of a tuple variable or of a tuple that a device function returns (`var (a, b) = p;`, `var (a, b) = Pair(x);`), also through an implicit user-defined conversion of an element and an explicit tuple conversion (`var (a, b) = ((long, long))p;`) | 7.0 | Supported |
 | Deconstruction of a value that is not a tuple (`Deconstruct` method), `foreach (var (a, b) in tuples)`, a deconstruction assignment whose value is used | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298) |
 | Discards: `_ = expr`, `out _`, `(_, x) = ...` | 7.0 | Supported |
 | `is` with a declaration pattern (`v is int i`, `n is int v` on a `Nullable`, a struct type), negated, in `while`, `&&`, `\|\|` and `?:` | 7.0 | Supported (not when the pattern variable is used after a barrier: see the row below) |

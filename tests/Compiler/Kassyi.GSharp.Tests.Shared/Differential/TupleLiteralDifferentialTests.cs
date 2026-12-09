@@ -30,6 +30,14 @@ public class TupleLiteralDifferentialTests
                     // Equal values with different presence: the HasValue test must tell them apart
                     valsB[k] = valsA[k];
                 }
+
+                if (k % 7 == 3)
+                {
+                    // A negative int and the uint of the same bits: (x, -1) == ((uint)y, -1L) is false in long, and true
+                    // when the pair is compared as uint. Every seed has such rows, not only the boundary ones.
+                    valsA[k] = -1 - k;
+                    valsB[k] = valsA[k];
+                }
             }
 
             return new DiffBuffers()
@@ -53,10 +61,28 @@ public class TupleLiteralDifferentialTests
         OracleIsLaunch = true,
     };
 
+    internal static readonly DifferentialCase s_elementConversions = DiffCases.Create(
+        TupleLiteralDifferentialKernels.LaunchElementConversions,
+        inputs: static (rng, rows) => new DiffBuffers()
+            .In("a", DiffValues.Int32(rng, rows))
+            .Out<int>("dst", rows,
+                ["wide", "wide_high", "count", "typed_wide", "typed_count", "cast_first", "cast_second",
+                    "assigned_first", "narrow", "widened", "kept", "cast_first_high"],
+                OutputPolicy.Exact),
+        shapes: LaunchShapes.OneDimensionalMatrix(Rows),
+        launchExpression: "TupleLiteralDifferentialKernels.LaunchElementConversions");
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]
     [Scenario(TestScenario.Boundary)]
     public void TupleComparison_NullableMixedSignAndEvaluationOrder_MatchesTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_comparison);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void TupleDeconstruction_ElementsConvertedToTheirVariables_MatchesTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_elementConversions);
 }

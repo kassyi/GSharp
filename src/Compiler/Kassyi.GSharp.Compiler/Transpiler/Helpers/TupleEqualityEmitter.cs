@@ -30,16 +30,16 @@ internal static class TupleEqualityEmitter
     public static void Append(BinaryExpressionSyntax node, ITupleBinaryOperation operation,
         ref TranspileContext context)
     {
-        if (operation.LeftOperand.Type is not INamedTypeSymbol { IsTupleType: true } leftType ||
-            operation.RightOperand.Type is not INamedTypeSymbol { IsTupleType: true } rightType)
+        if (!IsTupleOperand(operation.LeftOperand) || !IsTupleOperand(operation.RightOperand))
         {
             DeconstructionAssignment.Fail(node, NullableTuple, ref context);
             return;
         }
 
-        var leftTypes = new List<ITypeSymbol>();
-        var rightTypes = new List<ITypeSymbol>();
-        if (!CollectLeafTypes(leftType, leftTypes) || !CollectLeafTypes(rightType, rightTypes) ||
+        var leftTypes = new List<ITypeSymbol?>();
+        var rightTypes = new List<ITypeSymbol?>();
+        if (!CollectOperandTypes(operation.LeftOperand, leftTypes) ||
+            !CollectOperandTypes(operation.RightOperand, rightTypes) ||
             leftTypes.Count != rightTypes.Count)
         {
             DeconstructionAssignment.Fail(node, UncomparableElement, ref context);
@@ -79,8 +79,53 @@ internal static class TupleEqualityEmitter
         }
     }
 
+    // A tuple value, or a tuple literal: (null, 1) has no type of its own (it converts to the type of the other side),
+    // a Nullable tuple is neither
+    private static bool IsTupleOperand(IOperation operand) =>
+        Unwrap(operand) is ITupleOperation || operand.Type is INamedTypeSymbol { IsTupleType: true };
+
+    // The types of the leaf elements of <operand>, nested tuples flattened: those of its tuple type, and for a literal
+    // with no type of its own ((null, 1)) those that its elements are converted to; false for a type that has no device
+    // equality
+    private static bool CollectOperandTypes(IOperation operand, List<ITypeSymbol?> leaves)
+    {
+        var source = Unwrap(operand);
+        if (source.Type is INamedTypeSymbol { IsTupleType: true } tuple)
+        {
+            return CollectLeafTypes(tuple, leaves);
+        }
+
+        if (source is not ITupleOperation literal)
+        {
+            return false;
+        }
+
+        foreach (var element in literal.Elements)
+        {
+            if (element.Type is INamedTypeSymbol { IsTupleType: true } || Unwrap(element) is ITupleOperation)
+            {
+                if (!CollectOperandTypes(element, leaves))
+                {
+                    return false;
+                }
+
+                continue;
+            }
+
+            // A null literal has no type of its own: it takes the type of the element it is paired with (null here)
+            if (element.Type is { } type && !HasDeviceEquality(type))
+            {
+                return false;
+            }
+
+            leaves.Add(element.Type);
+        }
+
+        return true;
+    }
+
     // The types of the leaf elements of <tuple>, nested tuples flattened; false for a type that has no device equality
-    private static bool CollectLeafTypes(INamedTypeSymbol tuple, List<ITypeSymbol> leaves)
+    private static bool CollectLeafTypes(INamedTypeSymbol tuple, List<ITypeSymbol?> leaves)
     {
         foreach (var element in tuple.TupleElements)
         {
@@ -94,10 +139,7 @@ internal static class TupleEqualityEmitter
                 continue;
             }
 
-            var type = element.Type.UnwrapNullable();
-            if (type.TypeKind != TypeKind.Enum &&
-                type.SpecialType is SpecialType.None or SpecialType.System_String or SpecialType.System_Object or
-                    SpecialType.System_Decimal or SpecialType.System_IntPtr or SpecialType.System_UIntPtr)
+            if (!HasDeviceEquality(element.Type))
             {
                 return false;
             }
@@ -108,11 +150,34 @@ internal static class TupleEqualityEmitter
         return true;
     }
 
-    // The types the two elements of a pair are converted to: their binary numeric promotion, each one nullable as it was
-    private static bool TryGetPairTypes(Compilation compilation, ITypeSymbol left, ITypeSymbol right,
+    private static bool HasDeviceEquality(ITypeSymbol elementType)
+    {
+        var type = elementType.UnwrapNullable();
+        return type.TypeKind == TypeKind.Enum ||
+               type.SpecialType is not (SpecialType.None or SpecialType.System_String or SpecialType.System_Object or
+                   SpecialType.System_Decimal or SpecialType.System_IntPtr or SpecialType.System_UIntPtr);
+    }
+
+    // The types the two elements of a pair are converted to: their binary numeric promotion, each one nullable as it was.
+    // A null literal (no type) takes the Nullable of the type of the other element
+    private static bool TryGetPairTypes(Compilation compilation, ITypeSymbol? left, ITypeSymbol? right,
         out (ITypeSymbol Left, ITypeSymbol Right) pair)
     {
         pair = default;
+        if (left == null || right == null)
+        {
+            var other = left ?? right;
+            if (other == null || !other.IsValueType)
+            {
+                return false;
+            }
+
+            var nullable = compilation.GetSpecialType(SpecialType.System_Nullable_T)
+                .Construct(other.UnwrapNullable());
+            pair = (left ?? nullable, right ?? nullable);
+            return true;
+        }
+
         var leftValue = left.UnwrapNullable();
         var rightValue = right.UnwrapNullable();
         ITypeSymbol? common = SymbolEqualityComparer.Default.Equals(leftValue, rightValue)

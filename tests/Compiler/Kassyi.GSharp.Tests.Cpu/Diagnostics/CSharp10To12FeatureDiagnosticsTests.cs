@@ -251,16 +251,18 @@ public class CSharp10To12FeatureDiagnosticsTests
             diagnostics.Ranges(GSharpDiagnostics.CrossBarrierRefStructProhibited.Id, "'r'"));
     }
 
-    // a local of an aliased tuple type is built from a tuple literal: GSH0003
+    // a local of an aliased tuple type is built from a tuple literal (line 314): accepted, with no GSH0003 of any kind there
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    [Scenario(TestScenario.SadPath)]
-    public async Task UsingAlias_TupleType_ReportsGsh0003AtTheTuple(string dialect)
+    [Scenario(TestScenario.HappyPath)]
+    public async Task UsingAlias_TupleLiteralOfTheAliasedType_ReportsNothingAtTheLiteral(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "TupleExpression"));
+        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id)
+            .Where(static r => r.StartLine == 314)
+            .ToList());
     }
 
     // an is list pattern on a kernel array parameter and on a Span: GSH0003 at each is expression
