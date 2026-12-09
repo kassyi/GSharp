@@ -26,6 +26,9 @@ public sealed class LaunchEpochTests
     private const int Untouched = -7;
     private const int BlockSize = 32;
 
+    // The longest that a test waits for another thread
+    private static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(30);
+
     // A launch reuses the record of the launch this many epochs before it
     private const int LaunchRecords = (int)LaunchErrorRecords.Records;
 
@@ -428,6 +431,229 @@ public sealed class LaunchEpochTests
 
         using var second = CapturedGraph.Capture(stream, buffers.Launch);
         AssertElementAtError(Assert.Throws<ArgumentOutOfRangeException>(stream.Synchronize));
+    }
+
+    // [WHY] The checked Ptr launcher synchronizes its own stream. The driver refuses that synchronization as a
+    // potentially unsafe call while the calling thread captures another stream in thread-local mode (or any stream in
+    // global mode), and the refused call invalidates the capture; the release launcher does not synchronize
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void CheckedPtrLaunch_OnAnotherStreamDuringThreadLocalCapture_CaptureSucceeds()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        var (thrown, captured, other) = CaptureWithLaunchOnAnotherStream(CUstreamCaptureMode.ThreadLocal, -1);
+
+        Assert.Null(thrown);
+        Assert.Equal(Enumerable.Range(0, BlockSize), captured);
+        Assert.Equal(Enumerable.Range(0, BlockSize), other);
+    }
+
+    // [WHY] A failing launch on the stream that is not captured still throws at its launcher, with the device's
+    // thread, and leaves the capture of the other stream intact
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void CheckedPtrLaunch_FailingOnAnotherStreamDuringThreadLocalCapture_ThrowsAtTheLauncherAndKeepsTheCapture()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        Skip.IfNot(DiffPaths.IsCudaCheckedBuild, "Only the checked build's Ptr launcher throws at the launch.");
+        var (thrown, captured, other) = CaptureWithLaunchOnAnotherStream(CUstreamCaptureMode.ThreadLocal, 3);
+
+        var ex = Assert.IsType<SwitchExpressionException>(thrown);
+        Assert.Equal("(3,0,0)", ex.Data["GSharp.ThreadIndex"]);
+        Assert.Equal(Enumerable.Range(0, BlockSize), captured);
+        Assert.Equal(4, other[4]);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void CheckedPtrLaunch_OnAnotherStreamDuringGlobalCapture_CaptureSucceeds()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        var (thrown, captured, other) = CaptureWithLaunchOnAnotherStream(CUstreamCaptureMode.Global, -1);
+
+        Assert.Null(thrown);
+        Assert.Equal(Enumerable.Range(0, BlockSize), captured);
+        Assert.Equal(Enumerable.Range(0, BlockSize), other);
+    }
+
+    // [WHY] A thread that captures nothing is refused the same call while another thread captures in global mode
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void CheckedPtrLaunch_WhileAnotherThreadCapturesInGlobalMode_CaptureSucceeds()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        using var otherStream = new CudaStream();
+        using var dOther = new GpuBuffer<int>(BlockSize);
+
+        // The first launch of a kernel loads its module, which is not what this test is about
+        LaunchEpochKernels.LaunchFillUnlessFailKernelPtr(-1, dOther.ToProxy(), blockDimX: BlockSize,
+            hStream: otherStream.Handle);
+        otherStream.Synchronize();
+
+        using var capturing = new ManualResetEventSlim();
+        using var proceed = new ManualResetEventSlim();
+        Exception? capturerError = null;
+        var capturer = new Thread(() =>
+        {
+            try
+            {
+                using var threadScope = new GpuKernelLoader.CudaContextScope();
+                using var stream = new CudaStream();
+                using var dResult = new GpuBuffer<int>(BlockSize);
+                using var graph = CapturedGraph.Capture(stream, hStream =>
+                {
+                    LaunchEpochKernels.LaunchFillUnlessFailKernelPtr(-1, dResult.ToProxy(), blockDimX: BlockSize,
+                        hStream: hStream);
+                    capturing.Set();
+                    if (!proceed.Wait(WaitTimeout))
+                    {
+                        throw new TimeoutException("The launch on the other thread did not finish.");
+                    }
+                }, CUstreamCaptureMode.Global);
+
+                graph.Launch(stream);
+                stream.Synchronize();
+                var result = new int[BlockSize];
+                dResult.CopyToHost(result);
+                Assert.Equal(Enumerable.Range(0, BlockSize), result);
+            }
+            catch (Exception ex)
+            {
+                capturerError = ex;
+                capturing.Set();
+            }
+        });
+
+        capturer.Start();
+        Exception? launchError = null;
+        try
+        {
+            Assert.True(capturing.Wait(WaitTimeout), "the other thread did not begin its capture");
+            // The test itself must not synchronize here: the driver refuses that call during the other thread's capture
+            launchError = Record.Exception(() => LaunchEpochKernels.LaunchFillUnlessFailKernelPtr(-1,
+                dOther.ToProxy(), blockDimX: BlockSize, hStream: otherStream.Handle));
+        }
+        finally
+        {
+            proceed.Set();
+        }
+
+        Assert.True(capturer.Join(WaitTimeout), "the other thread did not end its capture");
+        Assert.Null(launchError);
+        Assert.Null(capturerError);
+
+        otherStream.Synchronize();
+        var other = new int[BlockSize];
+        dOther.CopyToHost(other);
+        Assert.Equal(Enumerable.Range(0, BlockSize), other);
+    }
+
+    // [WHY] The relaxed mode lasts for the synchronization only: whatever mode the thread had is the mode after the
+    // launch, also when the launch throws
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void CheckedPtrLaunch_WhileThreadIsInThreadLocalMode_RestoresTheMode()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        Skip.IfNot(DiffPaths.IsCudaCheckedBuild, "Only the checked build's Ptr launcher changes the mode.");
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        using var stream = new CudaStream();
+        using var dResult = new GpuBuffer<int>(BlockSize);
+
+        var original = ExchangeCaptureMode(CUstreamCaptureMode.ThreadLocal);
+        try
+        {
+            LaunchEpochKernels.LaunchFillUnlessFailKernelPtr(-1, dResult.ToProxy(), blockDimX: BlockSize,
+                hStream: stream.Handle);
+            Assert.Equal(CUstreamCaptureMode.ThreadLocal, ExchangeCaptureMode(CUstreamCaptureMode.ThreadLocal));
+
+            var thrown = Record.Exception(() => LaunchEpochKernels.LaunchFillUnlessFailKernelPtr(3,
+                dResult.ToProxy(), blockDimX: BlockSize, hStream: stream.Handle));
+            Assert.IsType<SwitchExpressionException>(thrown);
+            Assert.Equal(CUstreamCaptureMode.ThreadLocal, ExchangeCaptureMode(CUstreamCaptureMode.ThreadLocal));
+        }
+        finally
+        {
+            ExchangeCaptureMode(original);
+        }
+    }
+
+    // [WHY] The previous test restores "what the thread had"; this one fixes what a thread has before anyone sets it
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void NewThread_DefaultCaptureMode_IsGlobal()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        GpuKernelLoader.EnsureInitialized();
+        CUstreamCaptureMode? previous = null;
+        Exception? error = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                using var threadScope = new GpuKernelLoader.CudaContextScope();
+                var mode = ExchangeCaptureMode(CUstreamCaptureMode.Relaxed);
+                try
+                {
+                    previous = mode;
+                }
+                finally
+                {
+                    ExchangeCaptureMode(mode);
+                }
+            }
+            catch (Exception ex)
+            {
+                error = ex;
+            }
+        });
+        thread.Start();
+
+        Assert.True(thread.Join(WaitTimeout), "the thread did not finish");
+        Assert.Null(error);
+        Assert.Equal(CUstreamCaptureMode.Global, previous);
+    }
+
+    // The thread's mode is returned as the driver had it, and the thread now has the given one
+    private static CUstreamCaptureMode ExchangeCaptureMode(CUstreamCaptureMode mode)
+    {
+        CudaException.ThrowIfError(CudaDriverApi.cuThreadExchangeStreamCaptureMode(ref mode));
+        return mode;
+    }
+
+    // Captures a launch on one stream in the given mode and, in the middle of the capture, launches the same kernel on
+    // a second stream that is not captured (the failing thread -1 fails none). Returns what the second launch threw,
+    // and the results of the two launches after the graph replayed and the second stream synchronized.
+    private static (Exception? Thrown, int[] Captured, int[] Other) CaptureWithLaunchOnAnotherStream(
+        CUstreamCaptureMode mode, int failingThread)
+    {
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        using var capturedStream = new CudaStream();
+        using var otherStream = new CudaStream();
+        using var dCaptured = new GpuBuffer<int>(BlockSize);
+        using var dOther = new GpuBuffer<int>(BlockSize);
+        Exception? thrown = null;
+
+        using (var graph = CapturedGraph.Capture(capturedStream, hStream =>
+        {
+            LaunchEpochKernels.LaunchFillUnlessFailKernelPtr(-1, dCaptured.ToProxy(), blockDimX: BlockSize,
+                hStream: hStream);
+            thrown = Record.Exception(() => LaunchEpochKernels.LaunchFillUnlessFailKernelPtr(failingThread,
+                dOther.ToProxy(), blockDimX: BlockSize, hStream: otherStream.Handle));
+        }, mode))
+        {
+            graph.Launch(capturedStream);
+            capturedStream.Synchronize();
+        }
+
+        // The release launcher leaves a record for this synchronization; the failing test runs only in the checked build
+        otherStream.Synchronize();
+        var captured = new int[BlockSize];
+        var other = new int[BlockSize];
+        dCaptured.CopyToHost(captured);
+        dOther.CopyToHost(other);
+        return (thrown, captured, other);
     }
 
     // The error of ElementAtFromBufferKernel names the kernel and its place in the kernel file
