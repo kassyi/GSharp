@@ -31,22 +31,7 @@ internal sealed class MathSignFloatTranspilerRule : IInvocationTranspilerRule
         }
 
         var parameterType = symbol.Parameters[0].Type;
-        var model = context.Query.SemanticModel;
-        NullCheckSite site;
-        if ((context.Emitter.ErrorSites ?? context.Emitter.ThrowSites) is { } table &&
-            model.Compilation.GetTypeByMetadataName("System.ArithmeticException") is { } exception &&
-            ThrowTranspiler.TryClrName(exception, out var clrName))
-        {
-            site = new NullCheckSite(
-                table.RegisterThrow(node, model, context.Emitter.CurrentMemberName ?? "",
-                    new ThrownException(clrName, Message)),
-                "");
-        }
-        else
-        {
-            // A device function has no table: the message names the place
-            site = new NullCheckSite(0u, Message + NullCheckSiteWriter.PlaceSeparator + SourcePlace.Format(model, node));
-        }
+        var site = PlanSite(node, ref context);
 
         var writer = context.Emitter.Writer;
         writer.Append(parameterType.SpecialType == SpecialType.System_Single
@@ -60,5 +45,27 @@ internal sealed class MathSignFloatTranspilerRule : IInvocationTranspilerRule
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// The place of the NaN error of the call or method group at <paramref name="node"/>: the entry of the error site
+    /// table that records the exception type and the text, or the text with the place when there is no table (a device
+    /// function).
+    /// </summary>
+    internal static NullCheckSite PlanSite(SyntaxNode node, ref TranspileContext context)
+    {
+        var model = context.Query.SemanticModel;
+        if ((context.Emitter.ErrorSites ?? context.Emitter.ThrowSites) is { } table &&
+            model.Compilation.GetTypeByMetadataName("System.ArithmeticException") is { } exception &&
+            ThrowTranspiler.TryClrName(exception, out var clrName))
+        {
+            return new NullCheckSite(
+                table.RegisterThrow(node, model, context.Emitter.CurrentMemberName ?? "",
+                    new ThrownException(clrName, Message)),
+                "");
+        }
+
+        // A device function has no table: the message names the place
+        return new NullCheckSite(0u, Message + NullCheckSiteWriter.PlaceSeparator + SourcePlace.Format(model, node));
     }
 }

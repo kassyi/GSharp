@@ -13,7 +13,8 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
             symbol = context.Query.SemanticModel.GetSymbol(invocation);
         }
 
-        if (CallTargetEmitter.TryFailMethodGroup(node, symbol, ref context))
+        if (CallTargetEmitter.TryFailMethodGroup(node, symbol, ref context) ||
+            MathMethodGroupEmitter.TryAppend(node, symbol, ref context))
         {
             return;
         }

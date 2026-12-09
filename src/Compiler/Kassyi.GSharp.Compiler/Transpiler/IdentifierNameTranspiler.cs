@@ -85,7 +85,8 @@ internal static class IdentifierNameTranspiler
     {
         // [WHY] Lowering rewrites hoisted locals into references that carry the declarator's original span.
         symbol ??= context.Query.SemanticModel.GetDeclaredSymbol<ISymbol>(node);
-        if (CallTargetEmitter.TryFailMethodGroup(node, symbol, ref context))
+        if (CallTargetEmitter.TryFailMethodGroup(node, symbol, ref context) ||
+            MathMethodGroupEmitter.TryAppend(node, symbol, ref context))
         {
             return;
         }

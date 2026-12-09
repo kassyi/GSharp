@@ -395,6 +395,13 @@ internal sealed partial class ManagedExecutionRewriter(
 
     public override SyntaxNode? VisitMemberAccessExpression(MemberAccessExpressionSyntax node)
     {
+        // Math.DivRem named as a method group gives the GPU result for MinValue / -1 (ManagedDivision):
+        // global::Kassyi.GSharp.Core.ManagedGpuContext.<helper>
+        if (ManagedDivision.PlanDivRemMethodGroup(node, semanticModel) is { } divRemGroup)
+        {
+            return ManagedNames.CreateMemberAccess(divRemGroup.Helper).WithTriviaFrom(node);
+        }
+
         var visited = base.VisitMemberAccessExpression(node);
         if (TryRouteMemberAccess(node, visited) is { } routed)
         {
@@ -454,6 +461,9 @@ internal sealed partial class ManagedExecutionRewriter(
                     SyntaxFactory.IdentifierName(GSharpInternalNames.StateMachine.Context),
                     node
                 ).WithTriviaFrom(node),
+            // Math.DivRem named by its simple name (using static System.Math), as in the member access form
+            _ when ManagedDivision.PlanDivRemMethodGroup(node, semanticModel) is { } divRemGroup =>
+                ManagedNames.CreateMemberAccess(divRemGroup.Helper).WithTriviaFrom(node),
             // The generated file has none of the user's using directives
             _ => RouteOrQualify(node, base.VisitIdentifierName(node))
         };

@@ -1,0 +1,76 @@
+#nullable enable
+using System;
+using Kassyi.GSharp.Core;
+using Kassyi.ZeroAlloc.Linq;
+
+namespace Kassyi.GSharp.Tests.Shared.Runtime;
+
+/// <summary>A delegate with an <c>out</c> argument, the form that <c>Math.DivRem(int, int, out int)</c> converts to.</summary>
+public delegate int DivRemInt32Delegate(int dividend, int divisor, out int remainder);
+
+/// <summary>A delegate with an <c>out</c> argument, the form that <c>Math.DivRem(long, long, out long)</c> converts to.</summary>
+public delegate long DivRemInt64Delegate(long dividend, long divisor, out long remainder);
+
+/// <summary>The delegate that <c>Math.Sign(double)</c> converts to. A named delegate is used, not <c>Func&lt;double, int&gt;</c>:
+/// the native build writes <c>Func&lt;T, TResult&gt;</c> with its type arguments in the wrong order, which is a separate
+/// defect that these tests do not ask about.</summary>
+public delegate int SignDoubleDelegate(double value);
+
+/// <summary>The delegate that <c>Math.Sign(float)</c> converts to.</summary>
+public delegate int SignSingleDelegate(float value);
+
+/// <summary>Kernels for <see cref="MathMethodGroupTests"/>: each thread calls the members through delegates.</summary>
+public static partial class MathMethodGroupKernels
+{
+    // Math.Sign(double) and double.Sign as method groups
+    [GpuKernel]
+    public static void SignDoubleGroupKernel(double[] value, int[] result)
+    {
+        int i = ThreadIndex.X;
+        SignDoubleDelegate viaMath = Math.Sign;
+        SignDoubleDelegate viaDouble = double.Sign;
+        result[i * 2] = viaMath(value[i]);
+        result[i * 2 + 1] = viaDouble(value[i]);
+    }
+
+    // Math.Sign(float), MathF.Sign and float.Sign as method groups
+    [GpuKernel]
+    public static void SignSingleGroupKernel(float[] value, int[] result)
+    {
+        int i = ThreadIndex.X;
+        SignSingleDelegate viaMath = Math.Sign;
+        SignSingleDelegate viaMathF = MathF.Sign;
+        SignSingleDelegate viaFloat = float.Sign;
+        result[i * 3] = viaMath(value[i]);
+        result[i * 3 + 1] = viaMathF(value[i]);
+        result[i * 3 + 2] = viaFloat(value[i]);
+    }
+
+    // The method group is the selector of a StackLinq stage
+    [GpuKernel]
+    public static void SignStackLinqKernel(double[] value, int[] result)
+    {
+        result[ThreadIndex.X] = value
+            .AsStackEnumerable()
+            .Select(Math.Sign)
+            .Sum();
+    }
+
+    [GpuKernel]
+    public static void DivRemInt32GroupKernel(int[] a, int[] b, int[] quotient, int[] remainder)
+    {
+        int i = ThreadIndex.X;
+        DivRemInt32Delegate divRem = Math.DivRem;
+        quotient[i] = divRem(a[i], b[i], out int r);
+        remainder[i] = r;
+    }
+
+    [GpuKernel]
+    public static void DivRemInt64GroupKernel(long[] a, long[] b, long[] quotient, long[] remainder)
+    {
+        int i = ThreadIndex.X;
+        DivRemInt64Delegate divRem = Math.DivRem;
+        quotient[i] = divRem(a[i], b[i], out long r);
+        remainder[i] = r;
+    }
+}

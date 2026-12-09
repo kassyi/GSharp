@@ -1,3 +1,4 @@
+using Kassyi.GSharp.Compiler.Analysis;
 using Kassyi.GSharp.Compiler.Analysis.Checks;
 using Microsoft.CodeAnalysis.Operations;
 using Names = Kassyi.GSharp.Compiler.GSharpInternalNames.IntegerSemantics;
@@ -72,6 +73,27 @@ internal static class ManagedDivision
 
         var helper = type == SpecialType.System_Int32 ? Names.DivRemOutInt32 : Names.DivRemOutInt64;
         return new ManagedDivisionPlan(helper, ManagedDivisionForm.Call);
+    }
+
+    /// <summary>
+    /// The form of <paramref name="node"/>, <c>Math.DivRem</c> (<c>int</c> or <c>long</c>, with the <c>out</c> argument)
+    /// named as a method group, on the managed path: the <c>ManagedGpuContext</c> function of the same signature, so
+    /// that a delegate call gives the GPU result for <c>MinValue / -1</c> as a direct call does. Null for any other
+    /// node.
+    /// </summary>
+    public static ManagedDivisionPlan? PlanDivRemMethodGroup(SyntaxNode node, SemanticModel model)
+    {
+        if (!MethodGroupReference.Is(node, model) ||
+            model.GetSymbol(node) is not IMethodSymbol method ||
+            !InvocationRuleClaims.ClaimsMathDivRem(method) ||
+            IntegerSemantics.Canonical(method.Parameters[0].Type.SpecialType) is not
+                (var type and (SpecialType.System_Int32 or SpecialType.System_Int64)))
+        {
+            return null;
+        }
+
+        return new ManagedDivisionPlan(type == SpecialType.System_Int32 ? Names.DivRemOutInt32 : Names.DivRemOutInt64,
+            ManagedDivisionForm.Call);
     }
 
     private static ManagedDivisionPlan? PlanBinary(BinaryExpressionSyntax node, SemanticModel model)
