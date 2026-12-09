@@ -15,12 +15,14 @@ internal sealed class ZeroSyncOperands : IDisposable
         GpuBigUInt exponent,
         GpuBigUInt modulus,
         GpuBigUInt result,
+        BigInteger hostBase,
         BigInteger expected)
     {
         Base = baseValue;
         Exp = exponent;
         Mod = modulus;
         Result = result;
+        HostBase = hostBase;
         Expected = expected;
     }
 
@@ -31,6 +33,9 @@ internal sealed class ZeroSyncOperands : IDisposable
     internal GpuBigUInt Mod { get; }
 
     internal GpuBigUInt Result { get; }
+
+    /// <summary>Gets the base as the test drew it on the host, before the upload into <see cref="Base"/>.</summary>
+    internal BigInteger HostBase { get; }
 
     /// <summary>Gets the reference value of <c>Base ^ Exp mod Mod</c>.</summary>
     internal BigInteger Expected { get; }
@@ -58,7 +63,7 @@ internal sealed class ZeroSyncOperands : IDisposable
             gpuExp = GpuBigUInt.FromBigInteger(workspace, exponent, expWords);
             gpuMod = GpuBigUInt.FromBigInteger(workspace, modValue, NumWords);
             gpuResult = new GpuBigUInt(workspace, NumWords);
-            return new ZeroSyncOperands(gpuBase, gpuExp, gpuMod, gpuResult, expected);
+            return new ZeroSyncOperands(gpuBase, gpuExp, gpuMod, gpuResult, baseValue, expected);
         }
         catch
         {

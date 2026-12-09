@@ -50,8 +50,7 @@ public sealed class ModPowZeroSyncGraphTests
                 multiplyGraph?.Dispose();
             }
 
-            // Coverage witness: the legacy copy ran while the ladder capture was active. The replayed multiply step
-            // leaves 1 · base mod M = base (the modulus has no leading zero bits and the base is below it).
+            // Coverage witness: the legacy copy ran while the ladder capture was active.
             // A mutant of this test: without the `legacyCopy.Observer.CopyIfCapturing();` call above, the copy runs
             // after the capture and this check fails.
             Assert.True(legacyCopy.Observer.Fired, "The legacy copy never ran during an active graph capture.");
@@ -64,7 +63,13 @@ public sealed class ModPowZeroSyncGraphTests
             // -> `public IntPtr Stream => _stream;`
             Assert.Null(legacyCopy.Error);
             operands.Result.CopyFrom(buffers.TempResult, numWords: ZeroSyncOperands.NumWords);
-            Assert.True(operands.Base.ToBigInteger() == operands.Result.ToBigInteger(), $"seed {Seed} step mismatch");
+
+            // The replayed multiply step leaves 1 · base mod M = base (the modulus has no leading zero bits and the
+            // base is below it). It is compared with the base the test drew on the host, so no readback is on both
+            // sides.
+            // mutant: NWordBarrettLadder.cs:Multiply `_tempResult.CopyFrom(_remainder, numWords: NumWords)`
+            // -> `NumWords - 1` (the top word of the result stays 0)
+            Assert.True(operands.HostBase == operands.Result.ToBigInteger(), $"seed {Seed} step mismatch");
         }
 
         // The ladder of the public ModPow then captures and replays its graphs.
