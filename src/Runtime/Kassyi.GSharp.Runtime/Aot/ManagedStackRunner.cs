@@ -192,19 +192,20 @@ public static class ManagedStackRunner
         bool nested, ReadOnlySpan<ManagedRaceRange> ranges, Action<long> thread)
     {
         var threadsPerBlock = checked((int)geometry.ThreadsPerBlock);
-        launch.State = ManagedGpuContext.ShareBlockState();
         launch.Cancelled = false;
         launch.HandOverCount = 0;
         launch.WakeAheadSignalCount = 0;
         var useKernelSignalAndWait = ConfigureLaunchWaits(launch, threadsPerBlock);
-        ManagedGpuContext.InitializeGrid(checked((int)geometry.TotalBlocks), sharedMemBytes, blocksRunInPhases: false,
-            ranges);
-        t_launchCount++;
-
         ExceptionDispatchInfo? first = null;
         ManagedStackThread[]? workers = null;
         var orderProvider = s_threadOrder.Value;
         var seen = orderProvider is not null ? new bool[threadsPerBlock] : null;
+        // [WHY] Nothing that can throw sits between the start of the grid and the try that ends it
+        ManagedGpuContext.InitializeGrid(checked((int)geometry.TotalBlocks), sharedMemBytes, blocksRunInPhases: false,
+            ranges);
+        // The grid may have begun on a state of its own (a launch of this thread was running)
+        launch.State = ManagedGpuContext.ShareBlockState();
+        t_launchCount++;
         try
         {
             workers = ManagedStackThreadPool.Instance.Rent(threadsPerBlock, nested, useKernelSignalAndWait);
@@ -247,18 +248,18 @@ public static class ManagedStackRunner
     {
         var totalBlocks = checked((int)geometry.TotalBlocks);
         var threadsPerBlock = checked((int)geometry.ThreadsPerBlock);
-        launch.State = ManagedGpuContext.ShareBlockState();
         launch.Cancelled = false;
         launch.HandOverCount = 0;
         launch.WakeAheadSignalCount = 0;
         var useKernelSignalAndWait = ConfigureLaunchWaits(launch, threadsPerBlock);
-        ManagedGpuContext.InitializeGrid(totalBlocks, sharedMemBytes, blocksRunInPhases: true, ranges);
-        t_launchCount++;
-
         ExceptionDispatchInfo? first = null;
         ManagedStackThread[]? workers = null;
         var orderProvider = s_threadOrder.Value;
         var seen = orderProvider is not null ? new bool[threadsPerBlock] : null;
+        // [WHY] Nothing that can throw sits between the start of the grid and the try that ends it
+        ManagedGpuContext.InitializeGrid(totalBlocks, sharedMemBytes, blocksRunInPhases: true, ranges);
+        launch.State = ManagedGpuContext.ShareBlockState();
+        t_launchCount++;
         try
         {
             if (!ManagedStackThreadPool.Instance.TryRent(
@@ -542,9 +543,12 @@ public static class ManagedStackRunner
         // <first>, and the block goes on
         public void RunBlock(long block, int phase, int workerOffset, ref ExceptionDispatchInfo? first)
         {
-            ManagedGpuContext.RaceBeginBlock();
+            var blockContext = geometry.ContextOf(block * threadsPerBlock);
+            ManagedGpuContext.RaceBeginBlock(blockContext.BlockIdxX, blockContext.BlockIdxY, blockContext.BlockIdxZ,
+                blockContext.BlockDimX, blockContext.BlockDimY);
             if (launch.ReachesWarpCollective)
             {
+                ManagedGpuContext.RaceEnsureWarpArrays();
                 BindWarpScheduler();
                 ManagedGpuContext.ResetWarpExchange();
                 if (phase > 0)

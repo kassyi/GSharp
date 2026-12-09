@@ -69,7 +69,9 @@ internal static class ManagedIntrinsics
         Active(0);
         try
         {
-            return NativeMemory.Alloc((nuint)(nint)size);
+            var block = NativeMemory.Alloc((nuint)(nint)size);
+            ManagedGpuContext.RaceRegisterHeapBlock(block, size);
+            return block;
         }
         catch (OutOfMemoryException)
         {
@@ -80,6 +82,7 @@ internal static class ManagedIntrinsics
     public static unsafe void Free(void* ptr)
     {
         Active(0);
+        ManagedGpuContext.RaceUnregisterHeapBlock(ptr);
         NativeMemory.Free(ptr);
     }
 
