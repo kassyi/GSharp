@@ -14,7 +14,7 @@ namespace NonAsciiTest
         public int 値 { get; set => field = value; }
     }
 
-    public struct Paar(int 左, int 右)
+    public partial struct Paar(int 左, int 右)
     {
         [GpuDeviceFunction]
         public int 積() => 左 * 右;
