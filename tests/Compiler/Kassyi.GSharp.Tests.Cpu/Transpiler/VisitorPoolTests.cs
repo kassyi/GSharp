@@ -67,4 +67,37 @@ public class VisitorPoolTests
 
         Assert.NotSame(first, second);
     }
+
+    // The compiler server never unloads the compiler, so a returned visitor stays in the pool for as long as the server
+    // runs; a symbol it kept would keep the whole compilation alive with it
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_AfterRegisteringSymbols_KeepsNoReferenceToTheCompilation()
+    {
+        var compilation = RentRegisterAndReturn();
+
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        Assert.False(compilation.TryGetTarget(out _), "The pooled visitor keeps the compilation alive.");
+    }
+
+    // A used struct, and an override scope that an exception left open, as a transpilation leaves them; not inlined so
+    // that no local of this frame keeps the compilation alive
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference<CSharpCompilation> RentRegisterAndReturn()
+    {
+        var compilation = RoslynTestUtility.CreateCompilation("struct Pair { public int A; public int B; }");
+        var tree = compilation.SyntaxTrees[0];
+        var model = compilation.GetSemanticModel(tree);
+        var pair = compilation.GetTypeByMetadataName("Pair") ?? throw new InvalidOperationException("Pair not found");
+
+        var visitor = RoslynToCudaVisitor.Rent(s_dialect, model);
+        visitor.Context.Query.UsedStructs.Add(pair);
+        visitor.Context.Emitter.PushOverrideScope("A", new OverrideValue(tree.GetRoot()), pair);
+        visitor.Dispose();
+
+        return new WeakReference<CSharpCompilation>(compilation);
+    }
 }
