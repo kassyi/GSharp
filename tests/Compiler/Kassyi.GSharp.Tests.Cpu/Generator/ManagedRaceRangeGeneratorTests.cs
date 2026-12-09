@@ -151,8 +151,8 @@ public class ManagedRaceRangeGeneratorTests
     }
 
     // A compound assignment of a field and of an element, a deconstruction (two targets) and an out parameter, whose value
-    // waits, are not checked (5 sites); so are the simple assignments whose value waits behind an operator, a constructor
-    // and a getter (3 sites). The simple assignment of a call that waits is written after the value, an array element is
+    // waits, are not checked (5 sites); so are the simple assignments whose value waits behind an operator
+    // and a getter (2 sites). The simple assignment of a call that waits is written after the value, an array element is
     // stored with it, and a plain compound assignment is checked
     [Fact]
     [Scenario(TestScenario.Boundary)]
@@ -160,8 +160,8 @@ public class ManagedRaceRangeGeneratorTests
     {
         var kernelFile = GetKernelFile("Stack", "WaitingValueKernels", s_waitingTree);
 
-        Assert.Equal(8, Count(kernelFile, "global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.WaitingValue"));
-        Assert.Equal(1, Count(kernelFile, "__gsharp_race_assign("));
+        Assert.Equal(7, Count(kernelFile, "global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.WaitingValue"));
+        Assert.Equal(1, Count(kernelFile, "__gsharp_race_assign<"));
     }
 
     // The state machine puts a call that waits into a temporary before the statement: every write is reported after it

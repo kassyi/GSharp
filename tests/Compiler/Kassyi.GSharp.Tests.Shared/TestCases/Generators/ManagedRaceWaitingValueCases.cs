@@ -8,18 +8,15 @@ public struct Cell
     public int Value;
 }
 
-public struct WaitingBox
+// The members that wait are device functions: a member of a struct that reaches a barrier without the attribute puts its
+// kernel in the state machine form (a constructor cannot carry the attribute, so none is used here)
+public partial struct WaitingBox
 {
     public int V;
 
-    public WaitingBox(int v)
-    {
-        Gpu.SyncThreads();
-        V = v;
-    }
-
     public int Waited
     {
+        [GpuDeviceFunction]
         get
         {
             Gpu.SyncThreads();
@@ -27,6 +24,7 @@ public struct WaitingBox
         }
     }
 
+    [GpuDeviceFunction]
     public static WaitingBox operator +(WaitingBox left, WaitingBox right)
     {
         Gpu.SyncThreads();
@@ -54,14 +52,13 @@ public static partial class WaitingValueKernels
         a[t] = WaitFor(2);
     }
 
-    // The wait is behind an operator, a constructor and a property getter of the user's code, where the syntax of the
-    // value shows no call (the barrier at the end puts the kernel in the stack form)
+    // The wait is behind an operator and a property getter of the user's code, where the syntax of the value shows no
+    // call (the kernel names no barrier in its body, so the one at the end puts it in the stack form)
     [GpuKernel]
     public static void ImplicitMarksKernel(Span<Cell> cells, WaitingBox box, int[] a)
     {
         int t = ThreadIndex.X;
         cells[t].Value = (box + box).V;
-        cells[t].Value = new WaitingBox(t).V;
         cells[t].Value = box.Waited;
         a[t] = 1;
         Gpu.SyncThreads();
