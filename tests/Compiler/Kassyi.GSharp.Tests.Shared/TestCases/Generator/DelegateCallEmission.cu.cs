@@ -20,5 +20,26 @@ namespace DelegateCallEmissionTest
             Func<int, int> group = Square;
             dst[t] = ApplyParameter(closure, t) + closure(t) + group(t);
         }
+
+        [GpuDeviceFunction]
+        private static int ApplyIn(in Func<int, int> f, int v) => f(v);
+
+        [GpuKernel]
+        [SkipSnapshotConsistency("Generator case")]
+        public static void InArgumentKernel(int[] dst)
+        {
+            int t = ThreadIndex.X;
+            Func<int, int> f = Square;
+            dst[t] = ApplyIn((f = Square), t);
+        }
+
+        [GpuKernel]
+        [SkipSnapshotConsistency("Generator case")]
+        public static void ParameterTypeKernel(float[] dst)
+        {
+            int t = ThreadIndex.X;
+            Func<float, float> half = x => x / 2;
+            dst[t] = half(3);
+        }
     }
 }

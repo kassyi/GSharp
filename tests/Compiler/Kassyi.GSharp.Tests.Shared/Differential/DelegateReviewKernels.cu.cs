@@ -124,7 +124,15 @@ public static partial class DelegateEmissionDifferentialKernels
         dst[col + 6] = cast(v) + v;
     }
 
-    // The delegate is read where it is named, before its argument can assign it
+    [GpuDeviceFunction]
+    private static int AddPair(int x, int y) => x + y;
+
+    [GpuDeviceFunction]
+    private static int SubtractPair(int x, int y) => x - y;
+
+    // The delegate is read where it is named, before its argument can assign it: the argument assigns the variable
+    // directly, the arguments are moved into temporaries (two arguments), the call is written f.Invoke(...), and a local
+    // function that the argument calls assigns it
     [GpuKernel]
     public static void DelegateOrderKernel(int[] a, int[] dst, int n)
     {
@@ -140,11 +148,136 @@ public static partial class DelegateEmissionDifferentialKernels
         Func<int, int> q = Square;
         Func<int, int> r = Negate;
         r = Square;
+        Func<int, int, int> pair = AddPair;
+        int spilled = pair((pair = SubtractPair)(5, 1), pair(10, 1));
+        Func<int, int, int> invoked = AddPair;
+        int invokedSpilled = invoked.Invoke((invoked = SubtractPair)(5, 1), invoked(10, 1));
+        Func<int, int> indirect = Square;
+        int Change()
+        {
+            indirect = Negate;
+            return 3;
+        }
 
-        int col = t * 4;
+        int viaLocalFunction = indirect(Change());
+
+        int col = t * 8;
         dst[col + 0] = first;
         dst[col + 1] = q(v);
         dst[col + 2] = r(v);
         dst[col + 3] = p(v);
+        dst[col + 4] = spilled;
+        dst[col + 5] = invokedSpilled;
+        dst[col + 6] = viaLocalFunction;
+        dst[col + 7] = indirect(v);
+    }
+
+    // The null delegate written with a cast, default and default(D), in a comparison and in a pattern (not only null)
+    [GpuKernel]
+    public static void NullFormsComparisonKernel(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int v = Narrow(a[t]);
+        Func<int, int> none = null;
+        Func<int, int> some = x => x + 1;
+
+        int col = t * 9;
+        dst[col + 0] = none == (Func<int, int>)null ? 1 : 0;
+        dst[col + 1] = none == default ? 1 : 0;
+        dst[col + 2] = default(Func<int, int>) != some ? 1 : 0;
+        dst[col + 3] = some == default(Func<int, int>) ? 1 : 0;
+        dst[col + 4] = none is (Func<int, int>)null ? 1 : 0;
+        dst[col + 5] = some is not default(Func<int, int>) ? 1 : 0;
+        dst[col + 6] = (Func<int, int>)null == none ? 1 : 0;
+        dst[col + 7] = some != (Func<int, int>)null ? 1 : 0;
+        dst[col + 8] = some(v);
+    }
+
+    [GpuDeviceFunction]
+    private static int Twice(this int x) => x * 2;
+
+    [GpuDeviceFunction]
+    private static int Thrice(this int x) => x * 3;
+
+    // A variable that holds only static methods takes another one, also when its first value is a choice of methods
+    // (c ? Square : Negate) or the extension method of a class named through its type
+    [GpuKernel]
+    public static void StaticMethodValuesKernel(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int v = Narrow(a[t]);
+        Func<int, int> picked = v > 0 ? Square : Negate;
+        int before = picked(v);
+        picked = v % 2 == 0 ? Negate : Square;
+        Func<int, int> extension = DelegateEmissionDifferentialKernels.Twice;
+        int twice = extension(v);
+        extension = DelegateEmissionDifferentialKernels.Thrice;
+
+        int col = t * 4;
+        dst[col + 0] = before;
+        dst[col + 1] = picked(v);
+        dst[col + 2] = twice;
+        dst[col + 3] = extension(v);
+    }
+
+    [GpuDeviceFunction]
+    private static float HalfOfThree(Func<float, float> f) => f(3);
+
+    // The parameter of a lambda has the type of the Invoke of its delegate: x / 2 divides floats, and x << 40 shifts a long,
+    // although the argument written at the call is an int
+    [GpuKernel]
+    public static void LambdaParameterTypeKernel(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int v = Narrow(a[t]);
+        Func<float, float> half = x => x / 2;
+        Func<long, long> shifted = x => x << 40;
+        Func<int, int> sum = (x) => x + v;
+        int col = t * 4;
+        dst[col + 0] = (int)(half(3) * 4);
+        dst[col + 1] = (int)(HalfOfThree(x => x / 2) * 4);
+        dst[col + 2] = (int)(shifted(1) >> 40);
+        dst[col + 3] = sum(1);
+    }
+
+    [GpuDeviceFunction]
+    private static int ReadAfterChange(in Func<int, int> d, Action change)
+    {
+        change();
+        return d(2);
+    }
+
+    // An in argument written as an assignment is a value: the callee reads the delegate that the assignment gave, not the
+    // variable that the callee's own call then writes
+    [GpuKernel]
+    public static void InArgumentValueKernel(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int v = Narrow(a[t]);
+        Func<int, int> f = Negate;
+        Action change = () => f = Negate;
+        int col = t * 2;
+        dst[col + 0] = ReadAfterChange((f = Square), change);
+        dst[col + 1] = f(v);
     }
 }

@@ -65,15 +65,52 @@ public class DelegateCallEmissionTests
         Assert.False(code.Contains("!=nullptr", StringComparison.Ordinal));
     }
 
+    // The code of a kernel of the test case: from its definition to the next kernel (ApplyParameter is defined before the
+    // kernels, so a delegate_call that the assertions find here is a call of the kernel itself)
+    private static string KernelCode(string kernel)
+    {
+        var module = s_cudaModule.Value;
+        var marker = "__global__ void __gsharp_k_DelegateCallEmissionTest__Kernels__" + kernel;
+        var start = module.IndexOf(marker, StringComparison.Ordinal);
+        Assert.True(start >= 0, "the kernel of the test case is in the module");
+        var next = module.IndexOf("__global__ void", start + marker.Length, StringComparison.Ordinal);
+        return next < 0 ? module[start..] : module[start..next];
+    }
+
     // A local that holds a lambda or a method is called as it is: the closure and the function pointer are never null
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void CudaModule_CallOfAClosureOrAMethodGroupLocal_HasNoNullTestAtTheCall()
     {
-        var code = UserCode();
+        var code = KernelCode("CallsKernel");
 
-        Assert.True(code.Contains("__gsharp_delegate_call(", StringComparison.Ordinal));
-        Assert.False(code.Contains("__gsharp_delegate_is_null", StringComparison.Ordinal));
-        Assert.False(code.Contains("nullptr", StringComparison.Ordinal));
+        Assert.Matches(@"__gsharp_id_\d+_closure\(", code);
+        Assert.Matches(@"__gsharp_id_\d+_group\(", code);
+        Assert.DoesNotContain("__gsharp_delegate_call(", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("__gsharp_delegate_is_null", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("nullptr", code, StringComparison.Ordinal);
+    }
+
+    // The closure is the delegate on the device and takes what it is called with: a lambda without parameter types takes the
+    // types of the delegate (x / 2 of a Func<float, float> divides floats, whatever the argument at the call is)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void CudaModule_LambdaWithoutParameterTypes_TakesTheParameterTypesOfItsDelegate()
+    {
+        var code = KernelCode("ParameterTypeKernel");
+
+        Assert.Matches(@"\[&\]\(float __gsharp_id_\d+_x\)", code);
+        Assert.DoesNotContain("(auto", code, StringComparison.Ordinal);
+    }
+
+    // An in argument written as an assignment is copied before it is passed by address: the closure has no type to name, so
+    // the copy is the helper that deduces it
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void CudaModule_InArgumentWrittenAsAnAssignment_IsCopiedByTheHelper()
+    {
+        var code = KernelCode("InArgumentKernel");
+
+        Assert.Matches(@"__gsharp_delegate_copy\([^;]*__gsharp_id_\d+_f=", code);
     }
 }

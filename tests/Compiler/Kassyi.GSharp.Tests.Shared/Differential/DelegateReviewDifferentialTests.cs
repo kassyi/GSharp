@@ -17,7 +17,19 @@ public class DelegateReviewDifferentialTests
 
     internal static readonly DifferentialCase s_order = DelegateDifferentialCases.Case(
         DelegateEmissionDifferentialKernels.LaunchDelegateOrderKernel,
-        ["argument_assigns_delegate", "plain_group", "reassigned_group", "assigned_in_argument"]);
+        ["argument_assigns_delegate", "plain_group", "reassigned_group", "assigned_in_argument", "spilled_arguments", "invoke_spilled_arguments", "assigned_by_local_function", "assigned_after_local_function"]);
+
+    internal static readonly DifferentialCase s_staticMethodValues = DelegateDifferentialCases.Case(
+        DelegateEmissionDifferentialKernels.LaunchStaticMethodValuesKernel,
+        ["choice_before", "choice_reassigned", "extension_first", "extension_reassigned"]);
+
+    internal static readonly DifferentialCase s_parameterType = DelegateDifferentialCases.Case(
+        DelegateEmissionDifferentialKernels.LaunchLambdaParameterTypeKernel,
+        ["local_float", "parameter_float", "local_long", "local_int"]);
+
+    internal static readonly DifferentialCase s_inArgumentValue = DelegateDifferentialCases.Case(
+        DelegateEmissionDifferentialKernels.LaunchInArgumentValueKernel,
+        ["read_after_change", "after_call"]);
 
     // A lambda gives the result type of the Invoke of its delegate type: a body of a narrower type is converted to it
     [SkippableFact]
@@ -37,4 +49,22 @@ public class DelegateReviewDifferentialTests
     [Category(TestCategory.Differential)]
     [Scenario(TestScenario.Boundary)]
     public void Delegate_AssignedWhileItsCallIsEvaluated_MatchesTheOracleOnEveryPath() => DifferentialRunner.Run(s_order);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Delegate_StaticMethodChoiceAndExtensionGroupReassigned_MatchesTheOracleOnEveryPath() => DifferentialRunner.Run(s_staticMethodValues);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Delegate_LambdaParameterWithoutAType_TakesTheTypeOfTheDelegate() => DifferentialRunner.Run(s_parameterType);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Delegate_InArgumentWrittenAsAnAssignment_IsTheValueOfTheAssignment() => DifferentialRunner.Run(s_inArgumentValue);
 }

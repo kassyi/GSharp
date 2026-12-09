@@ -248,8 +248,8 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
         }
         else
         {
-            // Implicitly typed parameter
-            Context.Emitter.Writer.Append("auto");
+            // Implicitly typed parameter of a lambda
+            LambdaExpressionTranspilerRule.AppendImplicitParameterType(node, ref Context);
         }
 
         Context.Emitter.Writer.Append(' ');

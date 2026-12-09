@@ -142,8 +142,18 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
         var checks = PlanArgumentChecks(symbol, node.ArgumentList.Arguments, ref context);
         var delegateExpression = DelegateInvocation.GetDelegateExpression(node, symbol);
         var delegateSite = PlanDelegateSite(node, symbol, delegateExpression, ref context);
-        using var sequence = EvaluationOrder.BeginCall(ref context, node.ArgumentList.Arguments, symbol,
-            GetReceiver(node, symbol), spillAll: false);
+
+        // The delegate is the first operand of its call: C# reads it before the arguments, and an argument that writes
+        // the variable that holds it (p((p = Negate)(2)), p(Change()) where Change assigns p) or that is evaluated before
+        // another one (the arguments are moved into temporaries in the C# order) must not change which delegate is called.
+        // BeginReceiverCall declares the delegate first, like the receiver of an extension call, when they interfere
+        var delegateOperand = DelegateInvocation.IsDelegateInvoke(symbol) && node.Expression is not MemberBindingExpressionSyntax
+            ? new ReceiverPlan(ReceiverForm.Value, delegateExpression, default, CopyType: null, ReadOnlyCallee: true)
+            : default;
+        using var sequence = delegateOperand.Expression is not null
+            ? EvaluationOrder.BeginReceiverCall(ref context, in delegateOperand, node.ArgumentList.Arguments, symbol)
+            : EvaluationOrder.BeginCall(ref context, node.ArgumentList.Arguments, symbol, GetReceiver(node, symbol),
+                spillAll: false);
         if (stackWarp.Kind == StackWarpCallKind.Collective)
         {
             context.Emitter.Writer.Append(stackWarp.Function);
@@ -158,28 +168,12 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
                 context.Emitter.Writer.Append(GSharpInternalNames.Prelude.DelegateCall);
                 using (context.Emitter.Writer.Parentheses())
                 {
-                    // An argument that assigns the variable of the delegate must not change the delegate that is called
-                    // (the CUDA helper takes the delegate by value)
-                    var copy = !context.Emitter.Dialect.IsCuda &&
-                               DelegateInvocation.ArgumentsWriteDelegate(node, delegateExpression,
-                                   context.Query.SemanticModel);
-                    if (copy)
-                    {
-                        context.Emitter.Writer.Append(GSharpInternalNames.Prelude.DelegateCopy);
-                        using (context.Emitter.Writer.Parentheses())
-                        {
-                            context.Visitor.Visit(delegateExpression);
-                        }
-                    }
-                    else
-                    {
-                        context.Visitor.Visit(delegateExpression);
-                    }
+                    AppendDelegate(in sequence, in delegateOperand, delegateExpression, ref context);
                 }
             }
             else
             {
-                context.Visitor.Visit(delegateExpression);
+                AppendDelegate(in sequence, in delegateOperand, delegateExpression, ref context);
             }
         }
 
@@ -206,6 +200,23 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
             {
                 StackWarpEmitter.AppendFrameArgument(in stackWarp, symbol.Parameters.Length > 0, ref context);
             }
+        }
+    }
+
+    // The delegate of a call: its temporary when it was declared before the arguments, the expression as written otherwise
+    private static void AppendDelegate(
+        in EvaluationOrder.CallSequence sequence,
+        in ReceiverPlan delegateOperand,
+        ExpressionSyntax delegateExpression,
+        ref TranspileContext context)
+    {
+        if (delegateOperand.Expression is not null)
+        {
+            sequence.AppendReceiver(in delegateOperand, ref context);
+        }
+        else
+        {
+            context.Visitor.Visit(delegateExpression);
         }
     }
 

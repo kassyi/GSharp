@@ -79,6 +79,30 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         LambdaTranspilerHelper.TranspileLambdaBody(ref context, block, expressionBody);
     }
 
+    /// <summary>
+    /// Writes the type of a parameter written without one (<c>x =&gt; x / 2</c>): the parameter type of the <c>Invoke</c> of
+    /// the delegate type the lambda converts to, which is what C# gives the parameter. On the device a closure is the
+    /// delegate itself, so a closure that takes <c>auto</c> takes the type of the argument written at the call
+    /// (<c>h(3)</c> of a <c>Func&lt;float, float&gt;</c> would divide integers). The CPU paths call it through
+    /// <c>std::function</c>, which converts the argument. Stays <c>auto</c> where the type has no C++ spelling to write
+    /// (a delegate type is a closure, a type parameter is not known).
+    /// </summary>
+    internal static void AppendImplicitParameterType(ParameterSyntax node, ref TranspileContext context)
+    {
+        if (context.Emitter.Dialect.IsCuda &&
+            context.Query.SemanticModel.GetDeclaredSymbol<IParameterSymbol>(node) is
+            {
+                RefKind: RefKind.None,
+                Type: { TypeKind: not (TypeKind.Delegate or TypeKind.TypeParameter or TypeKind.Error) } type
+            })
+        {
+            context.Emitter.Dialect.AppendType(ref context, type);
+            return;
+        }
+
+        context.Emitter.Writer.Append("auto");
+    }
+
     // The result of a delegate is the result type of its Invoke. A closure on the device is the delegate itself (no
     // std::function converts what it returns), so a lambda whose body has another type, such as x => 3 for a
     // Func<int, float>, writes that result type: '[&](int x) -> float { return 3; }'. Without it a call of the closure

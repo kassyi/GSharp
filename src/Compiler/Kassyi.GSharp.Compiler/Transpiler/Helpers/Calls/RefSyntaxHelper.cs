@@ -62,7 +62,17 @@ internal static class RefSyntaxHelper
         AppendTempAddressTypeArgument(ref context, expression, semanticModel);
         using (context.Emitter.Writer.Parentheses())
         {
-            if (forceValueCopy && !IsDeducedDelegate(expression, semanticModel, ref context))
+            if (forceValueCopy && IsDeducedDelegate(expression, semanticModel, ref context))
+            {
+                // A closure has no type to name, so the helper copies it by deduction; the callee reads the delegate that
+                // the argument held, not the variable that a later write of the call changes
+                context.Emitter.Writer.Append(GSharpInternalNames.Prelude.DelegateCopy);
+                using (context.Emitter.Writer.Parentheses())
+                {
+                    context.Visitor.Visit(expression);
+                }
+            }
+            else if (forceValueCopy)
             {
                 context.Emitter.Writer.Append("static_cast");
                 AppendTempAddressTypeArgument(ref context, expression, semanticModel);
@@ -118,7 +128,7 @@ internal static class RefSyntaxHelper
             ? originalModel.GetTypeInfo(original)
             : default;
 
-    // static_cast needs the type that a delegate spelled 'auto' lacks; a closure is a value that the callee only reads
+    // static_cast needs the type that a delegate spelled 'auto' lacks
     private static bool IsDeducedDelegate(ExpressionSyntax expression, SemanticModel semanticModel, ref TranspileContext context)
     {
         var typeInfo = GetSafeTypeInfo(expression, semanticModel);
