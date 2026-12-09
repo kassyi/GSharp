@@ -16,6 +16,7 @@ public class HostAliasGroupsTests
     private const byte In = HostAliasGroups.CopiesIn;
     private const byte Whole = HostAliasGroups.WholeArray;
     private const byte InView = HostAliasGroups.CopiesIn | HostAliasGroups.SpanView;
+    private const byte ReadOnlyIn = HostAliasGroups.CopiesIn | HostAliasGroups.ReadOnly;
 
     // An element that holds a reference, 16 bytes
     private struct ReferenceHolder
@@ -661,6 +662,105 @@ public class HostAliasGroupsTests
 
         Assert.True(Unsafe.AreSame(ref current, ref Unsafe.AsRef(in reference)));
         Assert.Equal(42, reference);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.HappyPath)]
+    public void Find_TwoReadOnlyViewsOfOneMemory_FindsNoGroup()
+    {
+        var ranges = Ranges((1000, 16, 4), (1004, 16, 4), (1000, 16, 4));
+
+        Assert.Null(HostAliasGroups.Find(ranges, [ReadOnlyIn, ReadOnlyIn, ReadOnlyIn], "a,b,c"));
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
+    public void Find_ReadOnlyConvertedViewsOffElementBoundaries_FindsNoGroup()
+    {
+        // 12-byte host elements, 16 on the device, 4 bytes apart; and a raw view of the same bytes
+        var ranges = FullRanges((1000, 36, 12, 16, 8, 1), (1004, 36, 12, 16, 8, 1), (1000, 36, 4, 4, 4, 0));
+
+        Assert.Null(HostAliasGroups.Find(ranges, [ReadOnlyIn, ReadOnlyIn, ReadOnlyIn], "a,b,raw"));
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
+    public void Find_ReadOnlyLongViewsFourBytesApart_FindsNoGroupAndNeedsNoAlignment()
+    {
+        var ranges = Ranges((1000, 16, 8), (1004, 16, 8));
+        byte[] traits = [ReadOnlyIn, ReadOnlyIn];
+
+        Assert.Null(HostAliasGroups.Find(ranges, traits, "first,second", [8, 8]));
+        Assert.Null(Record.Exception(() => HostAliasGroups.ThrowIfNoDeviceAlignment(ranges, traits, "a,b", [8, 8])));
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
+    public void Find_ReadOnlyViewBesideAWritableView_GroupsThem()
+    {
+        var ranges = Ranges((1000, 16, 4), (1004, 16, 4));
+
+        var groups = HostAliasGroups.Find(ranges, [ReadOnlyIn, InOut], "read,write");
+
+        Assert.NotNull(groups);
+        Assert.Equal([0, 0], [groups.GetGroup(0), groups.GetGroup(1)]);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
+    public void Find_WritableViewReachingTwoReadOnlyViews_GroupsAllThree()
+    {
+        // a and b do not overlap each other; w overlaps both
+        var ranges = Ranges((1000, 8, 4), (1008, 8, 4), (1004, 8, 4));
+
+        var groups = HostAliasGroups.Find(ranges, [ReadOnlyIn, ReadOnlyIn, InOut], "a,b,w");
+
+        Assert.NotNull(groups);
+        Assert.Equal(1, groups.GroupCount);
+        Assert.Equal([0, 0, 0], [groups.GetGroup(0), groups.GetGroup(1), groups.GetGroup(2)]);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.SadPath)]
+    public void Find_WritableConvertedViewReachingReadOnlyViewsOffElementBoundaries_Throws()
+    {
+        var ranges = FullRanges((1000, 36, 12, 16, 8, 1), (1004, 36, 12, 16, 8, 1), (1000, 36, 12, 16, 8, 1));
+
+        var exception = Assert.Throws<NotSupportedException>(
+            () => HostAliasGroups.Find(ranges, [ReadOnlyIn, ReadOnlyIn, InOut], "a,b,w"));
+
+        Assert.Contains("element boundaries", exception.Message, StringComparison.Ordinal);
+        Assert.Contains(
+            "Overlapping arguments that the kernel only reads are copied apart.",
+            exception.Message,
+            StringComparison.Ordinal);
+    }
+
+    // An [In] view is copied in only, and the kernel still writes it: it is not read-only
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.SadPath)]
+    public void Find_InViewsOffElementBoundaries_Throws()
+    {
+        var ranges = FullRanges((1000, 36, 12, 16, 8, 1), (1004, 36, 12, 16, 8, 1));
+
+        var exception = Assert.Throws<NotSupportedException>(
+            () => HostAliasGroups.Find(ranges, [In, In], "a,b"));
+
+        Assert.Contains("element boundaries", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]

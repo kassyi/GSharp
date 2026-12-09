@@ -576,6 +576,93 @@ public static partial class MarshalingOverlapDifferentialKernels
             observed[0] = first;
         }
     }
+
+    // --- Overlapping arguments that the kernel only reads: each one is copied apart, whatever the offsets and layouts ---
+    [GpuKernel]
+    public static void TwoReadOnlyPaddedViewsKernel(
+        ReadOnlySpan<DiffVec2Padded> a,
+        ReadOnlySpan<DiffVec2Padded> b,
+        [Out] float[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            observed[0] = a[0].A;
+            observed[1] = a[0].V.X;
+            observed[2] = a[1].V.Y;
+            observed[3] = b[0].A;
+            observed[4] = b[0].V.Y;
+            observed[5] = b[1].A;
+        }
+    }
+
+    [GpuKernel]
+    public static void ReadOnlyPaddedViewAndFloatsKernel(
+        ReadOnlySpan<DiffVec2Padded> padded,
+        ReadOnlySpan<float> floats,
+        [Out] float[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            observed[0] = padded[1].A;
+            observed[1] = floats[3];
+            observed[2] = padded[0].V.Y;
+            observed[3] = floats[2];
+        }
+    }
+
+    [GpuKernel]
+    public static void TwoReadOnlyLongViewsKernel(ReadOnlySpan<long> a, ReadOnlySpan<long> b, [Out] long[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            observed[0] = a[0];
+            observed[1] = a[1];
+            observed[2] = b[0];
+            observed[3] = b[1];
+        }
+    }
+
+    [GpuKernel]
+    public static void InStructAndReadOnlyFloatsKernel(
+        in DiffVec2Padded element,
+        ReadOnlySpan<float> floats,
+        [Out] float[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            observed[0] = element.A;
+            observed[1] = element.V.Y;
+            observed[2] = floats[0];
+            observed[3] = floats[2];
+        }
+    }
+
+    // [In] views are copied in only, and the kernel can still write them: they are not read-only
+    [GpuKernel]
+    public static void TwoInLongViewsKernel([In] Span<long> a, [In] Span<long> b, [Out] long[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            a[0] += 10L;
+            observed[0] = b[0];
+        }
+    }
+
+    // The writable view reaches both read-only views, so the three are one group
+    [GpuKernel]
+    public static void WritablePaddedViewBesideReadOnlyViewsKernel(
+        ReadOnlySpan<DiffVec2Padded> a,
+        ReadOnlySpan<DiffVec2Padded> b,
+        Span<DiffVec2Padded> writer,
+        [Out] float[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            writer[0].A += 10f;
+            observed[0] = a[0].A;
+            observed[1] = b[0].A;
+        }
+    }
 }
 
 /// <summary>

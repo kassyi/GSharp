@@ -235,7 +235,7 @@ public class HostAliasHeldArraysTests
             var traits = held.Combine(Array.Empty<byte>());
 
             Assert.Single(traits);
-            Assert.Equal(HostAliasGroups.CopiesIn, traits[0]);
+            Assert.Equal((byte)(HostAliasGroups.CopiesIn | HostAliasGroups.ReadOnly), traits[0]);
         }
         finally
         {

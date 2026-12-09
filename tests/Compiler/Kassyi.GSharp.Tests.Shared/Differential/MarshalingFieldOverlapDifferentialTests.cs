@@ -975,4 +975,86 @@ public sealed class MarshalingFieldOverlapDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void FieldOverlap_InIntSegmentFieldTwoBytesAfterAShortMemoryField_SeeEachOthersWritesOnEveryPath() =>
         DifferentialRunner.Run(s_inIntSegmentAfterShortMemory);
+
+    // --- A held view and a read-only view of one memory, long elements 4 bytes apart ---
+    // The held ReadOnlyMemory<long> starts 4 bytes into the array and the span at its start
+    internal static readonly DifferentialCase s_readOnlyLongMemoryFieldAndReadOnlySpan = new(
+        FieldKernelName(
+            nameof(MarshalingFieldOverlapDifferentialKernels.ReadOnlyLongMemoryFieldAndReadOnlySpanKernel)))
+    {
+        Shape = LaunchShapes.SingleThread(),
+        Seeds = [0],
+        Inputs = static (_, _) => new DiffBuffers()
+            .In("backing", Backing(6), OutputPolicy.Exact, readOnly: true)
+            .Out<long>("observed", 4, OutputPolicy.Exact),
+        OracleIsLaunch = true,
+        Launch = static (b, s) =>
+        {
+            int[] backing = b.Get<int>("backing");
+            var bag = new DiffReadOnlyLongMemoryBag { Data = new HostAliasMemoryManager<long>(backing, 4, 2).Memory };
+            MarshalingFieldOverlapDifferentialKernels.LaunchReadOnlyLongMemoryFieldAndReadOnlySpanKernel(
+                bag, MemoryMarshal.Cast<int, long>(backing.AsSpan(0, 4)), b.Get<long>("observed"),
+                gridDimX: s.GridX, blockDimX: s.BlockX);
+        },
+    };
+
+    // The held view is a Memory<long>, which the kernel could write: the overlap that no address aligns still throws
+    internal static readonly DifferentialCase s_longMemoryFieldAndReadOnlySpan = new(
+        FieldKernelName(nameof(MarshalingFieldOverlapDifferentialKernels.LongMemoryFieldAndReadOnlySpanKernel)))
+    {
+        Shape = LaunchShapes.SingleThread(),
+        Seeds = [0],
+        Inputs = static (_, _) => new DiffBuffers()
+            .In("backing", Backing(6), OutputPolicy.Ignore)
+            .Out<long>("observed", 4, OutputPolicy.Ignore),
+        ExceptionPolicy = ExceptionPolicy.For<NotSupportedException>(
+            DiffPath.Managed | DiffPath.Native | DiffPath.Cuda,
+            messageContains: "aligned for all of their element types"),
+        Launch = static (b, s) =>
+        {
+            int[] backing = b.Get<int>("backing");
+            var bag = new DiffLongMemoryBag { Data = new HostAliasMemoryManager<long>(backing, 4, 2).Memory };
+            MarshalingFieldOverlapDifferentialKernels.LaunchLongMemoryFieldAndReadOnlySpanKernel(
+                bag, MemoryMarshal.Cast<int, long>(backing.AsSpan(0, 4)), b.Get<long>("observed"),
+                gridDimX: s.GridX, blockDimX: s.BlockX);
+        },
+    };
+
+    // The same through an [In] array of such structs: not copied back, but the view in it is writable all the same
+    internal static readonly DifferentialCase s_inLongMemoryOfBagsAndReadOnlySpan = new(
+        FieldKernelName(
+            nameof(MarshalingFieldOverlapDifferentialKernels.InLongMemoryOfBagsAndReadOnlySpanKernel)))
+    {
+        Shape = LaunchShapes.SingleThread(),
+        Seeds = [0],
+        Inputs = static (_, _) => new DiffBuffers()
+            .In("backing", Backing(6), OutputPolicy.Ignore)
+            .Out<long>("observed", 4, OutputPolicy.Ignore),
+        ExceptionPolicy = ExceptionPolicy.For<NotSupportedException>(
+            DiffPath.Managed | DiffPath.Native | DiffPath.Cuda,
+            messageContains: "aligned for all of their element types"),
+        Launch = static (b, s) =>
+        {
+            int[] backing = b.Get<int>("backing");
+            DiffLongMemoryBag[] bags = [new DiffLongMemoryBag { Data = new HostAliasMemoryManager<long>(backing, 4, 2).Memory }];
+            MarshalingFieldOverlapDifferentialKernels.LaunchInLongMemoryOfBagsAndReadOnlySpanKernel(
+                bags, MemoryMarshal.Cast<int, long>(backing.AsSpan(0, 4)), b.Get<long>("observed"),
+                gridDimX: s.GridX, blockDimX: s.BlockX);
+        },
+    };
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReadOnlyOverlap_HeldReadOnlyMemoryBesideReadOnlySpanFourBytesApart_MatchesTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_readOnlyLongMemoryFieldAndReadOnlySpan);
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void ReadOnlyOverlap_HeldMemoryBesideReadOnlySpanFourBytesApart_ThrowsNotSupportedOnEveryPath() =>
+        DifferentialRunner.Run(s_longMemoryFieldAndReadOnlySpan);
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void ReadOnlyOverlap_HeldMemoryOfInArrayBesideReadOnlySpanFourBytesApart_ThrowsNotSupportedOnEveryPath() =>
+        DifferentialRunner.Run(s_inLongMemoryOfBagsAndReadOnlySpan);
 }

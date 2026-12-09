@@ -1335,4 +1335,150 @@ public sealed class MarshalingOverlapDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void SpanOverlap_TwoVector2ViewsEightBytesApart_MatchesTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_twoVector2ViewsEightBytesApart);
+
+    // --- Overlapping arguments that the kernel only reads: no group, a copy each, the values of C# on every path ---
+    private static float[] FloatBacking(int length)
+    {
+        var values = new float[length];
+        for (var i = 0; i < length; i++)
+        {
+            values[i] = i + 1;
+        }
+
+        return values;
+    }
+
+    // Two views of 12-byte elements that the device holds in 16, 4 bytes apart: not element boundaries of each other
+    internal static readonly DifferentialCase s_twoReadOnlyPaddedViewsOffBoundaries = new(
+        KernelName(nameof(MarshalingOverlapDifferentialKernels.TwoReadOnlyPaddedViewsKernel)))
+    {
+        Shape = LaunchShapes.SingleThread(),
+        Seeds = [0],
+        Inputs = static (_, _) => new DiffBuffers()
+            .In("backing", FloatBacking(8), OutputPolicy.Exact, readOnly: true)
+            .Out<float>("observed", 6, OutputPolicy.Exact),
+        OracleIsLaunch = true,
+        Launch = static (b, s) =>
+        {
+            float[] backing = b.Get<float>("backing");
+            MarshalingOverlapDifferentialKernels.LaunchTwoReadOnlyPaddedViewsKernel(
+                MemoryMarshal.Cast<float, DiffVec2Padded>(backing.AsSpan(0, 6)),
+                MemoryMarshal.Cast<float, DiffVec2Padded>(backing.AsSpan(1, 6)),
+                b.Get<float>("observed"),
+                gridDimX: s.GridX,
+                blockDimX: s.BlockX);
+        },
+    };
+
+    // The same memory as converted elements and as raw floats: two different conversions of one memory
+    internal static readonly DifferentialCase s_readOnlyPaddedViewAndFloats = new(
+        KernelName(nameof(MarshalingOverlapDifferentialKernels.ReadOnlyPaddedViewAndFloatsKernel)))
+    {
+        Shape = LaunchShapes.SingleThread(),
+        Seeds = [0],
+        Inputs = static (_, _) => new DiffBuffers()
+            .In("backing", FloatBacking(8), OutputPolicy.Exact, readOnly: true)
+            .Out<float>("observed", 4, OutputPolicy.Exact),
+        OracleIsLaunch = true,
+        Launch = static (b, s) =>
+        {
+            float[] backing = b.Get<float>("backing");
+            MarshalingOverlapDifferentialKernels.LaunchReadOnlyPaddedViewAndFloatsKernel(
+                MemoryMarshal.Cast<float, DiffVec2Padded>(backing.AsSpan(0, 6)),
+                backing.AsSpan(0, 8),
+                b.Get<float>("observed"),
+                gridDimX: s.GridX,
+                blockDimX: s.BlockX);
+        },
+    };
+
+    // Two long views 4 bytes apart: no device address aligns both, but each is aligned in a copy of its own
+    internal static readonly DifferentialCase s_twoReadOnlyLongViewsFourBytesApart = new(
+        KernelName(nameof(MarshalingOverlapDifferentialKernels.TwoReadOnlyLongViewsKernel)))
+    {
+        Shape = LaunchShapes.SingleThread(),
+        Seeds = [0],
+        Inputs = static (_, _) => new DiffBuffers()
+            .In("backing", Backing(6), OutputPolicy.Exact, readOnly: true)
+            .Out<long>("observed", 4, OutputPolicy.Exact),
+        OracleIsLaunch = true,
+        Launch = static (b, s) =>
+        {
+            int[] backing = b.Get<int>("backing");
+            MarshalingOverlapDifferentialKernels.LaunchTwoReadOnlyLongViewsKernel(
+                MemoryMarshal.Cast<int, long>(backing.AsSpan(0, 4)),
+                MemoryMarshal.Cast<int, long>(backing.AsSpan(1, 4)),
+                b.Get<long>("observed"),
+                gridDimX: s.GridX,
+                blockDimX: s.BlockX);
+        },
+    };
+
+    // An in struct and a read-only view of its first floats: the struct is converted, the floats are raw
+    internal static readonly DifferentialCase s_inStructAndReadOnlyFloats = new(
+        KernelName(nameof(MarshalingOverlapDifferentialKernels.InStructAndReadOnlyFloatsKernel)))
+    {
+        Shape = LaunchShapes.SingleThread(),
+        Seeds = [0],
+        Inputs = static (_, _) => new DiffBuffers()
+            .Out<float>("observed", 4, OutputPolicy.Exact),
+        OracleIsLaunch = true,
+        Launch = static (b, s) =>
+        {
+            var element = new DiffVec2Padded { A = 1f, V = new Vector2(2f, 3f) };
+            ReadOnlySpan<float> floats = MemoryMarshal.CreateReadOnlySpan(
+                ref Unsafe.As<DiffVec2Padded, float>(ref element), 3);
+            MarshalingOverlapDifferentialKernels.LaunchInStructAndReadOnlyFloatsKernel(
+                in element, floats, b.Get<float>("observed"), gridDimX: s.GridX, blockDimX: s.BlockX);
+        },
+    };
+
+    // The same overlap as the read-only long views, through [In] views that the kernel could write: still an error
+    internal static readonly DifferentialCase s_twoInLongViewsFourBytesApart = new(
+        KernelName(nameof(MarshalingOverlapDifferentialKernels.TwoInLongViewsKernel)))
+    {
+        Shape = LaunchShapes.SingleThread(),
+        Seeds = [0],
+        Inputs = static (_, _) => new DiffBuffers()
+            .In("backing", Backing(6), OutputPolicy.Ignore)
+            .Out<long>("observed", 1, OutputPolicy.Ignore),
+        ExceptionPolicy = ExceptionPolicy.For<NotSupportedException>(
+            DiffPath.Managed | DiffPath.Native | DiffPath.Cuda,
+            messageContains: "aligned for all of their element types"),
+        Launch = static (b, s) =>
+        {
+            int[] backing = b.Get<int>("backing");
+            MarshalingOverlapDifferentialKernels.LaunchTwoInLongViewsKernel(
+                MemoryMarshal.Cast<int, long>(backing.AsSpan(0, 4)),
+                MemoryMarshal.Cast<int, long>(backing.AsSpan(1, 4)),
+                b.Get<long>("observed"),
+                gridDimX: s.GridX,
+                blockDimX: s.BlockX);
+        },
+    };
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void ReadOnlyOverlap_InLongViewsFourBytesApart_ThrowsNotSupportedOnEveryPath() =>
+        DifferentialRunner.Run(s_twoInLongViewsFourBytesApart);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReadOnlyOverlap_ConvertedViewsOffElementBoundaries_MatchesTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_twoReadOnlyPaddedViewsOffBoundaries);
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ReadOnlyOverlap_ConvertedViewAndFloatsOfOneMemory_MatchesTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_readOnlyPaddedViewAndFloats);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReadOnlyOverlap_LongViewsFourBytesApart_MatchesTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_twoReadOnlyLongViewsFourBytesApart);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReadOnlyOverlap_InStructBesideReadOnlyViewOfIt_MatchesTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_inStructAndReadOnlyFloats);
 }
