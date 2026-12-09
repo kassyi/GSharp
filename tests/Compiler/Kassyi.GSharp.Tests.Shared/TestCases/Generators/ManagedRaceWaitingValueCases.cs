@@ -30,6 +30,28 @@ public partial struct WaitingBox
         Gpu.SyncThreads();
         return new WaitingBox { V = left.V + right.V };
     }
+
+    // The implicit conversion that waits: the syntax of its use shows no call
+    [GpuDeviceFunction]
+    public static implicit operator int(WaitingBox box)
+    {
+        Gpu.SyncThreads();
+        return box.V;
+    }
+
+    // The truth operators and the operator & that && is built from: only operator false waits
+    public static WaitingBox operator &(WaitingBox left, WaitingBox right) => new() { V = left.V & right.V };
+
+    public static WaitingBox operator |(WaitingBox left, WaitingBox right) => new() { V = left.V | right.V };
+
+    public static bool operator true(WaitingBox box) => box.V != 0;
+
+    [GpuDeviceFunction]
+    public static bool operator false(WaitingBox box)
+    {
+        Gpu.SyncThreads();
+        return box.V == 0;
+    }
 }
 
 [SkipSnapshotConsistency("Input for ManagedRaceRangeGeneratorTests")]
@@ -60,6 +82,18 @@ public static partial class WaitingValueKernels
         int t = ThreadIndex.X;
         cells[t].Value = (box + box).V;
         cells[t].Value = box.Waited;
+        a[t] = 1;
+        Gpu.SyncThreads();
+    }
+
+    // The wait is behind the implicit conversion of the value and behind the truth operator of && and ||
+    [GpuKernel]
+    public static void ImplicitConversionAndTruthKernel(Span<Cell> cells, WaitingBox box, int[] a)
+    {
+        int t = ThreadIndex.X;
+        cells[t].Value = box;
+        cells[t].Value = (box && box).V;
+        cells[t].Value = (box || box).V;
         a[t] = 1;
         Gpu.SyncThreads();
     }

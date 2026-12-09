@@ -184,7 +184,8 @@ internal static class ManagedRaceAccess
         foreach (var node in expression.DescendantNodesAndSelf(static child =>
                      child is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
         {
-            var implicitCallee = model.GetSafeOperation(node) switch
+            var operation = model.GetSafeOperation(node);
+            var implicitCallee = operation switch
             {
                 IBinaryOperation { OperatorMethod: { } method } => method,
                 IUnaryOperation { OperatorMethod: { } method } => method,
@@ -196,6 +197,25 @@ internal static class ManagedRaceAccess
                 _ => null
             };
             if (implicitCallee is not null && MayWaitOnStack(implicitCallee, model.Compilation))
+            {
+                return true;
+            }
+
+            // The operator false or true that && or || calls on the left operand, which the binary operation does not hold:
+            // it names the operator & or | only
+            if (operation is IBinaryOperation
+                {
+                    OperatorKind: BinaryOperatorKind.ConditionalAnd or BinaryOperatorKind.ConditionalOr
+                } conditional && OperatorMacroSyntax.FindTest(conditional) is { } truth &&
+                MayWaitOnStack(truth, model.Compilation))
+            {
+                return true;
+            }
+
+            // The operation of an operand that converts implicitly is the operand's own: the conversion that calls the
+            // user's operator is its parent (an explicit cast is the node of its own conversion and is seen above)
+            if (operation is { Parent: IConversionOperation { OperatorMethod: { } conversion } } &&
+                MayWaitOnStack(conversion, model.Compilation))
             {
                 return true;
             }
