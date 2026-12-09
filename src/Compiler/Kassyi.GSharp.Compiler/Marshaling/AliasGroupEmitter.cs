@@ -141,18 +141,28 @@ internal static class AliasGroupEmitter
             }
         }
 
+        // [WHY] A kernel that pins or takes the address of a struct argument can write the read-only views that it holds,
+        // so they are compared as writable ones (HostAliasHeldArrays.ViewsMayBeWritten); the property is set for every
+        // source once one needs it, so that the line of a source that does not escape resets it
+        var anyEscapes = false;
         foreach (var index in plan.HeldSources)
         {
-            WriteHeldArraysOf(writer, sharing, index, isCuda);
+            anyEscapes |= sharing.Parameters[index].PointerEscapes;
+        }
+
+        foreach (var index in plan.HeldSources)
+        {
+            WriteHeldArraysOf(writer, sharing, index, isCuda, anyEscapes);
         }
 
         writer.AppendLine($"{Held}.Pin();");
     }
 
-    // held.CopiesBack = <bool>; <the AliasHeldArrays_ call of the argument, or of each of its elements>
+    // held.CopiesBack = <bool>; [held.ViewsMayBeWritten = <bool>;] <the AliasHeldArrays_ call of the argument, or of each of its elements>
     // [WHY] A read-only container is copied in only, so the arrays that its elements hold are not copied back; each
     // element is passed through Unsafe.AsRef, as the method takes a ref and the element is a ref readonly
-    private static void WriteHeldArraysOf(SourceWriter writer, in ArraySharingPlan sharing, int index, bool isCuda)
+    private static void WriteHeldArraysOf(SourceWriter writer, in ArraySharingPlan sharing, int index, bool isCuda,
+        bool writesIfAnyEscapes)
     {
         var shape = sharing.Parameters[index];
         var method = shape.HeldArraysMethodName ?? throw new InvalidOperationException(
@@ -161,6 +171,8 @@ internal static class AliasGroupEmitter
             ? !shape.IsArray || sharing.CopiesBack(index)
             : !(shape.IsArray && (sharing.NeedsKernelCopy(index) || shape.IsReadOnlyContainer));
         writer.AppendLine($"{Held}.CopiesBack = {(copiesBack ? "true" : "false")};");
+        writer.AppendLineIf(writesIfAnyEscapes,
+            $"{Held}.ViewsMayBeWritten = {(shape.PointerEscapes ? "true" : "false")};");
         if (!shape.IsArray)
         {
             writer.AppendLine($"{method}(ref {shape.ReferenceExpression}, {Held});");

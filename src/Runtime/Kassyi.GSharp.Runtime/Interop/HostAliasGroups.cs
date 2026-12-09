@@ -272,15 +272,16 @@ public sealed class HostAliasGroups
     // are one array (the same range) are left to the launcher's identity sharing, unless a third argument joins them
     internal static bool Joins(ReadOnlySpan<nint> ranges, ReadOnlySpan<byte> traits, int i, int j)
     {
-        // [WHY] Two arguments that the kernel cannot write through see the caller's bytes whether they share a copy or
-        // not, so they join only through an argument that the kernel can write; each keeps a copy of its own otherwise,
-        // which also needs no common layout, element boundary or alignment
+        // [WHY] Two arguments that the kernel cannot write through (it neither pins them nor takes their address: the
+        // compiler leaves ReadOnly off an argument it does) see the caller's bytes whether they share a copy or not, so
+        // they join only through an argument that the kernel can write; each keeps a copy of its own otherwise, which also
+        // needs no common layout, element boundary or alignment
         if ((traits[i] & traits[j] & ReadOnly) != 0)
         {
             return false;
         }
 
-        var a =ranges[i * RangeFields];
+        var a = ranges[i * RangeFields];
         var aLength = ranges[(i * RangeFields) + 1];
         var b = ranges[j * RangeFields];
         var bLength = ranges[(j * RangeFields) + 1];

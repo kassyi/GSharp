@@ -11,8 +11,10 @@ internal static class HostAliasGrouping
 
     private const int F = HostAliasGroups.RangeFields;
 
-    // The way out that a user of a view the kernel only reads can take
-    private const string ReadOnlyHint = "Overlapping arguments that the kernel only reads are copied apart.";
+    // The way out for a view the kernel only reads: it is not copied apart from an argument that the kernel can write
+    private const string ReadOnlyHint =
+        "Arguments that the kernel only reads never share a copy; one that overlaps an argument that the kernel " +
+        "writes, pins or takes the address of does, so copy it (for example with ToArray()).";
 
     // The extent, the copy directions, the conversion and the device alignment of group g, and the host and device
     // offset of each member in it

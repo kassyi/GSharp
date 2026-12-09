@@ -75,6 +75,13 @@ public sealed class HostAliasHeldArrays
     public bool CopiesBack { get; set; }
 
     /// <summary>
+    /// Whether the kernel can write the views of the argument whose arrays and views are being added, though they are
+    /// read-only (<c>ReadOnlyMemory&lt;T&gt;</c>): it pins them or takes their address. They are then compared as
+    /// writable views, so a read-only view of the same memory shares their copy and sees the writes.
+    /// </summary>
+    public bool ViewsMayBeWritten { get; set; }
+
+    /// <summary>
     /// Maps a converted host element type to the launcher's conversion key and device element size, so that a held
     /// array or view of that element shares a group with a candidate parameter of the same element type.
     /// </summary>
@@ -176,7 +183,7 @@ public sealed class HostAliasHeldArrays
             CudaAlignment = cudaAlignment == 0 ? deviceAlignment : cudaAlignment,
             Conversion = conversionKey,
             CopiesBack = CopiesBack && writable,
-            ReadOnly = !writable,
+            ReadOnly = !writable && !ViewsMayBeWritten,
             RequiresTypedArray = requiresTypedArray,
             Sharer = ShareCopyView<T>
         });

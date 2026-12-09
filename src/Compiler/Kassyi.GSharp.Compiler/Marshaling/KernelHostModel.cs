@@ -194,7 +194,7 @@ internal readonly record struct KernelHostModel
         var builder = ImmutableArray.CreateBuilder<KernelParameterShape>(kernel.Parameters.Length);
         kernel.Parameters
             .AsStackEnumerable()
-            .Select(KernelParameterShape.Classify)
+            .Select(parameter => KernelParameterShape.Classify(parameter, model))
             .AddTo(builder);
         var parameters = builder.MoveToImmutable().AsEquatableArray();
         var kernelName = GlobalCppNames.GetKernelName(kernel);
