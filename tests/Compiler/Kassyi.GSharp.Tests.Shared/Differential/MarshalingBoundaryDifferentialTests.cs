@@ -320,7 +320,7 @@ public sealed class MarshalingBoundaryDifferentialTests
                 .InScalar("v", v)
                 .InScalar("iv", iv)
                 .RefScalar("rv", rv)
-                .RefScalar("ov", ' ')
+                .RefScalar("ov", '\0')
                 .In("arr", arr, OutputPolicy.Exact)
                 .RefScalar("pack", pack, OutputPolicy.ForStruct(CharPackComparer), CharPackComparer)
                 .Out<int>("probe", s.Rows, MarshalingBoundaryDifferentialKernels.CharProbeColumns, OutputPolicy.Exact)
