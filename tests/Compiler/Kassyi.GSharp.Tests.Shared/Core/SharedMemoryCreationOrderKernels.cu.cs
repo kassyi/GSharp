@@ -46,9 +46,6 @@ public static partial class SharedMemoryCreationOrderKernels
     }
 
     [GpuDeviceFunction]
-    public static int At(this SharedMemory<int> memory, int index) => memory[index];
-
-    [GpuDeviceFunction]
     public static int Rebind(ref SharedMemory<int> target, SharedMemory<int> source, int index)
     {
         target = source;
@@ -69,4 +66,12 @@ public static partial class SharedMemoryCreationOrderKernels
         o[tid] = 200 + tid;
         output[tid] = o.At(Rebind(ref o, a, tid));
     }
+}
+
+// Internal: the generator snapshot compiles this file against the test assembly, where a public extension method of the
+// same name would make the calls ambiguous (CS0121)
+internal static partial class SharedMemoryCreationOrderExtensions
+{
+    [GpuDeviceFunction]
+    public static int At(this SharedMemory<int> memory, int index) => memory[index];
 }
