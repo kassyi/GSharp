@@ -16,12 +16,6 @@ namespace Kassyi.GSharp.Tests.Shared.Differential;
 [Collection(TestCollections.DeviceExclusive)]
 public class EvaluationOrderDifferentialTests
 {
-    // An index out of range is checked on the managed path and on native: the release CUDA build writes past the array
-    private static readonly Dictionary<DiffPath, string> s_outOfRangeSkips = new()
-    {
-        [DiffPath.Cuda] = "an array element out of range is written past the array on the release CUDA build",
-    };
-
     private static readonly Dictionary<DiffPath, string> s_nativeChecksTheValueFirst = new()
     {
         [DiffPath.Native] = "the native build runs a division by zero before the null check that C# runs first: #2667 (an assignment runs a throwing value before the element null check)",
@@ -349,8 +343,8 @@ public class EvaluationOrderDifferentialTests
         inputs: static _ => Scalars(0, 0).In("a", new[] { 0, 0 }).InScalar<ulong>("j", 4294967296),
         launch: static (b, s) => K.LaunchWideIndexWriteKernel(
             b.Get<int>("o"), b.Get<int>("a"), b.GetScalar<ulong>("j"), gridDimX: s.GridX, blockDimX: s.BlockX),
-        thrown: static _ => Throws<IndexOutOfRangeException>(DiffPath.Managed | DiffPath.Native),
-        skipped: s_outOfRangeSkips,
+        // The release CUDA build does not check an index, so it runs the seed only when the build is checked
+        thrown: static _ => Throws<IndexOutOfRangeException>(DiffPaths.CheckedPaths(checkedBuildOnlyOnCuda: true)),
         nameSuffix: "OutOfRange");
 
     // C#: a[0] += 3 with j = 0, j becomes 1: 3 * 10 + 1 = 31; j = 1: a[1] += 3, j = 2: 0 * 10 + 2 = 2
@@ -370,8 +364,8 @@ public class EvaluationOrderDifferentialTests
         inputs: static _ => Scalars(0, 0).In("a", new[] { 0, 0 }).InScalar<ulong>("j", 4294967296),
         launch: static (b, s) => K.LaunchWideIndexCompoundKernel(
             b.Get<int>("o"), b.Get<int>("a"), b.GetScalar<ulong>("j"), gridDimX: s.GridX, blockDimX: s.BlockX),
-        thrown: static _ => Throws<IndexOutOfRangeException>(DiffPath.Managed | DiffPath.Native),
-        skipped: s_outOfRangeSkips,
+        // The release CUDA build does not check an index, so it runs the seed only when the build is checked
+        thrown: static _ => Throws<IndexOutOfRangeException>(DiffPaths.CheckedPaths(checkedBuildOnlyOnCuda: true)),
         nameSuffix: "OutOfRange");
 
     // C#: d[0] = 1.0 + 1 (k is 1 when the value is read) = 2.0, k = 1: 2.0 * 10 + 1 = 21; k = 1: d[1] = 10.0 + 2 = 12.0,
@@ -639,7 +633,6 @@ public class EvaluationOrderDifferentialTests
             Launch = launch,
             OracleIsLaunch = true,
             SkippedPaths = skipped,
-            OracleExceptions = OracleExceptionMode.MatchOracle,
             ExpectedException = thrown is null ? null : (rng, _) => thrown(rng.Seed),
             Verify = static (b, _) => b.Get<int>("o").AsSpan().SequenceEqual(b.Get<int>("expected"))
                 ? PropertyResult.Passed
