@@ -113,3 +113,20 @@ public struct LibOuterCart
         public LibOuterCart Back => new LibOuterCart { X = R * 2 };
     }
 }
+
+/// <summary>A cycle whose one half holds a struct that no G# assembly records; the other half never names that type.</summary>
+public struct LibOddM
+{
+    public int X;
+
+    public LibOddN Go => new LibOddN { X = X + 4 };
+}
+
+/// <summary>The half of the cycle with the field of a type that has no record.</summary>
+public struct LibOddN
+{
+    public int X;
+    public Float3 Extra;
+
+    public LibOddM Back => new LibOddM { X = X * 3 };
+}
