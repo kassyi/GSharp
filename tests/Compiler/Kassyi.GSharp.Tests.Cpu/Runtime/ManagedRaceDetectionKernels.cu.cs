@@ -196,6 +196,22 @@ public static partial class ManagedRaceDetectionKernels
         p.FieldX = ThreadIndex.X;
     }
 
+    // Thread 0 writes a field of the struct that the ref argument holds, the other threads read the field through a ref
+    // readonly argument of the same variable, with no barrier between them
+    [GpuKernel]
+    public static void RefReadOnlyStructKernel(ref RaceDetectionPoint w, ref readonly RaceDetectionPoint r, int[] output)
+    {
+        var tid = ThreadIndex.X;
+        if (tid == 0)
+        {
+            w.FieldX = 1;
+        }
+        else
+        {
+            output[tid] = r.FieldX;
+        }
+    }
+
     // Every thread of a block writes the element of the block: a race inside the first phase
     [GpuKernel(Cooperative = true)]
     public static void CooperativeRacingKernel(int[] a, int[] output)

@@ -234,6 +234,26 @@ public class ManagedRaceRangeGeneratorTests
         Assert.Contains("\"a\")", valueBody, StringComparison.Ordinal);
     }
 
+    // A user struct passed by ref, in or ref readonly is pinned and has the range of its one element, whichever of the three
+    // it is: a launch that left one of them without a range would not see the writes to its fields
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(null, "RefStructKernel")]
+    [InlineData(null, "InStructKernel")]
+    [InlineData(null, "RefReadOnlyStructKernel")]
+    [InlineData("Stack", "RefStructKernel")]
+    [InlineData("Stack", "InStructKernel")]
+    [InlineData("Stack", "RefReadOnlyStructKernel")]
+    public void Launcher_UserStructByReference_RegistersTheRangeOfTheVariable(string? barrierModel, string kernel)
+    {
+        var body = GetLauncherBody(GetKernelFile(barrierModel), kernel);
+
+        Assert.Contains("fixed (global::ManagedRaceRangeGeneratorCases.Cell* __gsharp_race_pin_0 = &c)", body,
+            StringComparison.Ordinal);
+        Assert.Contains("(global::System.IntPtr)1 * sizeof(global::ManagedRaceRangeGeneratorCases.Cell), " +
+            "sizeof(global::ManagedRaceRangeGeneratorCases.Cell), \"c\")", body, StringComparison.Ordinal);
+    }
+
     // An in parameter that may take the copy of its alias group refers into that copy, not into the caller's memory: both
     // paths leave it without a range and keep the range of the array
     [Theory]

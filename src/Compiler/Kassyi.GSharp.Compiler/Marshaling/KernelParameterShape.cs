@@ -301,8 +301,9 @@ internal readonly record struct KernelParameterShape
 
     /// <summary>
     /// How the managed launch hands the data of the argument to the race detector: the data of an array or a span of
-    /// unmanaged elements, or the variable of a <c>ref</c>, <c>out</c> or <c>in</c> argument of an unmanaged type. Any other
-    /// argument has no range (<see cref="RaceRangeKind.None"/>) and the detector does not see its data.
+    /// unmanaged elements, the variable of a <c>ref</c>, <c>out</c> or <c>in</c> argument of an unmanaged scalar, or the
+    /// variable of a <c>ref</c>, <c>in</c> or <c>ref readonly</c> argument of an unmanaged user struct (an <c>out</c> struct
+    /// has none). Any other argument has no range (<see cref="RaceRangeKind.None"/>) and the detector does not see its data.
     /// </summary>
     public RaceRangeKind RaceRange { get; init; }
 
@@ -318,7 +319,7 @@ internal readonly record struct KernelParameterShape
 
     // The ranges that the managed launch hands to the race detector: an array, a span or a reference that is no ref struct
     // of its own and holds unmanaged elements, and the array fields of a struct passed by value. A variable the launcher
-    // cannot pin (an in value, an out array that is assigned later) has none
+    // cannot pin (an in reference that may take the copy of its alias group, an out array that is assigned later) has none
     private static KernelParameterShape PlanRaceRanges(in KernelParameterShape shape, IParameterSymbol parameter)
     {
         var type = parameter.Type;
@@ -335,11 +336,13 @@ internal readonly record struct KernelParameterShape
         }
 
         // A reference to a scalar, or a ref or in reference to a user struct (by value it has the ranges of its array fields
-        // only). No range for an out struct: an out scalar or struct parameter is to become a compile error
+        // only). An out scalar had its range before this; an out struct gets none, because an out scalar or struct parameter
+        // is to become a compile error and the kernels that assign an out struct from every thread would be rewritten for
+        // a form that goes away
         if (shape is { Kind: KernelParameterKind.RefScalar, Container: ArrayContainerKind.None } or
             {
-                Kind: KernelParameterKind.CustomStruct, RefKind: RefKind.Ref or RefKind.In, IsNullableStruct: false,
-                Container: ArrayContainerKind.None
+                Kind: KernelParameterKind.CustomStruct, IsNullableStruct: false, Container: ArrayContainerKind.None,
+                RefKind: RefKind.Ref or RefKind.In or RefKind.RefReadOnlyParameter
             } &&
             type is { IsUnmanagedType: true, IsRefLikeType: false })
         {

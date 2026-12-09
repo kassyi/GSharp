@@ -672,4 +672,19 @@ public class ManagedRaceDetectionTests
 
         Assert.Contains("of p (", race.Message, StringComparison.Ordinal);
     }
+
+    // A ref readonly reference to a struct is registered like an in reference: the read of the field races with the write
+    // of the ref argument that names the same variable
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void RefReadOnlyStructKernel_ThreadZeroWritesAndTheOthersReadTheSameVariable_ReportsTheRace()
+    {
+        var point = new RaceDetectionPoint();
+        var output = new int[Threads];
+
+        var race = Race(() =>
+            ManagedRaceDetectionKernels.LaunchRefReadOnlyStructKernel(ref point, in point, output, blockDimX: Threads));
+
+        Assert.Contains("of w (", race.Message, StringComparison.Ordinal);
+    }
 }
