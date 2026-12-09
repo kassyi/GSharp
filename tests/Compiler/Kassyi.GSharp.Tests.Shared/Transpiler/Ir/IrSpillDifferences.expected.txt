@@ -215,6 +215,14 @@
     ir:     spill(d) split(ReplaceArrayAndReturnZero(ref d, other)) spill(ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X) check(d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X]) split(AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1))
     syntax: split(ReplaceArrayAndReturnZero(ref d, other)) spill(ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X) split(AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1))
 #991 a part of a target location that the split may change
+  ActiveMaskNestedCallableKernels.cu.cs ActiveMaskNestedCallableKernels.LocalFunctionLoopKernel: result[t + 256] = Warp.ActiveMask();
+    ir:     spill(result) spill(t + 256) split(Warp.ActiveMask())
+    syntax: split(Warp.ActiveMask())
+#991 a part of a target location that the split may change
+  ActiveMaskNestedCallableKernels.cu.cs ActiveMaskNestedCallableKernels.LoopsOfKernelAndLambdaKernel: result[t + 64 * k] = Warp.ActiveMask();
+    ir:     spill(result) spill(t + 64 * k) split(Warp.ActiveMask())
+    syntax: split(Warp.ActiveMask())
+#991 a part of a target location that the split may change
   IrDecisionSiteOracleCases.cu.cs SiteOracleKernels.ParenthesizedSpillKernel: (Pick(b))[Bar()]++;
     ir:     spill(Pick(b)) split(Bar())
     syntax: split(Bar())
