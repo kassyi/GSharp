@@ -129,6 +129,22 @@ public static partial class EligibilityKernels
     }
 
     [GpuKernel]
+    public static void NonSpanRefStructByReferenceParameter(int[] data, ref CustomRefBuffer custom)
+    {
+        Gpu.SyncThreads();
+        data[ThreadIndex.X] = custom.Value;
+    }
+
+    [GpuKernel]
+    public static void RefAndOutSpanParametersWithBarrier(ref Span<int> data, out Span<int> other,
+        ref ReadOnlySpan<int> source)
+    {
+        other = data;
+        Gpu.SyncThreads();
+        data[ThreadIndex.X] = source[ThreadIndex.X];
+    }
+
+    [GpuKernel]
     public static void SpanParameterWithBarrier(Span<int> data)
     {
         Gpu.SyncThreads();

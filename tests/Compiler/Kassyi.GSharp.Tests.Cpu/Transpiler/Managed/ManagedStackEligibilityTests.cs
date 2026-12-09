@@ -37,6 +37,8 @@ public class ManagedStackEligibilityTests
     [InlineData("EligibilityKernels", "WithoutBarrier", false)]
     [InlineData("InstanceEligibilityTarget", "InstanceKernelWithBarrier", false)]
     [InlineData("EligibilityKernels", "NonSpanRefStructParameter", false)]
+    [InlineData("EligibilityKernels", "NonSpanRefStructByReferenceParameter", false)]
+    [InlineData("EligibilityKernels", "RefAndOutSpanParametersWithBarrier", true)]
     [InlineData("EligibilityKernels", "CallsShuffleReachingDeviceFunction", true)]
     [InlineData("InstanceEligibilityTarget", "CallsInstanceDeviceFunction", false)]
     [InlineData("WarpEligibilityKernels", "WarpOnly", true)]

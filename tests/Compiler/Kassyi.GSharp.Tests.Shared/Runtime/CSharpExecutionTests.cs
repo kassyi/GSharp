@@ -1,8 +1,11 @@
 #nullable enable
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Kassyi.GSharp.Core;
 using Kassyi.GSharp.Runtime;
+using Kassyi.GSharp.Tests.Shared.Differential;
 using Kassyi.GSharp.Tests.Shared.Core;
 
 namespace Kassyi.GSharp.Tests.Shared.Runtime;
@@ -147,6 +150,172 @@ public class CSharpExecutionTests
 
         Assert.Equal(11, total);
         Assert.Equal(7, last);
+    }
+
+    // The kernels take the caller's span itself: thread 0 assigns it and the other threads never touch it
+    // mutant: CSharpExecutionPlan.PlanArgument plans a ref span as null again (the launch throws
+    // CSharpExecutionUnsupportedException)
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData(2)]
+    [InlineData(4)]
+    public void Launch_CSharpScopeRefSpan_TheThreadsShareTheCallersSpan(int start)
+    {
+        int[] data = [10, 11, 12, 13];
+        var length = -1;
+        var sameElement = true;
+
+        using (GpuExecution.Use(KernelExecution.CSharp))
+        {
+            Span<int> s = data;
+            RefArrayArgumentDifferentialKernels.LaunchOneThreadSliceKernel(ref s, start, blockDimX: 4);
+            length = s.Length;
+            sameElement = s.Length == 0 || Unsafe.AreSame(ref s[0], ref data[start]);
+        }
+
+        Assert.Equal(4 - start, length);
+        Assert.True(sameElement);
+    }
+
+    // One variable for two ref parameters stays one variable: the second slice starts from the first
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Launch_CSharpScopeRefSpanSameVariableTwice_AssignmentsAreOneVariable()
+    {
+        int[] data = [10, 11, 12, 13];
+        var o = new int[1];
+        var length = -1;
+        var sameElement = false;
+
+        using (GpuExecution.Use(KernelExecution.CSharp))
+        {
+            Span<int> s = data;
+            RefArrayArgumentDifferentialKernels.LaunchTwoSpansKernel(ref s, ref s, o, blockDimX: 1);
+            length = s.Length;
+            sameElement = s.Length > 0 && Unsafe.AreSame(ref s[0], ref data[2]);
+        }
+
+        Assert.Equal(2, length);
+        Assert.True(sameElement);
+        Assert.Equal(12, o[0]);
+    }
+
+    // The assignment before the exception stays in the caller's variable, as in a C# call; a Span local cannot be
+    // captured by the lambda of Assert.Throws, so the exception is caught here
+    // mutant: CSharpExecutionPlan.PlanArgument drops the Ref line for spans (the launch throws
+    // CSharpExecutionUnsupportedException)
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Launch_CSharpScopeRefSpanThreadThrowsAfterAssigning_KeepsTheAssignment()
+    {
+        int[] data = [10, 11, 12, 13];
+        var o = new int[1];
+        Exception? thrown = null;
+        var length = -1;
+        var sameElement = false;
+
+        using (GpuExecution.Use(KernelExecution.CSharp))
+        {
+            Span<int> s = data;
+            try
+            {
+                RefArrayArgumentDifferentialKernels.LaunchAssignThenFailKernel(ref s, o, at: 1, blockDimX: 1);
+            }
+            catch (Exception ex)
+            {
+                thrown = ex;
+            }
+
+            length = s.Length;
+            sameElement = s.Length > 0 && Unsafe.AreSame(ref s[0], ref data[1]);
+        }
+
+        Assert.IsType<IndexOutOfRangeException>(thrown);
+        Assert.Equal(2, length);
+        Assert.True(sameElement);
+    }
+
+    // mutant: CSharpExecutionPlan.PlanArgument drops the Out line (the launch throws
+    // CSharpExecutionUnsupportedException)
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Launch_CSharpScopeOutSpan_CallerGetsTheSlice()
+    {
+        int[] src = [20, 21, 22, 23];
+        var length = -1;
+        var sameElement = false;
+
+        using (GpuExecution.Use(KernelExecution.CSharp))
+        {
+            Span<int> s;
+            RefArrayArgumentDifferentialKernels.LaunchOutSliceKernel(src, out s, blockDimX: 1);
+            length = s.Length;
+            sameElement = s.Length > 0 && Unsafe.AreSame(ref s[0], ref src[1]);
+        }
+
+        Assert.Equal(2, length);
+        Assert.True(sameElement);
+    }
+
+    // mutant: CSharpExecutionPlan.PlanArgument drops ReadOnlySpan from the Container condition of the Ref line
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Launch_CSharpScopeRefReadOnlySpan_CallerGetsTheSlice()
+    {
+        int[] data = [10, 11, 12, 13];
+        var length = -1;
+        var sameElement = false;
+
+        using (GpuExecution.Use(KernelExecution.CSharp))
+        {
+            ReadOnlySpan<int> s = data;
+            RefArrayArgumentDifferentialKernels.LaunchReadOnlySliceKernel(ref s, blockDimX: 1);
+            length = s.Length;
+            sameElement = s.Length > 0 &&
+                Unsafe.AreSame(ref Unsafe.AsRef(in MemoryMarshal.GetReference(s)), ref data[1]);
+        }
+
+        Assert.Equal(2, length);
+        Assert.True(sameElement);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Launch_CSharpScopeRefSpanAssignedDefault_CallerGetsDefault()
+    {
+        int[] data = [10, 11, 12, 13];
+        var isDefault = false;
+
+        using (GpuExecution.Use(KernelExecution.CSharp))
+        {
+            Span<int> s = data;
+            RefArrayArgumentDifferentialKernels.LaunchAssignDefaultKernel(ref s, blockDimX: 1);
+            isDefault = s == default;
+        }
+
+        Assert.True(isDefault);
+    }
+
+    // A ref span the kernel only writes through stays the caller's span
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Launch_CSharpScopeRefSpanNeverAssigned_CallerKeepsItsSpan()
+    {
+        int[] data = [1, 2, 3, 4];
+        var length = -1;
+        var sameElement = false;
+
+        using (GpuExecution.Use(KernelExecution.CSharp))
+        {
+            Span<int> s = data;
+            RefArrayArgumentDifferentialKernels.LaunchRefSpanWriteKernel(ref s, blockDimX: 4);
+            length = s.Length;
+            sameElement = s.Length > 0 && Unsafe.AreSame(ref s[0], ref data[0]);
+        }
+
+        Assert.Equal(4, length);
+        Assert.True(sameElement);
+        Assert.Equal([11, 11, 11, 11], data);
     }
 
     [Fact]

@@ -193,6 +193,85 @@ public static partial class RefArrayArgumentDifferentialKernels
         o[0] = k[0];
     }
 
+    /// <summary>
+    /// Thread 0 narrows the span to the elements from <paramref name="start"/>; no other thread reads or assigns it.
+    /// </summary>
+    [GpuKernel]
+    public static void OneThreadSliceKernel(ref Span<int> s, int start)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            s = s.Slice(start);
+        }
+    }
+
+    /// <summary>Narrows the read-only span to its elements 1 and 2.</summary>
+    [GpuKernel]
+    public static void ReadOnlySliceKernel(ref ReadOnlySpan<int> s)
+    {
+        s = s.Slice(1, 2);
+    }
+
+    /// <summary>The <c>out</c> span gets the elements 1 and 2 of <paramref name="src"/>.</summary>
+    [GpuKernel]
+    public static void OutSliceKernel(int[] src, out Span<int> s)
+    {
+        s = src;
+        s = s.Slice(1, 2);
+    }
+
+    /// <summary>Sets the span to <see langword="default"/>.</summary>
+    [GpuKernel]
+    public static void AssignDefaultKernel(ref Span<int> s)
+    {
+        s = default;
+    }
+
+    /// <summary>
+    /// Thread 0 narrows the span before the barrier, then every thread stores the length it reads after the barrier;
+    /// the barrier orders the assignment before the reads.
+    /// </summary>
+    [GpuKernel]
+    public static void BarrierReadKernel(ref Span<int> s, int[] o)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            s = s.Slice(1);
+        }
+
+        Gpu.SyncThreads();
+        o[ThreadIndex.X] = s.Length;
+    }
+
+    /// <summary>
+    /// Narrows the span to its elements 1 and 2, then stores into <c>o[at]</c>, which is out of range when
+    /// <paramref name="at"/> is past the end of <paramref name="o"/>. Meant for one thread.
+    /// </summary>
+    [GpuKernel]
+    public static void AssignThenFailKernel(ref Span<int> s, int[] o, int at)
+    {
+        s = s.Slice(1, 2);
+        o[at] = 1;
+    }
+
+    /// <summary>Writes through the span and never assigns it; the caller keeps its span.</summary>
+    [GpuKernel]
+    public static void RefSpanWriteKernel(ref Span<int> s)
+    {
+        int i = ThreadIndex.X;
+        if (i < s.Length)
+        {
+            s[i] = 7 + s.Length;
+        }
+    }
+
+    /// <summary>Adds 10 to the element of each thread through an <c>in</c> span.</summary>
+    [GpuKernel]
+    public static void InAddKernel(in Span<int> s)
+    {
+        s[ThreadIndex.X] += 10;
+    }
+
     /// <summary>Narrows both spans by one element and stores <c>s[0]</c>.</summary>
     [GpuKernel]
     public static void TwoSpansKernel(ref Span<int> s, ref Span<int> t, int[] o)
