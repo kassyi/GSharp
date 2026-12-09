@@ -39,4 +39,20 @@ public class GenericMethodGroupTests : SpanKernelPathTestBase
 
         Assert.Equal([20], results);
     }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanSortTestHelpers.Paths), MemberType = typeof(SpanSortTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void Invoke_LocalDelegateOfGenericMethodGroupNotUsingT_AppliesTheFunction(bool managed)
+    {
+        int[] data = [21];
+        var results = new int[1];
+
+        Run(managed, () => GenericMethodGroupKernels.LaunchLocalDelegateGenericGroupKernel(
+            data, results, gridDimX: GridDimX, blockDimX: BlockDimX));
+
+        Assert.Equal([42], results);
+    }
 }

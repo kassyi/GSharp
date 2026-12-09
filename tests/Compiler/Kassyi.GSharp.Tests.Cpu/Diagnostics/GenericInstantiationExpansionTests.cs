@@ -130,7 +130,9 @@ public class GenericInstantiationExpansionTests
         Assert.Equal(
             [(Analyzer, 12, 24, 12, 35), (Analyzer, 19, 19, 19, 29)],
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "GenericName"));
-        Assert.Equal([(Analyzer, 9, 23, 9, 28)], diagnostics.Ranges(GSharpDiagnostics.RecursiveDeviceFunctionBarrierProhibited.Id));
+        Assert.Equal(
+            [(Analyzer, 9, 23, 9, 28)],
+            diagnostics.Ranges(GSharpDiagnostics.RecursiveDeviceFunctionBarrierProhibited.Id));
     }
 
     // A cycle through two definitions: Ping asks for Pong of a larger type, Pong for Ping again

@@ -20,7 +20,9 @@ public class GenericMethodGroupDiagnosticsTests
             "Diagnostics/GenericMethodGroupUsingT.cu.cs",
             dialect);
 
-        Assert.Equal([(Analyzer, 8, 23, 8, 37)], diagnostics.Ranges(GSharpDiagnostics.GenericDeviceFunctionNotCompiled.Id));
+        Assert.Equal(
+            [(Analyzer, 8, 23, 8, 37)],
+            diagnostics.Ranges(GSharpDiagnostics.GenericDeviceFunctionNotCompiled.Id));
         Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id));
     }
 

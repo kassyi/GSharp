@@ -107,8 +107,8 @@ public class ContextInferenceEngineTests
         Assert.False(ContextInferenceEngine.IsParallelDependent(indirectPlain, cache, compilation));
     }
 
-    // A device function that calls itself with a larger type argument (a method that is not partial) once overflowed the
-    // stack of the analyzer: the walk met a new construction at every step
+    // A device function that calls itself with a larger type argument (a method that is not partial) once overflowed
+    // the stack of the analyzer: the walk met a new construction at every step
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("0", false)]
