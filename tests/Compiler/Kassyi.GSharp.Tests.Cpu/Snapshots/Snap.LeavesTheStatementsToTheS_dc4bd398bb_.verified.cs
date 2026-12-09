@@ -205,6 +205,29 @@
     s.Slice(__gsharp_arg_temp_0 - __gsharp_warp_temp_1, 1)[0] = 5;
 }
 
+    // r.Slice((r = ref s2).Length - Warp.ShuffleSync(0xFFFFFFFFu, 1, 0), 1)[0] = 5; -> fallback RefLikeOperand
+    public void RefLocalSpanReceiverReassignedByArgument()
+{
+    int t = ThreadIndex.X;
+    Span<int> s = result.AsSpan(t, 1);
+    Span<int> s2 = log.AsSpan(t, 1);
+    ref Span<int> r = ref s;
+    var __gsharp_arg_temp_0 = (r = ref s2).Length;
+    var __gsharp_warp_temp_1 = Warp.ShuffleSync(0xFFFFFFFFu, 1, 0);
+    r.Slice(__gsharp_arg_temp_0 - __gsharp_warp_temp_1, 1)[0] = 5;
+}
+
+    // r.Slice((s = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(0xFFFFFFFFu, 1, 0), 1)[0] = 5; -> fallback RefLikeOperand
+    public void RefLocalSpanReceiverWrittenByArgument()
+{
+    int t = ThreadIndex.X;
+    Span<int> s = result.AsSpan(t, 1);
+    ref Span<int> r = ref s;
+    var __gsharp_arg_temp_0 = (s = log.AsSpan(t, 1)).Length;
+    var __gsharp_warp_temp_1 = Warp.ShuffleSync(0xFFFFFFFFu, 1, 0);
+    r.Slice(__gsharp_arg_temp_0 - __gsharp_warp_temp_1, 1)[0] = 5;
+}
+
     // AddAfterBarrier(ref GetSlotInt(values, log, SuspendValue(ThreadIndex.X)), 1); -> fallback LocationNotRebuildable
     public void RefCallHoldsASplit()
 {
