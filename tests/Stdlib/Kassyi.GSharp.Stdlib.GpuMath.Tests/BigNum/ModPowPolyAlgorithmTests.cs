@@ -223,8 +223,9 @@ public class ModPowPolyAlgorithmTests : IDisposable
     // mutant: GpuBigIntDivRemKernels.ModPow.cu.cs:ModPowNttMegaKernel
     //   `if (expSlice.EndWord == topWord + 1)` -> `if (expSlice.EndWord == expSlice.Words.Length)`
     //   input: every row whose buffer is wider than its top word + 1 (the result is never copied out)
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/ModPowExponentPlan.cs:Create
-    //   the exponent 0 plans no launch (the result buffer is not written)
+    // mutant: ModPowExponentPlan.cs:LaunchCount `Math.Max(1, (EffectiveWords + ChunkWords - 1) / ChunkWords)` ->
+    //   `(EffectiveWords + ChunkWords - 1) / ChunkWords` (the exponent 0 plans no launch: the result buffer is not
+    //   written)
     //   input: exponent 0
     // The squaring that the top set bit leaves out does not change the result: the test of the kept square below
     // (ModPow_NttPathExponent_WalksToTheTopBitAndNoFurther) covers it.
@@ -350,9 +351,11 @@ public class ModPowPolyAlgorithmTests : IDisposable
 
     // An exponent given as a view of no words is the exponent 0: the result is 1 and the kernel reads no word of it
     // (a read of word 0 of an empty view is out of range).
-    // mutant: GpuBigIntDivRemKernels.ModPow.cu.cs:ModPowNttMegaKernel
-    //         `uint e = isTopWord && topBit < 0 ? 0u : expSlice.Words[i];` -> `uint e = expSlice.Words[i];`
-    //   input: this test (the read traps on a checked build of the kernel)
+    // mutant: ModPowExponentPlan.cs:FromBitLength `return new ModPowExponentPlan(topWord: -1, topBit: -1);` ->
+    //         `return new ModPowExponentPlan(topWord: 0, topBit: -1);` (the one launch walks word 0 of the exponent)
+    // mutant: ModPowExponentPlan.cs:Create `return new ModPowExponentPlan(topWord: -1, topBit: -1);` ->
+    //         `return new ModPowExponentPlan(topWord: 0, topBit: -1);`
+    //   input: this test (the read of word 0 traps on a checked build of the kernel)
     [SkippableFact]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.Boundary)]

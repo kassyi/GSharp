@@ -80,7 +80,7 @@ A cooperative GPU mega-kernel (`[GpuKernel(Cooperative = true)]`) that executes 
 
 Slices of one exponent must be launched in order starting from word 0 (`StartWord == 0`) with the same context: the first launch initializes the running state and pre-transforms `ReciprocalMod` into `Kept2` and the modulus into `Kept3`, and later launches read those slots directly without re-reading `ReciprocalMod`. Nothing else may write the context's `Iteration` or `NttScratch` buffers between slices.
 
-The walk covers the words `0` to `Exponent.TopWord` and, in the top word, the bits `0` to `Exponent.TopBit` (-1 for the exponent 0, an empty walk). The launch whose `EndWord` is `TopWord + 1` is the last one and copies the result out. The squaring after the top bit is skipped, because the squared base is not read again.
+The walk covers the words `0` to `Exponent.TopWord` and, in the top word, the bits `0` to `Exponent.TopBit` (the exponent 0 has `TopWord` and `TopBit` of -1: no word is walked or read, and its one launch has an `EndWord` of 0). The launch whose `EndWord` is `TopWord + 1` is the last one and copies the result out. The squaring after the top bit is skipped, because the squared base is not read again.
 
 ```csharp
 [GpuKernel(Cooperative = true)]

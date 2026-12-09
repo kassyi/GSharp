@@ -7,9 +7,9 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
 /// many launches of <see cref="ChunkWords"/> words cover the walk.
 /// </summary>
 /// <remarks>
-/// The walk goes from bit 0 up to the top set bit; the zero words above it are not visited. The exponent 0 still
-/// plans one launch (it initializes the state and copies the result out) with an empty walk: the result is
-/// <c>1 mod m</c>.
+/// The walk goes from bit 0 up to the top set bit; the zero words above it are not visited. The exponent 0 has no
+/// word to walk (TopWord and TopBit are -1) but still plans one launch (it initializes the state and copies the
+/// result out): the result is <c>1 mod m</c>.
 /// </remarks>
 internal readonly struct ModPowExponentPlan
 {
@@ -22,7 +22,7 @@ internal readonly struct ModPowExponentPlan
         TopBit = topBit;
     }
 
-    /// <summary>The index of the highest non-zero word; 0 for the exponent 0.</summary>
+    /// <summary>The index of the highest non-zero word; -1 for the exponent 0.</summary>
     public int TopWord { get; }
 
     /// <summary>
@@ -30,11 +30,11 @@ internal readonly struct ModPowExponentPlan
     /// </summary>
     public int TopBit { get; }
 
-    /// <summary>The number of words the walk covers, <see cref="TopWord"/> + 1 (1 for the exponent 0).</summary>
+    /// <summary>The number of words the walk covers, <see cref="TopWord"/> + 1 (0 for the exponent 0).</summary>
     public int EffectiveWords => TopWord + 1;
 
     /// <summary>The number of kernel launches that cover <see cref="EffectiveWords"/> words (at least 1).</summary>
-    public int LaunchCount => (EffectiveWords + ChunkWords - 1) / ChunkWords;
+    public int LaunchCount => Math.Max(1, (EffectiveWords + ChunkWords - 1) / ChunkWords);
 
     /// <summary>
     /// Plans the walk over an exponent with <paramref name="bitLength"/> significant bits (0 for the exponent 0).
@@ -43,7 +43,7 @@ internal readonly struct ModPowExponentPlan
     {
         if (bitLength <= 0)
         {
-            return new ModPowExponentPlan(topWord: 0, topBit: -1);
+            return new ModPowExponentPlan(topWord: -1, topBit: -1);
         }
 
         var topIndex = bitLength - 1;
@@ -63,7 +63,7 @@ internal readonly struct ModPowExponentPlan
 
         if (topWord < 0)
         {
-            return new ModPowExponentPlan(topWord: 0, topBit: -1);
+            return new ModPowExponentPlan(topWord: -1, topBit: -1);
         }
 
         return new ModPowExponentPlan(topWord, topBit: 31 - BitOperations.LeadingZeroCount(exponent[topWord]));

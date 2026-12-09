@@ -413,7 +413,7 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         Exponent = new GpuBigIntDivRemKernels.AotContexts.ExponentSlice
         {
             Words = exponent.ToProxy(),
-            TopWord = 0,
+            TopWord = -1,
             TopBit = -1,
             StartWord = 0,
             EndWord = 0
@@ -429,8 +429,9 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
             ctx.Core.Ntt.ResidueCount, NttWorkspaceBuffers.MegaKernelResidueCount16);
         ctx.Exponent.TopWord = plan.TopWord;
         ctx.Exponent.TopBit = plan.TopBit;
-        for (int start = 0; start < plan.EffectiveWords; start += ModPowExponentPlan.ChunkWords)
+        for (int launch = 0; launch < plan.LaunchCount; launch++)
         {
+            var start = launch * ModPowExponentPlan.ChunkWords;
             ctx.Exponent.StartWord = start;
             ctx.Exponent.EndWord = Math.Min(start + ModPowExponentPlan.ChunkWords, plan.EffectiveWords);
 

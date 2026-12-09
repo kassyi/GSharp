@@ -9,7 +9,7 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 /// </summary>
 /// <remarks>
 /// The walk of an exponent of bit length L (L &gt;= 1) ends at bit L - 1, its top set bit. The exponent 0 walks nothing
-/// (TopBit -1, one launch for the state setup and the copy of the result).
+/// (TopWord and TopBit -1, no word; one launch for the state setup and the copy of the result).
 /// </remarks>
 [TestTarget(ExecutionTarget.CpuExecution)]
 [Category(TestCategory.Stdlib)]
@@ -36,7 +36,7 @@ public class ModPowExponentPlanTests
     // input: every row with e != 0
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData(0u, 0, -1, 1, 1)] // e = 0: empty walk, one launch
+    [InlineData(0u, -1, -1, 0, 1)] // e = 0: no word to walk, one launch
     [InlineData(1u, 0, 0, 1, 1)] // bit length 1
     [InlineData(2u, 0, 1, 1, 1)] // bit length 2
     [InlineData(3u, 0, 1, 1, 1)] // bit length 2
@@ -77,18 +77,20 @@ public class ModPowExponentPlanTests
         Assert.Equal((0, 1, 1, 1), Describe(plan));
     }
 
-    // The exponent 0 in every width still plans one launch (the state setup and the copy of the result), and so does
-    // an empty buffer.
+    // The exponent 0 in every width has no word to walk but still plans one launch (the state setup and the copy of
+    // the result), and so does an empty buffer.
+    // mutant: ModPowExponentPlan.cs:LaunchCount `Math.Max(1, (EffectiveWords + ChunkWords - 1) / ChunkWords)` ->
+    //         `(EffectiveWords + ChunkWords - 1) / ChunkWords` (the exponent 0 plans no launch)
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(16)]
-    public void Create_ZeroExponentInAnyWidth_PlansOneLaunchWithAnEmptyWalk(int bufferWords)
+    public void Create_ZeroExponentInAnyWidth_PlansOneLaunchWithNoWord(int bufferWords)
     {
         var plan = ModPowExponentPlan.Create(WordsWith(bufferWords));
 
-        Assert.Equal((0, -1, 1, 1), Describe(plan));
+        Assert.Equal((-1, -1, 0, 1), Describe(plan));
     }
 
     // 2^511 + 1 in 16 words: bit 511 is bit 31 of word 15, bit length 512, 16 words in two launches of 8.

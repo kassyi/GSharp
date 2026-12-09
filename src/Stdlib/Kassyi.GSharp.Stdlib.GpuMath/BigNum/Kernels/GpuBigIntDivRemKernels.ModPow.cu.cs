@@ -213,14 +213,12 @@ public static partial class GpuBigIntDivRemKernels
 
         for (int i = expSlice.StartWord; i < expSlice.EndWord; i++)
         {
+            uint e = expSlice.Words[i];
             bool isTopWord = i == topWord;
 
-            // The exponent 0 plans one launch with an empty walk (topBit is -1), and its exponent may be a view of no
-            // words: the word is not read then.
-            uint e = isTopWord && topBit < 0 ? 0u : expSlice.Words[i];
-
             // One loop and one copy of the step for every word. The bound is the constant 32 for the words below the
-            // top word; the top word stops after its top set bit (topBit is -1 for the exponent 0: no bit is walked).
+            // top word; the top word stops after its top set bit. The exponent 0 has topWord -1: no word is walked or
+            // read (its exponent may be a view of no words).
             for (int bit = 0; bit < 32; bit++)
             {
                 if (isTopWord && bit > topBit)
