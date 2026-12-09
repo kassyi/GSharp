@@ -37,6 +37,6 @@ keys:
   - {key: "NativePlain:IrUnary/NarrowEnum", compared: 4, matched: 4, legacyFailed: 0, unobservable: 0}
   - {key: "NativePlain:IrUnary/Plain", compared: 77, matched: 77, legacyFailed: 0, unobservable: 27}
   - {key: "NativePlain:IrUnary/Promoted", compared: 5, matched: 5, legacyFailed: 0, unobservable: 0}
-  - {key: "NativePlain:IrVariableReference/Local", compared: 23628, matched: 23628, legacyFailed: 0, unobservable: 63}
-  - {key: "NativePlain:IrVariableReference/Parameter", compared: 17528, matched: 17528, legacyFailed: 0, unobservable: 198}
+  - {key: "NativePlain:IrVariableReference/Local", compared: 23631, matched: 23631, legacyFailed: 0, unobservable: 63}
+  - {key: "NativePlain:IrVariableReference/Parameter", compared: 17531, matched: 17531, legacyFailed: 0, unobservable: 198}
   - {key: "NativePlain:IrVariableReference/RefParameter", compared: 1269, matched: 1269, legacyFailed: 0, unobservable: 0}
