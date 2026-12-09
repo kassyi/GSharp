@@ -2,6 +2,7 @@
 using Kassyi.GSharp.Compiler.Backends;
 using Kassyi.GSharp.Compiler.Backends.Cpp;
 using Kassyi.GSharp.Compiler.Backends.Cpp.Support;
+using Kassyi.GSharp.Compiler.Dialects;
 using Kassyi.GSharp.Compiler.Ir;
 using Kassyi.GSharp.Compiler.Ir.Classifying;
 using Kassyi.GSharp.Compiler.Ir.Decisions;
@@ -247,12 +248,13 @@ public class IrCppSupportTests
     }
 
     /// <summary>The decided body of a method of a test case file.</summary>
-    internal static IrMethod Decided(string testCase, string type, string name)
+    internal static IrMethod Decided(string testCase, string type, string name, ITranspilerDialect? dialect = null)
     {
         var compilation = IrTestCases.Compile(testCase);
         var built = IrTestCases.Build(testCase, type, name);
         var classified = IrClassifier.Classify(built, compilation);
-        return IrDecisions.Decide(classified, IrDecisionTestContext.Create(compilation, classified, HostDialects.Cpu));
+        return IrDecisions.Decide(classified,
+            IrDecisionTestContext.Create(compilation, classified, dialect ?? HostDialects.Cpu));
     }
 
     /// <summary>The body of a method of a test case file after the sequence pass.</summary>

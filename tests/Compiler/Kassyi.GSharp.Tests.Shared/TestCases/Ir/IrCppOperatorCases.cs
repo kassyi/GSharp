@@ -35,6 +35,12 @@ public static class Operators
     public static uint UnsignedShiftUIntConstant(uint u) { uint s = u >>> 40; return s; }
     public static uint ShiftLoose(uint u, int a, int b) { uint s = u << (a | b); return s; }
     public static long NegatedLongBoundary() { long m = -2147483648L; return m; }
+    private const float NegativeConstant = -1.5f;
+    public static double NegatedTenthFloat() { double d = -0.1f; return d; }
+    public static int IntMinimum() { int m = int.MinValue; return m; }
+    public static long LongMinimum() { long m = long.MinValue; return m; }
+    public static char AccentedChar() { char c = 'é'; return c; }
+    public static float SubtractNegativeConstant(float a) { float s = a - NegativeConstant; return s; }
     public static Flag UserDefinedLogical(Flag a, Flag b) { Flag s = a && b; return s; }
     public static int FoldedShift() { int s = 3 << 33; return s; }
     public static long MixedUnsigned(uint u, int i) { long s = u + i; return s; }
@@ -48,6 +54,7 @@ public static class Operators
     public static float NegatedParenthesized() { float s = -(1.5f); return s; }
     public static float SpacedMinus(float a, float b) { float s = a - -b; return s; }
     public static float ParenthesizedMinus(float a, float b) { float s = a - (-b); return s; }
+    public static float DoubleNegation(float a) { float s = - -a; return s; }
     public static int Divide(int a, int b) { int s = a / b; return s; }
     public static double ConstantZeroDivision() { double s = 1.0 / 0.0; return s; }
     public static double VariableZeroDivision(double x) { double s = x / 0.0; return s; }

@@ -50,6 +50,12 @@ internal static class IrCppSupport
             unsupported.Add(IrSupportKey.Of(profile.Route, node, support));
         }
 
+        // A node written as its value writes none of its operands: what is below it needs no row
+        if (support.WritesNoOperands)
+        {
+            return;
+        }
+
         foreach (var child in IrNodeChildren.Of(node))
         {
             Walk(child, node, profile, groups, unsupported);
