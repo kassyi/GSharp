@@ -72,8 +72,8 @@ internal static class ModPowZeroSyncController
 
     internal static void ExecuteLadder(LadderBuffers buffers, uint[] hostExp, int expWords)
     {
-        var steps = CountLadderSteps(hostExp, expWords);
-        if (steps < MinimumGraphSteps ||
+        var counter = CountLadder(hostExp, expWords);
+        if (counter.Steps < MinimumGraphSteps ||
             CaptureChecks.IsCapturing(buffers.Workspace) ||
             GpuKernelLoader.IsCpuFallbackMode)
         {
@@ -82,8 +82,8 @@ internal static class ModPowZeroSyncController
             return;
         }
 
-        // Run the first step eagerly; the replay (or fallback) loop skips it.
-        if ((hostExp[0] & 1u) == 1u)
+        // Run the first step eagerly; the replay (or fallback) loop skips it. The walk says which step comes first.
+        if (counter.FirstIsMultiply)
         {
             buffers.Multiply();
         }
@@ -108,11 +108,14 @@ internal static class ModPowZeroSyncController
         }
     }
 
-    internal static int CountLadderSteps(uint[] hostExp, int expWords)
+    // The step count is a long: the exponent can hold up to int.MaxValue * 32 bits, more than an int counts.
+    internal static long CountLadderSteps(uint[] hostExp, int expWords) => CountLadder(hostExp, expWords).Steps;
+
+    private static CountStep CountLadder(uint[] hostExp, int expWords)
     {
         CountStep counter = default;
         WalkLadder(hostExp, expWords, ref counter);
-        return counter.Steps;
+        return counter;
     }
 
     private static GpuBigUInt ComputeModulusReciprocal(
@@ -196,47 +199,45 @@ internal static class ModPowZeroSyncController
         return false;
     }
 
+    // Walks bits 0 .. top - 1 of the exponent (top is its bit length): multiply when the bit is set, square after every
+    // bit except the last, because the square after the top bit would only change the base nobody reads again. The
+    // steps are popcount(e) + bitlen(e) - 1, and 0 for e = 0, however wide the buffer around the exponent is.
     private static void WalkLadder<TStep>(uint[] hostExp, int expWords, ref TStep step)
         where TStep : struct, ILadderStep
     {
-        for (var i = 0; i < expWords; i++)
+        var top = BitLength(hostExp, expWords);
+        for (long j = 0; j < top; j++)
         {
-            var e = hostExp[i];
-            if (e == 0 && IsRemainingAllZero(hostExp, i, expWords))
+            if (((hostExp[j >> 5] >> (int)(j & 31)) & 1u) != 0)
             {
-                break;
+                step.OnMultiply();
             }
 
-            for (var bit = 0; bit < 32; bit++)
+            if (j < top - 1)
             {
-                if ((e & 1u) == 1u)
-                {
-                    step.OnMultiply();
-                }
-
                 step.OnSquare();
-                e >>= 1;
-
-                if (e == 0 && i == expWords - 1)
-                {
-                    break;
-                }
             }
         }
     }
 
-    private static bool IsRemainingAllZero(uint[] hostExp, int startIndex, int expWords)
+    private static long BitLength(uint[] hostExp, int expWords)
     {
-        for (var j = startIndex; j < expWords; j++)
+        for (var i = expWords - 1; i >= 0; i--)
         {
-            if (hostExp[j] != 0)
+            if (hostExp[i] != 0)
             {
-                return false;
+                return BitLengthOfTopWord(i, hostExp[i]);
             }
         }
 
-        return true;
+        return 0;
     }
+
+    // The bit length of an exponent whose highest non-zero word is word at wordIndex. A long, because wordIndex * 32
+    // passes int.MaxValue from wordIndex 2^26 on (a 256 MB exponent), where an int would wrap and the walk would run
+    // no step at all.
+    internal static long BitLengthOfTopWord(int wordIndex, uint word) =>
+        (long)wordIndex * 32 + 32 - BitOperations.LeadingZeroCount(word);
 
     internal sealed class LadderBuffers : IDisposable
     {
@@ -247,11 +248,13 @@ internal static class ModPowZeroSyncController
         private readonly GpuBigUInt _tempMul;
         private readonly GpuBigUInt _tempQ;
         private readonly GpuBigUInt _tempR;
+        private readonly Ntt35ConvolutionLauncher.NttMultiplyScratch? _productScratch;
         private readonly int _targetBits;
         private readonly int _aActualWords;
 
         // Takes the buffers of the arguments marked as owned, and allocates the three buffers of a step (4 * numWords
-        // words each) itself; when that fails, it releases the ones it made and the caller still owns the arguments.
+        // words each) and the NTT scratch of its products itself; when that fails, it releases the ones it made and
+        // the caller still owns the arguments.
         public LadderBuffers(
             [TakesOwnership] GpuBigUInt tempResult,
             [TakesOwnership] GpuBigUInt tempBase,
@@ -268,14 +271,31 @@ internal static class ModPowZeroSyncController
             GpuBigUInt tempMul = default;
             GpuBigUInt tempQ = default;
             GpuBigUInt tempR = default;
+            Ntt35ConvolutionLauncher.NttMultiplyScratch? productScratch = null;
             try
             {
-                tempMul = new GpuBigUInt(tempResult.Workspace, 4 * numWords);
-                tempQ = new GpuBigUInt(tempResult.Workspace, 4 * numWords);
-                tempR = new GpuBigUInt(tempResult.Workspace, 4 * numWords);
+                var workspace = tempResult.Workspace;
+                tempMul = new GpuBigUInt(workspace, 4 * numWords);
+                tempQ = new GpuBigUInt(workspace, 4 * numWords);
+                tempR = new GpuBigUInt(workspace, 4 * numWords);
+                if (!GpuKernelLoader.IsCpuFallbackMode)
+                {
+                    // Both products of a step have 2 * numWords-word factors and a 4 * numWords-word product, and
+                    // the steps run one after another on the workspace stream, so the square and the multiply share
+                    // one scratch (as QuadraticDeviceModulus does).
+                    productScratch = Ntt35ConvolutionLauncher.NttMultiplyScratch.Allocate(workspace, 4 * numWords);
+                }
             }
             catch
             {
+                // Not reached while the scratch is the last allocation of the try (a failed Allocate releases its
+                // own buffers and leaves this null); kept, written out (not '?.'), so that the ownership analyzer
+                // (GSH0022) sees the release.
+                if (productScratch != null)
+                {
+                    productScratch.Dispose();
+                }
+
                 tempR.Dispose();
                 tempQ.Dispose();
                 tempMul.Dispose();
@@ -288,6 +308,7 @@ internal static class ModPowZeroSyncController
             _tempMul = tempMul;
             _tempQ = tempQ;
             _tempR = tempR;
+            _productScratch = productScratch;
         }
 
         public GpuWorkspace Workspace => _tempResult.Workspace;
@@ -296,9 +317,12 @@ internal static class ModPowZeroSyncController
 
         public int NumWords { get; }
 
+        /// <summary>Gets the NTT scratch of both products, or <see langword="null"/> in CPU fallback mode.</summary>
+        internal Ntt35ConvolutionLauncher.NttMultiplyScratch? ProductScratch => _productScratch;
+
         public void Multiply()
         {
-            GpuBigIntMath.Mul(_tempResult, _tempBase, _tempMul);
+            MultiplyProduct();
             GpuBigIntDivRem.ReduceZeroSync(
                 _tempMul, _mod, _reciprocalOfMod, _targetBits, _aActualWords, _tempQ, _tempR);
             _tempResult.CopyFrom(_tempR, numWords: 2 * NumWords);
@@ -306,14 +330,55 @@ internal static class ModPowZeroSyncController
 
         public void Square()
         {
-            GpuBigIntMath.Mul(_tempBase, _tempBase, _tempMul);
+            SquareProduct();
             GpuBigIntDivRem.ReduceZeroSync(
                 _tempMul, _mod, _reciprocalOfMod, _targetBits, _aActualWords, _tempQ, _tempR);
             _tempBase.CopyFrom(_tempR, numWords: 2 * NumWords);
         }
 
+        /// <summary>
+        /// Writes <c>result * base</c> (2 * numWords words each) into the 4 * numWords-word product buffer.
+        /// </summary>
+        internal void MultiplyProduct()
+        {
+            // The route of GpuBigIntMath.Mul for these operands: GpuBigIntMath.MulCore (GpuBigIntMath.cs) passes the
+            // product-wide buffer through unchanged, GSharpKernelProvider.AdvancedMathProvider picks
+            // KernelAdvancedMathHandler unless GpuKernelLoader.IsCpuFallbackMode, and KernelAdvancedMathHandler.Mul
+            // (the line `var isSquaring = ...`) multiplies two different operands by Ntt35ConvolutionLauncher.Multiply
+            // at every width, with a scratch it rents from the pool. The same call runs here with the scratch this
+            // instance owns, so a captured step has no lease and no return of it. The CPU fallback has no scratch and
+            // keeps GpuBigIntMath.Mul.
+            if (_productScratch is { } scratch)
+            {
+                Ntt35ConvolutionLauncher.Multiply(Workspace, _tempResult, _tempBase, _tempMul, scratch);
+                return;
+            }
+
+            GpuBigIntMath.Mul(_tempResult, _tempBase, _tempMul);
+        }
+
+        /// <summary>Writes <c>base * base</c> (2 * numWords words) into the 4 * numWords-word product buffer.</summary>
+        internal void SquareProduct()
+        {
+            // As MultiplyProduct: KernelAdvancedMathHandler.Mul takes `isSquaring` for one operand pointer and word
+            // count, and then calls Ntt35ConvolutionLauncher.Square.
+            if (_productScratch is { } scratch)
+            {
+                Ntt35ConvolutionLauncher.Square(Workspace, _tempBase, _tempMul, scratch);
+                return;
+            }
+
+            GpuBigIntMath.Mul(_tempBase, _tempBase, _tempMul);
+        }
+
         public void Dispose()
         {
+            // Written out (not '?.') so that the ownership analyzer (GSH0022) sees the call.
+            if (_productScratch != null)
+            {
+                _productScratch.Dispose();
+            }
+
             _tempR.Dispose();
             _tempQ.Dispose();
             _tempMul.Dispose();
@@ -335,9 +400,22 @@ internal static class ModPowZeroSyncController
 
     private struct CountStep : ILadderStep
     {
-        public int Steps;
+        public long Steps;
 
-        public void OnMultiply() => Steps++;
+        /// <summary>
+        /// Gets whether the first step of the walk is a multiply (false when it is a square or there is none).
+        /// </summary>
+        public bool FirstIsMultiply;
+
+        public void OnMultiply()
+        {
+            if (Steps == 0)
+            {
+                FirstIsMultiply = true;
+            }
+
+            Steps++;
+        }
 
         public void OnSquare() => Steps++;
     }

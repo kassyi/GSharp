@@ -36,6 +36,8 @@ export interface RecordedRuns {
    * older history has none: its keys are made from the text alone, with relative paths as written.
    */
   keys?: CommandKeys;
+  /** The memory the compiler server of the command's worktree grew by while it ran, in MB (history.ts learnCompileMb). */
+  compileMb?: number;
 }
 
 /** The keys of an entry of the history that has none of its own: its text alone, no directory. */
@@ -81,6 +83,32 @@ export class FallbackIndex {
           longestMs: median(runs.map((r) => Math.max(...r))),
           from: level,
         };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * The median of `valueOf` over the commands of the first fallback group (narrow to wide) in which at least one command
+   * has a value, and the level of that group; null when no similar command has one. The command's own entry is not
+   * looked at: the caller asks it first.
+   */
+  lookupValue(
+    command: string,
+    context: KeyContext,
+    valueOf: (entry: RecordedRuns) => number | undefined,
+    keys?: CommandKeys,
+  ): { value: number; from: EstimateLevel } | null {
+    this.lookup(command, context, keys); // builds the groups
+    const wanted = keys ?? commandKeys(command, context);
+    for (const [i, [level, keyOf]] of Levels.entries()) {
+      const group = keyOf(wanted);
+      const members = group === "" ? undefined : (this._groups as Map<string, string[]>[])[i]?.get(group);
+      const values = (members ?? [])
+        .map((key) => valueOf(this._commands[key] as RecordedRuns))
+        .filter((value): value is number => value !== undefined);
+      if (values.length > 0) {
+        return { value: median(values), from: level };
       }
     }
     return null;
