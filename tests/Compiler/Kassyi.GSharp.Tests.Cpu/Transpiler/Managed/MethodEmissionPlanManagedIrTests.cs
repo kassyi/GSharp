@@ -29,7 +29,8 @@ public class MethodEmissionPlanManagedIrTests
     {
         using (IrRouteSwitch.Request(IrRouteRequest.Native | IrRouteRequest.Cuda))
         {
-            var plan = Plan("ManagedReturnParameter");
+            // A method with a managed version, so only the missing request keeps the result null
+            var plan = Plan("ManagedDivideParameters");
 
             Assert.Null(plan.GetManagedIrResult(IrManagedInputs.Profile()));
         }
