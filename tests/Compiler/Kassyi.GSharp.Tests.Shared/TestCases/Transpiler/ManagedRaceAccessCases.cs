@@ -18,6 +18,24 @@ public struct VolatileHolder
     public int Plain;
 }
 
+public struct ExtensionOwner
+{
+    public int X;
+}
+
+public static class ExtensionOwnerProperties
+{
+    extension(ExtensionOwner owner)
+    {
+        public int ByValue => owner.X;
+    }
+
+    extension(ref ExtensionOwner owner)
+    {
+        public int ByReference => owner.X;
+    }
+}
+
 public interface IHasProp
 {
     int Prop { get; }
@@ -348,6 +366,12 @@ public static unsafe class Accesses
     public static int NullableValue(int?[] a, int i) => a[i].Value;
 
     public static bool NullableHasValue(int?[] a, int i) => a[i].HasValue;
+
+    public static int NullableStructValue(Pair?[] a, int i) => a[i]!.Value.X;
+
+    public static int ExtensionByValueRead(ExtensionOwner[] a, int i) => a[i].ByValue;
+
+    public static int ExtensionByReferenceRead(ExtensionOwner[] a, int i) => a[i].ByReference;
 
     public static void PropertyWrite(Pair[] a, int i, int v) => a[i].Prop = v;
 
