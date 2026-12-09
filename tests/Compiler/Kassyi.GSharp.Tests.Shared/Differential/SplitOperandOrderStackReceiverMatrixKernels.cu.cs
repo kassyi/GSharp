@@ -1,0 +1,386 @@
+#if GSHARP_BOTH_STACKS
+using System;
+using Kassyi.GSharp.Core;
+
+namespace Kassyi.GSharp.Tests.Shared.Differential;
+
+/// <summary>A ref struct with a ref struct field.</summary>
+public ref struct StackOrderSpanOuter
+{
+    public StackOrderSpanHolder H;
+}
+
+/// <summary>
+/// The receiver of a call and the target of an indexer that is a span variable, or a field of one, by the root of its
+/// path (a local, a ref local, a ref parameter, a by-value parameter), the path (none, a field, a field of a field),
+/// the member (<c>Slice</c>, the indexer) and the argument that assigns the span (through the root, or through another
+/// name of the variable the root refers to). The argument holds a split. Generated from one table; the expected
+/// values are the C# of one thread, run by a reference program.
+/// </summary>
+[SkipSnapshotConsistency("Built only with both CPU paths on stacks, where the state machine would reject it")]
+public static class SplitOperandOrderStackReceiverMatrixKernels
+{
+    public const uint Full = 0xFFFFFFFFu;
+
+    [GpuKernel]
+    public static void LocalVarSliceThroughKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        Span<int> v = result.AsSpan(t, 1);
+        v.Slice((v = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0), 1)[0] = 5;
+    }
+
+    [GpuKernel]
+    public static void LocalVarIndexThroughKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        Span<int> v = result.AsSpan(t, 1);
+        v[(v = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0)] = 5;
+    }
+
+    [GpuKernel]
+    public static void LocalVarIndexValueThroughKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        Span<int> v = result.AsSpan(t, 1);
+        v[(v = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(Full, 5, 0);
+    }
+
+    [GpuKernel]
+    public static void LocalFieldSliceThroughKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanHolder v = default;
+        v.S = result.AsSpan(t, 1);
+        v.S.Slice((v.S = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0), 1)[0] = 5;
+    }
+
+    [GpuKernel]
+    public static void LocalFieldIndexThroughKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanHolder v = default;
+        v.S = result.AsSpan(t, 1);
+        v.S[(v.S = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0)] = 5;
+    }
+
+    [GpuKernel]
+    public static void LocalFieldIndexValueThroughKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanHolder v = default;
+        v.S = result.AsSpan(t, 1);
+        v.S[(v.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(Full, 5, 0);
+    }
+
+    [GpuKernel]
+    public static void LocalNestedSliceThroughKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanOuter v = default;
+        v.H.S = result.AsSpan(t, 1);
+        v.H.S.Slice((v.H.S = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0), 1)[0] = 5;
+    }
+
+    [GpuKernel]
+    public static void LocalNestedIndexThroughKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanOuter v = default;
+        v.H.S = result.AsSpan(t, 1);
+        v.H.S[(v.H.S = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0)] = 5;
+    }
+
+    [GpuKernel]
+    public static void LocalNestedIndexValueThroughKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanOuter v = default;
+        v.H.S = result.AsSpan(t, 1);
+        v.H.S[(v.H.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(Full, 5, 0);
+    }
+
+    [GpuKernel]
+    public static void RefLocalVarSliceThroughKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        Span<int> v = result.AsSpan(t, 1);
+        ref Span<int> r = ref v;
+        r.Slice((r = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0), 1)[0] = 5;
+    }
+
+    [GpuKernel]
+    public static void RefLocalVarSliceReferentKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        Span<int> v = result.AsSpan(t, 1);
+        ref Span<int> r = ref v;
+        r.Slice((v = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0), 1)[0] = 5;
+    }
+
+    [GpuKernel]
+    public static void RefLocalVarIndexThroughKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        Span<int> v = result.AsSpan(t, 1);
+        ref Span<int> r = ref v;
+        r[(r = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0)] = 5;
+    }
+
+    [GpuKernel]
+    public static void RefLocalVarIndexReferentKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        Span<int> v = result.AsSpan(t, 1);
+        ref Span<int> r = ref v;
+        r[(v = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0)] = 5;
+    }
+
+    [GpuKernel]
+    public static void RefLocalVarIndexValueThroughKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        Span<int> v = result.AsSpan(t, 1);
+        ref Span<int> r = ref v;
+        r[(r = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(Full, 5, 0);
+    }
+
+    [GpuKernel]
+    public static void RefLocalVarIndexValueReferentKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        Span<int> v = result.AsSpan(t, 1);
+        ref Span<int> r = ref v;
+        r[(v = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(Full, 5, 0);
+    }
+
+    [GpuKernel]
+    public static void RefLocalFieldSliceThroughKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanHolder v = default;
+        v.S = result.AsSpan(t, 1);
+        ref StackOrderSpanHolder r = ref v;
+        r.S.Slice((r.S = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0), 1)[0] = 5;
+    }
+
+    [GpuKernel]
+    public static void RefLocalFieldSliceReferentKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanHolder v = default;
+        v.S = result.AsSpan(t, 1);
+        ref StackOrderSpanHolder r = ref v;
+        r.S.Slice((v.S = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0), 1)[0] = 5;
+    }
+
+    [GpuKernel]
+    public static void RefLocalFieldIndexThroughKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanHolder v = default;
+        v.S = result.AsSpan(t, 1);
+        ref StackOrderSpanHolder r = ref v;
+        r.S[(r.S = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0)] = 5;
+    }
+
+    [GpuKernel]
+    public static void RefLocalFieldIndexReferentKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanHolder v = default;
+        v.S = result.AsSpan(t, 1);
+        ref StackOrderSpanHolder r = ref v;
+        r.S[(v.S = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0)] = 5;
+    }
+
+    [GpuKernel]
+    public static void RefLocalFieldIndexValueThroughKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanHolder v = default;
+        v.S = result.AsSpan(t, 1);
+        ref StackOrderSpanHolder r = ref v;
+        r.S[(r.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(Full, 5, 0);
+    }
+
+    [GpuKernel]
+    public static void RefLocalFieldIndexValueReferentKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanHolder v = default;
+        v.S = result.AsSpan(t, 1);
+        ref StackOrderSpanHolder r = ref v;
+        r.S[(v.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(Full, 5, 0);
+    }
+
+    [GpuKernel]
+    public static void RefLocalNestedSliceThroughKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanOuter v = default;
+        v.H.S = result.AsSpan(t, 1);
+        ref StackOrderSpanOuter r = ref v;
+        r.H.S.Slice((r.H.S = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0), 1)[0] = 5;
+    }
+
+    [GpuKernel]
+    public static void RefLocalNestedSliceReferentKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanOuter v = default;
+        v.H.S = result.AsSpan(t, 1);
+        ref StackOrderSpanOuter r = ref v;
+        r.H.S.Slice((v.H.S = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0), 1)[0] = 5;
+    }
+
+    [GpuKernel]
+    public static void RefLocalNestedIndexThroughKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanOuter v = default;
+        v.H.S = result.AsSpan(t, 1);
+        ref StackOrderSpanOuter r = ref v;
+        r.H.S[(r.H.S = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0)] = 5;
+    }
+
+    [GpuKernel]
+    public static void RefLocalNestedIndexReferentKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanOuter v = default;
+        v.H.S = result.AsSpan(t, 1);
+        ref StackOrderSpanOuter r = ref v;
+        r.H.S[(v.H.S = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0)] = 5;
+    }
+
+    [GpuKernel]
+    public static void RefLocalNestedIndexValueThroughKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanOuter v = default;
+        v.H.S = result.AsSpan(t, 1);
+        ref StackOrderSpanOuter r = ref v;
+        r.H.S[(r.H.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(Full, 5, 0);
+    }
+
+    [GpuKernel]
+    public static void RefLocalNestedIndexValueReferentKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanOuter v = default;
+        v.H.S = result.AsSpan(t, 1);
+        ref StackOrderSpanOuter r = ref v;
+        r.H.S[(v.H.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(Full, 5, 0);
+    }
+
+}
+#endif

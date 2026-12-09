@@ -458,17 +458,19 @@ internal sealed class IrSpillPlanner
     // by address, so the member reads it after the arguments, and an argument that assigns it reaches the member. A ref
     // struct (a span) cannot be copied into a temporary on a frame, which leaves the statement to the syntax passes; a
     // stack keeps the variable where it stands, as its location. A receiver that is not a variable (the span that
-    // AsSpan(...) returns) is a value, evaluated before the arguments as before
-    private IrExpression? VariableReceiverInPlace(IrExpression? receiver) =>
+    // AsSpan(...) returns) is a value, evaluated before the arguments as before. IrLocationSpills.ClassifyVariableTarget
+    // is the one rule for every such receiver, the receiver of a call and the target of an indexer alike
+    internal IrExpression? VariableReceiverInPlace(IrExpression? receiver) =>
         Form == IrSpillForm.Stack && receiver is not null &&
         IrStayInPlace.WithoutBuiltInImplicitConversions(receiver) is { Type.IsRefLikeType: true } place &&
-        IsVariableLocation(place)
+        IrLocationSpills.ClassifyVariableTarget(place) != IrVariableTarget.NotAVariable
             ? receiver
             : null;
 
-    // [WHY] A ref local or a ref parameter that is the receiver is bound to the variable it refers to before the
-    // arguments (an argument can make it refer to another variable, `r = ref s2`, and the call is still of the first),
-    // while the member reads that variable after them: the stack selects the variable once, into a reference
+    // [WHY] A ref local or a ref parameter that the receiver is, or is a field of, is bound to the variable it refers to
+    // before the arguments (an argument can make it refer to another variable, `r = ref s2`, and the call is still of
+    // the first), while the member reads that variable after them: the stack selects the variable once, into a
+    // reference
     private bool PlanReceiverByAddress(IrExpression operand, IrExpression? inPlaceReceiver, IrSpillRole role,
         bool forced, ImmutableArray<IrSpillStep>.Builder steps)
     {
@@ -477,36 +479,16 @@ internal sealed class IrSpillPlanner
             return false;
         }
 
-        if (IrStayInPlace.WithoutBuiltInImplicitConversions(operand) is IrVariableReference
-            {
-                Variable.RefKind: not RefKind.None
-            } reference)
+        if (IrLocationSpills.ClassifyVariableTarget(IrStayInPlace.WithoutBuiltInImplicitConversions(operand)) ==
+            IrVariableTarget.ByReference)
         {
-            var readOnly = reference.Variable.RefKind is RefKind.In or RefKind.RefReadOnly or RefKind.RefReadOnlyParameter;
-            steps.Add(new IrSpillReference(operand, role, readOnly, forced));
+            steps.Add(new IrSpillReference(operand, role,
+                IrReadOnlyReceivers.IsReadOnlyVariable(IrStayInPlace.WithoutBuiltInImplicitConversions(operand),
+                    enclosing: null), forced));
         }
 
         return true;
     }
-
-    // A variable, or a field of a variable that is not a ref local or a ref parameter, reached through structs
-    private static bool IsVariableLocation(IrExpression expression) =>
-        expression switch
-        {
-            IrVariableReference => true,
-            IrFieldReference { Field.IsStatic: false, Receiver: { Type.IsValueType: true } receiver } =>
-                IsLocalVariableLocation(IrStayInPlace.WithoutBuiltInImplicitConversions(receiver)),
-            _ => false
-        };
-
-    private static bool IsLocalVariableLocation(IrExpression expression) =>
-        expression switch
-        {
-            IrVariableReference reference => reference.Variable.RefKind == RefKind.None,
-            IrFieldReference { Field.IsStatic: false, Receiver: { Type.IsValueType: true } receiver } =>
-                IsLocalVariableLocation(IrStayInPlace.WithoutBuiltInImplicitConversions(receiver)),
-            _ => false
-        };
 
     // Whether the value of a split-holding operand is a temporary once it is planned: a call that splits, or a
     // conditional that becomes an if
