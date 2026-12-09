@@ -3,6 +3,7 @@ using Kassyi.GSharp.Compiler.Ir;
 using Kassyi.GSharp.Compiler.Ir.Classifying;
 using Kassyi.GSharp.Compiler.Ir.Expressions;
 using Kassyi.GSharp.Compiler.Ir.Splitting;
+using Kassyi.GSharp.Compiler.Ir.Statements;
 
 namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
 
@@ -22,7 +23,8 @@ public class IrReferenceOrderPlanTests
         "RefCallTarget", "RefCallFieldTarget", "RefCallFieldArgument", "RefCallCompoundTarget",
         "InlineArrayElementArgument", "RefPropertyArgument", "RefIndexerArgument", "RefReadOnlyCallArgument",
         "RefCallTargetInABranch", "SpanReceiverOfASplitArgument", "SpanIndexWritesReceiver", "RefCallReceiver",
-        "RefCallInArgument", "SpanIndexReassignsSpan"
+        "RefCallInArgument", "SpanIndexReassignsSpan", "SpanReceiverReassignedByArgument",
+        "RefArgumentAfterACompoundStore"
     ];
 
     [Theory]
@@ -37,6 +39,13 @@ public class IrReferenceOrderPlanTests
     [InlineData("RefCallCompoundTarget",
         "ref[TargetPart](GetSlotInt(values, log, i)) spill[CompoundRead](GetSlotInt(values, log, i)) " +
         "split(ReduceLog(log, i)) store(GetSlotInt(values, log, i) += ReduceLog(log, i))")]
+    [InlineData("RefArgumentAfterACompoundStore",
+        "ref[TargetPart](GetSlotInt(values, log, i)) spill[CompoundRead](GetSlotInt(values, log, i)) " +
+        "split(ReduceLog(log, i)) store(GetSlotInt(values, log, i) += ReduceLog(log, i)) " +
+        "spill[SplitArgument](GetSlotInt(values, log, i) += ReduceLog(log, i)) " +
+        "ref[SplitArgument](GetSlotInt(values, log, i + 1)) split(SuspendValue(i)) " +
+        "split(AddMiddle(GetSlotInt(values, log, i) += ReduceLog(log, i), " +
+        "ref GetSlotInt(values, log, i + 1), SuspendValue(i)))")]
     [InlineData("InlineArrayElementArgument",
         "ref[SplitArgument](SelectInlineHolder(holders, j).Buffer[0]) spill[SplitArgument](j++) " +
         "split(AddAfterBarrier(ref SelectInlineHolder(holders, j).Buffer[0], j++))")]
@@ -96,6 +105,34 @@ public class IrReferenceOrderPlanTests
             "spill[TargetPart]((s = log.AsSpan(t, 1)).Length - 1) " +
             "check(s[(s = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))",
             PrintLast("SpanIndexReassignsSpan", IrSpillForm.Stack));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_SpanVariableReceiverWhoseArgumentReassignsIt_KeepsTheVariableInPlace()
+    {
+        Assert.Equal("spill[LeftOperand]((s = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))",
+            PrintLast("SpanReceiverReassignedByArgument", IrSpillForm.Stack));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Verify_ReferenceDeclaredBeforeTheCompoundStore_ReportsR5()
+    {
+        var compilation = IrTestCases.Compile(Cases);
+        var method = IrTestCases.Build(Cases, "IrReferenceOrderCases.Cases", "RefArgumentAfterACompoundStore");
+        var plan = IrSpillPlanner.Plan(IrClassifier.Classify(method, compilation), compilation, IrSpillForm.Stack)
+            .Statements[^1];
+        Assert.Equal(IrSpillFallback.None, plan.Fallback);
+        Assert.True(IrSpillRewriter.Apply(plan).TryGetLowered(out var lowered));
+        var later = lowered.Temporaries.Last(static t => t.Kind == IrTemporaryKind.Reference).Variable;
+        var declaration = lowered.Statements.Single(s => s is IrLocalDeclaration d && d.Variable == later);
+        var moved = lowered.Statements.Remove(declaration).Insert(0, declaration);
+
+        var violations = IrLoweredInvariants.Verify(plan, new IrLoweredStatement(lowered.Original, moved,
+            lowered.Temporaries, lowered.Remaining), compilation);
+
+        Assert.Contains(violations, static v => v.StartsWith("R5", StringComparison.Ordinal));
     }
 
     [Fact]

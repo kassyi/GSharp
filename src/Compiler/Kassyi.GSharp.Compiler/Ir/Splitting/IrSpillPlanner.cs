@@ -199,7 +199,7 @@ internal sealed class IrSpillPlanner
             $"The split pass has no case for an expression of kind {expression.GetType().Name}.");
         PlanOperands(operands, role, steps, expression is IrAssignment { IsRef: false } assignment
             ? assignment.Target
-            : null);
+            : null, inPlaceReceiver: VariableReceiverInPlace((expression as IrPropertyReference)?.Receiver));
     }
 
     // A call that splits evaluates each argument once before it (it runs again on every resume); any other call
@@ -225,17 +225,24 @@ internal sealed class IrSpillPlanner
         var operands = IrOperandLists.Of(call.Receiver, call.Arguments);
         if (!call.Classification.Split.IsSplit)
         {
-            PlanOperands(operands, IrSpillRole.EarlierOperand, steps, copiedReceiver: copied);
+            PlanOperands(operands, IrSpillRole.EarlierOperand, steps, copiedReceiver: copied,
+                inPlaceReceiver: VariableReceiverInPlace(call.Receiver));
             return;
         }
 
         var effects = IrOperandLists.EffectsOf(operands, Compilation);
         var receivers = IrOperandLists.ReceiverCount(call);
+        var inPlaceReceiver = VariableReceiverInPlace(call.Receiver);
         for (var index = 0; index < operands.Length; index++)
         {
             var later = IrOperandLists.Union(effects, index + 1, effects.Length);
             var others = IrOperandLists.Union(effects, 0, index).Union(later);
             var role = index < receivers ? IrSpillRole.SplitReceiver : IrSpillRole.SplitArgument;
+            if (ReferenceEquals(operands[index], inPlaceReceiver))
+            {
+                continue;
+            }
+
             if (operands[index] == copied)
             {
                 steps.Add(new IrSpillValue(operands[index], role, false));
@@ -259,8 +266,11 @@ internal sealed class IrSpillPlanner
     /// stores the value (<see cref="IrLocationCheck.AtStore"/>).</param>
     /// <param name="copiedReceiver">The operand that is the receiver C# calls a member on a copy of: it is evaluated
     /// as that copy, a value, not as a location.</param>
+    /// <param name="inPlaceReceiver">The operand that is a ref struct variable C# passes to the member by address: it
+    /// is read where the member is called, so it is not evaluated before the split
+    /// (<see cref="VariableReceiverInPlace"/>).</param>
     public void PlanOperands(IrExpression[] operands, IrSpillRole role, ImmutableArray<IrSpillStep>.Builder steps,
-        IrExpression? storeTarget = null, IrExpression? copiedReceiver = null)
+        IrExpression? storeTarget = null, IrExpression? copiedReceiver = null, IrExpression? inPlaceReceiver = null)
     {
         var last = Array.FindLastIndex(operands, _marks.Holds);
         if (last < 0)
@@ -273,6 +283,11 @@ internal sealed class IrSpillPlanner
         {
             var rest = IrOperandLists.Union(effects, index + 1, last + 1);
             var forced = IsForcedByConditional(operands, index, last);
+            if (ReferenceEquals(operands[index], inPlaceReceiver))
+            {
+                continue;
+            }
+
             if (operands[index] == copiedReceiver)
             {
                 steps.Add(new IrSpillValue(operands[index], role, forced));
@@ -438,6 +453,17 @@ internal sealed class IrSpillPlanner
 
         return true;
     }
+
+    // [WHY] C# passes a struct variable that is the receiver of a call or an indexer to the member by address, so the
+    // member reads the variable after the arguments, and an argument that assigns it reaches the member. A ref struct
+    // (a span) cannot be copied into a temporary on a frame, which leaves the statement to the syntax passes; a stack
+    // keeps the variable where it stands, as its location. A receiver that is not a variable (the span that
+    // AsSpan(...) returns) is a value, evaluated before the arguments as before
+    private IrExpression? VariableReceiverInPlace(IrExpression? receiver) =>
+        Form == IrSpillForm.Stack && receiver is not null &&
+        IrStayInPlace.WithoutBuiltInImplicitConversions(receiver) is IrVariableReference { Variable.IsRefLike: true }
+            ? receiver
+            : null;
 
     // Whether the value of a split-holding operand is a temporary once it is planned: a call that splits, or a
     // conditional that becomes an if

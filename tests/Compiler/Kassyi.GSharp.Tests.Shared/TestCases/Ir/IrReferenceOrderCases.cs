@@ -173,6 +173,21 @@ public static class Cases
         GetSlotInt(values, log, i) += ReduceLog(log, i);
     }
 
+    [GpuDeviceFunction]
+    public static void AddMiddle(int first, ref int middle, int last)
+    {
+        Gpu.SyncThreads();
+        middle += first + last;
+    }
+
+    // A compound assignment that holds a split is stored before a returned reference that comes after it
+    [GpuKernel]
+    public static void RefArgumentAfterACompoundStore(int[] values, int[] log)
+    {
+        int i = ThreadIndex.X;
+        AddMiddle(GetSlotInt(values, log, i) += ReduceLog(log, i), ref GetSlotInt(values, log, i + 1), SuspendValue(i));
+    }
+
     // An element of an inline array, of a returned reference, is passed by reference to a call that splits
     [GpuKernel]
     public static void InlineArrayElementArgument(InlineHolder[] holders, int[] result)
@@ -262,6 +277,16 @@ public static class Cases
         int t = ThreadIndex.X;
         Span<int> s = result.AsSpan(t, 1);
         s[(s = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    }
+
+    // An argument reassigns the span variable that is the receiver of the call: C# passes the variable by address, so
+    // the call reads the new span
+    [GpuKernel]
+    public static void SpanReceiverReassignedByArgument(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        Span<int> s = result.AsSpan(t, 1);
+        s.Slice((s = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(0xFFFFFFFFu, 1, 0), 1)[0] = 5;
     }
 
     // The location holds a split itself: neither form keeps a reference to a location that is not evaluated yet

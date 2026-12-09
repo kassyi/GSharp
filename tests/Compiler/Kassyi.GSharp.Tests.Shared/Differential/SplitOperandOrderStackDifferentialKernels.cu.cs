@@ -436,5 +436,20 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         Span<int> s = result.AsSpan(t, 1);
         s[(s = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(Full, 5, 0);
     }
+
+    // An argument reassigns the span variable that is the receiver of the call: C# passes the variable by reference, so
+    // the call reads the new span, the log, and the result keeps its 0
+    [GpuKernel]
+    public static void SpanReceiverReassignedByArgumentWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        Span<int> s = result.AsSpan(t, 1);
+        s.Slice((s = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0), 1)[0] = 5;
+    }
 #endif
 }

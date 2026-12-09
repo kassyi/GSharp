@@ -132,6 +132,17 @@ public class SplitOperandOrderStackDifferentialTests
             static (l, r, c) => K.LaunchSpanIndexReassignsSpanWithMaskKernel(l, r, gridDimX: c.GridX,
                 blockDimX: c.BlockX),
             static _ => 5, static _ => 0),
+
+        // C# passes the span variable that is the receiver of a call by reference, so an argument that assigns it moves
+        // the span the call is of: the log gets the 5, and the result keeps 0
+        ["SpanReceiverReassignedByArgumentWithMask"] = LogAndResult(nameof(K.SpanReceiverReassignedByArgumentWithMaskKernel),
+            static (l, r, c) => K.LaunchSpanReceiverReassignedByArgumentWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 5, static _ => 0,
+            new Dictionary<DiffPath, string>
+            {
+                [DiffPath.Cuda] = "the CUDA transpiler copies a span variable that is the receiver of a call before the arguments"
+            }),
     };
 
     public static TheoryData<string> CaseNames => new(s_cases.Keys);
@@ -144,12 +155,14 @@ public class SplitOperandOrderStackDifferentialTests
 
     // A kernel with the log of each thread and a result: the C# of one thread writes the log and the result of its row
     private static DifferentialCase LogAndResult(string kernel, Action<int[], int[], LaunchShape> launch,
-        Func<int, int> log, Func<int, int> result)
+        Func<int, int> log, Func<int, int> result,
+        IReadOnlyDictionary<DiffPath, string>? skippedPaths = null)
     {
         return new DifferentialCase($"{nameof(SplitOperandOrderStackDifferentialKernels)}.{kernel}")
         {
             Shape = s_shape,
             Seeds = [0],
+            SkippedPaths = skippedPaths,
             Inputs = static (_, shape) => new DiffBuffers()
                 .Out<int>("log", shape.Rows, OutputPolicy.Exact)
                 .Out<int>("result", shape.Rows, OutputPolicy.Exact),
