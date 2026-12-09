@@ -178,9 +178,7 @@ internal static class IdentifierNameTranspiler
 
         if (symbol is IMethodSymbol method)
         {
-            DynamicSharedMemoryEmitter.FailIfReferencedWithoutCall(node, method, ref context);
-            NonNullProofEmitter.FailIfReferencedWithoutCall(node, method, ref context);
-            SuspendingCallReference.FailIfReferencedWithoutCall(node, method, ref context);
+            CallTargetEmitter.FailIfNamedWithoutCall(node, method, ref context);
         }
     }
 
