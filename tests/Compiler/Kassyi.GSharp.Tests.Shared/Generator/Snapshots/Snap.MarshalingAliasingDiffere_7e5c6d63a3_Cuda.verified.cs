@@ -1171,7 +1171,7 @@ __gsharp_alias_ranges[14] = sizeof(global::System.Single);
 __gsharp_alias_ranges[15] = sizeof(global::System.Single);
 __gsharp_alias_ranges[16] = 4;
 __gsharp_alias_ranges[17] = 0;
-__gsharp_aliases = global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.Find(__gsharp_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 18)), __gsharp_alias_held.Combine(new byte[] {1, 3, 10}), __gsharp_alias_held.Combine("byIn,byRef,outSums"));
+__gsharp_aliases = global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.Find(__gsharp_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 18)), __gsharp_alias_held.Combine(new byte[] {5, 3, 10}), __gsharp_alias_held.Combine("byIn,byRef,outSums"));
 if (__gsharp_aliases != null)
 {
 __gsharp_aliases.CopyToDevice(__gsharp_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 18)), hStream);
@@ -1497,31 +1497,37 @@ void** __gsharp_kernel_params = stackalloc void*[8];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.DiffDeepBag), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = false;
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < arrBags.Length; __gsharp_alias_index++)
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.AliasHeldArrays_DiffDeepBag(ref arrBags[__gsharp_alias_index], __gsharp_alias_held);
 }
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = false;
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < spanBags.Length; __gsharp_alias_index++)
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.AliasHeldArrays_DiffDeepBag(ref spanBags[__gsharp_alias_index], __gsharp_alias_held);
 }
 __gsharp_alias_held.CopiesBack = false;
+__gsharp_alias_held.ViewsMayBeWritten = false;
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < roSpanBags.Length; __gsharp_alias_index++)
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.AliasHeldArrays_DiffDeepBag(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in roSpanBags[__gsharp_alias_index]), __gsharp_alias_held);
 }
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < segBags.AsSpan().Length; __gsharp_alias_index++)
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.AliasHeldArrays_DiffDeepBag(ref segBags.AsSpan()[__gsharp_alias_index], __gsharp_alias_held);
 }
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = false;
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < memBags.Span.Length; __gsharp_alias_index++)
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.AliasHeldArrays_DiffDeepBag(ref memBags.Span[__gsharp_alias_index], __gsharp_alias_held);
 }
 __gsharp_alias_held.CopiesBack = false;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < immBags.AsSpan().Length; __gsharp_alias_index++)
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.AliasHeldArrays_DiffDeepBag(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in immBags.AsSpan()[__gsharp_alias_index]), __gsharp_alias_held);
@@ -1572,7 +1578,7 @@ __gsharp_alias_ranges[38] = sizeof(global::System.Int32);
 __gsharp_alias_ranges[39] = sizeof(global::System.Int32);
 __gsharp_alias_ranges[40] = 4;
 __gsharp_alias_ranges[41] = 0;
-__gsharp_aliases = global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.Find(__gsharp_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 42)), __gsharp_alias_held.Combine(new byte[] {11, 3, 1, 3, 3, 1, 10}), __gsharp_alias_held.Combine("arrBags,spanBags,roSpanBags,segBags,memBags,immBags,outTotals"));
+__gsharp_aliases = global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.Find(__gsharp_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 42)), __gsharp_alias_held.Combine(new byte[] {11, 3, 5, 3, 3, 1, 10}), __gsharp_alias_held.Combine("arrBags,spanBags,roSpanBags,segBags,memBags,immBags,outTotals"));
 if (__gsharp_aliases != null)
 {
 __gsharp_aliases.CopyToDevice(__gsharp_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 42)), hStream);
@@ -6663,8 +6669,10 @@ void** __gsharp_kernel_params = stackalloc void*[4];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.DiffNullableDeepBag), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffNullableDeepBag));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.AliasHeldArrays_DiffNullableDeepBag(ref bagByVal, __gsharp_alias_held);
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.AliasHeldArrays_DiffNullableDeepBag(ref bagByRef, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref bagByRef), __gsharp_alias_pin_2 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(output))

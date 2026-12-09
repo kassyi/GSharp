@@ -839,6 +839,7 @@ void** __gsharp_kernel_params = stackalloc void*[2];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Syntax.PfHolder), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Syntax.PrivateFieldStructKernels.AotContexts.PfHolder));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Syntax.PrivateFieldStructKernels.AotContexts.AliasHeldArrays_PfHolder(ref holder, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref holder))
