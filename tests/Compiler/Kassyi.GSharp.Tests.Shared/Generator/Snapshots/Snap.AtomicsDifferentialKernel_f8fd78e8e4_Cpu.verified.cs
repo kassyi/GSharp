@@ -300,13 +300,13 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1369834726u, "AtomicsDiffe
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1141312402u, "AtomicsDifferentialKernels.cs", 905, 9, "BlockLeaderCasSpinlockKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(584041426u, "AtomicsDifferentialKernels.cs", 906, 9, "BlockLeaderCasSpinlockKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(410017502u, "AtomicsDifferentialKernels.cs", 908, 28, "BlockLeaderCasSpinlockKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1358923811u, "AtomicsDifferentialKernels.cs", 926, 23, "CooperativeCasLockFreeStackKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1528398011u, "AtomicsDifferentialKernels.cs", 927, 13, "CooperativeCasLockFreeStackKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1803516689u, "AtomicsDifferentialKernels.cs", 929, 34, "CooperativeCasLockFreeStackKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(820874143u, "AtomicsDifferentialKernels.cs", 937, 23, "CooperativeCasLockFreeStackKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1509317426u, "AtomicsDifferentialKernels.cs", 938, 39, "CooperativeCasLockFreeStackKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1032373563u, "AtomicsDifferentialKernels.cs", 940, 34, "CooperativeCasLockFreeStackKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(310827066u, "AtomicsDifferentialKernels.cs", 942, 9, "CooperativeCasLockFreeStackKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1771130945u, "AtomicsDifferentialKernels.cs", 927, 41, "CooperativeCasLockFreeStackKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1213732785u, "AtomicsDifferentialKernels.cs", 928, 13, "CooperativeCasLockFreeStackKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(943478761u, "AtomicsDifferentialKernels.cs", 930, 34, "CooperativeCasLockFreeStackKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1836563791u, "AtomicsDifferentialKernels.cs", 939, 41, "CooperativeCasLockFreeStackKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1206598572u, "AtomicsDifferentialKernels.cs", 940, 39, "CooperativeCasLockFreeStackKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(557810527u, "AtomicsDifferentialKernels.cs", 942, 34, "CooperativeCasLockFreeStackKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2015782254u, "AtomicsDifferentialKernels.cs", 944, 9, "CooperativeCasLockFreeStackKernel", "G#: a null array is read"),
 };
 }
 }
@@ -6968,10 +6968,10 @@ __gsharp_switch_1_state_0:
 __gsharp_ctx->__gsharp_id_3_tid=__gsharp_add_i32(__gsharp_mul_i32((int)blockIdx.x,(int)blockDim.x),(int)threadIdx.x);
 do
 {
-__gsharp_ctx->__gsharp_id_4_oldHead=__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_head, 0, 1358923811u);
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_1_next, __gsharp_ctx->__gsharp_id_3_tid, 1528398011u)=__gsharp_ctx->__gsharp_id_4_oldHead;
+__gsharp_ctx->__gsharp_id_4_oldHead=atomicAdd(&__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_head, 0, 1771130945u),0);
+__gsharp_array_at(__gsharp_ctx->__gsharp_id_1_next, __gsharp_ctx->__gsharp_id_3_tid, 1213732785u)=__gsharp_ctx->__gsharp_id_4_oldHead;
 }
-while(atomicCAS(&__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_head, 0, 1803516689u),__gsharp_ctx->__gsharp_id_4_oldHead,__gsharp_ctx->__gsharp_id_3_tid)!=__gsharp_ctx->__gsharp_id_4_oldHead);
+while(atomicCAS(&__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_head, 0, 943478761u),__gsharp_ctx->__gsharp_id_4_oldHead,__gsharp_ctx->__gsharp_id_3_tid)!=__gsharp_ctx->__gsharp_id_4_oldHead);
 __gsharp_yielded_for_grid_sync=true;
 __gsharp_state=1;
 return;
@@ -6983,11 +6983,11 @@ int __gsharp_id_5_curHead;
 int __gsharp_id_6_nextHead;
 do
 {
-__gsharp_id_5_curHead=__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_head, 0, 820874143u);
-__gsharp_id_6_nextHead=(__gsharp_id_5_curHead>=0?__gsharp_array_at(__gsharp_ctx->__gsharp_id_1_next, __gsharp_id_5_curHead, 1509317426u):(-1));
+__gsharp_id_5_curHead=atomicAdd(&__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_head, 0, 1836563791u),0);
+__gsharp_id_6_nextHead=(__gsharp_id_5_curHead>=0?__gsharp_array_at(__gsharp_ctx->__gsharp_id_1_next, __gsharp_id_5_curHead, 1206598572u):(-1));
 }
-while(atomicCAS(&__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_head, 0, 1032373563u),__gsharp_id_5_curHead,__gsharp_id_6_nextHead)!=__gsharp_id_5_curHead);
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_2_popped, __gsharp_ctx->__gsharp_id_3_tid, 310827066u)=__gsharp_id_5_curHead;
+while(atomicCAS(&__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_head, 0, 557810527u),__gsharp_id_5_curHead,__gsharp_id_6_nextHead)!=__gsharp_id_5_curHead);
+__gsharp_array_at(__gsharp_ctx->__gsharp_id_2_popped, __gsharp_ctx->__gsharp_id_3_tid, 2015782254u)=__gsharp_id_5_curHead;
 __gsharp_state=-1;
 return;
 }
@@ -7139,7 +7139,8 @@ case 0:
 __gsharp_ctx.tid = global::Kassyi.GSharp.Core.BlockIndex.X * global::Kassyi.GSharp.Core.BlockDimension.X + global::Kassyi.GSharp.Core.ThreadIndex.X;
 do
 {
-__gsharp_ctx.oldHead = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.head[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__AtomicsDifferentialKernels__CooperativeCasLockFreeStackKernel);
+// An atomic read: a plain read of head races with the CAS of the other threads
+__gsharp_ctx.oldHead = global::Kassyi.GSharp.Core.Gpu.AtomicAdd(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref __gsharp_ctx.head[0], out var __gsharp_race_stage_0), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_value<int>(__gsharp_race_stage_0, 0, 0, true, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__AtomicsDifferentialKernels__CooperativeCasLockFreeStackKernel));
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.next[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__AtomicsDifferentialKernels__CooperativeCasLockFreeStackKernel + 1) = __gsharp_ctx.oldHead;
 }
 while (global::Kassyi.GSharp.Core.Gpu.AtomicCAS(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref __gsharp_ctx.head[0], out var __gsharp_race_stage_2), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_first<int>(__gsharp_ctx.oldHead, out var __gsharp_race_first_2), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_compare<int>(__gsharp_race_stage_2, __gsharp_race_first_2, __gsharp_ctx.tid, true, true, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__AtomicsDifferentialKernels__CooperativeCasLockFreeStackKernel + 2)) != __gsharp_ctx.oldHead);
@@ -7154,7 +7155,8 @@ int curHead;
 int nextHead;
 do
 {
-curHead = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.head[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__AtomicsDifferentialKernels__CooperativeCasLockFreeStackKernel + 3);
+// An atomic read, as in the push loop
+curHead = global::Kassyi.GSharp.Core.Gpu.AtomicAdd(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref __gsharp_ctx.head[0], out var __gsharp_race_stage_3), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_value<int>(__gsharp_race_stage_3, 0, 0, true, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__AtomicsDifferentialKernels__CooperativeCasLockFreeStackKernel + 3));
 nextHead = curHead >= 0 ? global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.next[curHead], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__AtomicsDifferentialKernels__CooperativeCasLockFreeStackKernel + 4) : -1;
 }
 while (global::Kassyi.GSharp.Core.Gpu.AtomicCAS(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref __gsharp_ctx.head[0], out var __gsharp_race_stage_5), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_first<int>(curHead, out var __gsharp_race_first_5), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_compare<int>(__gsharp_race_stage_5, __gsharp_race_first_5, nextHead, true, true, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__AtomicsDifferentialKernels__CooperativeCasLockFreeStackKernel + 5)) != curHead);
@@ -7167,13 +7169,13 @@ return;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__AtomicsDifferentialKernels__CooperativeCasLockFreeStackKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("AtomicsDifferentialKernels.cs", 926, 23, "CooperativeCasLockFreeStackKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("AtomicsDifferentialKernels.cs", 927, 13, "CooperativeCasLockFreeStackKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("AtomicsDifferentialKernels.cs", 929, 16, "CooperativeCasLockFreeStackKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("AtomicsDifferentialKernels.cs", 937, 23, "CooperativeCasLockFreeStackKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("AtomicsDifferentialKernels.cs", 938, 39, "CooperativeCasLockFreeStackKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("AtomicsDifferentialKernels.cs", 940, 16, "CooperativeCasLockFreeStackKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("AtomicsDifferentialKernels.cs", 942, 9, "CooperativeCasLockFreeStackKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AtomicsDifferentialKernels.cs", 927, 23, "CooperativeCasLockFreeStackKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AtomicsDifferentialKernels.cs", 928, 13, "CooperativeCasLockFreeStackKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AtomicsDifferentialKernels.cs", 930, 16, "CooperativeCasLockFreeStackKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AtomicsDifferentialKernels.cs", 939, 23, "CooperativeCasLockFreeStackKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AtomicsDifferentialKernels.cs", 940, 39, "CooperativeCasLockFreeStackKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AtomicsDifferentialKernels.cs", 942, 16, "CooperativeCasLockFreeStackKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AtomicsDifferentialKernels.cs", 944, 9, "CooperativeCasLockFreeStackKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__AtomicsDifferentialKernels__CooperativeCasLockFreeStackKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__AtomicsDifferentialKernels__CooperativeCasLockFreeStackKernel);
 
