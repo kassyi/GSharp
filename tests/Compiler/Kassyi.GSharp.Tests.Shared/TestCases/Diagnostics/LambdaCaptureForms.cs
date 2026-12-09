@@ -121,7 +121,7 @@ public static partial class LambdaCaptureFormsKernels
         return k();
     }
 
-    // Reported: the delegate is declared outside the loop, so a copy made for a call inside it is not the same as C#'s
+    // Silent: the delegate is outside the loop but is only called after its store, within that iteration
     [GpuDeviceFunction]
     public static int HolderOutsideCalledInIteration(int t)
     {
@@ -336,8 +336,8 @@ public static partial class LambdaCaptureFormsKernels
         return k();
     }
 
-    // Reported: a backward goto inside the block of the variable runs its declaration again, which writes the one variable
-    // that the lambda captured, while the delegate lives after the block
+    // Reported: a backward goto inside the block of the variable runs its declaration again, which writes the one
+    // variable that the lambda captured, while the delegate lives after the block
     [GpuDeviceFunction]
     public static int DeclarationRunAgainByGoto(int t)
     {
@@ -405,7 +405,7 @@ public static partial class LambdaCaptureFormsKernels
 
     private static int Apply(Func<int> f) => f();
 
-    // Reported: the holder is declared in the scope of the variable, but its reference is taken, so it is not known to stay
+    // Reported: the holder is declared in the scope of the variable, but its reference is taken, so it may not stay
     [GpuDeviceFunction]
     public static int HolderReferenceTaken(int t)
     {
@@ -499,8 +499,8 @@ public static partial class LambdaCaptureFormsKernels
         return k();
     }
 
-    // Reported: a goto case runs the declaration of a variable of the switch again, which writes the one variable that the
-    // lambda captured
+    // Reported: a goto case runs the declaration of a variable of the switch again, which writes the one variable
+    // that the lambda captured
     [GpuDeviceFunction]
     public static int GotoCaseRunsDeclarationAgain(int t)
     {
@@ -653,8 +653,8 @@ public static partial class LambdaCaptureLeavingKernels
         acc = 5;
     }
 
-    // Reported: the reference of the variable is taken into a ref local by a call that passes it as an implicit in argument, and the
-    // ref local writes the variable after the lambda is made
+    // Reported: the reference of the variable is taken into a ref local by a call that passes it as an implicit in
+    // argument, and the ref local writes the variable after the lambda is made
     [GpuDeviceFunction]
     public static int RefLocalWrittenAfterCapture(int t)
     {
@@ -671,8 +671,8 @@ public static partial class LambdaCaptureLeavingKernels
         return k();
     }
 
-    // GSH0078, not GSH0127: a struct with a delegate field cannot be laid out on the device, so a delegate cannot be kept in
-    // a struct that a call receives as its implicit reference
+    // GSH0078, not GSH0127: a struct with a delegate field cannot be laid out on the device, so a delegate cannot be
+    // kept in a struct that a call receives as its implicit reference
     [GpuDeviceFunction]
     public static int GenericHolderKeepsDelegate(int t)
     {
@@ -686,5 +686,186 @@ public static partial class LambdaCaptureLeavingKernels
         }
 
         return h.Get()();
+    }
+}
+
+public static class LambdaCaptureReferenceHelpers
+{
+    public static ref int Pass(ref int value) => ref value;
+}
+
+// GSH0127: a reference to the variable that is taken before the lambda is made can write it after
+[SkipSnapshotConsistency("Analyzer test case: LambdaCaptureDiagnosticsTests")]
+public static partial class LambdaCaptureReferenceKernels
+{
+    // Reported: a ref local that was taken before the lambda writes the variable after it
+    [GpuDeviceFunction]
+    public static int RefLocalTakenBeforeCapture(int t)
+    {
+        Func<int> k = () => 0;
+        {
+            int x = t;
+            ref int r = ref x;
+            k = () => x;
+            r = 100 + t;
+        }
+
+        return k();
+    }
+
+    // Reported: the same through a ref to a field of a struct variable
+    [GpuDeviceFunction]
+    public static int RefFieldTakenBeforeCapture(int t)
+    {
+        Func<int> k = () => 0;
+        {
+            CaptureCounter s = default;
+            s.X = t;
+            ref int f = ref s.X;
+            k = () => s.X;
+            f = 200 + t;
+        }
+
+        return k();
+    }
+
+    // Reported: a ref local of a ref local writes the variable
+    [GpuDeviceFunction]
+    public static int RefOfRefLocalTakenBeforeCapture(int t)
+    {
+        Func<int> k = () => 0;
+        {
+            int x = t;
+            ref int r = ref x;
+            ref int q = ref r;
+            k = () => x;
+            q = 300 + t;
+        }
+
+        return k();
+    }
+
+    // Reported: a call that returns the reference it receives hands out a reference that the analysis does not follow
+    [GpuDeviceFunction]
+    public static int RefReturnedByCallTakenBeforeCapture(int t)
+    {
+        Func<int> k = () => 0;
+        {
+            int x = t;
+            ref int r = ref LambdaCaptureReferenceHelpers.Pass(ref x);
+            k = () => x;
+            r = 400 + t;
+        }
+
+        return k();
+    }
+
+    // Reported: the variable is written through the ref local, in a loop that runs after the lambda is made
+    [GpuDeviceFunction]
+    public static int RefLocalWrittenInLoopAfterCapture(int t)
+    {
+        Func<int> k = () => 0;
+        {
+            int x = t;
+            ref int r = ref x;
+            k = () => x;
+            for (int i = 0; i < 2; i++)
+            {
+                r += i;
+            }
+        }
+
+        return k();
+    }
+
+    // Reported: the local function is written in front of its first use, above the write, and the delegate is made so
+    [GpuDeviceFunction]
+    public static int LocalFunctionConvertedBeforeDeclaration(int t)
+    {
+        Func<int> k = () => 0;
+        for (int i = 0; i < 3; i++)
+        {
+            int j = 10 + t + i;
+            if (i == 1)
+            {
+                k = F;
+            }
+
+            j += 100;
+
+            int F() => j;
+        }
+
+        return k();
+    }
+
+    // Reported: the call above the declaration writes the local function in front of the write
+    [GpuDeviceFunction]
+    public static int LocalFunctionCalledBeforeDeclaration(int t)
+    {
+        Func<int> k = () => 0;
+        for (int i = 0; i < 3; i++)
+        {
+            int j = 10 + t + i;
+            int early = F();
+            j += 100 + early * 0;
+            if (i == 1)
+            {
+                k = F;
+            }
+
+            int F() => j;
+        }
+
+        return k();
+    }
+
+    // Reported: the delegate is called before the iteration stores it, so it can call the closure of the one before
+    [GpuDeviceFunction]
+    public static int HolderCalledBeforeStore(int t)
+    {
+        Func<int> k = () => 0;
+        int sum = 0;
+        for (int i = 0; i < 3; i++)
+        {
+            sum += k();
+            int j = t + i;
+            k = () => j;
+            j += 1;
+        }
+
+        return sum;
+    }
+
+    // Reported: the delegate is called after the loop, where the variable of the last iteration ended
+    [GpuDeviceFunction]
+    public static int HolderCalledAfterScope(int t)
+    {
+        Func<int> k = () => 0;
+        for (int i = 0; i < 3; i++)
+        {
+            int j = t + i;
+            k = () => j;
+            j += 1;
+        }
+
+        return k();
+    }
+
+    // Reported: another lambda captures the delegate, and can call it after the iteration
+    [GpuDeviceFunction]
+    public static int HolderCapturedByAnotherLambda(int t)
+    {
+        Func<int> k = () => 0;
+        Func<int> g = () => 0;
+        for (int i = 0; i < 3; i++)
+        {
+            int j = t + i;
+            k = () => j;
+            g = () => k();
+            j += 1;
+        }
+
+        return g();
     }
 }

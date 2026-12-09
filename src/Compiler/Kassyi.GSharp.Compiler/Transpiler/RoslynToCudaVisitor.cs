@@ -267,10 +267,10 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
     }
 
     // A lambda parameter without a type keeps `auto` when the C++ has no spelling of the type: a StackLinq query, an
-    // anonymous or unresolved type, a type parameter; a delegate type that CUDA spells as `auto`; and a lambda that runs
-    // where it is written, which keeps its output as it is.
-    // Everywhere else the explicit type makes the call convert its arguments to the parameter type as C# does
-    // (Span from an array, double from int), which an `auto` parameter would skip.
+    // anonymous or unresolved type, a type parameter; a delegate type that CUDA spells as `auto`; and a lambda that
+    // runs where it is written, which keeps its output as it is. Everywhere else the explicit type makes the call
+    // convert its arguments to the parameter type as C# does (Span from an array, double from int), which an `auto`
+    // parameter would skip.
     private bool CanSpellInferredType(ParameterSyntax node, IParameterSymbol parameter)
     {
         var type = parameter.Type;

@@ -20,8 +20,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
     }
 
     /// <summary>
-    /// A lambda parameter whose type is inferred from the delegate takes that type: an argument is converted to it when the
-    /// lambda is called, as C# converts it (a span from an array, a double from an int, a long from an int).
+    /// A lambda parameter whose type is inferred from the delegate takes that type: an argument is converted to it when
+    /// the lambda is called, as C# converts it (a span from an array, a double from an int, a long from an int).
     /// </summary>
     public static partial class LambdaParameterTypeKernels
     {
@@ -137,9 +137,10 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
             return sum(box);
         }
 
-        // A kernel parameter taken with in is the one kind of value parameter that the generated code passes by address, of any
-        // size (the native entry point takes a const pointer, and the by-address form on CUDA); an implicitly typed lambda
-        // parameter is never one (its containing symbol is not the kernel), so the struct is passed to it by value
+        // A kernel parameter taken with in is the one kind of value parameter that the generated code passes by
+        // address, of any size (the native entry point takes a const pointer, and the by-address form on CUDA); an
+        // implicitly typed lambda parameter is never one (its containing symbol is not the kernel), so the struct is
+        // passed to it by value
         [GpuKernel]
         public static void WideStructInKernel(in WideBox box, int[] o)
         {

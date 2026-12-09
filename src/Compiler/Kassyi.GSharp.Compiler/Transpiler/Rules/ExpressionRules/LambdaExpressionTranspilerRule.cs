@@ -29,14 +29,16 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         switch (node)
         {
             case SimpleLambdaExpressionSyntax simpleLambda:
-                TranspileLambda(simpleLambda, simpleLambda.Parameter, simpleLambda.Block, simpleLambda.ExpressionBody, ref context);
+                TranspileLambda(simpleLambda, simpleLambda.Parameter, simpleLambda.Block, simpleLambda.ExpressionBody,
+                    ref context);
                 break;
             case ParenthesizedLambdaExpressionSyntax parenthesizedLambda:
                 TranspileLambda(parenthesizedLambda, parenthesizedLambda.ParameterList, parenthesizedLambda.Block,
                     parenthesizedLambda.ExpressionBody, ref context);
                 break;
             case AnonymousMethodExpressionSyntax anonymousMethod:
-                TranspileLambda(anonymousMethod, anonymousMethod.ParameterList, anonymousMethod.Block, anonymousMethod.ExpressionBody,
+                TranspileLambda(anonymousMethod, anonymousMethod.ParameterList, anonymousMethod.Block,
+                    anonymousMethod.ExpressionBody,
                     ref context);
                 break;
         }

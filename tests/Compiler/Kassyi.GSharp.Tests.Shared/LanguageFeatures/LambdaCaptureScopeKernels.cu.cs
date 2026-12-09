@@ -10,9 +10,9 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
     public delegate CaptureThunk CaptureThunkSource();
 
     /// <summary>
-    /// Lambdas that stay where C# and the C++ closure agree: the delegate does not outlive a variable it captures, so the
-    /// closure refers to the variable and sees every write, as in C#. A lambda that returns a lambda makes a closure that
-    /// leaves the frame of the outer one on every dialect.
+    /// Lambdas that stay where C# and the C++ closure agree: the delegate does not outlive a variable it captures, so
+    /// the closure refers to the variable and sees every write, as in C#. A lambda that returns a lambda makes a
+    /// closure that leaves the frame of the outer one on every dialect.
     /// </summary>
     public static partial class LambdaCaptureScopeKernels
     {

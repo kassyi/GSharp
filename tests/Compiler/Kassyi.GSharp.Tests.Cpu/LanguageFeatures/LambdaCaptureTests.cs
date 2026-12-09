@@ -4,9 +4,9 @@ using Kassyi.GSharp.Tests.Shared.Syntax;
 namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures;
 
 /// <summary>
-/// A lambda kept after the scope of a variable it captures reads the value C# keeps for it: each iteration of a loop has
-/// its own variable, and a variable that nothing writes after the lambda is made is copied into the C++ closure. The
-/// expected values come from the same C# run on the host.
+/// A lambda kept after the scope of a variable it captures reads the value C# keeps for it: each iteration of a loop
+/// has its own variable, and a variable that nothing writes after the lambda is made is copied into the C++ closure.
+/// The expected values come from the same C# run on the host.
 /// </summary>
 [Collection(TestCollections.GlobalStateSequential)]
 public class LambdaCaptureTests : SpanKernelPathTestBase
@@ -23,7 +23,8 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         var output = new int[ThreadCount];
         var expected = HostValues(LambdaCaptureKernels.ForeachVariableKeptPastIteration);
 
-        Run(managed, () => LambdaCaptureKernels.LaunchForeachVariableKeptPastIterationKernel(output, blockDimX: ThreadCount));
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchForeachVariableKeptPastIterationKernel(output, blockDimX: ThreadCount));
 
         Assert.Equal(expected, output);
         // Thread 0, so that the host values are not the only oracle: the second iteration: e = 1, so 1 * 100 + 20
@@ -40,7 +41,8 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         var output = new int[ThreadCount];
         var expected = HostValues(LambdaCaptureKernels.LoopBodyLocalKeptPastIteration);
 
-        Run(managed, () => LambdaCaptureKernels.LaunchLoopBodyLocalKeptPastIterationKernel(output, blockDimX: ThreadCount));
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchLoopBodyLocalKeptPastIterationKernel(output, blockDimX: ThreadCount));
 
         Assert.Equal(expected, output);
         // Thread 0, so that the host values are not the only oracle: the second iteration: 10 + 0 + 1
@@ -74,7 +76,9 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         var output = new int[ThreadCount];
         var expected = HostValues(LambdaCaptureKernels.LocalFunctionConvertedKeptPastIteration);
 
-        Run(managed, () => LambdaCaptureKernels.LaunchLocalFunctionConvertedKeptPastIterationKernel(output, blockDimX: ThreadCount));
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchLocalFunctionConvertedKeptPastIterationKernel(
+                output, blockDimX: ThreadCount));
 
         Assert.Equal(expected, output);
         // Thread 0, so that the host values are not the only oracle: the second iteration: 10 + 0 + 1
@@ -91,7 +95,8 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         var output = new int[ThreadCount];
         var expected = HostValues(LambdaCaptureKernels.ForeachStructVariableReadonlyCall);
 
-        Run(managed, () => LambdaCaptureKernels.LaunchForeachStructVariableReadonlyCallKernel(output, blockDimX: ThreadCount));
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchForeachStructVariableReadonlyCallKernel(output, blockDimX: ThreadCount));
 
         Assert.Equal(expected, output);
         // Thread 0, so that the host values are not the only oracle: the box with X = 1, twice
@@ -108,7 +113,8 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         var output = new int[ThreadCount];
         var expected = HostValues(LambdaCaptureKernels.TwoCapturedLocalsKeptPastIteration);
 
-        Run(managed, () => LambdaCaptureKernels.LaunchTwoCapturedLocalsKeptPastIterationKernel(output, blockDimX: ThreadCount));
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchTwoCapturedLocalsKeptPastIterationKernel(output, blockDimX: ThreadCount));
 
         Assert.Equal(expected, output);
         // Thread 0, so that the host values are not the only oracle: a = 1, b = 10
@@ -125,7 +131,9 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         var output = new int[ThreadCount];
         var expected = HostValues(LambdaCaptureKernels.DelegateCapturingDelegateKeptPastIteration);
 
-        Run(managed, () => LambdaCaptureKernels.LaunchDelegateCapturingDelegateKeptPastIterationKernel(output, blockDimX: ThreadCount));
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchDelegateCapturingDelegateKeptPastIterationKernel(
+                output, blockDimX: ThreadCount));
 
         Assert.Equal(expected, output);
         // Thread 0, so that the host values are not the only oracle: j = 20, plus 1
@@ -142,7 +150,8 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         var output = new int[ThreadCount];
         var expected = HostValues(LambdaCaptureKernels.NestedLambdaKeptPastIteration);
 
-        Run(managed, () => LambdaCaptureKernels.LaunchNestedLambdaKeptPastIterationKernel(output, blockDimX: ThreadCount));
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchNestedLambdaKeptPastIterationKernel(output, blockDimX: ThreadCount));
 
         Assert.Equal(expected, output);
         // Thread 0, so that the host values are not the only oracle: j = 20
@@ -159,7 +168,8 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         var output = new int[ThreadCount];
         var expected = HostValues(LambdaCaptureKernels.AccumulatorFrozenBeforeLambda);
 
-        Run(managed, () => LambdaCaptureKernels.LaunchAccumulatorFrozenBeforeLambdaKernel(output, blockDimX: ThreadCount));
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchAccumulatorFrozenBeforeLambdaKernel(output, blockDimX: ThreadCount));
 
         Assert.Equal(expected, output);
         // Thread 0, so that the host values are not the only oracle: 0 + 2 + 3
@@ -193,7 +203,9 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         var output = new int[ThreadCount];
         var expected = HostValues(LambdaCaptureKernels.WhileConditionOutVariableKeptPastIteration);
 
-        Run(managed, () => LambdaCaptureKernels.LaunchWhileConditionOutVariableKeptPastIterationKernel(output, blockDimX: ThreadCount));
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchWhileConditionOutVariableKeptPastIterationKernel(
+                output, blockDimX: ThreadCount));
 
         Assert.Equal(expected, output);
         // Thread 0, so that the host values are not the only oracle: 10 + 20 * 100
@@ -210,7 +222,9 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         var output = new int[ThreadCount];
         var expected = HostValues(LambdaCaptureKernels.ForConditionOutVariableKeptPastIteration);
 
-        Run(managed, () => LambdaCaptureKernels.LaunchForConditionOutVariableKeptPastIterationKernel(output, blockDimX: ThreadCount));
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchForConditionOutVariableKeptPastIterationKernel(
+                output, blockDimX: ThreadCount));
 
         Assert.Equal(expected, output);
         // Thread 0, so that the host values are not the only oracle: 1 * 1000 + 11
@@ -227,7 +241,9 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         var output = new int[ThreadCount];
         var expected = HostValues(LambdaCaptureKernels.LocalFunctionCalledFromKeptLambdaNoCapture);
 
-        Run(managed, () => LambdaCaptureKernels.LaunchLocalFunctionCalledFromKeptLambdaNoCaptureKernel(output, blockDimX: ThreadCount));
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchLocalFunctionCalledFromKeptLambdaNoCaptureKernel(
+                output, blockDimX: ThreadCount));
 
         Assert.Equal(expected, output);
         // Thread 0, so that the host values are not the only oracle: 7 + 0
@@ -244,7 +260,8 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         var output = new int[ThreadCount];
         var expected = HostValues(LambdaCaptureKernels.LambdaInLoopHolderInsideScope);
 
-        Run(managed, () => LambdaCaptureKernels.LaunchLambdaInLoopHolderInsideScopeKernel(output, blockDimX: ThreadCount));
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchLambdaInLoopHolderInsideScopeKernel(output, blockDimX: ThreadCount));
 
         Assert.Equal(expected, output);
         // Thread 0, so that the host values are not the only oracle: (10 + 1) + (11 + 1) + (12 + 1)
@@ -261,7 +278,9 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         var output = new int[ThreadCount];
         var expected = HostValues(LambdaCaptureKernels.IfConditionOutVariableWrittenAfterIf);
 
-        Run(managed, () => LambdaCaptureKernels.LaunchIfConditionOutVariableWrittenAfterIfKernel(output, blockDimX: ThreadCount));
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchIfConditionOutVariableWrittenAfterIfKernel(
+                output, blockDimX: ThreadCount));
 
         Assert.Equal(expected, output);
         // Thread 0, so that the host values are not the only oracle: 7 + 1 + t
@@ -303,9 +322,9 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         Assert.Equal(2, output[0]);
     }
 
-    // The variable and the holder both live as long as the member, so the write after the lambda is made is the value that
-    // C# reads (a copy would read t). The forms report nothing, so they must run as C# does; CUDA cannot keep the reassigned
-    // delegate (#2251)
+    // The variable and the holder both live as long as the member, so the write after the lambda is made is the value
+    // that C# reads (a copy would read t). The forms report nothing, so they must run as C# does; CUDA cannot keep the
+    // reassigned delegate (#2251)
     [SkippableTheory]
     [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
     [TestTarget(ExecutionTarget.CpuExecution)]
@@ -316,7 +335,8 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         var output = new int[ThreadCount];
         var expected = HostValues(LambdaCaptureKernels.HolderCapturedAtMethodScope);
 
-        Run(managed, () => LambdaCaptureKernels.LaunchHolderCapturedAtMethodScopeKernel(output, blockDimX: ThreadCount));
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchHolderCapturedAtMethodScopeKernel(output, blockDimX: ThreadCount));
 
         Assert.Equal(expected, output);
         // A copy made when the lambda is made would read t
@@ -334,7 +354,8 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         var output = new int[ThreadCount];
         var expected = HostValues(LambdaCaptureKernels.HolderReferenceTakenAtMethodScope);
 
-        Run(managed, () => LambdaCaptureKernels.LaunchHolderReferenceTakenAtMethodScopeKernel(output, blockDimX: ThreadCount));
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchHolderReferenceTakenAtMethodScopeKernel(output, blockDimX: ThreadCount));
 
         Assert.Equal(expected, output);
         Assert.Equal(5, output[0]);
@@ -351,16 +372,16 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         var output = new int[ThreadCount];
         var expected = HostValues(LambdaCaptureKernels.StackArrayLambdaPassedAsArgument);
 
-        Run(managed, () => LambdaCaptureKernels.LaunchStackArrayLambdaPassedAsArgumentKernel(output, blockDimX: ThreadCount));
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchStackArrayLambdaPassedAsArgumentKernel(output, blockDimX: ThreadCount));
 
         Assert.Equal(expected, output);
         Assert.Equal(7, output[7]);
     }
 
 #if GSHARP_BOTH_STACKS
-    // Built with both barrier models set to Stack#if GSHARP_BOTH_STACKS
-    // Built with both barrier models set to Stack, which makes the delegate and the captured variable real locals across
-    // the barrier (just test-native-stack, just test-managed-stack)
+    // Built with both barrier models set to Stack, which makes the delegate and the captured variable real locals
+    // across the barrier (just test-native-stack, just test-managed-stack)
     [SkippableTheory]
     [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
     [TestTarget(ExecutionTarget.CpuExecution)]
@@ -371,7 +392,8 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         int[] src = [1, 2, 3];
         var output = new int[ThreadCount];
 
-        Run(managed, () => LambdaCaptureKernels.LaunchForeachVariableBarrierInLoopKernel(src, output, blockDimX: ThreadCount));
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchForeachVariableBarrierInLoopKernel(src, output, blockDimX: ThreadCount));
 
         Assert.Equal(HostValues(static t => 200 + t), output);
     }
@@ -399,7 +421,8 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
     {
         var output = new int[ThreadCount];
 
-        Run(managed, () => LambdaCaptureKernels.LaunchBlockLocalBarrierAfterBlockKernel(output, blockDimX: ThreadCount));
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchBlockLocalBarrierAfterBlockKernel(output, blockDimX: ThreadCount));
 
         Assert.Equal(HostValues(static t => 3 * t + 1), output);
     }

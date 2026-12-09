@@ -4,8 +4,8 @@ using Kassyi.GSharp.Tests.Shared.Syntax;
 namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures;
 
 /// <summary>
-/// A lambda parameter without a written type takes the type of the delegate parameter, so the call converts its argument
-/// as C# does. The expected values come from the same C# run on the host.
+/// A lambda parameter without a written type takes the type of the delegate parameter, so the call converts its
+/// argument as C# does. The expected values come from the same C# run on the host.
 /// </summary>
 [Collection(TestCollections.GlobalStateSequential)]
 public class LambdaParameterTypeTests : SpanKernelPathTestBase

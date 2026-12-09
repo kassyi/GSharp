@@ -4,7 +4,7 @@ using Kassyi.GSharp.Core;
 
 namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
 
-// GSH0127 on the CPU state machine: a variable that the state machine keeps in its frame cannot be copied into the closure
+// GSH0127 on the CPU state machine: a variable that the state machine keeps in its frame cannot be copied
 [SkipSnapshotConsistency("Analyzer test case: LambdaCaptureDiagnosticsTests")]
 public static partial class LambdaCaptureStateMachineKernels
 {

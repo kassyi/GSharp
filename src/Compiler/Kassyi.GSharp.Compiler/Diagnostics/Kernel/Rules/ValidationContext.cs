@@ -55,7 +55,8 @@ internal readonly struct ValidationContext(
     /// </summary>
     public readonly bool BothOnStacks = bothOnStacks;
 
-    /// <summary>The barrier models of the CPU paths (<c>GSharpNativeBarrierModel</c>, <c>GSharpManagedBarrierModel</c>).</summary>
+    /// <summary>The barrier models of the CPU paths (<c>GSharpNativeBarrierModel</c>,
+    /// <c>GSharpManagedBarrierModel</c>).</summary>
     public readonly CpuBarrierModels? BarrierModels = barrierModels;
 
     /// <summary>

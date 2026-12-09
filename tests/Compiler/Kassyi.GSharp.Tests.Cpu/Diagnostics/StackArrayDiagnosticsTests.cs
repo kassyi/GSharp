@@ -100,8 +100,8 @@ public class StackArrayDiagnosticsTests
             range => range.StartLine == line);
     }
 
-    // A lambda refers to the stack arrays it captures, so a delegate kept after their block is a use that outlives them; a
-    // delegate that is returned from a lambda or passed to a call is used while the array lives
+    // A lambda refers to the stack arrays it captures, so a delegate kept after their block is a use that outlives
+    // them; a delegate that is returned from a lambda or passed to a call is used while the array lives
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -110,9 +110,9 @@ public class StackArrayDiagnosticsTests
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(LambdaCaptures, dialect);
 
-        // The store of the kept lambda (19), the lambda that the lambda of the array returns (49), the lambda that a lambda
-        // returns into a variable outside the block (62), and the same store in an accessor (82) and an operator (101).
-        // Nothing for the lambda that is returned from a lambda while the array lives, or passed to a call
+        // The store of the kept lambda (19), the lambda that the lambda of the array returns (49), the lambda that a
+        // lambda returns into a variable outside the block (62), and the same store in an accessor (82) and an operator
+        // (101). Nothing for the lambda that is returned from a lambda while the array lives, or passed to a call
         (DiagnosticOrigin, int, int, int, int)[] expected =
             [
                 (Analyzer, 19, 13, 19, 29),
@@ -123,8 +123,10 @@ public class StackArrayDiagnosticsTests
             ];
         var actual = diagnostics.Ranges(GSharpDiagnostics.StackArrayEscapes.Id);
 
-        Assert.Equal("missing lines:", "missing lines:" + string.Join(",", expected.Except(actual).Select(r => " " + r.Item2)));
-        Assert.Equal("extra lines:", "extra lines:" + string.Join(",", actual.Except(expected).Select(r => " " + r.Item2)));
+        Assert.Equal("missing lines:",
+            "missing lines:" + string.Join(",", expected.Except(actual).Select(r => " " + r.Item2)));
+        Assert.Equal("extra lines:",
+            "extra lines:" + string.Join(",", actual.Except(expected).Select(r => " " + r.Item2)));
         Assert.Equal(expected, actual);
     }
 

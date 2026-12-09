@@ -13,8 +13,10 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 /// </remarks>
 internal sealed class StackArrayEscapeAnalysis
 {
-    // One analysis for each body of a compilation: the GSH0091 rule and the capture analysis of GSH0127 read the same one
-    private static readonly ConditionalWeakTable<Compilation, ConcurrentDictionary<SyntaxNode, StackArrayEscapeAnalysis>> s_analyses = new();
+    // One analysis for each body of a compilation: the GSH0091 rule and the capture analysis of GSH0127 read the same
+    // one
+    private static readonly ConditionalWeakTable<
+        Compilation, ConcurrentDictionary<SyntaxNode, StackArrayEscapeAnalysis>> s_analyses = new();
 
     private readonly SemanticModel _model;
     private SyntaxNode? _root;
@@ -23,9 +25,10 @@ internal sealed class StackArrayEscapeAnalysis
     private readonly Dictionary<ISymbol, ImmutableArray<Storage>.Builder> _held = new(SymbolEqualityComparer.Default);
     private readonly StorageGatherer _gatherer;
 
-    // The functions that capture each local or parameter, and the locals whose reference or address is taken: a delegate
-    // kept in one of them is not known to stay where it is
-    private readonly Dictionary<ISymbol, ImmutableArray<SyntaxNode>.Builder> _capturedBy = new(SymbolEqualityComparer.Default);
+    // The functions that capture each local or parameter, and the locals whose reference or address is taken: a
+    // delegate kept in one of them is not known to stay where it is
+    private readonly Dictionary<ISymbol, ImmutableArray<SyntaxNode>.Builder> _capturedBy =
+        new(SymbolEqualityComparer.Default);
     private readonly HashSet<ISymbol> _referenceTaken = new(SymbolEqualityComparer.Default);
     private readonly ImmutableArray<VariableDeclaratorSyntax>.Builder _declarations = ImmutableArray.CreateBuilder<VariableDeclaratorSyntax>();
     private readonly ImmutableArray<AssignmentExpressionSyntax>.Builder _assignments = ImmutableArray.CreateBuilder<AssignmentExpressionSyntax>();
@@ -46,13 +49,14 @@ internal sealed class StackArrayEscapeAnalysis
     public ImmutableArray<Finding> Findings { get; private set; }
 
     /// <summary>
-    /// The analysis of <paramref name="body"/>, run once for the compilation. <see cref="Findings"/> can be read from any
-    /// thread; the <see cref="Gatherer"/> keeps a cache that is not safe to share, so one caller (the capture plan of the
-    /// body, <see cref="Semantics.LambdaCaptureEscapes"/>) reads it.
+    /// The analysis of <paramref name="body"/>, run once for the compilation. <see cref="Findings"/> can be read from
+    /// any thread; the <see cref="Gatherer"/> keeps a cache that is not safe to share, so one caller (the capture plan
+    /// of the body, <see cref="Semantics.LambdaCaptureEscapes"/>) reads it.
     /// </summary>
     public static StackArrayEscapeAnalysis Analyze(SyntaxNode body, Compilation compilation)
     {
-        var analyses = s_analyses.GetValue(compilation, static _ => new ConcurrentDictionary<SyntaxNode, StackArrayEscapeAnalysis>());
+        var analyses = s_analyses.GetValue(
+            compilation, static _ => new ConcurrentDictionary<SyntaxNode, StackArrayEscapeAnalysis>());
         return analyses.GetOrAdd(
             body,
             root =>
@@ -348,7 +352,8 @@ internal sealed class StackArrayEscapeAnalysis
     {
         foreach (var candidate in storages)
         {
-            if (!candidate.IsCaptured && (targetScope == null || CppScopes.IsProperAncestor(targetScope, candidate.Scope)))
+            if (!candidate.IsCaptured &&
+                (targetScope == null || CppScopes.IsProperAncestor(targetScope, candidate.Scope)))
             {
                 storage = candidate;
                 return true;
@@ -359,9 +364,10 @@ internal sealed class StackArrayEscapeAnalysis
         return false;
     }
 
-    // The captured variables of storages that a write to target keeps beyond their scope. The delegate that is written to a
-    // local declared inside the scope of the variable stays there, unless something else may read the local after that
-    // scope: another function captures it, or its reference is taken (the C++ variable is not known to stay where it is)
+    // The captured variables of storages that a write to target keeps beyond their scope. The delegate that is written
+    // to a local declared inside the scope of the variable stays there, unless something else may read the local after
+    // that scope: another function captures it, or its reference is taken (the C++ variable is not known to stay where
+    // it is)
     private void AddCapturedFindings(
         SyntaxNode node, ImmutableArray<Storage> storages, SyntaxNode target, ImmutableArray<Finding>.Builder findings)
     {
@@ -381,19 +387,20 @@ internal sealed class StackArrayEscapeAnalysis
                 scopeKnown = true;
             }
 
-            // A variable that lives as long as the member is outlived by nothing but a value that leaves the member, which the
-            // returns judge: a holder that something else may read stays inside the member as well
+            // A variable that lives as long as the member is outlived by nothing but a value that leaves the member,
+            // which the returns judge: a holder that something else may read stays inside the member as well
             var holderStays = targetScope != null && (storage.Scope == _root || HolderStays(holder, storage));
 
             if (targetScope == null || !holderStays || CppScopes.IsProperAncestor(targetScope, storage.Scope))
             {
-                findings.Add(new Finding(node, storage.Name, StackArrayEscapeRule.AssignedToOuterVariable, storage, holder));
+                findings.Add(new Finding(node, storage.Name, StackArrayEscapeRule.AssignedToOuterVariable, storage,
+                    holder));
             }
         }
     }
 
-    // Whether the local that keeps a delegate stays where the analysis sees it: no function other than the delegate itself
-    // (or one nested in it) captures it, and its reference is not taken
+    // Whether the local that keeps a delegate stays where the analysis sees it: no function other than the delegate
+    // itself (or one nested in it) captures it, and its reference is not taken
     private bool HolderStays(ISymbol? holder, Storage storage)
     {
         if (holder == null || _referenceTaken.Contains(holder))
@@ -418,9 +425,9 @@ internal sealed class StackArrayEscapeAnalysis
         return true;
     }
 
-    // Whether a value returned from the function around it hands out the captured variable of storage: a variable of the
-    // method itself, or one the returning lambda or local function declares. A variable declared outside a returning lambda
-    // is handed on through the call of that lambda, which is a value like any other
+    // Whether a value returned from the function around it hands out the captured variable of storage: a variable of
+    // the method itself, or one the returning lambda or local function declares. A variable declared outside a
+    // returning lambda is handed on through the call of that lambda, which is a value like any other
     private bool ReturnLeavesVariable(ExpressionSyntax value, Storage storage)
     {
         var function = value.Ancestors()
@@ -432,8 +439,9 @@ internal sealed class StackArrayEscapeAnalysis
                 function.Span.Contains(variable.DeclaringSyntaxReferences[0].Span));
     }
 
-    // Whether a value returned from the function around it hands out the stack array of storage that a closure captured: an
-    // array declared outside the returning lambda or local function is handed on to its caller, which uses it while it lives
+    // Whether a value returned from the function around it hands out the stack array of storage that a closure
+    // captured: an array declared outside the returning lambda or local function is handed on to its caller, which uses
+    // it while it lives
     private static bool ReturnLeavesStackArray(ExpressionSyntax value, Storage storage)
     {
         var function = value.Ancestors()

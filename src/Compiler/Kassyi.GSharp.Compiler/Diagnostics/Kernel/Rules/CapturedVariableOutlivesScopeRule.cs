@@ -5,24 +5,24 @@ using Kassyi.GSharp.Compiler.Semantics;
 namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
-/// Reports a captured variable that a lambda or local function keeps past the scope that declares it, where G# cannot make
-/// the capture of C# (GSH0127). C# keeps a captured variable on the heap as long as a delegate refers to it and gives
-/// each run of a scope its own variable; the emitted C++ closure refers to the variable of the C++ scope, which ends
-/// with the scope. <see cref="LambdaCaptureEscapes"/> copies the variable into the closure when the copy cannot differ
-/// from the variable, and this rule reports the others.
+/// Reports a captured variable that a lambda or local function keeps past the scope that declares it, where G# cannot
+/// make the capture of C# (GSH0127). C# keeps a captured variable on the heap as long as a delegate refers to it and
+/// gives each run of a scope its own variable; the emitted C++ closure refers to the variable of the C++ scope, which
+/// ends with the scope. <see cref="LambdaCaptureEscapes"/> copies the variable into the closure when the copy cannot
+/// differ from the variable, and this rule reports the others.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A copy is not made for a variable that the CPU state machine keeps in its frame (it is live across a barrier or another
-/// split, or so is the local that keeps the delegate): the copy would need a capture initializer and a rewritten body that
-/// only the state machine path needs. That path reports the pair instead, unless both CPU paths run the method on stacks
-/// (<see cref="StackOnlyExecution.FindStateMachineReason"/>). What the rule cannot tell (the barrier models of the build, or
-/// the liveness of a body that does not bind) counts as the state machine: the copy is never emitted for a method that may
-/// run as one.
+/// A copy is not made for a variable that the CPU state machine keeps in its frame (it is live across a barrier or
+/// another split, or so is the local that keeps the delegate): the copy would need a capture initializer and a
+/// rewritten body that only the state machine path needs. That path reports the pair instead, unless both CPU paths run
+/// the method on stacks (<see cref="StackOnlyExecution.FindStateMachineReason"/>). What the rule cannot tell (the
+/// barrier models of the build, or the liveness of a body that does not bind) counts as the state machine: the copy is
+/// never emitted for a method that may run as one.
 /// </para>
 /// <para>
-/// An operator or an accessor that is GPU code has no state machine path of its own (only a method suspends); its findings
-/// are reported by <see cref="AnalyzeMember"/>.
+/// An operator or an accessor that is GPU code has no state machine path of its own (only a method suspends); its
+/// findings are reported by <see cref="AnalyzeMember"/>.
 /// </para>
 /// </remarks>
 internal sealed class CapturedVariableOutlivesScopeRule : ISyntaxValidationRule<MethodDeclarationSyntax>
@@ -55,8 +55,8 @@ internal sealed class CapturedVariableOutlivesScopeRule : ISyntaxValidationRule<
     }
 
     /// <summary>
-    /// Reports the captured variables that the operator or accessor <paramref name="member"/> keeps past their scope and
-    /// that cannot be copied.
+    /// Reports the captured variables that the operator or accessor <paramref name="member"/> keeps past their scope
+    /// and that cannot be copied.
     /// </summary>
     public void AnalyzeMember(SyntaxNode member, ref ValidationContext context)
     {
@@ -84,7 +84,8 @@ internal sealed class CapturedVariableOutlivesScopeRule : ISyntaxValidationRule<
     private static string DescribeReason(in CaptureFinding finding) => finding.Reason switch
     {
         CaptureEscapeReason.LocalFunction =>
-            $"and a local function that the delegate calls captures '{finding.Variable.Name}' and cannot be copied with it",
+            $"and a local function that the delegate calls captures '{finding.Variable.Name}' " +
+            "and cannot be copied with it",
         _ => $"and '{finding.Variable.Name}' can change after the delegate is created"
     };
 
@@ -136,8 +137,8 @@ internal sealed class CapturedVariableOutlivesScopeRule : ISyntaxValidationRule<
                     GSharpDiagnostics.CapturedVariableOutlivesScope,
                     copy.Node,
                     copy.Variable.Name,
-                    $"and the {kind} '{KernelHostNames.GetMessageName(symbol)}' runs on the CPU state machine, which keeps " +
-                    $"'{copy.Variable.Name}' in its frame ({reason.Sentence})");
+                    $"and the {kind} '{KernelHostNames.GetMessageName(symbol)}' runs on the CPU state machine, " +
+                    $"which keeps '{copy.Variable.Name}' in its frame ({reason.Sentence})");
             }
         }
     }

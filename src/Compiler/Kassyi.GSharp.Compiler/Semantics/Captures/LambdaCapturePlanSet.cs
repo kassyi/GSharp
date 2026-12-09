@@ -1,8 +1,8 @@
 namespace Kassyi.GSharp.Compiler.Semantics;
 
 /// <summary>
-/// What the C++ closures of the lambdas and local functions of one member capture by value, and which captures G# cannot
-/// make: the result of <see cref="LambdaCaptureEscapes.Analyze"/>.
+/// What the C++ closures of the lambdas and local functions of one member capture by value, and which captures G#
+/// cannot make: the result of <see cref="LambdaCaptureEscapes.Analyze"/>.
 /// </summary>
 internal sealed class LambdaCapturePlanSet
 {
@@ -30,12 +30,13 @@ internal sealed class LambdaCapturePlanSet
     public ImmutableArray<CaptureCopy> Copies { get; }
 
     /// <summary>
-    /// The variables (and local functions) that the closure of <paramref name="function"/>, a node of the analyzed tree,
-    /// captures by value.
+    /// The variables (and local functions) that the closure of <paramref name="function"/>, a node of the analyzed
+    /// tree, captures by value.
     /// </summary>
     public ImmutableArray<ISymbol> GetByValue(SyntaxNode function) =>
         _byValue.TryGetValue(function, out var variables) ? variables : [];
 
-    /// <summary>Whether the closure of <paramref name="function"/> is kept past a scope that holds C++ objects it refers to.</summary>
+    /// <summary>Whether the closure of <paramref name="function"/> is kept past a scope that holds C++ objects it
+    /// refers to.</summary>
     public bool Escapes(SyntaxNode function) => _escaping.Contains(function);
 }

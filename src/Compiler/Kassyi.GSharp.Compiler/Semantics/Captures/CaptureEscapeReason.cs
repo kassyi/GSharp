@@ -6,6 +6,7 @@ internal enum CaptureEscapeReason
     /// <summary>The variable can change after the closure is made, so a copy would not see the change.</summary>
     WrittenAfterCapture,
 
-    /// <summary>A local function that the closure calls captures the variable, and that function is not copied.</summary>
+    /// <summary>A local function that the closure calls captures the variable, and that function is not
+    /// copied.</summary>
     LocalFunction
 }

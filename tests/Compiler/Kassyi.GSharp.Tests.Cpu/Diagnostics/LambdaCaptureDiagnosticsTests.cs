@@ -7,9 +7,9 @@ using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
 namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// A lambda that is kept after the scope of a variable it captures reads the variable that C# keeps for it. G# copies the
-/// variable into the C++ closure when nothing can change it after the lambda is made, and reports GSH0127 when something can
-/// (and, on the CPU state machine, when the frame holds the variable).
+/// A lambda that is kept after the scope of a variable it captures reads the variable that C# keeps for it. G# copies
+/// the variable into the C++ closure when nothing can change it after the lambda is made, and reports GSH0127 when
+/// something can (and, on the CPU state machine, when the frame holds the variable).
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class LambdaCaptureDiagnosticsTests
@@ -26,15 +26,14 @@ public class LambdaCaptureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(Forms, dialect);
 
         // One range for each store of a lambda that keeps a variable that can differ from a copy: the assignment of the
-        // delegate (the argument of the call for FrozenWrittenInCreationStatement). The forms that stay in their scope or
-        // whose variable nothing writes after the lambda is made report nothing
+        // delegate (the argument of the call for FrozenWrittenInCreationStatement). The forms that stay in their scope
+        // or whose variable nothing writes after the lambda is made report nothing
         (DiagnosticOrigin, int, int, int, int)[] expected =
             [
                 (Analyzer, 69, 13, 69, 24),
                 (Analyzer, 84, 13, 84, 26),
                 (Analyzer, 101, 17, 101, 30),
                 (Analyzer, 117, 17, 117, 32),
-                (Analyzer, 133, 13, 133, 24),
                 (Analyzer, 152, 17, 152, 31),
                 (Analyzer, 168, 13, 168, 26),
                 (Analyzer, 184, 25, 184, 38),
@@ -54,18 +53,32 @@ public class LambdaCaptureDiagnosticsTests
                 (Analyzer, 614, 13, 614, 24),
                 (Analyzer, 643, 9, 643, 22),
                 (Analyzer, 652, 9, 652, 22),
-                (Analyzer, 667, 13, 667, 24)
+                (Analyzer, 667, 13, 667, 24),
+                (Analyzer, 709, 13, 709, 24),
+                (Analyzer, 725, 13, 725, 26),
+                (Analyzer, 741, 13, 741, 24),
+                (Analyzer, 756, 13, 756, 24),
+                (Analyzer, 771, 13, 771, 24),
+                (Analyzer, 791, 17, 791, 22),
+                (Analyzer, 814, 17, 814, 22),
+                (Analyzer, 833, 13, 833, 24),
+                (Analyzer, 848, 13, 848, 24),
+                (Analyzer, 864, 13, 864, 24),
+                (Analyzer, 865, 13, 865, 26)
             ];
         var actual = diagnostics.Ranges(GSharpDiagnostics.CapturedVariableOutlivesScope.Id);
 
         // A missing or an extra range is named first, so that a failure says which form changed
-        Assert.Equal("missing lines:", "missing lines:" + string.Join(",", expected.Except(actual).Select(r => " " + r.Item2)));
-        Assert.Equal("extra lines:", "extra lines:" + string.Join(",", actual.Except(expected).Select(r => " " + r.Item2)));
+        Assert.Equal("missing lines:",
+            "missing lines:" + string.Join(",", expected.Except(actual).Select(r => " " + r.Item2)));
+        Assert.Equal("extra lines:",
+            "extra lines:" + string.Join(",", actual.Except(expected).Select(r => " " + r.Item2)));
         Assert.Equal(expected, actual);
     }
 
     // A device function cannot return a delegate, so a parameter that a returned lambda captures is GSH0004 and never a
-    // capture of a copy (a value of a type that is passed by address is a parameter of a kernel, which a lambda cannot capture)
+    // capture of a copy (a value of a type that is passed by address is a parameter of a kernel, which a lambda cannot
+    // capture)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -80,8 +93,8 @@ public class LambdaCaptureDiagnosticsTests
                                                        d.StartLine == 543);
     }
 
-    // A delegate stored in a struct that a call receives as its implicit reference cannot happen: the struct cannot hold the
-    // delegate (the field has a reference type)
+    // A delegate stored in a struct that a call receives as its implicit reference cannot happen: the struct cannot
+    // hold the delegate (the field has a reference type)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -91,7 +104,8 @@ public class LambdaCaptureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(Forms, dialect);
 
         Assert.Contains(diagnostics, static d => d.Id == GSharpDiagnostics.StructLayoutNotRepresentable.Id &&
-                                                 d.Message.Contains("CaptureGenericHolder<System.Func<int>>", StringComparison.Ordinal));
+                                                 d.Message.Contains("CaptureGenericHolder<System.Func<int>>",
+                                                     StringComparison.Ordinal));
     }
 
     // The message names the variable and why the copy would differ, so that the user sees which rule applies
@@ -131,8 +145,8 @@ public class LambdaCaptureDiagnosticsTests
         Assert.All(ranges, static range => Assert.Equal((Analyzer, 21, 13, 21, 24), range));
     }
 
-    // A context without barrier models (a caller that does not know them) and a body that does not bind (no liveness) are
-    // unknown, and unknown is the state machine: the copy is not made, so the pair is reported
+    // A context without barrier models (a caller that does not know them) and a body that does not bind (no liveness)
+    // are unknown, and unknown is the state machine: the copy is not made, so the pair is reported
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void CapturedVariable_BarrierModelsUnknown_ReportsLikeTheStateMachine()
@@ -149,7 +163,8 @@ public class LambdaCaptureDiagnosticsTests
     public void CapturedVariable_BodyDoesNotBind_ReportsLikeTheStateMachine()
     {
         var source = RoslynTestUtility.ReadTestCase(StateMachine)
-            .Replace("int t = ThreadIndex.X;", "int t = ThreadIndex.X; int unbound = undefinedName;", StringComparison.Ordinal);
+            .Replace("int t = ThreadIndex.X;", "int t = ThreadIndex.X; int unbound = undefinedName;",
+                StringComparison.Ordinal);
 
         var reported = RunRuleOnStateMachineCase(source, "BarrierInLoopKernel");
 
@@ -157,10 +172,10 @@ public class LambdaCaptureDiagnosticsTests
         Assert.Contains("CPU state machine", diagnostic.GetMessage(), StringComparison.Ordinal);
     }
 
-    // The loop of this kernel has no barrier, so the variable is not in the frame and nothing is reported while liveness is
-    // known (the first case below); a statement that does not bind makes liveness unknown, and the copy then counts as in the
-    // frame, which is the only way this kernel reports. The unbound statement does not touch the captured variable, so no
-    // other path reports it
+    // The loop of this kernel has no barrier, so the variable is not in the frame and nothing is reported while
+    // liveness is known (the first case below); a statement that does not bind makes liveness unknown, and the copy
+    // then counts as in the frame, which is the only way this kernel reports. The unbound statement does not touch the
+    // captured variable, so no other path reports it
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void CapturedVariable_BodyDoesNotBindAndNothingCrossesABarrier_ReportsLikeTheStateMachine()
@@ -168,7 +183,8 @@ public class LambdaCaptureDiagnosticsTests
         var source = RoslynTestUtility.ReadTestCase(StateMachine);
         Assert.Empty(RunRuleOnStateMachineCase(source, "BarrierAfterLoopKernel"));
 
-        var broken = source.Replace("int t = ThreadIndex.X;", "int t = ThreadIndex.X; int unbound = undefinedName;", StringComparison.Ordinal);
+        var broken = source.Replace(
+            "int t = ThreadIndex.X;", "int t = ThreadIndex.X; int unbound = undefinedName;", StringComparison.Ordinal);
 
         var diagnostic = Assert.Single(RunRuleOnStateMachineCase(broken, "BarrierAfterLoopKernel"));
         Assert.Contains("CPU state machine", diagnostic.GetMessage(), StringComparison.Ordinal);
@@ -207,7 +223,8 @@ public class LambdaCaptureDiagnosticsTests
             options["build_property.GSharpManagedBarrierModel"] = managedModel;
         }
 
-        var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect, options.Count == 0 ? null : options);
+        var run = await KernelDiagnostics.RunCompilationAsync(
+            compilation, dialect, options.Count == 0 ? null : options);
         return run.Analyzer
             .Select(static d => ReportedDiagnostic.From(Analyzer, d))
             .ToImmutableArray();

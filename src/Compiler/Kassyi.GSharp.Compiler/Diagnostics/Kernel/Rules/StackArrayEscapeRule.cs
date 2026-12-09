@@ -63,8 +63,8 @@ internal sealed class StackArrayEscapeRule : ISyntaxValidationRule<MethodDeclara
 
     /// <summary>
     /// Reports the stack arrays that the lambdas of an accessor or an operator keep beyond their block, as
-    /// <see cref="Analyze"/> does for a method. The rule is registered for methods only, so the analyzer calls this for the
-    /// other members that are GPU code.
+    /// <see cref="Analyze"/> does for a method. The rule is registered for methods only, so the analyzer calls this for
+    /// the other members that are GPU code.
     /// </summary>
     public void AnalyzeMember(SyntaxNode member, ref ValidationContext context)
     {
@@ -81,7 +81,8 @@ internal sealed class StackArrayEscapeRule : ISyntaxValidationRule<MethodDeclara
             // The captured variables are the capture rule's
             if (finding.Captured == null)
             {
-                context.ReportDiagnostic(GSharpDiagnostics.StackArrayEscapes, finding.Node, finding.Name, finding.Reason);
+                context.ReportDiagnostic(GSharpDiagnostics.StackArrayEscapes, finding.Node, finding.Name,
+                    finding.Reason);
             }
         }
     }

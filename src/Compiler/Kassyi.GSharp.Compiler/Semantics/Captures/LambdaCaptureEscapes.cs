@@ -7,23 +7,25 @@ namespace Kassyi.GSharp.Compiler.Semantics;
 /// </summary>
 /// <remarks>
 /// <para>
-/// C# keeps a captured variable on the heap as long as a delegate refers to it, and a scope that runs again (a loop body,
-/// an iteration of a <c>foreach</c>) makes a new variable each time. G# emits a C++ closure that refers to the C++ variable
-/// by reference (<c>[&amp;]</c>), which ends with its scope. A closure that stays inside the scope of everything it
-/// captures is the same as in C#. A closure that is kept where it outlives a captured variable (<see cref="StackArrayEscapeAnalysis"/>
-/// finds those, as it finds a stack array that outlives its scope) is copied when the variable cannot differ from the copy:
-/// nothing writes it after its declaration, or every write is before the closure is made and the closure is made once for
-/// each instance of the variable. A variable that can differ cannot be copied and cannot be left by reference: GSH0127.
+/// C# keeps a captured variable on the heap as long as a delegate refers to it, and a scope that runs again (a loop
+/// body, an iteration of a <c>foreach</c>) makes a new variable each time. G# emits a C++ closure that refers to the
+/// C++ variable by reference (<c>[&amp;]</c>), which ends with its scope. A closure that stays inside the scope of
+/// everything it captures is the same as in C#. A closure that is kept where it outlives a captured variable
+/// (<see cref="StackArrayEscapeAnalysis"/> finds those, as it finds a stack array that outlives its scope) is copied
+/// when the variable cannot differ from the copy: nothing writes it after its declaration, or every write is before the
+/// closure is made and the closure is made once for each instance of the variable. A variable that can differ cannot be
+/// copied and cannot be left by reference: GSH0127.
 /// </para>
 /// <para>
-/// Roslyn does the same split: <c>ClosureConversion</c> gives a scope that holds captured variables an environment object
-/// for each time it is entered, and keeps a struct environment, passed by reference, for a local function that is never
-/// converted to a delegate.
+/// Roslyn does the same split: <c>ClosureConversion</c> gives a scope that holds captured variables an environment
+/// object for each time it is entered, and keeps a struct environment, passed by reference, for a local function that
+/// is never converted to a delegate.
 /// </para>
 /// </remarks>
 internal static class LambdaCaptureEscapes
 {
-    private static readonly ConditionalWeakTable<Compilation, ConcurrentDictionary<SyntaxNode, Lazy<LambdaCapturePlanSet>>> s_plans = new();
+    private static readonly ConditionalWeakTable<
+        Compilation, ConcurrentDictionary<SyntaxNode, Lazy<LambdaCapturePlanSet>>> s_plans = new();
 
     /// <summary>
     /// The member (method, constructor, accessor, ...) around <paramref name="function"/>, whose body is analyzed as a
@@ -38,7 +40,10 @@ internal static class LambdaCaptureEscapes
                 return body;
             }
 
-            if (ancestor is ArrowExpressionClauseSyntax { Parent: PropertyDeclarationSyntax or IndexerDeclarationSyntax } arrow)
+            if (ancestor is ArrowExpressionClauseSyntax
+                {
+                    Parent: PropertyDeclarationSyntax or IndexerDeclarationSyntax
+                } arrow)
             {
                 return arrow;
             }
@@ -48,8 +53,8 @@ internal static class LambdaCaptureEscapes
     }
 
     /// <summary>
-    /// The body of a method, constructor, operator or accessor, which <see cref="Analyze"/> takes as a whole; null for any
-    /// other node. Every member kind that has a body is analyzed, and so is reported (GSH0127).
+    /// The body of a method, constructor, operator or accessor, which <see cref="Analyze"/> takes as a whole; null for
+    /// any other node. Every member kind that has a body is analyzed, and so is reported (GSH0127).
     /// </summary>
     public static SyntaxNode? BodyOf(SyntaxNode member) => member switch
     {
@@ -61,14 +66,15 @@ internal static class LambdaCaptureEscapes
     /// <summary>The plan set of the member body <paramref name="root"/> (see <see cref="FindRoot"/>).</summary>
     public static LambdaCapturePlanSet Analyze(SyntaxNode root, Compilation compilation)
     {
-        var plans = s_plans.GetValue(compilation, static _ => new ConcurrentDictionary<SyntaxNode, Lazy<LambdaCapturePlanSet>>());
+        var plans = s_plans.GetValue(
+            compilation, static _ => new ConcurrentDictionary<SyntaxNode, Lazy<LambdaCapturePlanSet>>());
         if (plans.TryGetValue(root, out var known))
         {
             return known.Value;
         }
 
-        // The plan of a body is computed by one thread: it reads the Gatherer of the shared stack array analysis, which keeps
-        // caches that are not safe to share, and a concurrent dictionary may run a factory twice
+        // The plan of a body is computed by one thread: it reads the Gatherer of the shared stack array analysis, which
+        // keeps caches that are not safe to share, and a concurrent dictionary may run a factory twice
         return plans.GetOrAdd(root, body => new Lazy<LambdaCapturePlanSet>(() => AnalyzeCore(body, compilation))).Value;
     }
 
@@ -93,19 +99,20 @@ internal static class LambdaCaptureEscapes
                 continue;
             }
 
-            escaping.Add(function);
             if (variable is IMethodSymbol)
             {
-                // The C++ object of a local function. The one of a function that is converted itself is only the scope that
-                // its closure outlives; the one of a function that the closure calls is copied, and what that function
-                // captures is judged as a capture of the closure (ViaLocalFunction). One that a called function calls is
-                // not copied: the copy of the called function refers to it
+                // The C++ object of a local function. The one of a function that is converted itself is only the scope
+                // that its closure outlives; the one of a function that the closure calls is copied, and what that
+                // function captures is judged as a capture of the closure (ViaLocalFunction). One that a called
+                // function calls is not copied: the copy of the called function refers to it
                 var isOwnObject = function is LocalFunctionStatementSyntax declaration &&
                                   model.GetDeclaredSymbol(declaration) is { } own &&
                                   SymbolEqualityComparer.Default.Equals(own, variable);
+                escaping.Add(function);
                 if (captured.ViaLocalFunction)
                 {
-                    findings.Add(new CaptureFinding(finding.Node, variable, function, finding.Holder, CaptureEscapeReason.LocalFunction));
+                    findings.Add(new CaptureFinding(finding.Node, variable, function, finding.Holder,
+                        CaptureEscapeReason.LocalFunction));
                 }
                 else if (!isOwnObject)
                 {
@@ -115,18 +122,30 @@ internal static class LambdaCaptureEscapes
                 continue;
             }
 
+            var canCopy = !captured.ViaLocalFunction && CanCopy(variable, function, compilation, model);
+            if (!captured.ViaLocalFunction && !canCopy &&
+                KeptHolderUse.IsCalledOnlyWhileAlive(finding.Holder, finding.Node, CppScopes.InstanceScope(variable),
+                    root, model))
+            {
+                // The closure refers to the variable, and nothing calls it after the variable ended
+                continue;
+            }
+
+            escaping.Add(function);
             if (captured.ViaLocalFunction)
             {
-                findings.Add(new CaptureFinding(finding.Node, variable, function, finding.Holder, CaptureEscapeReason.LocalFunction));
+                findings.Add(new CaptureFinding(finding.Node, variable, function, finding.Holder,
+                    CaptureEscapeReason.LocalFunction));
             }
-            else if (CanCopy(variable, function, finding.Node, compilation, model))
+            else if (canCopy)
             {
                 AddByValue(byValue, function, variable);
                 copies.Add(new CaptureCopy(finding.Node, variable, finding.Holder));
             }
             else
             {
-                findings.Add(new CaptureFinding(finding.Node, variable, function, finding.Holder, CaptureEscapeReason.WrittenAfterCapture));
+                findings.Add(new CaptureFinding(finding.Node, variable, function, finding.Holder,
+                    CaptureEscapeReason.WrittenAfterCapture));
             }
         }
 
@@ -144,7 +163,7 @@ internal static class LambdaCaptureEscapes
     {
         foreach (var node in root.DescendantNodes())
         {
-            if (node is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)
+            if (IsFunction(node))
             {
                 return true;
             }
@@ -153,7 +172,8 @@ internal static class LambdaCaptureEscapes
         return false;
     }
 
-    private static void AddByValue(Dictionary<SyntaxNode, ImmutableArray<ISymbol>.Builder> byValue, SyntaxNode function, ISymbol variable)
+    private static void AddByValue(Dictionary<SyntaxNode, ImmutableArray<ISymbol>.Builder> byValue, SyntaxNode function,
+        ISymbol variable)
     {
         if (!byValue.TryGetValue(function, out var variables))
         {
@@ -172,14 +192,14 @@ internal static class LambdaCaptureEscapes
         variables.Add(variable);
     }
 
-    // A function inside a closure that copies a variable reads the closure's copy: the inner closure copies it as well, so
-    // that it does not refer to the copy by reference when the outer closure is copied or destroyed
+    // A function inside a closure that copies a variable reads the closure's copy: the inner closure copies it as well,
+    // so that it does not refer to the copy by reference when the outer closure is copied or destroyed
     private static void PassToNestedFunctions(
         SyntaxNode root, StorageGatherer gatherer, Dictionary<SyntaxNode, ImmutableArray<ISymbol>.Builder> byValue)
     {
         foreach (var node in root.DescendantNodes())
         {
-            if (node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax))
+            if (!IsFunction(node))
             {
                 continue;
             }
@@ -187,7 +207,7 @@ internal static class LambdaCaptureEscapes
             var captures = gatherer.CapturesOf(node);
             foreach (var ancestor in node.Ancestors())
             {
-                if (ancestor is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax) ||
+                if (!IsFunction(ancestor) ||
                     !byValue.TryGetValue(ancestor, out var outerVariables))
                 {
                     continue;
@@ -196,7 +216,8 @@ internal static class LambdaCaptureEscapes
                 foreach (var variable in outerVariables.ToArray())
                 {
                     if (variable is not IMethodSymbol &&
-                        captures.AsStackEnumerable().Any(variable, static (c, v) => SymbolEqualityComparer.Default.Equals(c.Symbol, v)))
+                        captures.AsStackEnumerable()
+                            .Any(variable, static (c, v) => SymbolEqualityComparer.Default.Equals(c.Symbol, v)))
                     {
                         AddByValue(byValue, node, variable);
                     }
@@ -206,8 +227,7 @@ internal static class LambdaCaptureEscapes
     }
 
     // Whether a copy of the variable made when the closure is made is the variable for as long as the closure lives
-    private static bool CanCopy(
-        ISymbol variable, SyntaxNode function, SyntaxNode keptBy, Compilation compilation, SemanticModel model)
+    private static bool CanCopy(ISymbol variable, SyntaxNode function, Compilation compilation, SemanticModel model)
     {
         if (variable is ILocalSymbol { IsRef: true } or IParameterSymbol { RefKind: not RefKind.None })
         {
@@ -238,8 +258,7 @@ internal static class LambdaCaptureEscapes
             return false;
         }
 
-        if (function.AncestorsAndSelf().AsStackEnumerable().FirstOrDefault(static a => a is StatementSyntax) is not StatementSyntax creation ||
-            CppScopes.InstanceScope(variable) is not { } scope)
+        if (FindCreation(function, model) is not { } creation || CppScopes.InstanceScope(variable) is not { } scope)
         {
             return false;
         }
@@ -247,16 +266,19 @@ internal static class LambdaCaptureEscapes
         // Every change is a statement of the member itself, not of a function, that ends before the closure is made
         foreach (var change in changes)
         {
-            if (change.Ancestors().AsStackEnumerable().Any(static a => a is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax) ||
-                change.AncestorsAndSelf().AsStackEnumerable().FirstOrDefault(static a => a is StatementSyntax) is not StatementSyntax statement ||
+            if (change.Ancestors().AsStackEnumerable().Any(IsFunction) ||
+                change.AncestorsAndSelf()
+                    .AsStackEnumerable()
+                    .FirstOrDefault(static a => a is StatementSyntax) is not StatementSyntax statement ||
                 statement.Span.End > creation.SpanStart)
             {
                 return false;
             }
         }
 
-        // The closure is made once for each instance of the variable: no loop around it inside the scope of one instance,
-        // a function around it that the variable is declared in, and no label or goto case that runs a write again after it
+        // The closure is made once for each instance of the variable: no loop around it inside the scope of one
+        // instance, a function around it that the variable is declared in, and no label or goto case that runs a write
+        // again after it
         foreach (var ancestor in function.Ancestors())
         {
             if (ancestor == scope)
@@ -270,7 +292,7 @@ internal static class LambdaCaptureEscapes
             }
 
             if (IsLoop(ancestor) ||
-                (ancestor is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax &&
+                (IsFunction(ancestor) &&
                  !ancestor.Span.Contains(variable.DeclaringSyntaxReferences[0].Span)))
             {
                 return false;
@@ -280,20 +302,42 @@ internal static class LambdaCaptureEscapes
         return !HasJump(scope) && !IsReferenceTaken(variable, scope, model);
     }
 
+    // The statement in front of which the C++ closure is made, and so copies: the statement of a lambda, and the
+    // statement that a local function is written in front of, which is the first one that uses it when C# lets that be
+    // above the declaration
+    private static StatementSyntax? FindCreation(SyntaxNode function, SemanticModel model) =>
+        function is LocalFunctionStatementSyntax localFunction
+            ? LocalFunctionWriteOrder.WrittenBefore(localFunction, model)
+            : function.AncestorsAndSelf()
+                .AsStackEnumerable()
+                .FirstOrDefault(static a => a is StatementSyntax) as StatementSyntax;
+
+    internal static bool IsFunction(SyntaxNode node) =>
+        node is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax;
+
+    private static bool IsGotoCase(SyntaxNode node) =>
+        node is GotoStatementSyntax
+        {
+            RawKind: (int)SyntaxKind.GotoCaseStatement or (int)SyntaxKind.GotoDefaultStatement
+        };
+
     private static bool IsLoop(SyntaxNode node) =>
         node is ForStatementSyntax or WhileStatementSyntax or DoStatementSyntax or CommonForEachStatementSyntax;
 
     private static bool IsUsingVariable(ILocalSymbol local) =>
         local.DeclaringSyntaxReferences.Length > 0 &&
-        local.DeclaringSyntaxReferences[0].GetSyntax() is VariableDeclaratorSyntax { Parent: VariableDeclarationSyntax declaration } &&
+        local.DeclaringSyntaxReferences[0].GetSyntax() is VariableDeclaratorSyntax
+        {
+            Parent: VariableDeclarationSyntax declaration
+        } &&
         declaration.Parent is LocalDeclarationStatementSyntax { UsingKeyword.RawKind: not 0 } or UsingStatementSyntax;
 
     // A label or a goto case in the scope can run a statement again, after the closure is made
     private static bool HasJump(SyntaxNode scope)
     {
-        foreach (var node in scope.DescendantNodes(static n => n is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
+        foreach (var node in scope.DescendantNodes(static n => !IsFunction(n)))
         {
-            if (node is LabeledStatementSyntax or GotoStatementSyntax { RawKind: (int)SyntaxKind.GotoCaseStatement or (int)SyntaxKind.GotoDefaultStatement })
+            if (node is LabeledStatementSyntax || IsGotoCase(node))
             {
                 return true;
             }
@@ -302,8 +346,10 @@ internal static class LambdaCaptureEscapes
         return false;
     }
 
-    // A reference taken with in (an explicit in argument, or the implicit one of an in parameter) can be written through
-    // after the closure is made, by a callee that returns the reference
+    // A reference taken with in (an explicit in argument, or the implicit one of an in parameter) can be written
+    // through after the closure is made, by a callee that returns the reference. The other references (ref locals, ref
+    // arguments, ref fields) are changes of the variable that VariableWrites follows: a write through a ref local is a
+    // write to the variable, and a reference that leaves the places it follows makes the variable changed
     private static bool IsReferenceTaken(ISymbol variable, SyntaxNode scope, SemanticModel model)
     {
         foreach (var node in scope.DescendantNodes())
@@ -322,7 +368,8 @@ internal static class LambdaCaptureEscapes
 
             if (argument.Parent?.Parent is InvocationExpressionSyntax call &&
                 model.GetSymbol(call) is IMethodSymbol method &&
-                call.ArgumentList.Arguments.IndexOf(argument) is var index and >= 0 && index < method.Parameters.Length &&
+                call.ArgumentList.Arguments.IndexOf(argument) is var index and >= 0 &&
+                    index < method.Parameters.Length &&
                 method.Parameters[index].RefKind is RefKind.In or RefKind.RefReadOnlyParameter)
             {
                 return true;
@@ -332,8 +379,9 @@ internal static class LambdaCaptureEscapes
         return false;
     }
 
-    // Whether a jump to a label before the declaration (or to a label of the statement that holds it) runs the declaration
-    // again: the same C# variable is initialized again, and a closure that was made before sees the new value
+    // Whether a jump to a label before the declaration (or to a label of the statement that holds it) runs the
+    // declaration again: the same C# variable is initialized again, and a closure that was made before sees the new
+    // value
     private static bool IsRedeclaredByJump(ISymbol variable)
     {
         if (variable.DeclaringSyntaxReferences.Length == 0)
@@ -344,20 +392,17 @@ internal static class LambdaCaptureEscapes
         var declaration = variable.DeclaringSyntaxReferences[0].GetSyntax();
         foreach (var ancestor in declaration.Ancestors())
         {
-            if (ancestor is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax or BaseMethodDeclarationSyntax)
+            if (IsFunction(ancestor) || ancestor is BaseMethodDeclarationSyntax)
             {
                 break;
             }
 
             if (ancestor is BlockSyntax or SwitchSectionSyntax or SwitchStatementSyntax)
             {
-                foreach (var node in ancestor.DescendantNodes(static n => n is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
+                foreach (var node in ancestor.DescendantNodes(static n => !IsFunction(n)))
                 {
                     if ((node is LabeledStatementSyntax label && label.SpanStart <= declaration.SpanStart) ||
-                        (ancestor is SwitchStatementSyntax && node is GotoStatementSyntax
-                         {
-                             RawKind: (int)SyntaxKind.GotoCaseStatement or (int)SyntaxKind.GotoDefaultStatement
-                         }))
+                        (ancestor is SwitchStatementSyntax && IsGotoCase(node)))
                     {
                         return true;
                     }

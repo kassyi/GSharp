@@ -35,7 +35,8 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
             return true;
         }
 
-        // A foreach variable is a new variable for each iteration: the lambda made in the second one keeps it after the loop
+        // A foreach variable is a new variable for each iteration: the lambda made in the second one keeps it after the
+        // loop
         [GpuDeviceFunction]
         public static int ForeachVariableKeptPastIteration(int t)
         {
@@ -444,7 +445,8 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
             o[t] = BlockReenteredByGoto(t);
         }
 
-        // Another lambda calls the delegate that keeps the closure: the closure holds the variable of the last iteration
+        // Another lambda calls the delegate that keeps the closure: the closure holds the variable of the last
+        // iteration
         [GpuDeviceFunction]
         public static int CapturedHolderOfLambda(int t)
         {
@@ -476,8 +478,8 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
         [GpuDeviceFunction]
         private static int Apply(Func<int> f) => f();
 
-        // The variable and the holder both live as long as the member: another lambda that calls the holder reads the last
-        // delegate made, which reads the variable itself, so the write after the lambda is seen
+        // The variable and the holder both live as long as the member: another lambda that calls the holder reads the
+        // last delegate made, which reads the variable itself, so the write after the lambda is seen
         [GpuDeviceFunction]
         public static int HolderCapturedAtMethodScope(int t)
         {
@@ -532,8 +534,8 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
 
 #if GSHARP_BOTH_STACKS
         // The kernels below keep a delegate across a barrier. On the CPU state machine the delegate and the variable it
-        // captures live in the frame and G# reports GSH0127 (LambdaCaptureDiagnosticsTests); with both barrier models set
-        // to Stack they are real locals and the copy of the variable is all the closure needs.
+        // captures live in the frame and G# reports GSH0127 (LambdaCaptureDiagnosticsTests); with both barrier models
+        // set to Stack they are real locals and the copy of the variable is all the closure needs.
         [GpuKernel]
         public static void ForeachVariableBarrierInLoopKernel(int[] src, int[] o)
         {

@@ -80,7 +80,8 @@ internal sealed class LocalFunctionPlan
             groups[i] = [.. group];
         }
 
-        var declaredAhead = FindDeclaredAhead(statements, isFunction, uses, model);
+        var writePosition = LocalFunctionWriteOrder.FindPositions(isFunction, uses);
+        var declaredAhead = FindDeclaredAhead(statements, isFunction, writePosition, model);
         return new LocalFunctionPlan(isFunction, uses, groups, recursive, declaredAhead);
     }
 
@@ -121,43 +122,10 @@ internal sealed class LocalFunctionPlan
     // The local declarations that a local function captures and that the function is written in front of: a function
     // is written where its first user is, and so are the functions that it uses. C# makes sure that every captured
     // local is declared and assigned before a use that can run, but not before one in unreachable code
-    private static bool[] FindDeclaredAhead(IReadOnlyList<StatementSyntax> statements, bool[] isFunction, int[][] uses,
-        SemanticModel model)
+    private static bool[] FindDeclaredAhead(IReadOnlyList<StatementSyntax> statements, bool[] isFunction,
+        int[] position, SemanticModel model)
     {
         var count = statements.Count;
-        var position = new int[count];
-        for (var i = 0; i < count; i++)
-        {
-            position[i] = i;
-        }
-
-        for (var user = 0; user < count; user++)
-        {
-            foreach (var used in uses[user])
-            {
-                if (used != user && user < position[used])
-                {
-                    position[used] = user;
-                }
-            }
-        }
-
-        for (var changed = true; changed;)
-        {
-            changed = false;
-            for (var function = 0; function < count; function++)
-            {
-                foreach (var used in uses[function])
-                {
-                    if (isFunction[function] && used != function && position[function] < position[used])
-                    {
-                        position[used] = position[function];
-                        changed = true;
-                    }
-                }
-            }
-        }
-
         var ahead = new bool[count];
         for (var function = 0; function < count; function++)
         {

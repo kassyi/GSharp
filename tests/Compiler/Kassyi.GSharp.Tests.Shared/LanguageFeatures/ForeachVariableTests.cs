@@ -5,8 +5,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures;
 
 /// <summary>
 /// A method called on a <c>foreach</c> or <c>using</c> variable changes the variable itself, as C# defines it (a
-/// defensive copy is made only for an <c>in</c> argument, a <c>readonly</c> field and a <c>ref readonly</c> variable). The
-/// expected values come from the same C# run on the host.
+/// defensive copy is made only for an <c>in</c> argument, a <c>readonly</c> field and a <c>ref readonly</c> variable).
+/// The expected values come from the same C# run on the host.
 /// </summary>
 [Collection(TestCollections.GlobalStateSequential)]
 public class ForeachVariableTests : SpanKernelPathTestBase
@@ -39,10 +39,12 @@ public class ForeachVariableTests : SpanKernelPathTestBase
     {
         var output = new int[ThreadCount];
         ForeachCounter[] items = [new ForeachCounter { X = 1 }, new ForeachCounter { X = 2 }];
-        // The host cannot run a barrier: the sum of (1 + 5) and (2 + 5), and the untouched first element 1, for every thread
+        // The host cannot run a barrier: the sum of (1 + 5) and (2 + 5), and the untouched first element 1, for every
+        // thread
         var expected = HostValues(static _ => 13001);
 
-        Run(managed, () => ForeachVariableKernels.LaunchMutatingCallBarrierInBodyKernel(items, output, blockDimX: ThreadCount));
+        Run(managed,
+            () => ForeachVariableKernels.LaunchMutatingCallBarrierInBodyKernel(items, output, blockDimX: ThreadCount));
 
         Assert.Equal(expected, output);
         Assert.Equal(13001, output[0]);
@@ -94,7 +96,8 @@ public class ForeachVariableTests : SpanKernelPathTestBase
         var output = new int[ThreadCount];
         var expected = HostValues(ForeachVariableKernels.MutatingCallUsingVariable);
 
-        Run(managed, () => ForeachVariableKernels.LaunchMutatingCallUsingVariableKernel(output, blockDimX: ThreadCount));
+        Run(managed,
+            () => ForeachVariableKernels.LaunchMutatingCallUsingVariableKernel(output, blockDimX: ThreadCount));
 
         Assert.Equal(expected, output);
         Assert.Equal(5, output[0]);

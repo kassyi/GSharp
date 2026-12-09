@@ -9,11 +9,11 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 /// </summary>
 /// <remarks>
 /// A source is a stack array local (its own storage), a local or value parameter that holds storages, a
-/// <c>stackalloc</c>, a collection expression converted to a span, or a lambda or local function converted to a delegate
-/// (it refers to the C++ variables that it captures by reference, and to what they hold). Any other expression passes the references of the
-/// children that <see cref="AddChildren"/> names, one row per syntax kind; a kind without a row carries none. A child read
-/// as a value is followed only when its type can hold a reference (<see cref="IsCarrier"/>), so an index, a length or an
-/// argument of another type carries none.
+/// <c>stackalloc</c>, a collection expression converted to a span, or a lambda or local function converted to a
+/// delegate (it refers to the C++ variables that it captures by reference, and to what they hold). Any other expression
+/// passes the references of the children that <see cref="AddChildren"/> names, one row per syntax kind; a kind without
+/// a row carries none. A child read as a value is followed only when its type can hold a reference
+/// (<see cref="IsCarrier"/>), so an index, a length or an argument of another type carries none.
 /// </remarks>
 internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, ImmutableArray<Storage>.Builder> held)
 {
@@ -148,7 +148,8 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
             children.Add((method.Expression, Carry.Value));
         }
 
-        // A delegate that returns a delegate returns what its lambda returned, which may capture what the lambda captures
+        // A delegate that returns a delegate returns what its lambda returned, which may capture what the lambda
+        // captures
         if (model.GetSymbol(invocation) is IMethodSymbol { MethodKind: MethodKind.DelegateInvoke } &&
             invocation.Expression is not MemberAccessExpressionSyntax)
         {
@@ -318,10 +319,10 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
     internal readonly record struct CapturedSymbol(ISymbol Symbol, bool ViaLocalFunction);
 
     /// <summary>
-    /// What <paramref name="function"/> (a lambda, an anonymous method or a local function) captures from the scopes around
-    /// it: the locals and value parameters that it or a nested function names and does not declare, the local functions
-    /// that it names (their C++ objects are locals of the scope that declares them), and the locals that those local
-    /// functions capture in turn.
+    /// What <paramref name="function"/> (a lambda, an anonymous method or a local function) captures from the scopes
+    /// around it: the locals and value parameters that it or a nested function names and does not declare, the local
+    /// functions that it names (their C++ objects are locals of the scope that declares them), and the locals that
+    /// those local functions capture in turn.
     /// </summary>
     public ImmutableArray<CapturedSymbol> CapturesOf(SyntaxNode function)
     {
@@ -385,8 +386,8 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
         symbol.DeclaringSyntaxReferences[0] is var reference &&
         (reference.SyntaxTree != root.SyntaxTree || !root.Span.Contains(reference.Span));
 
-    // The storages of a lambda or local function converted to a delegate: each captured variable lives in the scope of one
-    // instance of it, and what that variable holds is held as well; a captured stack array is a stack array storage
+    // The storages of a lambda or local function converted to a delegate: each captured variable lives in the scope of
+    // one instance of it, and what that variable holds is held as well; a captured stack array is a stack array storage
     private void AddCaptureStorages(SyntaxNode function, ImmutableArray<Storage>.Builder storages)
     {
         foreach (var (symbol, viaLocalFunction) in CapturesOf(function))

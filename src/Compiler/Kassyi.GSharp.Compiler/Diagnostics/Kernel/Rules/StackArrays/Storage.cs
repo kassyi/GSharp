@@ -5,7 +5,8 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 /// <summary>
 /// A storage that a value may refer to: the C++ scope it lives in, and its name in the message. A stack array is a
 /// storage of its own. The variable that a lambda or a local function captures by reference is one too
-/// (<see cref="Variable"/>, captured by <see cref="Function"/>): the closure refers to the C++ variable, which ends with
+/// (<see cref="Variable"/>, captured by <see cref="Function"/>): the closure refers to the C++ variable, which ends
+/// with
 /// <see cref="Scope"/>, the shorter of the C++ scope and the C# lifetime of one instance of the variable.
 /// </summary>
 /// <param name="Scope">The node whose end ends the storage.</param>

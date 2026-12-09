@@ -3,7 +3,8 @@ using Kassyi.GSharp.Core;
 
 namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
 {
-    /// <summary>A struct whose method writes its own field, called on an iteration variable or a using variable.</summary>
+    /// <summary>A struct whose method writes its own field, called on an iteration variable or a using
+    /// variable.</summary>
     public partial struct ForeachCounter
     {
         public int X;
@@ -12,7 +13,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
         public void Add(int n) => X += n;
     }
 
-    /// <summary>A disposable struct: its using variable is read-only in C#, but not one of the cases that get a defensive copy.</summary>
+    /// <summary>A disposable struct: its using variable is read-only in C#, but not one of the cases that get a
+    /// defensive copy.</summary>
     public partial struct UsingCounter : IDisposable
     {
         public int X;
@@ -27,9 +29,9 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
     }
 
     /// <summary>
-    /// A method called on a <c>foreach</c> or <c>using</c> variable changes the variable. C# makes a defensive copy only
-    /// for an <c>in</c> argument, a <c>readonly</c> field and a <c>ref readonly</c> variable, so the array and the span
-    /// that the loop reads stay as they were.
+    /// A method called on a <c>foreach</c> or <c>using</c> variable changes the variable. C# makes a defensive copy
+    /// only for an <c>in</c> argument, a <c>readonly</c> field and a <c>ref readonly</c> variable, so the array and the
+    /// span that the loop reads stay as they were.
     /// </summary>
     public static partial class ForeachVariableKernels
     {
@@ -55,8 +57,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
             o[t] = MutatingCallStructArray(t);
         }
 
-        // The same loop with a barrier in the body, which the CPU state machine lowers differently. The array is a kernel
-        // argument: a local array kept across a barrier reads a dead stack array on the native state machine
+        // The same loop with a barrier in the body, which the CPU state machine lowers differently. The array is a
+        // kernel argument: a local array kept across a barrier reads a dead stack array on the native state machine
         [GpuDeviceFunction]
         public static int MutatingCallBarrierInBody(ForeachCounter[] items)
         {
