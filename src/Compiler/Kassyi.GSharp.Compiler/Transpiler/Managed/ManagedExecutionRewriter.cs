@@ -75,7 +75,7 @@ internal sealed partial class ManagedExecutionRewriter(
             visited = WrapRaceReport(node, visited, access);
         }
 
-        return ManagedSegmentSource.Rewrite(node, visited);
+        return ManagedSegmentSource.Rewrite(node, WrapTypeKeyedMemberUse(node, visited));
     }
 
     // A loop that PreLoweringExpander made of a barrier-bearing ForUnroll already uses these names. Its variable lives
@@ -341,7 +341,7 @@ internal sealed partial class ManagedExecutionRewriter(
             semanticModel.GetTypeSymbol(node) is INamedTypeSymbol { TypeKind: TypeKind.Struct, IsGenericType: true } structType &&
             semanticModel.GetSymbol(node) is IMethodSymbol ctor &&
             StructConstructorEmitter.IsEmittedStructConstructor(ctor, semanticModel.Compilation) &&
-            DeclaresSharedMemoryInStruct(structType, semanticModel.Compilation))
+            ManagedTypeKeyedMembers.DeclaresSharedMemoryInStruct(structType, semanticModel.Compilation))
         {
             using var typeNameWriter = new SourceWriter();
             typeNameWriter.AppendCsharpTypeName(structType);
@@ -370,27 +370,6 @@ internal sealed partial class ManagedExecutionRewriter(
         }
 
         return null;
-    }
-
-    private static bool DeclaresSharedMemoryInStruct(INamedTypeSymbol structType, Compilation compilation)
-    {
-        foreach (var syntaxRef in structType.OriginalDefinition.DeclaringSyntaxReferences)
-        {
-            if (syntaxRef.GetSyntax() is TypeDeclarationSyntax typeDecl)
-            {
-                var model = compilation.GetCachedSemanticModel(syntaxRef.SyntaxTree);
-                foreach (var node in typeDecl.DescendantNodes())
-                {
-                    if (node is BaseObjectCreationExpressionSyntax creation &&
-                        model.GetTypeSymbol(creation).IsSharedMemoryType())
-                    {
-                        return true;
-                    }
-                }
-            }
-        }
-
-        return false;
     }
 
     public override SyntaxNode? VisitMemberAccessExpression(MemberAccessExpressionSyntax node)

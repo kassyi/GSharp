@@ -10,7 +10,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The list has four cases today:
+/// The list has five cases today:
 /// <list type="bullet">
 /// <item><description>an operator macro assignment (<c>c = a + b;</c> with a <c>[GpuOperatorMacro]</c> operator), whose
 /// operator body throws <c>GpuOnlyException</c> and has no run-time stand-in;</description></item>
@@ -22,6 +22,9 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// <item><description>an int or long <c>/</c>, <c>%</c>, <c>/=</c> or <c>%=</c> that may divide the minimum by -1
 /// (<see cref="ManagedDivision"/>, #718), where .NET throws <see cref="OverflowException"/> and G# gives the GPU
 /// result.</description></item>
+/// <item><description>a use of a property or an indexer of a generic struct that declares
+/// <c>SharedMemory&lt;T&gt;</c> (<see cref="ManagedTypeKeyedMembers"/>, #543), which runs inside the type-key scope of
+/// the closed struct so that each closed type gets its own buffer, as on CUDA.</description></item>
 /// </list>
 /// </para>
 /// <para>
@@ -52,6 +55,8 @@ internal static class ManagedRewriteClassifier
         InvocationExpressionSyntax invocation when IsInlinePtx(invocation, semanticModel) => "Gpu.InlinePtx",
         _ when ManagedDivision.Plan(node, semanticModel) != null =>
             "an integer division or remainder (int.MinValue / -1 is int.MinValue on the GPU and throws in C#)",
+        ExpressionSyntax use when ManagedTypeKeyedMembers.FindScopeStruct(use, semanticModel) != null =>
+            "a use of a member of a generic struct that declares SharedMemory<T> (one buffer per closed type)",
         _ => null
     };
 

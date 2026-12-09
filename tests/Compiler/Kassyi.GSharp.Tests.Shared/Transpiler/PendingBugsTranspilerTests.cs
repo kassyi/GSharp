@@ -155,7 +155,7 @@ public class PendingBugsTranspilerTests : TranspilerTestBase
     }
 
     // #543: Expect distinct site keys (Assert.NotEqual) for AliasInStruct<int> and AliasInStruct<float> once SharedMemorySiteKey includes constructed struct type arguments.
-    [Fact(Skip = "#543: SharedMemorySiteKey collides across type arguments in generic structs.")]
+    [Fact]
     [Scenario(TestScenario.SadPath)]
     public void SharedMemoryLocal_TypeAliasInGenericStruct_EmitsDistinctSiteKeysAcrossTypeArguments()
     {
@@ -184,7 +184,8 @@ public class PendingBugsTranspilerTests : TranspilerTestBase
     }
 
     // #543: Expect 4 distinct site keys for generic struct constructors/operators and valid site key computation in property getters once SharedMemorySiteKey supports them.
-    [Fact(Skip = "#543: Generic struct constructors, operators, and property getters fail SharedMemorySiteKey computation.")]
+    [Fact(Skip = "#543: Operators of generic structs still fail SharedMemorySiteKey computation " +
+                 "(constructors and property getters are fixed).")]
     [Scenario(TestScenario.SadPath)]
     public void SharedMemoryLocal_GenericStructMembers_EmitsDistinctSiteKeysWithoutGetterException()
     {

@@ -9,26 +9,40 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 /// <summary>
-/// Collects site keys of <c>SharedMemory&lt;T&gt;</c> creations written directly inside generic struct constructors.
-/// Disambiguates shared memory slots across distinct closed generic struct types (#543).
+/// Collects site keys of <c>SharedMemory&lt;T&gt;</c> creations written inside the members of generic structs (and of
+/// the structs nested in them). Disambiguates shared memory slots across distinct closed generic struct types (#543).
 /// </summary>
 internal static class TypeKeyedSharedMemoryCollector
 {
     public const string MethodName = CallerInfoSiteKey.ConstructorMemberName;
 
     /// <summary>
-    /// Checks whether the syntax node is a candidate generic struct declaration.
+    /// Checks whether the syntax node is a candidate struct declaration: one that takes type parameters, or one
+    /// nested in a type that does (<c>Outer&lt;T&gt;.Inner</c> is a type of its own for every <c>T</c>).
     /// </summary>
     public static bool IsCandidate(SyntaxNode node) =>
-        node is StructDeclarationSyntax { TypeParameterList.Parameters.Count: > 0 }
-        or RecordDeclarationSyntax
+        node is StructDeclarationSyntax or RecordDeclarationSyntax
         {
-            ClassOrStructKeyword.RawKind: (int)SyntaxKind.StructKeyword,
-            TypeParameterList.Parameters.Count: > 0
-        };
+            ClassOrStructKeyword.RawKind: (int)SyntaxKind.StructKeyword
+        } && IsInsideGenericDeclaration(node);
+
+    private static bool IsInsideGenericDeclaration(SyntaxNode node)
+    {
+        for (var current = node; current != null; current = current.Parent)
+        {
+            if (current is TypeDeclarationSyntax { TypeParameterList.Parameters.Count: > 0 })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>
-    /// Collects site keys of direct shared memory creations inside constructors of a generic struct.
+    /// Collects site keys of the shared memory creations inside the constructors and accessors of a generic struct, and
+    /// the local functions and lambdas in them. A method is emitted once for the struct definition in every dialect, so
+    /// its declarations are one buffer for all closed types and take no key.
     /// </summary>
     public static EquatableArray<ulong> Collect(GeneratorSyntaxContext context)
     {
@@ -38,63 +52,68 @@ internal static class TypeKeyedSharedMemoryCollector
         }
 
         var model = context.SemanticModel;
-        if (model.GetDeclaredSymbol(typeDecl) is not INamedTypeSymbol { TypeKind: TypeKind.Struct, IsGenericType: true })
+        if (model.GetDeclaredSymbol(typeDecl) is not INamedTypeSymbol { TypeKind: TypeKind.Struct } structSymbol ||
+            !structSymbol.IsGenericType)
         {
             return default;
         }
 
         var builder = ImmutableArray.CreateBuilder<ulong>();
-        foreach (var member in typeDecl.Members)
+        var resolver = model.Compilation.Options.SourceReferenceResolver;
+        // The predicate also runs on the declaration itself: a nested type is its own candidate, the declaration is not
+        foreach (var node in typeDecl.DescendantNodes(
+                     descendant => descendant == typeDecl || descendant is not TypeDeclarationSyntax))
         {
-            if (member is ConstructorDeclarationSyntax ctor && !ctor.Modifiers.Any(SyntaxKind.StaticKeyword))
+            // A dynamic declaration (a count that is not a C# constant) in an accessor is one region per declaration on
+            // CUDA, whichever closed struct runs it (the slot table has one slot per declaration), so it takes no type
+            // key here either; a constructor takes its key for a dynamic declaration too, as it always did
+            if (node is BaseObjectCreationExpressionSyntax creation &&
+                model.GetTypeSymbol(creation).IsSharedMemoryType() &&
+                GetCallerMemberName(creation, model) is { } memberName &&
+                (memberName == CallerInfoSiteKey.ConstructorMemberName || !IsDynamic(creation, model)))
             {
-                CollectFromConstructor(ctor, model, builder);
+                builder.Add(CallerInfoSiteKey.ComputeSiteKey(
+                    creation.SyntaxTree,
+                    creation.Span,
+                    memberName,
+                    resolver));
             }
         }
 
         return builder.Count == 0 ? default : builder.ToImmutable().AsEquatableArray();
     }
 
-    private static void CollectFromConstructor(
-        ConstructorDeclarationSyntax ctor,
-        SemanticModel model,
-        ImmutableArray<ulong>.Builder builder)
-    {
-        var body = (SyntaxNode?)ctor.Body ?? ctor.ExpressionBody;
-        if (body == null)
-        {
-            return;
-        }
+    private static bool IsDynamic(BaseObjectCreationExpressionSyntax creation, SemanticModel model) =>
+        DynamicSharedMemoryAnalysis.TryGetCount(creation, model, out _, out var constantCount) &&
+        constantCount == null;
 
-        var resolver = model.Compilation.Options.SourceReferenceResolver;
-        foreach (var node in body.DescendantNodes())
-        {
-            if (node is BaseObjectCreationExpressionSyntax creation &&
-                IsDirectlyInConstructor(creation, ctor) &&
-                model.GetTypeSymbol(creation).IsSharedMemoryType())
-            {
-                builder.Add(CallerInfoSiteKey.ComputeConstructorSiteKey(
-                    creation.SyntaxTree,
-                    creation.Span,
-                    resolver));
-            }
-        }
-    }
-
-    private static bool IsDirectlyInConstructor(BaseObjectCreationExpressionSyntax creation, ConstructorDeclarationSyntax ctor)
+    // What [CallerMemberName] gives a creation: ".ctor" for a constructor, the property for an accessor (an indexer is
+    // Item); a local function or a lambda belongs to the member around it. A method, an operator or a conversion has no
+    // name here: it takes no key
+    private static string? GetCallerMemberName(SyntaxNode creation, SemanticModel model)
     {
-        for (SyntaxNode? current = creation.Parent; current != null && current != ctor; current = current.Parent)
+        for (var current = creation.Parent; current != null; current = current.Parent)
         {
-            if (current is LocalFunctionStatementSyntax
-                or AnonymousFunctionExpressionSyntax
-                or BaseMethodDeclarationSyntax
-                or TypeDeclarationSyntax)
+            switch (current)
             {
-                return false;
+                case AccessorDeclarationSyntax accessor:
+                    return model.GetDeclaredSymbol(accessor)?.AssociatedSymbol?.MetadataName;
+                case ConstructorDeclarationSyntax constructor:
+                    return constructor.Modifiers.Any(SyntaxKind.StaticKeyword)
+                        ? null
+                        : CallerInfoSiteKey.ConstructorMemberName;
+                case BaseMethodDeclarationSyntax:
+                    return null;
+                case ArrowExpressionClauseSyntax { Parent: PropertyDeclarationSyntax property }:
+                    return model.GetDeclaredSymbol(property)?.MetadataName;
+                case ArrowExpressionClauseSyntax { Parent: IndexerDeclarationSyntax indexer }:
+                    return model.GetDeclaredSymbol(indexer)?.MetadataName;
+                case TypeDeclarationSyntax:
+                    return null;
             }
         }
 
-        return true;
+        return null;
     }
 
     /// <summary>

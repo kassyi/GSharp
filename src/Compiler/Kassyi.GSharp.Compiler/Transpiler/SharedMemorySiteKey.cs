@@ -42,6 +42,8 @@ internal static class SharedMemorySiteKey
         {
             if (node == original)
             {
+                // IsGenericType is also true for Outer<byte>.Inner: a member of a type inside a generic type is emitted
+                // once per closed type as well
                 return constructedStructType is { IsGenericType: true }
                     ? HashHelper.ComputeFnv1A64(
                         $"{ownerId}@{constructedStructType.GetFullyQualifiedCsharpName()}#{ordinal}")
@@ -110,12 +112,19 @@ internal static class SharedMemorySiteKey
         ref TranspileContext context)
     {
         var model = context.Query.SemanticModel;
-        var constructorStruct = context.Emitter.StructSelf.Form == SelfForm.ConstructorSelf
-            ? context.Emitter.StructSelf.Type
-            : null;
-        var siteKey = ToCppLiteral(Compute(model, creation, constructorStruct));
         var isDynamic = DynamicSharedMemoryAnalysis.TryGetCount(creation, model, out var count, out var constantCount) &&
                         constantCount == null;
+
+        // The struct whose member is being emitted (a constructor, an accessor, an operator): a generic struct is
+        // monomorphized on CUDA, so each closed type has its own __shared__ buffer there and gets its own key here
+        // (#543). A device function that is not a member of a struct is emitted once, with no struct. A dynamic
+        // declaration in an accessor is placed by the key of its declaration alone on CUDA (the slot table), so its key
+        // has no struct either; a constructor keeps its struct for a dynamic declaration too, as it always did.
+        var isConstructor = context.Emitter.StructSelf.Form == SelfForm.ConstructorSelf;
+        var memberStruct = isDynamic && !isConstructor
+            ? null
+            : context.Emitter.CurrentStructType ?? context.Emitter.StructSelf.Type;
+        var siteKey = ToCppLiteral(Compute(model, creation, memberStruct));
 
         using (context.Emitter.Writer.Parentheses())
         {
