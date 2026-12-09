@@ -19,6 +19,15 @@ internal sealed partial class ManagedExecutionRewriter
                 .WithTriviaFrom(node);
         }
 
+        // Math.DivRem(a, b, out r) that may divide the minimum by -1 gives the GPU result (ManagedDivision):
+        // global::Kassyi.GSharp.Core.ManagedGpuContext.<helper>(<a>, <b>, out <r>)
+        if (ManagedDivision.Plan(node, semanticModel) is { Form: ManagedDivisionForm.Call } divRem &&
+            base.VisitInvocationExpression(node) is InvocationExpressionSyntax divRemCall)
+        {
+            return divRemCall.WithExpression(ManagedNames.CreateMemberAccess(divRem.Helper)
+                .WithTriviaFrom(divRemCall.Expression));
+        }
+
         if (TryRewriteStackBarrier(node) is { } stackBarrier)
         {
             return stackBarrier;

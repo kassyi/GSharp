@@ -349,7 +349,7 @@ internal static class ThrowTranspiler
     }
 
     // The assembly-qualified name that Type.GetType reads: Ns.Outer+Nested`1[[Argument, Assembly]], Assembly
-    private static bool TryClrName(INamedTypeSymbol type, out string name)
+    internal static bool TryClrName(INamedTypeSymbol type, out string name)
     {
         var builder = new StringBuilder();
         var ok = TryAppendQualified(type, builder);

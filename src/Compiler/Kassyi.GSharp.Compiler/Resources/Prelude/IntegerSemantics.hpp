@@ -19,6 +19,23 @@ __device__ __forceinline__ long long __gsharp_mul_i64(long long a, long long b) 
 }
 __device__ __forceinline__ long long __gsharp_neg_i64(long long a) { return (long long)(0ull - (unsigned long long)a); }
 
+// Math.BigMul: the full product. The 32-bit forms return the 64-bit product; the 64-bit forms return the high half
+// and write the low half (the wrapping product) through low. The high half is __umul64hi / __mul64hi, a builtin of
+// CUDA and the same expression in the C++ prelude.
+__device__ __forceinline__ long long __gsharp_bigmul_i32(int a, int b) { return (long long)a * (long long)b; }
+__device__ __forceinline__ unsigned long long __gsharp_bigmul_u32(unsigned int a, unsigned int b) {
+    return (unsigned long long)a * (unsigned long long)b;
+}
+__device__ __forceinline__ unsigned long long __gsharp_bigmul_u64(unsigned long long a, unsigned long long b,
+                                                                  unsigned long long* low) {
+    *low = a * b;
+    return __umul64hi(a, b);
+}
+__device__ __forceinline__ long long __gsharp_bigmul_i64(long long a, long long b, long long* low) {
+    *low = __gsharp_mul_i64(a, b);
+    return __mul64hi(a, b);
+}
+
 // A shift uses the low 5 (int, uint) or 6 (long, ulong) bits of its count (C# spec §12.11). C++ leaves a count of the
 // width or more undefined (PTX shl gives 0), and C++17 a left shift of a negative value or into the sign bit. The
 // signed left shift and >>> are computed in the unsigned type; the masked 32-bit shift is one SHF.L.W / SHF.R.W.

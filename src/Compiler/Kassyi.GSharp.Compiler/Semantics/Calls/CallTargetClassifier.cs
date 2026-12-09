@@ -160,6 +160,8 @@ internal static class CallTargetClassifier
         var method = (called.ReducedFrom ?? called).OriginalDefinition;
         if (GpuMacroClassifier.Classify(method).Kind != GpuMacroKind.None ||
             InvocationRuleClaims.ClaimsMathAbs(method) ||
+            InvocationRuleClaims.ClaimsMathDivRem(method) ||
+            InvocationRuleClaims.ClaimsMathSignFloat(method) ||
             InvocationRuleClaims.ClaimsStringIsNullOrEmpty(method) ||
             IsClaimedBySymbol(called, method, isMemberAccessCall))
         {

@@ -699,6 +699,14 @@ IntegerSemantics:
     AbsInt64: { Value: __gsharp_abs_i64, Prelude: IntegerDivision.hpp }
     AbsInt16: { Value: __gsharp_abs_i16, Prelude: IntegerDivision.hpp }
     AbsSByte: { Value: __gsharp_abs_i8, Prelude: IntegerDivision.hpp }
+    # Math.DivRem(a, b, out remainder) of int and long: the checks of / and %, the plain form for a proven divisor; the
+    # managed form gives the GPU result of MinValue / -1 where .NET throws OverflowException
+    DivRemOutInt32: { Value: __gsharp_divrem_out_i32, Prelude: IntegerDivision.hpp, Managed: ManagedGpuContext.IntegerDivision.cs }
+    DivRemOutInt64: { Value: __gsharp_divrem_out_i64, Prelude: IntegerDivision.hpp, Managed: ManagedGpuContext.IntegerDivision.cs }
+    DivRemOutPlain: { Value: __gsharp_divrem_out_plain, Prelude: IntegerDivision.hpp }
+    # Math.Sign of a float or double: ArithmeticException for NaN where the build checks
+    SignSingle: { Value: __gsharp_sign_f32, Prelude: IntegerDivision.hpp }
+    SignDouble: { Value: __gsharp_sign_f64, Prelude: IntegerDivision.hpp }
     # The signed ones above are also the managed form of a division that may divide the minimum by -1 (the GPU result
     # where .NET throws OverflowException); x /= y and x %= y of such an int or long target, by reference
     DivideAssignInt32: { Value: __gsharp_div_assign_i32, Managed: ManagedGpuContext.IntegerDivision.cs }

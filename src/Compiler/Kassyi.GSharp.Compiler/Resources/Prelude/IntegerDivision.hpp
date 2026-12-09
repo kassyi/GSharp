@@ -65,6 +65,61 @@ __device__ __forceinline__ unsigned long long __gsharp_rem_u64(unsigned long lon
     return a % b;
 }
 
+// Math.DivRem(a, b, out remainder) (Math.cs: the quotient a / b and the remainder a - (a / b) * b): the checks of / and %
+// above. A zero divisor throws DivideByZeroException, and MinValue / -1 gives (MinValue, 0) as the GPU does where .NET
+// throws OverflowException. The operands are taken by value, so the remainder may alias an operand (DivRem(x, y, out x)).
+// The plain form is for a divisor that the range analysis proves neither 0 nor -1.
+template <typename S>
+__device__ __forceinline__ int __gsharp_divrem_out_i32(int a, int b, int* remainder, S site) {
+    __GSHARP_DIVISOR_CHECK(b, site);
+    if (b == -1) { *remainder = 0; return __gsharp_neg_i32(a); }
+    *remainder = a % b;
+    return a / b;
+}
+template <typename S>
+__device__ __forceinline__ long long __gsharp_divrem_out_i64(long long a, long long b, long long* remainder, S site) {
+    __GSHARP_DIVISOR_CHECK(b, site);
+    if (b == -1) { *remainder = 0; return __gsharp_neg_i64(a); }
+    *remainder = a % b;
+    return a / b;
+}
+template <typename T>
+__device__ __forceinline__ T __gsharp_divrem_out_plain(T a, T b, T* remainder) {
+    *remainder = a % b;
+    return a / b;
+}
+
+// Math.Sign of a float or double throws ArithmeticException for NaN in C# (Math.cs). The CPU paths (native and managed)
+// and the checked CUDA build (GSHARP_CHECKED, defined for CUDA only) throw it; the release CUDA build does not test
+// (semantics charter section 3) and the NaN falls through to 0. The site is the one that records the exception type and
+// text of the throw (GSharpErrorCode::Throw), so the host builds ArithmeticException from it.
+#if !defined(__CUDACC__)
+#define __GSHARP_SIGN_NAN_CHECK(cond, site) \
+    do { if (cond) { __gsharp_trap_abort(GSharpErrorCode::Throw, site); } } while (0)
+#elif defined(GSHARP_CHECKED)
+#define __GSHARP_SIGN_NAN_CHECK(cond, site) \
+    do { if (cond) { __gsharp_inline_trap(GSharpErrorCode::Throw, __gsharp_inline_site(site)); } } while (0)
+#else
+#define __GSHARP_SIGN_NAN_CHECK(cond, site) do { (void)(site); } while (0)
+#endif
+
+template <typename S>
+__device__ __forceinline__ int __gsharp_sign_f32(float x, S site) {
+    if (x > 0) { return 1; }
+    if (x < 0) { return -1; }
+    __GSHARP_SIGN_NAN_CHECK(x != x, site);
+    return 0;
+}
+template <typename S>
+__device__ __forceinline__ int __gsharp_sign_f64(double x, S site) {
+    if (x > 0) { return 1; }
+    if (x < 0) { return -1; }
+    __GSHARP_SIGN_NAN_CHECK(x != x, site);
+    return 0;
+}
+
+#undef __GSHARP_SIGN_NAN_CHECK
+
 // Math.Abs of a signed integer throws OverflowException for the minimum value in C# (#947); C++ abs of it is undefined
 // and CUDA gives the minimum back. Every build tests the value, as the divisor check above does, and the failing thread
 // stops. The place is the site of the kernel's error site table or, in a device function, a message that names it.

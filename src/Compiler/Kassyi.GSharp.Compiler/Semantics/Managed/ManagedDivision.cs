@@ -22,6 +22,7 @@ internal static class ManagedDivision
     {
         BinaryExpressionSyntax binary when binary.IsKind(SyntaxKind.DivideExpression) ||
                                            binary.IsKind(SyntaxKind.ModuloExpression) => PlanBinary(binary, model),
+        InvocationExpressionSyntax invocation => PlanDivRem(invocation, model),
         AssignmentExpressionSyntax assignment when assignment.IsKind(SyntaxKind.DivideAssignmentExpression) ||
                                                    assignment.IsKind(SyntaxKind.ModuloAssignmentExpression) =>
             PlanCompound(assignment, model),
@@ -47,6 +48,30 @@ internal static class ManagedDivision
         }
 
         return DecideBinary(kind == BinaryOperatorKind.Divide, type);
+    }
+
+    // Math.DivRem(a, b, out remainder) of int or long that may divide the minimum by -1: .NET throws OverflowException
+    // there, and the call gets the GPU result (MinValue, remainder 0) from a ManagedGpuContext function. The rule is
+    // the same as that of the operator, but the checked context does not matter: a call is not an operator, so
+    // checked(Math.DivRem(...)) does not change what the method does. The tuple overloads are not claimed
+    private static ManagedDivisionPlan? PlanDivRem(InvocationExpressionSyntax node, SemanticModel model)
+    {
+        if (model.GetSafeOperation(node) is not IInvocationOperation
+            {
+                TargetMethod: { } method,
+                Arguments: [var dividend, var divisor, _]
+            } operation ||
+            operation.Syntax.RawKind != node.RawKind ||
+            !InvocationRuleClaims.ClaimsMathDivRem(method) ||
+            IntegerSemantics.Canonical(method.Parameters[0].Type.SpecialType) is not
+                (var type and (SpecialType.System_Int32 or SpecialType.System_Int64)) ||
+            !MayNeedHelper(type, OperationRanges.Of(dividend.Value), OperationRanges.Of(divisor.Value)))
+        {
+            return null;
+        }
+
+        var helper = type == SpecialType.System_Int32 ? Names.DivRemOutInt32 : Names.DivRemOutInt64;
+        return new ManagedDivisionPlan(helper, ManagedDivisionForm.Call);
     }
 
     private static ManagedDivisionPlan? PlanBinary(BinaryExpressionSyntax node, SemanticModel model)

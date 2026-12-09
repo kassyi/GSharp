@@ -1,6 +1,8 @@
 // The body of each method of Divisions is the division or compound assignment whose form IntegerDivisionPlanTests checks:
 // a Prelude function with a divisor check, or the C++ operator where the divisor cannot be 0 (or -1 for a dividend
 // that may be the minimum of its type)
+using System;
+
 namespace IntegerDivisionCases;
 
 public static class Divisions
@@ -28,6 +30,18 @@ public static class Divisions
     public static int CompoundDivision(int x, int y) => x /= y;
 
     public static short NarrowCompoundRemainder(short x, short y) => x %= y;
+
+    // --- Math.DivRem(a, b, out r): the checked Prelude function, or the plain one where the divisor is proven ---
+
+    public static int DivRemVariable(int x, int y, out int r) => Math.DivRem(x, y, out r);
+
+    public static long DivRemLongVariable(long x, long y, out long r) => Math.DivRem(x, y, out r);
+
+    public static int DivRemMinusOne(int x, out int r) => Math.DivRem(x, -1, out r);
+
+    public static int DivRemConstantDivisor(int x, out int r) => Math.DivRem(x, 7, out r);
+
+    public static long DivRemLongConstantDivisor(long x, out long r) => Math.DivRem(x, 1000L, out r);
 
     // --- The C++ operator ---
 

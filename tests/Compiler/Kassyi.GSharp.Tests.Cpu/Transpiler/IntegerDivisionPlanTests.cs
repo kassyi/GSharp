@@ -1,5 +1,7 @@
 #nullable enable
+using Kassyi.GSharp.Compiler.Analysis.Checks;
 using Kassyi.GSharp.Compiler.Transpiler.Helpers.Numeric;
+using Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules;
 using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.GSharp.Tests.Shared.Transpiler;
@@ -126,6 +128,45 @@ public class IntegerDivisionPlanTests
     [Scenario(TestScenario.SadPath)]
     public void ManagedPlan_PropertyOfAReturnedValueType_KeepsTheOperator() =>
         Assert.Null(GetManagedPlan("ValueCallReceiverProperty"));
+
+    // mutant: MathDivRemTranspilerRule.Decide answering DivisionCheck.None (a zero divisor would end the native process)
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("DivRemVariable")]
+    [InlineData("DivRemLongVariable")]
+    [InlineData("DivRemMinusOne")]
+    public void DivRem_DivisorThatMayBeZeroOrMinusOne_TakesAnErrorSite(string name) =>
+        Assert.Equal(DivisionCheck.Divisor, MathDivRemTranspilerRule.Decide(GetOperation(name)));
+
+    // mutant: MathDivRemTranspilerRule.Decide answering DivisionCheck.Divisor for every call (the plain form is lost)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("DivRemConstantDivisor")]
+    [InlineData("DivRemLongConstantDivisor")]
+    public void DivRem_DivisorProvenNeitherZeroNorMinusOne_UsesThePlainFunction(string name) =>
+        Assert.Equal(DivisionCheck.None, MathDivRemTranspilerRule.Decide(GetOperation(name)));
+
+    // mutant: ManagedDivision.MayNeedHelper answering false for a call (.NET throws OverflowException for MinValue / -1)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("DivRemVariable", "__gsharp_divrem_out_i32")]
+    [InlineData("DivRemLongVariable", "__gsharp_divrem_out_i64")]
+    [InlineData("DivRemMinusOne", "__gsharp_divrem_out_i32")]
+    public void ManagedPlan_DivRemThatMayDivideMinimumByMinusOne_CallsTheContext(string name, string helper) =>
+        Assert.Equal(new ManagedDivisionPlan(helper, ManagedDivisionForm.Call), GetManagedPlan(name));
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("DivRemConstantDivisor")]
+    [InlineData("DivRemLongConstantDivisor")]
+    public void ManagedPlan_DivRemThatCannotDivideMinimumByMinusOne_KeepsTheCall(string name) =>
+        Assert.Null(GetManagedPlan(name));
+
+    private static IOperation? GetOperation(string name)
+    {
+        var body = GetBody(name);
+        return s_compilation.GetSemanticModel(body.SyntaxTree).GetOperation(body);
+    }
 
     private static ManagedDivisionPlan? GetManagedPlan(string name)
     {

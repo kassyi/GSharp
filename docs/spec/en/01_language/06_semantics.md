@@ -65,6 +65,12 @@ int r = tag switch          // kept in release CUDA: unmatched arm traps instead
 };
 ```
 
+`Math.Sign(float)` and `Math.Sign(double)` throw `ArithmeticException` for NaN in C#. They are not one of the three checks: the release CUDA build does not test for NaN and gives a value that G# does not define. The native CPU build, the managed path, and the checked CUDA build throw.
+
+```csharp
+int s = Math.Sign(x);       // x is NaN: ArithmeticException, except in the release CUDA build
+```
+
 A compile error is reported only when the analysis is certain. A form that the analysis can only suspect compiles and is left to the run-time checks, so correct code is never rejected.
 
 A result that a CPU path happens to produce for such a form is never treated as correct. A CPU result that differs from the GPU result points to undefined behavior on the GPU first.
@@ -117,7 +123,7 @@ Some C# definitions cost time on the GPU: bounds checks and division-by-zero che
 
 ### Integer Division, Remainder, and `Math.Abs`
 
-An integer `/` or `%` (and `/=`, `%=`) whose divisor may be `0` throws `DivideByZeroException` on every path: native CPU, managed, and CUDA (release included, where the failing thread records the error and exits, §6.3). A divisor whose constant or type excludes `0` has no check (`x / 7`). `Math.Abs` on the minimum value of `int`, `long`, `short`, `sbyte`, or `nint` throws `OverflowException` on every path in the same way, release CUDA included.
+An integer `/` or `%` (and `/=`, `%=`) whose divisor may be `0` throws `DivideByZeroException` on every path: native CPU, managed, and CUDA (release included, where the failing thread records the error and exits, §6.3). `Math.DivRem(a, b, out remainder)` of `int` and `long` follows the same rules as `/` and `%`, including the `MinValue / -1` result below. A divisor whose constant or type excludes `0` has no check (`x / 7`). `Math.Abs` on the minimum value of `int`, `long`, `short`, `sbyte`, or `nint` throws `OverflowException` on every path in the same way, release CUDA included.
 
 `MinValue / -1` and `MinValue % -1`, which C# leaves implementation-defined in an unchecked context, produce the GPU result (`MinValue` and `0`) on every G# execution path. Each path handles it as described below.
 

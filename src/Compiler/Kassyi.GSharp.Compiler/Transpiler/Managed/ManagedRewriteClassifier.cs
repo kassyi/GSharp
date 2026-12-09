@@ -51,7 +51,7 @@ internal static class ManagedRewriteClassifier
             "a float or double StackLinq Sum",
         InvocationExpressionSyntax invocation when IsInlinePtx(invocation, semanticModel) => "Gpu.InlinePtx",
         _ when ManagedDivision.Plan(node, semanticModel) != null =>
-            "an integer division or remainder (int.MinValue / -1 is int.MinValue on the GPU and throws in C#)",
+            "an integer division or remainder, or Math.DivRem (int.MinValue / -1 is int.MinValue on the GPU and throws in C#)",
         _ => null
     };
 

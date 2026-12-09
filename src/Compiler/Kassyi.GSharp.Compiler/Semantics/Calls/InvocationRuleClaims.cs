@@ -16,6 +16,41 @@ internal static class InvocationRuleClaims
         } &&
         symbol.ContainingType is { Name: "Math", ContainingNamespace: { Name: "System", ContainingNamespace.IsGlobalNamespace: true } };
 
+    /// <summary>
+    /// Whether <paramref name="symbol"/> is <c>Math.DivRem(int, int, out int)</c> or <c>Math.DivRem(long, long, out
+    /// long)</c>. The tuple overloads wait for tuple expressions in device code and are not claimed.
+    /// </summary>
+    public static bool ClaimsMathDivRem(IMethodSymbol symbol) =>
+        symbol is
+        {
+            Name: "DivRem",
+            ReturnType.SpecialType: SpecialType.System_Int32 or SpecialType.System_Int64,
+            Parameters:
+            [
+                { Type.SpecialType: SpecialType.System_Int32 or SpecialType.System_Int64 },
+                { Type.SpecialType: SpecialType.System_Int32 or SpecialType.System_Int64 },
+                { RefKind: RefKind.Out }
+            ]
+        } &&
+        symbol.ContainingType is { Name: "Math", ContainingNamespace: { Name: "System", ContainingNamespace.IsGlobalNamespace: true } };
+
+    /// <summary>
+    /// Whether <paramref name="symbol"/> is <c>Math.Sign</c>, <c>MathF.Sign</c>, <c>float.Sign</c> or <c>double.Sign</c>
+    /// of a <c>float</c> or <c>double</c>, which throws <see cref="ArithmeticException"/> for NaN.
+    /// </summary>
+    public static bool ClaimsMathSignFloat(IMethodSymbol symbol) =>
+        symbol is
+        {
+            Name: "Sign",
+            IsStatic: true,
+            Parameters: [{ Type.SpecialType: SpecialType.System_Single or SpecialType.System_Double }]
+        } &&
+        symbol.ContainingType is
+        {
+            Name: "Math" or "MathF" or "Single" or "Double",
+            ContainingNamespace: { Name: "System", ContainingNamespace.IsGlobalNamespace: true }
+        };
+
     /// <summary>Whether <paramref name="symbol"/> is <c>string.IsNullOrEmpty(string)</c>.</summary>
     public static bool ClaimsStringIsNullOrEmpty(IMethodSymbol symbol) =>
         symbol is
