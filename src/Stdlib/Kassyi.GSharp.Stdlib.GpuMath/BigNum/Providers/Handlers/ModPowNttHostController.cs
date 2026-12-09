@@ -6,7 +6,9 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
 /// </summary>
 internal static class ModPowNttHostController
 {
-    public static void Execute(GpuBigUInt baseVal, GpuBigUInt exp, GpuBigUInt mod, GpuBigUInt resultBuffer)
+    public static void Execute(
+        GpuBigUInt baseVal, GpuBigUInt exp, GpuBigUInt mod, GpuBigUInt resultBuffer,
+        Action<ModPowIterationBuffers>? afterLaunches = null)
     {
         var workspace = baseVal.Workspace;
         var n = mod.NumWords;
@@ -14,7 +16,8 @@ internal static class ModPowNttHostController
         // 1. Precompute Reciprocal of Modulus (D)
         // One wait for the stream gives the bit length of the modulus and of the exponent: the walk over the exponent
         // stops at its top set bit, so no second read-back (and no second wait) is added to the call.
-        GSharpKernelProvider.Instance.KernelBasicMath.GetBitLengths(workspace, mod, exp, out var bActualBits, out var exponentBits);
+        GSharpKernelProvider.Instance.KernelBasicMath.GetBitLengths(
+            workspace, mod, exp, out var bActualBits, out var exponentBits);
         if (bActualBits == 0)
         {
             throw new DivideByZeroException();
@@ -57,6 +60,6 @@ internal static class ModPowNttHostController
             workspace,
             baseVal, resultBuffer, mod, reciprocalOfB, exp, in plan,
             n, targetBits,
-            gridDim: 1, blockDim: shape.BlockDim);
+            gridDim: 1, blockDim: shape.BlockDim, afterLaunches);
     }
 }

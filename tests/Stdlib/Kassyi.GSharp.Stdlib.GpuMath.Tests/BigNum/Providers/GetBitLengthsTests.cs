@@ -33,7 +33,8 @@ public class GetBitLengthsTests
     // (the second length equals the first: every case with different lengths fails)
     // mutant: KernelBasicMathHandler.cs GetBitLengths `IntPtr.Add(resultPtr.Data, sizeof(uint))` -> `resultPtr.Data`
     // (the second kernel writes the first word: the first length becomes the larger of the two)
-    public void GetBitLengths_TwoOperands_ReturnEachBitLength(int firstBits, int firstWords, int secondBits, int secondWords)
+    public void GetBitLengths_TwoOperands_ReturnEachBitLength(
+        int firstBits, int firstWords, int secondBits, int secondWords)
     {
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
@@ -41,7 +42,8 @@ public class GetBitLengthsTests
         using var first = new GpuBigUInt(workspace, ToWords(Value(firstBits, 1), firstWords));
         using var second = new GpuBigUInt(workspace, ToWords(Value(secondBits, 2), secondWords));
 
-        GSharpKernelProvider.Instance.KernelBasicMath.GetBitLengths(workspace, first, second, out var actualFirst, out var actualSecond);
+        GSharpKernelProvider.Instance.KernelBasicMath.GetBitLengths(
+            workspace, first, second, out var actualFirst, out var actualSecond);
 
         Assert.Equal(firstBits, actualFirst);
         Assert.Equal(secondBits, actualSecond);
