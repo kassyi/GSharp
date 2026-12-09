@@ -53,7 +53,7 @@ internal static class MemoryCallEffects
                     analyzed ? AtExit(summary, target.Ordinal) : ThreadVariance.Block, current);
                 break;
             case { Kind: MemoryCallTargetKind.Field } when effect.WritesMemory:
-                current[target.Memory] |= analyzed ? summary.FieldMemoryAtExit : ThreadVariance.Block;
+                current[target.Memory] |= analyzed ? FieldAtExit(summary, target.Field) : ThreadVariance.Block;
                 break;
         }
     }
@@ -78,6 +78,27 @@ internal static class MemoryCallEffects
         {
             current[memory] |= written;
         }
+    }
+
+    // What the callee leaves in the memory of a field: what its summary lists for the field (each construction of a
+    // generic struct by its declaration), or, for a field it does not name, what it leaves in any other field
+    private static ThreadVariance FieldAtExit(CalleeVariance summary, ISymbol? field)
+    {
+        if (field == null)
+        {
+            return ThreadVariance.Block;
+        }
+
+        var variance = summary.OtherFieldMemoryAtExit;
+        foreach (var entry in summary.FieldMemoryAtExit)
+        {
+            if (SymbolEqualityComparer.Default.Equals(entry.Field, field))
+            {
+                variance |= entry.Variance;
+            }
+        }
+
+        return variance;
     }
 
     // The callee's memory of a parameter where it returns; a parameter it has no entry for counts as written

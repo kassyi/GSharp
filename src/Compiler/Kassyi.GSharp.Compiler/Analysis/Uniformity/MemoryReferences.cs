@@ -81,6 +81,9 @@ internal sealed class MemoryReferences
     /// <summary>Whether <paramref name="refLocal"/> may reach any memory.</summary>
     public bool HasUnknownTarget(ILocalSymbol refLocal) => _unknownTargets.Contains(refLocal);
 
+    /// <summary>Whether some ref local may reach any memory.</summary>
+    public bool HasUnknownTargets => _unknownTargets.Count > 0;
+
     /// <summary>The memories <paramref name="operation"/> was resolved to, when it was.</summary>
     public bool TryGetResolved(IOperation operation, out ImmutableArray<int> memories) =>
         _resolved.TryGetValue(operation, out memories);

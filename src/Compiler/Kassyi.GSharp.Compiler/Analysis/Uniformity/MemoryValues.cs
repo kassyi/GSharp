@@ -100,12 +100,13 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
     }
 
     /// <summary>
-    /// How far the memory of each parameter of <paramref name="method"/>, and of the fields, may differ where it
-    /// returns, and the barrier that every path to its return passes, from the state <paramref name="exit"/> at its
-    /// exit.
+    /// How far the memory of each parameter of <paramref name="method"/>, and of each field it names, may differ where
+    /// it returns, and the barrier that every path to its return passes, from the state <paramref name="exit"/> at its
+    /// exit. A field it does not name is left as it was, unless <paramref name="writesUnfollowed"/> (a write through a
+    /// location that is not followed, which may reach any memory): then it takes the variance of all field memory.
     /// </summary>
-    public (ImmutableArray<ThreadVariance> Parameters, ThreadVariance Fields, ThreadVariance BarrierOnEveryPath)
-        Summarize(IMethodSymbol method, ThreadVariance[] exit)
+    public (ImmutableArray<ThreadVariance> Parameters, ImmutableArray<FieldVariance> Fields, ThreadVariance OtherFields,
+        ThreadVariance BarrierOnEveryPath) Summarize(IMethodSymbol method, ThreadVariance[] exit, bool writesUnfollowed)
     {
         var parameters = ImmutableArray.CreateBuilder<ThreadVariance>(method.Parameters.Length);
         foreach (var parameter in method.Parameters)
@@ -113,13 +114,23 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
             parameters.Add(_memory.TryGetValue(parameter, out var index) ? exit[index] : ThreadVariance.Uniform);
         }
 
-        var fields = ThreadVariance.Uniform;
-        foreach (var field in _fieldMemory)
+        // Only the fields that may differ: a field the summary does not list is read as Uniform
+        ImmutableArray<FieldVariance>.Builder? fields = null;
+        var allFields = ThreadVariance.Uniform;
+        foreach (var pair in _memory)
         {
-            fields |= exit[field];
+            if (!_fieldMemory.Contains(pair.Value) || exit[pair.Value] == ThreadVariance.Uniform)
+            {
+                continue;
+            }
+
+            fields ??= ImmutableArray.CreateBuilder<FieldVariance>();
+            fields.Add(new FieldVariance(pair.Key.OriginalDefinition, exit[pair.Value]));
+            allFields |= exit[pair.Value];
         }
 
         var barrier = _barrierOnEveryPath >= 0 ? exit[_barrierOnEveryPath] : ThreadVariance.Block;
-        return (parameters.MoveToImmutable(), fields, barrier);
+        return (parameters.MoveToImmutable(), fields?.ToImmutable() ?? ImmutableArray<FieldVariance>.Empty,
+            writesUnfollowed ? allFields : ThreadVariance.Uniform, barrier);
     }
 }

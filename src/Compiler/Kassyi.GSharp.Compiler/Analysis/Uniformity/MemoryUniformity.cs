@@ -166,12 +166,13 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     }
 
     /// <summary>
-    /// How far the memory of each parameter of <paramref name="method"/>, and of the fields, may differ where it
-    /// returns, and the barrier that every path to its return passes, from the state <paramref name="exit"/> at its
-    /// exit.
+    /// How far the memory of each parameter of <paramref name="method"/>, and of each field it names, may differ where
+    /// it returns, and the barrier that every path to its return passes, from the state <paramref name="exit"/> at its
+    /// exit (<see cref="MemoryValues.Summarize"/>).
     /// </summary>
-    public (ImmutableArray<ThreadVariance> Parameters, ThreadVariance Fields, ThreadVariance BarrierOnEveryPath)
-        Summarize(IMethodSymbol method, ThreadVariance[] exit) => _values.Summarize(method, exit);
+    public (ImmutableArray<ThreadVariance> Parameters, ImmutableArray<FieldVariance> Fields, ThreadVariance OtherFields,
+        ThreadVariance BarrierOnEveryPath) Summarize(IMethodSymbol method, ThreadVariance[] exit) =>
+        _values.Summarize(method, exit, _references.HasUnknownTargets);
 
     private MemoryCallEffect GetCallEffect(IInvocationOperation invocation,
         UniformityValueReader reader, Compilation compilation)

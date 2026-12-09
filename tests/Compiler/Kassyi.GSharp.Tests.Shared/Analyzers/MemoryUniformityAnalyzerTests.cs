@@ -35,12 +35,16 @@ public class MemoryUniformityAnalyzerTests : TranspilerTestBase
         // auto-property, directly and through a call. 459: a write through a ref-returning device function. 501: a callee
         // that writes its ref parameter after its barrier. 517: a callee that only waits at a block barrier, before a grid
         // barrier. 538: an array of a nested struct written by the callee. 553: an increment. 569: a deconstruction.
+        // 604 / 625: an array of a struct argument written by a callee before its block barrier, read for a grid
+        // barrier (directly and through a generic callee). 648: an array of a struct argument that the callee does not
+        // name, after the callee writes through a ref local bound to a pointer.
         // Write, barrier, read (WriteBarrierReadKernel), an input never written (InputKernel), a read after a grid
         // barrier (GridBarrierKernel), a read after a callee that writes and then waits at a barrier
         // (CallThatSyncsKernel), after a reduction that starts with a barrier (ReduceKernel), after a helper that only
         // waits (BarrierHelperKernel), after a callee that writes its ref parameter and then waits
-        // (RefWriteThenSyncKernel) and a write and a read separated by a gap of Gpu.SyncGrid(body) (SyncGridGapKernel)
-        // are not reported
+        // (RefWriteThenSyncKernel), a write and a read separated by a gap of Gpu.SyncGrid(body) (SyncGridGapKernel)
+        // and an array of a struct argument that the callee does not write (OtherFieldThroughCallKernel) are not
+        // reported
         var warning = GSharpDiagnostics.LaunchDependentDivergentBarrier.Id;
         Assert.Equal(
             [
@@ -68,9 +72,41 @@ public class MemoryUniformityAnalyzerTests : TranspilerTestBase
                 (warning, 517, 13, 517, 27),
                 (warning, 538, 13, 538, 30),
                 (warning, 553, 13, 553, 30),
-                (warning, 569, 13, 569, 30)
+                (warning, 569, 13, 569, 30),
+                (warning, 604, 13, 604, 27),
+                (warning, 625, 13, 625, 27),
+                (warning, 648, 13, 648, 30)
             ],
             actual);
+    }
+
+    // A callee's summary keeps the memory of each field apart: a call that writes one array of a struct argument
+    // before a block barrier leaves that array the same only within a block, and the other arrays as they were. The
+    // line of the barrier GSH0083 is reported at, 0 when nothing is reported. A callee that writes through a ref local
+    // bound to a pointer may write any array, so every field it does not name takes what it leaves in its fields
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("OtherFieldThroughCallKernel", 0, 27)]
+    [InlineData("SameFieldThroughCallKernel", 604, 27)]
+    [InlineData("GenericFieldThroughCallKernel", 625, 27)]
+    [InlineData("PointerFieldThroughCallKernel", 648, 30)]
+    public async Task FieldThroughCall_FieldTheCalleeWrites_IsTheOnlyOneReported(string kernel, int barrierLine,
+        int barrierEndColumn)
+    {
+        var diagnostics = await GeneratorTestRunner
+            .TestAnalyzer("Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", s_analyzer)
+            .GetDiagnosticsAsync();
+
+        var actual = diagnostics
+            .Where(d => IsInMethod(d, kernel))
+            .Select(static d => ReportedDiagnostic.From(DiagnosticOrigin.Analyzer, d))
+            .Select(static d => (d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn))
+            .ToList();
+
+        (string, int, int, int, int)[] expected = barrierLine == 0
+            ? []
+            : [(GSharpDiagnostics.LaunchDependentDivergentBarrier.Id, barrierLine, 13, barrierLine, barrierEndColumn)];
+        Assert.Equal(expected, actual);
     }
 
     // The line of the barrier GSH0083 is reported at in each kernel, 0 when nothing is reported

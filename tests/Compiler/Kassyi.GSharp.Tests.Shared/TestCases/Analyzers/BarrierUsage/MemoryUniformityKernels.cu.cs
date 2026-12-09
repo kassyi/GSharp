@@ -571,6 +571,96 @@ public static partial class MemoryUniformityKernels
 
         Gpu.SyncThreads();
     }
+
+    // A callee that writes one array of a struct argument and then waits at a block barrier: that array is the same
+    // within a block afterwards, and the other array, which the callee never writes, stays the same in the grid
+    [GpuDeviceFunction]
+    public static void FillFirstThenWait(MemoryPairSlots pair)
+    {
+        pair.First[ThreadIndex.X] = 1;
+        Gpu.SyncThreads();
+    }
+
+    [GpuKernel(Cooperative = true)]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void OtherFieldThroughCallKernel(MemoryPairSlots pair)
+    {
+        FillFirstThenWait(pair);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncGrid();
+        }
+
+        Gpu.SyncGrid();
+    }
+
+    [GpuKernel(Cooperative = true)]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void SameFieldThroughCallKernel(MemoryPairSlots pair)
+    {
+        FillFirstThenWait(pair);
+        if (pair.First[0] > 0)
+        {
+            Gpu.SyncGrid(); // Same field through call
+        }
+
+        Gpu.SyncGrid();
+    }
+
+    // The same through a generic callee, whose body names the field of the generic struct
+    [GpuDeviceFunction]
+    public static void FillGenericThenWait<T>(MemoryGenericSlots<T> slots, T value)
+    {
+        slots.Values[ThreadIndex.X] = value;
+        Gpu.SyncThreads();
+    }
+
+    [GpuKernel(Cooperative = true)]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void GenericFieldThroughCallKernel(MemoryGenericSlots<int> slots)
+    {
+        FillGenericThenWait(slots, 1);
+        if (slots.Values[0] > 0)
+        {
+            Gpu.SyncGrid(); // Generic field through call
+        }
+
+        Gpu.SyncGrid();
+    }
+
+    // A callee that writes through a ref local bound to a pointer may write any array, also one it does not name
+    [GpuDeviceFunction]
+    public static unsafe void FillFirstAndPointer(MemoryPairSlots pair, int* pointer)
+    {
+        pair.First[ThreadIndex.X] = 1;
+        ref int target = ref *pointer;
+        target = 1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void PointerFieldThroughCallKernel(MemoryPairSlots pair, int* pointer)
+    {
+        Gpu.SyncThreads();
+        FillFirstAndPointer(pair, pointer);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Pointer field through call
+        }
+
+        Gpu.SyncThreads();
+    }
+}
+
+public struct MemoryPairSlots
+{
+    public int[] First;
+    public int[] Second;
+}
+
+public struct MemoryGenericSlots<T>
+{
+    public T[] Values;
 }
 
 public struct MemoryPutSlots

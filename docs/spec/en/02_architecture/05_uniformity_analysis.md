@@ -64,7 +64,7 @@ A read takes the variance of the memory; a `SharedMemory<T>` read is never below
 
 A device function with a body is analyzed for its caller, and its summary (`CalleeVariance`) records two things.
 
-The first is the memory at exit. For each parameter, the summary holds the variance of its memory where the function returns, after its own barriers (`MemoryAtExit`). It holds the same for the memory of the fields of its struct parameters (`FieldMemoryAtExit`).
+The first is the memory at exit. For each parameter, the summary holds the variance of its memory where the function returns, after its own barriers (`MemoryAtExit`). It holds the same for each field that the function names, keyed by the declared field so that every construction of a generic struct shares it (`FieldMemoryAtExit`). A field of a struct argument that the function never names keeps its variance at the call, unless the function writes through a `ref` local bound to a pointer (`OtherFieldMemoryAtExit`).
 
 The second is the barrier that every path to its return passes (`BarrierOnEveryPath`). This is a must value that starts at `Block` and that only barriers lower. So a function that some threads leave early (a `return` before its barrier) does not count as synchronizing.
 
@@ -76,6 +76,9 @@ static void WriteThenWait(Span<int> s) { s[ThreadIndex.X] = 1; Gpu.SyncThreads()
 
 [GpuDeviceFunction]
 static void WaitThenWrite(Span<int> s) { Gpu.SyncThreads(); s[ThreadIndex.X] = 1; } // s at exit: Block
+
+[GpuDeviceFunction]
+static void FillFirst(Pair p) { p.First[ThreadIndex.X] = 1; Gpu.SyncThreads(); } // p.First: Grid, p.Second: as it was
 ```
 
 Any other call that may write memory (`DeviceFunctionEffects`) leaves what it reaches written. An intrinsic with a `ref` argument (an atomic) writes that element.
