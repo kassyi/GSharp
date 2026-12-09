@@ -11,6 +11,7 @@ internal static class IrCppSupport
     // A new family of nodes adds its group here
     private static readonly SupportGroup[] s_groups =
     [
+        IrCppSupportBarriers.TryOf,
         IrCppSupportStatements.TryOf,
         IrCppSupportLeaves.TryOf,
         IrCppSupportOperators.TryOf
