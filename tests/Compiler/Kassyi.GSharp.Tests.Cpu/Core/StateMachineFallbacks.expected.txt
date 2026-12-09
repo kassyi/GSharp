@@ -50,6 +50,7 @@ native	GridSyncPhaseKernels.ShuffleBeforeGridSyncKernel	Cooperative	#2105
 native	GridSyncPhaseKernels.WaitForGrid	GridSync	#2105
 native	LabeledJumpDifferentialKernels.SyncGridBodyInALabeledLoop	Cooperative	#2105
 native	LocalFunctionAcrossStatesKernels.SyncGridBodyKernel	Cooperative	#2105
+native	ManagedRaceRangeKernels.CooperativeKernel	Cooperative	#2105
 native	ParallelAggregateGridKernels.GridLambdaBlockIndexKernel	Cooperative	#2105
 native	ParallelAggregateGridKernels.GridLongSumKernel	Cooperative	#2105
 native	ParallelAggregateGridKernels.GridRepeatedSumKernel	Cooperative	#2105
