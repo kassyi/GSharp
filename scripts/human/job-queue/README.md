@@ -239,7 +239,9 @@ sequenceDiagram
     as does a client or command pid made after the grant) and ties the key to the worktree of the first running job's client
     or command it reaches; a server that restarts under a known key stays with its worktree, one whose walk fails is
     unattributed. While a job runs, the tracker keeps per server of its worktree the private MB in the first sample taken
-    during the job (never one cached from before its grant, which an earlier job may have changed) and the peak; the growth
+    during the job (never one cached from before its grant, or one read before the grant that reaches the tracker after it:
+    each line carries the epoch ms at which the sampler read the processes, and a job ignores a line older than its
+    grant) and the peak; the growth
     is the sum of peak minus start. A holder seen in fewer than two samples of the run (the start and one more) has no
     growth, so a job that ended before that has none (null), not zero, and learns nothing, as does a worktree with two
     running jobs at once (shared). At the end of a run that ended by itself the growth goes into `history.json` as

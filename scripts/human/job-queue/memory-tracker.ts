@@ -37,6 +37,8 @@ export interface ProcessRow {
  */
 export interface MemorySample {
   processes: SampledProcess[];
+  /** When the memory was read, in ms since the epoch (the clock of `grantedAt`); absent: counts for every job. */
+  readAtMs?: number;
   commands?: ReadonlyMap<number, string>;
   table?: ReadonlyMap<number, ProcessRow>;
 }
@@ -200,7 +202,7 @@ export class MemoryTracker {
         this.unclaimed.delete(id);
       }
     }
-    this.observe(running, true);
+    this.observe(running, true, sample.readAtMs);
   }
 
   private claim(
@@ -267,9 +269,10 @@ export class MemoryTracker {
    * record from its grant; its start is never read from what an earlier sample held, which an earlier job may have
    * grown or left (an unseen change would be credited to this job). A holder's start is the first sample (`fromSample`
    * true) taken while the job runs, and a job with fewer than two such samples of a holder has no growth to tell
-   * (null), not zero.
+   * (null), not zero. `readAtMs`: when that sample's memory was read; a job that was granted after it ignores the
+   * sample (the line may reach the tracker after the grant, but it shows what an earlier job left).
    */
-  observe(running: readonly TrackedJob[], fromSample = false): void {
+  observe(running: readonly TrackedJob[], fromSample = false, readAtMs?: number): void {
     const jobs = measured(running);
     for (const id of [...this.tracks.keys()]) {
       if (!jobs.some((job) => job.id === id)) {
@@ -293,7 +296,11 @@ export class MemoryTracker {
     if (!fromSample) {
       return;
     }
-    for (const track of this.tracks.values()) {
+    for (const [jobId, track] of this.tracks) {
+      const grantedAt = jobs.find((job) => job.id === jobId)?.grantedAt ?? 0;
+      if (readAtMs !== undefined && readAtMs < grantedAt) {
+        continue;
+      }
       for (const [id, held] of this.live) {
         if (!held.attributable || this.worktreeOf.get(held.key) !== track.worktree) {
           continue;

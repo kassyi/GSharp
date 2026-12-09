@@ -24,7 +24,9 @@ export function isSafeProcessName(name: string): boolean {
 
 /**
  * The PowerShell program of the sampler. It reads the processes named `names` every `periodMs` and writes one line
- * `{"t":ms,"p":[[pid,startMs,privateBytes,workingSetBytes,"name"],...]}`; when a process appears that it has not
+ * `{"t":ms,"p":[[pid,startMs,privateBytes,workingSetBytes,"name"],...]}` (`t`: epoch ms taken just before the processes were
+ * read, not when the line is written, which comes after the table query; a reading counts for a job only if it is not
+ * older than the job's grant); when a process appears that it has not
  * reported, the line also has `"new":{"<pid>":"<command line>"}` and `"table":[[pid,ppid,createdMs],...]`, read from
  * one Win32_Process query (about a second), so that the walk up to a job needs nothing else. A failure inside a turn is
  * written as `{"error":"..."}`; the program ends when the process `parentPid` is gone. The console is set to UTF-8
@@ -46,6 +48,7 @@ while ($true) {
     $rows = New-Object System.Collections.Generic.List[string]
     $fresh = New-Object System.Collections.Generic.List[int]
     $live = @{}
+    $readAt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
     foreach ($p in @(Get-Process -Name $names -ErrorAction SilentlyContinue)) {
       $start = -1
       try { $start = ToMs $p.StartTime } catch { }
@@ -75,7 +78,7 @@ while ($true) {
     }
     $next = @{}
     foreach ($k in $live.Keys) { if ($known.ContainsKey($k) -or $cimOk) { $next[$k] = $true } }
-    [Console]::Out.WriteLine('{"t":' + [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() + ',"p":[' + ($rows -join ',') + ']' + $extra + '}')
+    [Console]::Out.WriteLine('{"t":' + $readAt + ',"p":[' + ($rows -join ',') + ']' + $extra + '}')
     $known = $next
   } catch {
     [Console]::Out.WriteLine('{"error":' + (ConvertTo-Json -Compress -InputObject ([string]$_.Exception.Message)) + '}')
@@ -131,6 +134,9 @@ export function parseSampleLine(line: string): MemorySample | { error: string } 
     }
   }
   const sample: MemorySample = { processes };
+  if (isFiniteNumber(record.t)) {
+    sample.readAtMs = record.t;
+  }
   if (typeof record.new === "object" && record.new !== null && !Array.isArray(record.new)) {
     const commands = new Map<number, string>();
     for (const [pid, command] of Object.entries(record.new as Record<string, unknown>)) {

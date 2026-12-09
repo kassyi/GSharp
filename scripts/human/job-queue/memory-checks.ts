@@ -220,8 +220,10 @@ const reading = (
   processes: SampledProcess[],
   commands: Record<number, string> = {},
   table?: Map<number, ProcessRow>,
+  readAtMs?: number,
 ): MemorySample => ({
   processes,
+  ...(readAtMs !== undefined ? { readAtMs } : {}),
   ...(Object.keys(commands).length > 0
     ? { commands: new Map(Object.entries(commands).map(([pid, command]) => [Number(pid), command])) }
     : {}),
@@ -368,6 +370,27 @@ export function checkMemoryTracker(assert: AssertModule): void {
     assert.strictEqual(t.heldMb("wa"), null, "a reused pid is not the old server");
   }
   {
+    // A reading taken before the grant but delivered after it shows what the earlier job left, not this job's start
+    const { tracker: t } = tracker();
+    const earlier = [job({ grantedAt: 1000 })];
+    t.observe(earlier);
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chain(), 1100), earlier);
+    t.ingest(reading([proc(500, 5000, 100)], {}, undefined, 1200), earlier);
+    t.finish(1);
+    const next = [job({ id: 2, grantedAt: 5000 })];
+    t.observe(next);
+    // Read at 4900 (the server held 100 MB), the line reaches the tracker after the grant; the server grew meanwhile
+    t.ingest(reading([proc(500, 5000, 100)], {}, undefined, 4900), next);
+    assert.strictEqual(t.growthMb(2), null, "the early reading is neither the start nor one of the two samples");
+    t.ingest(reading([proc(500, 5000, 500)], {}, undefined, 5100), next);
+    assert.strictEqual(t.growthMb(2), null, "the first reading taken in the run is the start");
+    t.ingest(reading([proc(500, 5000, 500)], {}, undefined, 7100), next);
+    assert.strictEqual(t.growthMb(2), 0, "the 400 MB of the earlier job are not this job's growth");
+    // A reading with no time counts for every job
+    t.ingest(reading([proc(500, 5000, 530)]), next);
+    assert.strictEqual(t.growthMb(2), 30);
+  }
+  {
     // A job that waits for the GPU, and one that runs remotely, hold no local compiler server
     const { tracker: t } = tracker();
     t.observe([job({ gpuTurn: true }), job({ id: 2, remote: "box" })]);
@@ -435,15 +458,34 @@ export function checkSampleLines(assert: AssertModule): void {
       [4, { ppid: 0, created: -1 }],
     ],
   );
-  assert.deepStrictEqual(parseSampleLine('{"t":1,"p":[]}'), { processes: [] }, "no new process: no commands or table");
+  assert.strictEqual(sample.readAtMs, 1, "the time the memory was read");
+  assert.deepStrictEqual(
+    parseSampleLine('{"t":1,"p":[]}'),
+    { processes: [], readAtMs: 1 },
+    "no new process: no commands or table",
+  );
+  assert.deepStrictEqual(parseSampleLine('{"p":[]}'), { processes: [] }, "no time: it counts for every job");
+  assert.deepStrictEqual(parseSampleLine('{"t":"x","p":[]}'), { processes: [] }, "a time that is no number is dropped");
   assert.deepStrictEqual(parseSampleLine('{"error":"no access"}'), { error: "no access" });
-  assert.deepStrictEqual(parseSampleLine('\uFEFF{"t":1,"p":[]}'), { processes: [] }, "a byte order mark is skipped");
+  assert.deepStrictEqual(
+    parseSampleLine('\uFEFF{"t":1,"p":[]}'),
+    { processes: [], readAtMs: 1 },
+    "a byte order mark is skipped",
+  );
   for (const text of ["", "not json", "[1]", "null", '{"t":1}', '{"p":3}']) {
     assert.strictEqual(parseSampleLine(text), null, JSON.stringify(text));
   }
   const script = samplerScript(["VBCSCompiler", "Srv"], 4242, 2000);
   assert.ok(script.includes("$parentPid = 4242") && script.includes("@('VBCSCompiler','Srv')"), "the script's inputs");
   assert.ok(script.includes("Start-Sleep -Milliseconds 2000"));
+  // The time of a line is when the processes were read, before the table query that delays the line, and in epoch ms
+  const readAt = script.indexOf("$readAt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()");
+  assert.ok(
+    readAt > 0 && readAt < script.indexOf("Get-Process -Name"),
+    "the time is taken before the processes are read",
+  );
+  assert.ok(script.indexOf("Get-Process -Name") < script.indexOf("Get-CimInstance"), "and the table query comes after");
+  assert.ok(script.includes(`'{"t":' + $readAt + ',"p":[`), "the line carries that time, not the time it is written");
 }
 
 /** A stand-in for the PowerShell child: node writes one sample line and then waits or ends. */
@@ -564,6 +606,7 @@ export async function checkMemorySamplerPowerShell(assert: AssertModule): Promis
   }
   const samples: MemorySample[] = [];
   const logs: string[] = [];
+  const startedAt = Date.now();
   // A process whose command line has a character that Shift_JIS ends with a backslash byte (the console of a Japanese
   // Windows writes that code page unless the sampler sets UTF-8): the line it is in must still parse
   const wide = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)", "\u8868"], {
@@ -595,6 +638,10 @@ export async function checkMemorySamplerPowerShell(assert: AssertModule): Promis
   assert.ok(own !== undefined && own.privateMb > 10 && own.workingSetMb > 10, "its memory is read");
   assert.ok(own.startMs > 0 && own.startMs <= Date.now(), "and its start time");
   assert.ok((first.commands?.get(process.pid) ?? "").length > 0, "with its command line");
+  assert.ok(
+    first.readAtMs !== undefined && first.readAtMs >= startedAt && first.readAtMs <= Date.now(),
+    `and the time it was read, in epoch ms like the clock of the scheduler (${first.readAtMs}, from ${startedAt})`,
+  );
   assert.ok(
     (first.commands?.get(wide.pid ?? -1) ?? "").endsWith("\u8868"),
     `a command line with a non-ASCII character arrives whole (${first.commands?.get(wide.pid ?? -1)})`,
