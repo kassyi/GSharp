@@ -48,6 +48,20 @@ public class NativeModuleAssemblyTests
             source);
     }
 
+    // A C# name outside ASCII in a reason reaches the C++ source as _x and its code point, as in the other messages
+    // mutant: FormatTranspileFailures writing the character as it is
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void TranspileFailure_NameOutsideAscii_StaysAscii()
+    {
+        var source = Kassyi.GSharp.Compiler.Aot.NativeModuleAssembler.FormatTranspileFailures(
+            ["k.cs(1,2): GSH0107: The method 'Paar.積' and '\U00020BB7' and 'a'"]);
+
+        Assert.Equal(
+            "#error \"k.cs(1,2): GSH0107: The method 'Paar._x007a4d' and '_x020bb7' and 'a'\"" + Environment.NewLine,
+            source);
+    }
+
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void CpuDialect_NestedCalls_EmitsCalleeBodyBeforeEmbeddingCaller()

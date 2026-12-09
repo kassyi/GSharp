@@ -11,8 +11,8 @@
 #   occurrences:  every node the managed writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 5237
-  DeviceFunction: 1908
+  Kernel: 5191
+  DeviceFunction: 1873
   SuspendingDeviceFunction: 614
   Iterator: 126
 reasons:
@@ -20,7 +20,7 @@ reasons:
   IrNotBuilt: 0
   StrykerMutant: 1
   SplitCall: 0
-  OpaqueNode: 97
+  OpaqueNode: 92
   RemovedCall: 1
   Macro: 4
   SharedMemoryLocal: 23
@@ -31,12 +31,11 @@ opaque:
   - {key: "UnsupportedOperation/ElementAccessExpression", count: 10}
   - {key: "UnsupportedOperation/PointerIndirectionExpression", count: 7}
   - {key: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 7}
-  - {key: "UnsupportedOperation/IdentifierName", count: 6}
   - {key: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 5}
   - {key: "UnsupportedOperation/CoalesceAssignmentExpression", count: 4}
+  - {key: "UnsupportedOperation/IdentifierName", count: 4}
   - {key: "UnsupportedOperation/LocalDeclarationStatement", count: 4}
   - {key: "UnsupportedOperation/CollectionExpression", count: 3}
-  - {key: "UnsupportedShape/InvocationExpression", count: 3}
   - {key: "UnsupportedOperation/ConditionalAccessExpression", count: 2}
   - {key: "UnsupportedOperation/FixedStatement", count: 2}
   - {key: "UnsupportedOperation/SimpleMemberAccessExpression", count: 2}
