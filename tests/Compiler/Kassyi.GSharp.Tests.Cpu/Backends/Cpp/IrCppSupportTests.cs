@@ -2,6 +2,7 @@
 using Kassyi.GSharp.Compiler.Backends;
 using Kassyi.GSharp.Compiler.Backends.Cpp;
 using Kassyi.GSharp.Compiler.Backends.Cpp.Support;
+using Kassyi.GSharp.Compiler.Dialects;
 using Kassyi.GSharp.Compiler.Ir;
 using Kassyi.GSharp.Compiler.Ir.Classifying;
 using Kassyi.GSharp.Compiler.Ir.Decisions;
@@ -247,12 +248,13 @@ public class IrCppSupportTests
     }
 
     /// <summary>The decided body of a method of a test case file.</summary>
-    internal static IrMethod Decided(string testCase, string type, string name)
+    internal static IrMethod Decided(string testCase, string type, string name, ITranspilerDialect? dialect = null)
     {
         var compilation = IrTestCases.Compile(testCase);
         var built = IrTestCases.Build(testCase, type, name);
         var classified = IrClassifier.Classify(built, compilation);
-        return IrDecisions.Decide(classified, IrDecisionTestContext.Create(compilation, classified, HostDialects.Cpu));
+        return IrDecisions.Decide(classified,
+            IrDecisionTestContext.Create(compilation, classified, dialect ?? HostDialects.Cpu));
     }
 
     /// <summary>The body of a method of a test case file after the sequence pass.</summary>
@@ -266,6 +268,28 @@ public class IrCppSupportTests
 
     internal static T[] Nodes<T>(IrMethod method) where T : IrNode =>
         [.. IrNodeChildren.DescendantsAndSelf(method.Body).OfType<T>()];
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Of_BarrierStatement_IsSupportedOnlyAsAStatement()
+    {
+        var stack = CppBodyProfile.For(new StackCppDialect());
+        var method = Decided(IrSplitPolicyTests.StackKernelCases, IrSplitPolicyTests.StackKernelType,
+            "StackBarrierBetween");
+        var statement = Assert.Single(Nodes<IrExpressionStatement>(method),
+            static node => node.Expression is IrCall { Classification.Split.IsSplit: true });
+        var barrier = Assert.IsType<IrCall>(statement.Expression);
+        var declaration = Assert.Single(Nodes<IrLocalDeclaration>(method), static node => node.Variable.Name == "x");
+
+        var asStatement = IrCppSupport.Of(barrier, statement, stack);
+        var asInitializer = IrCppSupport.Of(barrier, declaration, stack);
+
+        Assert.True(asStatement.IsSupported, asStatement.Shape);
+        Assert.Equal("StackBarrier", asStatement.Shape);
+        Assert.False(asInitializer.IsSupported);
+        Assert.Equal("BarrierNotAStatement", asInitializer.Shape);
+        Assert.False(IrCppSupportBarriers.TryOf(barrier, statement, s_plain, out _));
+    }
 
     private static string Key(IrNode node) =>
         IrSupportKey.Of(IrBodyRoute.NativePlain, node, IrCppSupport.Of(node, null, s_plain)).ToString();
