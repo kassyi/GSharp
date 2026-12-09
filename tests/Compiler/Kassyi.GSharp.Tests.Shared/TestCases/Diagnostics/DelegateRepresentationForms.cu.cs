@@ -145,3 +145,38 @@ public struct DelegateInstanceHolder
 {
     public int Add(int x) => x + 1;
 }
+
+public delegate int DelegateOnClassGeneric<T>(DelegateFormsClass value, T x);
+
+// GSH0003 forms that a first version of the rules missed: a closure returned through a local or a cast, a class in the
+// signature of a generic delegate type of the user, a span of delegates
+[SkipSnapshotConsistency("Diagnostics case")]
+public static partial class DelegateRepresentationMissedFormsKernels
+{
+    [GpuDeviceFunction]
+    private static int Square(int x) => x * x;
+
+    [GpuKernel]
+    public static void ClosureReturnedKernel(int[] dst)
+    {
+        Func<int, Func<int, int>> viaLocal = k => { Func<int, int> inner = x => x + k; return inner; };
+        Func<int, Func<int, int>> viaCast = k => (Func<int, int>)(x => x + k);
+        Func<int, Func<int, int>> viaGroupLocal = k => { Func<int, int> group = Square; return group; };
+        dst[0] = viaLocal(1)(2) + viaCast(1)(2) + viaGroupLocal(1)(2);
+    }
+
+    [GpuKernel]
+    public static void GenericDelegateClassKernel(int[] dst)
+    {
+        DelegateOnClassGeneric<int> own = (r, x) => x;
+        dst[0] = own == null ? 1 : 0;
+    }
+
+    [GpuKernel]
+    public static void SpanOfDelegatesKernel(int[] dst)
+    {
+        Span<Func<int, int>> functions = [Square, Square];
+        ReadOnlySpan<Func<int, int>> readOnly = [Square];
+        dst[0] = functions.Length + readOnly.Length;
+    }
+}

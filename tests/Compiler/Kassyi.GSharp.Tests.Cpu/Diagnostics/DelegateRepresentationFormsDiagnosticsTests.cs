@@ -43,7 +43,8 @@ public class DelegateRepresentationFormsDiagnosticsTests
             ranges);
     }
 
-    // Line 32 is a parameter, line 59 an array creation, line 60 an implicit one and line 61 a collection expression
+    // Line 32 is a parameter, line 59 an array creation, line 60 an implicit one and line 61 a collection expression; lines
+    // 178 and 179 declare a Span and a ReadOnlySpan of delegates, whose initializers are not reported again
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -57,13 +58,16 @@ public class DelegateRepresentationFormsDiagnosticsTests
                 (Analyzer, 32, 28, 32, 44),
                 (Analyzer, 59, 26, 59, 42),
                 (Analyzer, 60, 22, 60, 46),
-                (Analyzer, 61, 22, 61, 38)
+                (Analyzer, 61, 22, 61, 38),
+                (Analyzer, 178, 9, 178, 29),
+                (Analyzer, 179, 9, 179, 37)
             ],
             ranges);
     }
 
     // Line 67 is a delegate type of its own with a class parameter, line 68 an array of a class, line 69 an interface,
-    // line 70 the natural type of a lambda and line 137 a record class as a type argument
+    // line 70 the natural type of a lambda, line 137 a record class as a type argument and line 171 a generic delegate type
+    // of the user whose Invoke takes a class (the type argument int is not the class)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -78,7 +82,8 @@ public class DelegateRepresentationFormsDiagnosticsTests
                 (Analyzer, 68, 14, 68, 34),
                 (Analyzer, 69, 14, 69, 26),
                 (Analyzer, 70, 9, 70, 12),
-                (Analyzer, 137, 14, 137, 33)
+                (Analyzer, 137, 14, 137, 33),
+                (Analyzer, 171, 9, 171, 36)
             ],
             ranges);
     }
@@ -96,7 +101,8 @@ public class DelegateRepresentationFormsDiagnosticsTests
         Assert.Equal([(Analyzer, 81, 34, 81, 46)], ranges);
     }
 
-    // Line 88 returns a lambda from a lambda; line 89 returns a method, which is a function pointer
+    // Line 88 returns a lambda from a lambda; line 89 returns a method, which is a function pointer; line 162 returns a
+    // local that holds a lambda and line 163 a cast lambda; line 164 returns a local that holds a method
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -105,7 +111,13 @@ public class DelegateRepresentationFormsDiagnosticsTests
     {
         var ranges = await RangesAsync(dialect, "lambda that returns a lambda");
 
-        Assert.Equal([(Analyzer, 88, 43, 88, 58)], ranges);
+        Assert.Equal(
+            [
+                (Analyzer, 88, 43, 88, 58),
+                (Analyzer, 162, 46, 162, 103),
+                (Analyzer, 163, 45, 163, 78)
+            ],
+            ranges);
     }
 
     // Line 96 is the null of a delegate whose result is a delegate, on every dialect and once; the comparison with null on

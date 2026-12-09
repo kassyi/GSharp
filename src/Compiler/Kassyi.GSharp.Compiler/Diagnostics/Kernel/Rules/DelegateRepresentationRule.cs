@@ -63,12 +63,13 @@ internal sealed class DelegateRepresentationRule :
         }
     }
 
-    // Func<int, int>[] table, and a delegate local that has no initial value (the device type of the variable is the type
+    // Func<int, int>[] table and Span<Func<int, int>> table (each element has a closure type of its own), and a delegate local
+    // that has no initial value (the device type of the variable is the type
     // of its initializer)
     public void Analyze(VariableDeclarationSyntax node, ref ValidationContext context)
     {
         var type = context.SemanticModel.GetTypeSymbol(node.Type);
-        if (type is IArrayTypeSymbol { ElementType.TypeKind: TypeKind.Delegate })
+        if (type is IArrayTypeSymbol { ElementType.TypeKind: TypeKind.Delegate } || IsSpanOfDelegates(type))
         {
             context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node.Type, GpuCodeConstraints.ArrayOfDelegates);
             return;
@@ -112,7 +113,7 @@ internal sealed class DelegateRepresentationRule :
 
         // p ??= g tests p for null as a Nullable<T>, which a closure and a function pointer are not: reported like ??
         if (!node.IsKind(SyntaxKind.CoalesceAssignmentExpression) &&
-            HoldsOnlyStaticMethods(node.Left, model) && IsStaticMethodGroup(node.Right, model))
+            HoldsOnlyStaticMethods(node.Left, model) && IsStaticMethodValue(node.Right, model))
         {
             return;
         }
@@ -131,7 +132,7 @@ internal sealed class DelegateRepresentationRule :
         var model = context.SemanticModel;
         // A conditional of two lambdas has no type of its own: it takes the delegate type it converts to
         if (model.GetConvertedTypeSymbol(node) is not { TypeKind: TypeKind.Delegate } ||
-            (IsStaticMethodGroup(node.WhenTrue, model) && IsStaticMethodGroup(node.WhenFalse, model)))
+            (IsStaticMethodValue(node.WhenTrue, model) && IsStaticMethodValue(node.WhenFalse, model)))
         {
             return;
         }
@@ -166,7 +167,7 @@ internal sealed class DelegateRepresentationRule :
         }
     }
 
-    // Func<int, int> g = f.Invoke: C# creates a delegate from f, which throws where f is null (ArgumentNullException); the
+    // Func<int, int> g = f.Invoke: C# creates a delegate from f, which throws where f is null (ArgumentException); the
     // device copies the delegate, so a delegate that may be null is not accepted
     public void Analyze(MemberAccessExpressionSyntax node, ref ValidationContext context)
     {
@@ -229,7 +230,7 @@ internal sealed class DelegateRepresentationRule :
 
         foreach (var arm in node.Arms)
         {
-            if (!IsStaticMethodGroup(arm.Expression, model))
+            if (!IsStaticMethodValue(arm.Expression, model))
             {
                 context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ReassignedDelegate);
                 return;
@@ -262,7 +263,9 @@ internal sealed class DelegateRepresentationRule :
     public void Analyze(AnonymousMethodExpressionSyntax node, ref ValidationContext context) =>
         AnalyzeLambdaResult(node, node.Block, node.ExpressionBody, ref context);
 
-    // x => y => x + y: the inner closure keeps x by reference, and x is gone when the outer call has returned
+    // x => y => x + y: the inner closure keeps x by reference, and x is gone when the outer call has returned. The inner
+    // closure is also returned through a cast ((Func<int, int>)(y => x + y)) and through a local of the outer lambda that
+    // holds it (Func<int, int> inner = y => x + y; return inner;)
     private static void AnalyzeLambdaResult(
         AnonymousFunctionExpressionSyntax node,
         BlockSyntax? block,
@@ -278,7 +281,8 @@ internal sealed class DelegateRepresentationRule :
             return;
         }
 
-        if (expressionBody?.UnwrapParentheses() is AnonymousFunctionExpressionSyntax)
+        var model = context.SemanticModel;
+        if (expressionBody is not null && ReturnsClosure(expressionBody, node, model))
         {
             context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.LambdaReturningLambda);
             return;
@@ -292,8 +296,7 @@ internal sealed class DelegateRepresentationRule :
         foreach (var child in block.DescendantNodes(
                      static n => n is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax))
         {
-            if (child is ReturnStatementSyntax { Expression: { } value } &&
-                value.UnwrapParentheses() is AnonymousFunctionExpressionSyntax)
+            if (child is ReturnStatementSyntax { Expression: { } value } && ReturnsClosure(value, node, model))
             {
                 context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.LambdaReturningLambda);
                 return;
@@ -301,11 +304,54 @@ internal sealed class DelegateRepresentationRule :
         }
     }
 
+    // Whether the value returned by <lambda> is a closure made inside it: a lambda, or a local (or a local function) that
+    // <lambda> declares and that holds one. A static method is a function pointer, which nothing dangles from
+    private static bool ReturnsClosure(ExpressionSyntax value, AnonymousFunctionExpressionSyntax lambda, SemanticModel model)
+    {
+        var returned = value.UnwrapParentheses();
+        while (returned is CastExpressionSyntax cast)
+        {
+            returned = cast.Expression.UnwrapParentheses();
+        }
+
+        if (returned is AnonymousFunctionExpressionSyntax)
+        {
+            return true;
+        }
+
+        if (returned is not IdentifierNameSyntax)
+        {
+            return false;
+        }
+
+        return model.GetSymbol(returned) switch
+        {
+            ILocalSymbol local => IsDeclaredIn(local, lambda) &&
+                                  !(GetInitializer(local) is { } initializer && IsStaticMethodValue(initializer, model)),
+            IMethodSymbol { MethodKind: MethodKind.LocalFunction } function => IsDeclaredIn(function, lambda),
+            _ => false
+        };
+    }
+
+    private static bool IsDeclaredIn(ISymbol symbol, SyntaxNode scope) =>
+        symbol.DeclaringSyntaxReferences is [var reference] &&
+        reference.SyntaxTree == scope.SyntaxTree &&
+        scope.Span.Contains(reference.Span);
+
     // The value of 'Func<int, int>[] table = <this>': the declaration is reported at its type
     private static bool IsInitializerOfDeclaration(SyntaxNode? node) =>
         node is not null &&
         (node.Parent is EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax { Parent: VariableDeclarationSyntax } } ||
          node.Parent is ArrayCreationExpressionSyntax creation && IsInitializerOfDeclaration(creation));
+
+    // Span<Func<int, int>> and ReadOnlySpan<Func<int, int>>: a span of delegates has the same element type problem as an array
+    private static bool IsSpanOfDelegates(ITypeSymbol? type) =>
+        type is INamedTypeSymbol
+        {
+            Name: "Span" or "ReadOnlySpan",
+            ContainingNamespace: { Name: "System", ContainingNamespace.IsGlobalNamespace: true },
+            TypeArguments: [{ TypeKind: TypeKind.Delegate }]
+        };
 
     // A class other than string and object (which have rules of their own), an interface, or an array of those; an array
     // of a value type is a device type
@@ -318,14 +364,26 @@ internal sealed class DelegateRepresentationRule :
             _ => false
         };
 
-    // A delegate type that is not written with type arguments (a delegate type declared by the user, or the type of
-    // 'var f = (Derived d) => 1') names its classes in its signature: reported at the type of the declaration
+    // A delegate type names its classes in its signature (the Invoke method): a delegate type declared by the user, or the type
+    // of 'var f = (Derived d) => 1'. A type written with type arguments (Func<Derived, int>) has those reported at the
+    // arguments, so only what the declaration of the delegate itself names is looked at there (delegate int D<T>(Ref r, T x)).
+    // Reported at the type of the declaration
     private static void ReportClassInSignature(ITypeSymbol delegateType, TypeSyntax syntax, ref ValidationContext context)
     {
-        if (syntax is GenericNameSyntax or QualifiedNameSyntax { Right: GenericNameSyntax } ||
-            delegateType is not INamedTypeSymbol { DelegateInvokeMethod: { } invoke })
+        if (delegateType is not INamedTypeSymbol { DelegateInvokeMethod: { } constructed } named)
         {
             return;
+        }
+
+        var invoke = constructed;
+        if (syntax is GenericNameSyntax or QualifiedNameSyntax { Right: GenericNameSyntax })
+        {
+            if (named.OriginalDefinition.DelegateInvokeMethod is not { } definition)
+            {
+                return;
+            }
+
+            invoke = definition;
         }
 
         var hasClass = IsClass(invoke.ReturnType);
@@ -354,7 +412,7 @@ internal sealed class DelegateRepresentationRule :
         target.UnwrapParentheses() is IdentifierNameSyntax identifier &&
         model.GetSymbol(identifier) is ILocalSymbol local &&
         GetInitializer(local) is { } initializer &&
-        IsStaticMethodGroup(initializer, model);
+        IsStaticMethodValue(initializer, model);
 
     private static ExpressionSyntax? GetInitializer(ILocalSymbol local) =>
         local.DeclaringSyntaxReferences is [var reference] &&
@@ -362,8 +420,32 @@ internal sealed class DelegateRepresentationRule :
             ? value
             : null;
 
+    // A static method group, or a conditional or switch expression whose every branch is one (c ? Sq : Neg): each is the
+    // function pointer of one type, so the value is a function pointer as well
+    private static bool IsStaticMethodValue(ExpressionSyntax expression, SemanticModel model)
+    {
+        switch (expression.UnwrapParentheses())
+        {
+            case ConditionalExpressionSyntax conditional:
+                return IsStaticMethodValue(conditional.WhenTrue, model) && IsStaticMethodValue(conditional.WhenFalse, model);
+            case SwitchExpressionSyntax switchExpression:
+                foreach (var arm in switchExpression.Arms)
+                {
+                    if (!IsStaticMethodValue(arm.Expression, model))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            case var other:
+                return IsStaticMethodGroup(other, model);
+        }
+    }
+
     // Sq, (Func<int,int>)Sq and new Func<int,int>(Sq) of a static method: a function pointer. A local function and an
-    // extension method called on its receiver are closures
+    // extension method called on its receiver (a reduced form, which has a closure) are closures; an extension method named
+    // through its class (Ext.M) is a static method
     private static bool IsStaticMethodGroup(ExpressionSyntax expression, SemanticModel model)
     {
         switch (expression)
@@ -379,8 +461,7 @@ internal sealed class DelegateRepresentationRule :
                 {
                     MethodKind: MethodKind.Ordinary,
                     IsStatic: true,
-                    ReducedFrom: null,
-                    IsExtensionMethod: false
+                    ReducedFrom: null
                 };
             default:
                 return false;

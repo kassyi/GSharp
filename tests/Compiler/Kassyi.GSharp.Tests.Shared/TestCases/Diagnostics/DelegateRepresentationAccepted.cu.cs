@@ -16,6 +16,23 @@ public static partial class DelegateRepresentationAcceptedKernels
     [GpuDeviceFunction]
     private static int Apply(Func<int, int> f, int v) => f(v);
 
+    [GpuDeviceFunction]
+    private static int Twice(this int x) => x * 2;
+
+    // A variable whose first value is a choice of static methods takes another static method (all are function pointers),
+    // also an extension method that is named through its class
+    [GpuKernel]
+    public static void StaticMethodValuesKernel(int[] dst, int k)
+    {
+        Func<int, int> picked = k > 0 ? Square : Negate;
+        picked = Negate;
+        picked = k > 1 ? Negate : k > 2 ? Square : Negate;
+        picked = k switch { 0 => Square, _ => Negate };
+        Func<int, int> extension = DelegateRepresentationAcceptedKernels.Twice;
+        extension = Square;
+        dst[0] = picked(1) + extension(2);
+    }
+
     [GpuKernel]
     public static void AcceptedKernel(int[] dst, int k)
     {
