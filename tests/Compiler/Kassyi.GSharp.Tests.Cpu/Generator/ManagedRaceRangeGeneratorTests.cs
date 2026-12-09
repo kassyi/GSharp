@@ -207,6 +207,28 @@ public class ManagedRaceRangeGeneratorTests
         Assert.Contains("\"a\")", valueBody, StringComparison.Ordinal);
     }
 
+    // An in parameter that may take the copy of its alias group refers into that copy, not into the caller's memory: both
+    // paths leave it without a range and keep the range of the array
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(null)]
+    [InlineData("Stack")]
+    public void Launcher_InReferenceThatMayTakeTheGroupCopy_HasNoRange(string? barrierModel)
+    {
+        var body = GetLauncherBody(GetKernelFile(barrierModel), "InAliasKernel");
+
+        // The stack row reaches the stack launch: the ranges follow the two flags of ManagedStackRunner.Run
+        if (barrierModel is not null)
+        {
+            Assert.Contains("\"RangeKernels.InAliasKernel\", false, false, __gsharp_race_ranges, ", body,
+                StringComparison.Ordinal);
+        }
+
+        Assert.DoesNotContain("sizeof(global::System.Int32), \"x\")", body, StringComparison.Ordinal);
+        Assert.Contains("sizeof(global::System.Int32), \"a\")", body, StringComparison.Ordinal);
+        Assert.Contains("sizeof(global::System.Int32), \"output\")", body, StringComparison.Ordinal);
+    }
+
     // A stack form that cannot be generated stays on the state machine and is only listed, so a write report that was
     // left out of a stack form is a silent switch of the model: no kernel of this file may be listed for it
     [Fact]

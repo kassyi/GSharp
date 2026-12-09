@@ -49,7 +49,12 @@ internal static class ManagedRaceRangeEmitter
     /// </summary>
     /// <param name="kernel">The kernel; its parameters are the arguments of <paramref name="plan"/>, in order.</param>
     /// <param name="plan">The plan of the launch.</param>
-    public static ManagedRaceRanges ForStack(in KernelHostModel kernel, in CSharpExecutionPlan plan)
+    /// <param name="sharing">
+    /// The sharing plan of the arguments; an <c>in</c> reference that may take its group's copy has no range, as on the
+    /// state machine.
+    /// </param>
+    public static ManagedRaceRanges ForStack(in KernelHostModel kernel, in CSharpExecutionPlan plan,
+        in ArraySharingPlan sharing)
     {
         // The plan has one argument per parameter, in order (CSharpExecutionPlan.TryPlanArguments); the automatic result of
         // a kernel that returns a value is not an argument
@@ -81,8 +86,9 @@ internal static class ManagedRaceRangeEmitter
                 case RaceRangeKind.Span when argument.Length is { } length && element is not null:
                     builder.AddRange(argument.Local, length, element, name);
                     break;
-                case RaceRangeKind.Reference when argument.Kind is CSharpArgumentKind.Ref or CSharpArgumentKind.Out
-                    or CSharpArgumentKind.InReference:
+                case RaceRangeKind.Reference when argument.Kind is CSharpArgumentKind.Ref or CSharpArgumentKind.Out ||
+                                                  (argument.Kind == CSharpArgumentKind.InReference &&
+                                                   !sharing.TakesInReferenceGroupCopy(parameter.Ordinal)):
                     builder.AddRange(argument.Local, "1", argument.TypeName, name);
                     break;
             }
