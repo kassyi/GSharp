@@ -142,6 +142,16 @@ RaceAccess:
     AtomicCompare: { Value: __gsharp_race_atomic_compare, Managed: ManagedGpuContext.RaceAccess.cs }
     StagePrefix: __gsharp_race_stage_
     FirstPrefix: __gsharp_race_first_
+    # target = value whose value may wait for the other threads of the block (a barrier or a warp collective of the stack
+    # model): the write is reported after the value, in the epoch it happens in
+    Assign: { Value: __gsharp_race_assign, Managed: ManagedGpuContext.RaceAccess.cs }
+    # The race detector's hooks at the start of every block and after a block barrier released its threads
+    BeginBlock: { Value: __gsharp_race_begin_block, Managed: ManagedGpuContext.RaceAccess.cs }
+    Barrier: { Value: __gsharp_race_barrier, Managed: ManagedGpuContext.RaceAccess.cs }
+    # The ranges of memory that a launch passes to the detector: the pinned pointer of an argument (PinPrefix, followed by a
+    # counter) and the span of the ranges
+    PinPrefix: __gsharp_race_pin_
+    Ranges: __gsharp_race_ranges
     # The table of the access sites of a generated method (a ManagedRaceSite array, in source order) and the number of its
     # first site; both followed by the name of the method they belong to
     RegisterSites: { Value: __gsharp_race_register_sites, Managed: ManagedGpuContext.RaceAccess.cs }

@@ -118,7 +118,32 @@ public static class ManagedStackRunner
     /// <param name="thread">The call of the kernel, given the linear index of the GPU thread.</param>
     // ReSharper disable once UnusedMember.Global -- Public API for code generators
     public static void Run(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ,
-        uint sharedMemBytes, string kernelName, bool reachesWarpCollective, bool cooperative, Action<long> thread)
+        uint sharedMemBytes, string kernelName, bool reachesWarpCollective, bool cooperative, Action<long> thread) =>
+        Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, kernelName,
+            reachesWarpCollective, cooperative, ranges: default, thread);
+
+    /// <summary>
+    /// Runs <paramref name="thread"/> once per GPU thread of the launch, as
+    /// <see cref="Run(uint, uint, uint, uint, uint, uint, uint, string, bool, bool, Action{long})"/> does, and hands the
+    /// memory ranges that the launch has pinned for its run (the data of its array, span and reference arguments) to the
+    /// race detector of the managed path. For generated code only.
+    /// </summary>
+    /// <param name="gridDimX">The number of blocks in x.</param>
+    /// <param name="gridDimY">The number of blocks in y.</param>
+    /// <param name="gridDimZ">The number of blocks in z.</param>
+    /// <param name="blockDimX">The number of threads per block in x.</param>
+    /// <param name="blockDimY">The number of threads per block in y.</param>
+    /// <param name="blockDimZ">The number of threads per block in z.</param>
+    /// <param name="sharedMemBytes">The dynamic shared memory size of each block, in bytes.</param>
+    /// <param name="kernelName">The kernel name as <c>Type.Method</c>, for diagnostics.</param>
+    /// <param name="reachesWarpCollective">Whether the kernel reaches a warp collective.</param>
+    /// <param name="cooperative">Whether the kernel is <c>[GpuKernel(Cooperative = true)]</c>.</param>
+    /// <param name="ranges">The pinned ranges of the arguments, which stay where they are until this call returns.</param>
+    /// <param name="thread">The call of the kernel, given the linear index of the GPU thread.</param>
+    // ReSharper disable once UnusedMember.Global -- Public API for code generators
+    public static void Run(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ,
+        uint sharedMemBytes, string kernelName, bool reachesWarpCollective, bool cooperative,
+        ReadOnlySpan<ManagedRaceRange> ranges, Action<long> thread)
     {
         ArgumentNullException.ThrowIfNull(thread);
         var geometry = new LaunchGeometry(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ);
@@ -146,11 +171,11 @@ public static class ManagedStackRunner
         {
             if (cooperative)
             {
-                RunCooperativeLaunch(geometry, sharedMemBytes, kernelName, totalThreads, launch, nested, thread);
+                RunCooperativeLaunch(geometry, sharedMemBytes, kernelName, totalThreads, launch, nested, ranges, thread);
             }
             else
             {
-                RunLaunch(geometry, sharedMemBytes, launch, nested, thread);
+                RunLaunch(geometry, sharedMemBytes, launch, nested, ranges, thread);
             }
         }
         finally
@@ -164,7 +189,7 @@ public static class ManagedStackRunner
     }
 
     private static void RunLaunch(in LaunchGeometry geometry, uint sharedMemBytes, ManagedStackLaunch launch,
-        bool nested, Action<long> thread)
+        bool nested, ReadOnlySpan<ManagedRaceRange> ranges, Action<long> thread)
     {
         var threadsPerBlock = checked((int)geometry.ThreadsPerBlock);
         launch.State = ManagedGpuContext.ShareBlockState();
@@ -172,7 +197,8 @@ public static class ManagedStackRunner
         launch.HandOverCount = 0;
         launch.WakeAheadSignalCount = 0;
         var useKernelSignalAndWait = ConfigureLaunchWaits(launch, threadsPerBlock);
-        ManagedGpuContext.InitializeGrid(checked((int)geometry.TotalBlocks), sharedMemBytes, blocksRunInPhases: false);
+        ManagedGpuContext.InitializeGrid(checked((int)geometry.TotalBlocks), sharedMemBytes, blocksRunInPhases: false,
+            ranges);
         t_launchCount++;
 
         ExceptionDispatchInfo? first = null;
@@ -216,7 +242,8 @@ public static class ManagedStackRunner
     }
 
     private static void RunCooperativeLaunch(in LaunchGeometry geometry, uint sharedMemBytes, string kernelName,
-        int totalThreads, ManagedStackLaunch launch, bool nested, Action<long> thread)
+        int totalThreads, ManagedStackLaunch launch, bool nested, ReadOnlySpan<ManagedRaceRange> ranges,
+        Action<long> thread)
     {
         var totalBlocks = checked((int)geometry.TotalBlocks);
         var threadsPerBlock = checked((int)geometry.ThreadsPerBlock);
@@ -225,7 +252,7 @@ public static class ManagedStackRunner
         launch.HandOverCount = 0;
         launch.WakeAheadSignalCount = 0;
         var useKernelSignalAndWait = ConfigureLaunchWaits(launch, threadsPerBlock);
-        ManagedGpuContext.InitializeGrid(totalBlocks, sharedMemBytes, blocksRunInPhases: true);
+        ManagedGpuContext.InitializeGrid(totalBlocks, sharedMemBytes, blocksRunInPhases: true, ranges);
         t_launchCount++;
 
         ExceptionDispatchInfo? first = null;
@@ -515,6 +542,7 @@ public static class ManagedStackRunner
         // <first>, and the block goes on
         public void RunBlock(long block, int phase, int workerOffset, ref ExceptionDispatchInfo? first)
         {
+            ManagedGpuContext.RaceBeginBlock();
             if (launch.ReachesWarpCollective)
             {
                 BindWarpScheduler();
@@ -633,6 +661,12 @@ public static class ManagedStackRunner
                 throw ManagedGpuContext.BlockBarrierWhileGridSync(launch.KernelName, c.BlockIdxX, c.BlockIdxY,
                     c.BlockIdxZ, (uint)c.BlockDimX, (uint)c.BlockDimY, atBarrier.ThreadIndexInBlock,
                     atBarrier.WaitPlace, atGridSync.ThreadIndexInBlock, atGridSync.WaitPlace);
+            }
+
+            // The threads that waited at the barrier are released: what follows is ordered after what came before
+            if (atBarrier is not null)
+            {
+                ManagedGpuContext.RaceBarrier();
             }
 
             return atBarrier is not null;

@@ -15,6 +15,10 @@ public static partial class ManagedGpuContext
     private static readonly List<(int First, ManagedRaceSite[] Sites)> s_raceSiteTables = [];
     private static int s_raceSiteNext;
 
+    // The sites that the detector does not check (ManagedRaceSiteCheck), by site number: 1 for such a site, 0 for one that
+    // is checked or not registered. It is replaced by a copy, never changed in place, so that a reader takes no lock
+    private static byte[] s_raceSiteChecks = [];
+
     /// <summary>
     /// Reports a read of <paramref name="size"/> bytes at <paramref name="address"/>. For generated code only.
     /// </summary>
@@ -79,9 +83,78 @@ public static partial class ManagedGpuContext
             var first = s_raceSiteNext;
             s_raceSiteNext = checked(first + table.Length);
             s_raceSiteTables.Add((first, table));
+            RegisterUncheckedSites(first, table);
             return first;
         }
     }
+
+    // The mark of the sites that are not checked, in a copy of the array that readers hold (called with the lock held)
+    private static void RegisterUncheckedSites(int first, ManagedRaceSite[] table)
+    {
+        var marked = false;
+        foreach (var site in table)
+        {
+            marked |= site.Check != ManagedRaceSiteCheck.Checked;
+        }
+
+        if (!marked)
+        {
+            return;
+        }
+
+        var checks = new byte[s_raceSiteNext];
+        Array.Copy(s_raceSiteChecks, checks, s_raceSiteChecks.Length);
+        for (var i = 0; i < table.Length; i++)
+        {
+            checks[first + i] = table[i].Check != ManagedRaceSiteCheck.Checked ? (byte)1 : (byte)0;
+        }
+
+        Volatile.Write(ref s_raceSiteChecks, checks);
+    }
+
+    /// <summary>
+    /// Whether the race detector checks the access with the site number <paramref name="site"/>: not a site that is
+    /// marked <see cref="ManagedRaceSiteCheck.AccessorReceiver"/> or <see cref="ManagedRaceSiteCheck.Volatile"/>.
+    /// </summary>
+    internal static bool IsRaceSiteChecked(int site)
+    {
+        var checks = Volatile.Read(ref s_raceSiteChecks);
+        return (uint)site >= (uint)checks.Length || checks[site] == 0;
+    }
+
+    /// <summary>
+    /// Called by the generated code each time a block starts running, before any thread of it runs: once per block, and
+    /// once per block in every grid phase of a launch that synchronizes the grid. The race detector starts a new epoch of
+    /// the block there. For generated code only.
+    /// </summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static void __gsharp_race_begin_block()
+    {
+        // The race detector is not connected yet: only the tests that capture the reports see the call
+        ManagedRaceTally.Current?.RecordBlockStart();
+    }
+
+    /// <summary>
+    /// Called by the generated code when a block barrier has released the threads that waited at it, once for all of
+    /// them; the race detector starts a new epoch of the block there. For generated code only.
+    /// </summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static void __gsharp_race_barrier()
+    {
+        ManagedRaceTally.Current?.RecordBarrierRelease();
+    }
+
+    /// <summary>
+    /// Called by the stack runner each time a block starts running, in every grid phase
+    /// (<see cref="__gsharp_race_begin_block"/>).
+    /// </summary>
+    internal static void RaceBeginBlock() => __gsharp_race_begin_block();
+
+    /// <summary>
+    /// Called by the stack runner when a block barrier has released the threads that waited at it
+    /// (<see cref="__gsharp_race_barrier"/>).
+    /// </summary>
+    internal static void RaceBarrier() => __gsharp_race_barrier();
 
     /// <summary>The place of the access with the site number <paramref name="site"/>, when it is registered.</summary>
     internal static bool TryGetRaceSite(int site, out ManagedRaceSite place)
@@ -134,6 +207,26 @@ public static partial class ManagedGpuContext
     {
         ReportRead(in location, site);
         return ref location;
+    }
+
+    /// <summary>
+    /// <c>location = value</c> that reports the write after the value is evaluated: the location is evaluated first, as
+    /// C# does, then the value, which may wait for the other threads of the block (a barrier or a warp collective on the
+    /// stack model), and the write is reported after it, in the epoch it happens in. For generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the location.</typeparam>
+    /// <param name="location">The location, which the caller evaluated once.</param>
+    /// <param name="value">The value to store.</param>
+    /// <param name="site">The site number of the write.</param>
+    /// <returns>The value stored.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T __gsharp_race_assign<T>(ref T location, T value, int site)
+        where T : allows ref struct
+    {
+        ReportWrite(ref location, site);
+        location = value;
+        return value;
     }
 
     /// <summary>
