@@ -9,13 +9,12 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Locals;
 internal static class SharedMemoryStorageType
 {
     /// <summary>
-    /// Appends the C++ storage type for <paramref name="typeSymbol"/> to the emitter writer: <c>T*</c> when
-    /// <paramref name="typeSymbol"/> is <c>SharedMemory&lt;T&gt;</c>, or <see cref="CppTypeWriter.AppendType{TServices}"/>
-    /// otherwise.
+    /// Appends the C++ storage type for <paramref name="typeSymbol"/> to the emitter writer through
+    /// <see cref="CppTypeWriter.AppendType{TServices}"/>, which writes <c>SharedMemory&lt;T&gt;</c> as <c>T*</c>.
     /// </summary>
     public static void Append(ref TranspileContext context, ITypeSymbol? typeSymbol)
     {
         var typeContext = DialectTranspilerExtensions.CreateTypeContext(ref context);
-        CppTypeWriter.AppendStorageType(in typeContext, typeSymbol);
+        CppTypeWriter.AppendType(in typeContext, typeSymbol);
     }
 }

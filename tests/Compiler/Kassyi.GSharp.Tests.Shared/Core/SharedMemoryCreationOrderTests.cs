@@ -66,6 +66,21 @@ public class SharedMemoryCreationOrderTests : TranspilerTestBase
     }
 
     [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ReceiverReboundByArgument_ByValueExtension_UsesTheMemoryReadFirst(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[8];
+
+        Run(forceManaged, () => SharedMemoryCreationOrderKernels.LaunchReceiverReboundByArgumentKernel(
+            output, blockDimX: 8));
+
+        Assert.Equal([200, 201, 202, 203, 204, 205, 206, 207], output);
+    }
+
+    [SkippableTheory]
     [Scenario(TestScenario.SadPath)]
     [InlineData(false)]
     [InlineData(true)]

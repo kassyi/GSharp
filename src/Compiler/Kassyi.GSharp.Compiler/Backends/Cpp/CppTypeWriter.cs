@@ -1,13 +1,14 @@
 namespace Kassyi.GSharp.Compiler.Backends.Cpp;
 
 /// <summary>
-/// Emits C++ type spellings, storage types (<c>SharedMemory&lt;T&gt;</c> as <c>T*</c>), and parameter signatures
+/// Emits C++ type spellings (<c>SharedMemory&lt;T&gt;</c> as <c>T*</c>) and parameter signatures
 /// without depending on <c>TranspileContext</c> or syntax nodes.
 /// </summary>
 internal static class CppTypeWriter
 {
     /// <summary>
-    /// Emits the target C++ type representation for <paramref name="typeSymbol"/> into <paramref name="context"/>.
+    /// Emits the target C++ type representation for <paramref name="typeSymbol"/> into <paramref name="context"/>;
+    /// a <c>SharedMemory&lt;T&gt;</c> is written as <c>T*</c>.
     /// </summary>
     public static void AppendType<TServices>(in CppTypeContext<TServices> context, ITypeSymbol? typeSymbol)
         where TServices : struct, ICppTypeServices
@@ -29,6 +30,15 @@ internal static class CppTypeWriter
         if (typeSymbol is INamedTypeSymbol { TypeKind: TypeKind.Enum, EnumUnderlyingType: { } enumUnderlyingType })
         {
             typeSymbol = enumUnderlyingType;
+        }
+
+        if (typeSymbol is INamedTypeSymbol { TypeArguments.Length: 1 } sharedMemory && typeSymbol.IsSharedMemoryType())
+        {
+            // Every spelling of a SharedMemory<T> is the pointer: CUDA has no wrapper type, and the CPU frame holds
+            // the pointer the wrapper would hold
+            AppendType(in context, sharedMemory.TypeArguments[0]);
+            context.Writer.Append('*');
+            return;
         }
 
         if (TryAppendSpecialType(in context, typeSymbol))
@@ -53,24 +63,6 @@ internal static class CppTypeWriter
         }
 
         AppendGenericArguments(in context, namedType);
-    }
-
-    /// <summary>
-    /// Appends the C++ storage type for <paramref name="typeSymbol"/>: <c>T*</c> when
-    /// <paramref name="typeSymbol"/> is <c>SharedMemory&lt;T&gt;</c>, or <see cref="AppendType{TServices}"/> otherwise.
-    /// </summary>
-    public static void AppendStorageType<TServices>(in CppTypeContext<TServices> context, ITypeSymbol? typeSymbol)
-        where TServices : struct, ICppTypeServices
-    {
-        if (typeSymbol.IsSharedMemoryType() &&
-            typeSymbol is INamedTypeSymbol { TypeArguments.Length: 1 } sharedMemory)
-        {
-            AppendType(in context, sharedMemory.TypeArguments[0]);
-            context.Writer.Append('*');
-            return;
-        }
-
-        AppendType(in context, typeSymbol);
     }
 
     /// <summary>
@@ -100,7 +92,7 @@ internal static class CppTypeWriter
 
         if (typeSymbol.IsSharedMemoryType())
         {
-            AppendStorageType(in context, typeSymbol);
+            AppendType(in context, typeSymbol);
             if (parameterSymbol is { RefKind: RefKind.In or RefKind.RefReadOnlyParameter })
             {
                 // The handle is readonly, its elements are not: int* const* (#2406)

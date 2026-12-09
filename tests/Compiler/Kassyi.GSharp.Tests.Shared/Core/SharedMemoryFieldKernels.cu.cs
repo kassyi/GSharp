@@ -9,9 +9,21 @@ public ref struct SharedHolder
     public SharedMemory<int> Tile;
 }
 
+/// <summary>A ref struct that exposes a <c>SharedMemory&lt;T&gt;</c> through a computed property (#2163).</summary>
+public ref struct SharedPropertyHolder
+{
+    private SharedMemory<int> _tile;
+
+    public SharedMemory<int> Tile
+    {
+        get => _tile;
+        set => _tile = value;
+    }
+}
+
 /// <summary>
-/// A <c>SharedMemory&lt;T&gt;</c> field of a ref struct is a pointer on the device, as a local is. Each thread writes and
-/// reads its own element and the holder is not live across a barrier, so no barrier splits the kernels.
+/// A <c>SharedMemory&lt;T&gt;</c> field of a ref struct is a pointer on the device, as a local is. Each thread writes
+/// and reads its own element and the holder is not live across a barrier, so no barrier splits the kernels.
 /// </summary>
 public static partial class SharedMemoryFieldKernels
 {
@@ -66,5 +78,29 @@ public static partial class SharedMemoryFieldKernels
         h.Tile = new SharedMemory<int>(8);
         WriteThroughIn(in h, t, 20 + t);
         data[t] = h.Tile[t];
+    }
+
+    [GpuKernel]
+    public static void PropertyWriteReadKernel(int[] data)
+    {
+        int t = ThreadIndex.X;
+        var c = new SharedMemory<int>(8);
+        SharedPropertyHolder h = default;
+        h.Tile = c;
+        h.Tile[t] = 50 + t;
+        data[t] = c[t];
+    }
+
+    [GpuKernel]
+    public static void LocalFunctionRefReturnKernel(int[] data)
+    {
+        int t = ThreadIndex.X;
+        var a = new SharedMemory<int>(8);
+        var b = new SharedMemory<int>(8);
+        Pick(ref b) = a;
+        b[t] = 90 + t;
+        data[t] = a[t];
+
+        static ref SharedMemory<int> Pick(ref SharedMemory<int> x) => ref x;
     }
 }

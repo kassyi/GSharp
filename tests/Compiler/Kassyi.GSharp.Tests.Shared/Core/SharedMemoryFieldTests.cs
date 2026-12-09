@@ -70,6 +70,34 @@ public class SharedMemoryFieldTests : TranspilerTestBase
         Assert.Equal([20, 21, 22, 23, 24, 25, 26, 27], data);
     }
 
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RefStructComputedProperty_ReturnsAndAcceptsTheMemory(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var data = new int[8];
+
+        Run(forceManaged, () => SharedMemoryFieldKernels.LaunchPropertyWriteReadKernel(data, blockDimX: 8));
+
+        Assert.Equal([50, 51, 52, 53, 54, 55, 56, 57], data);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void LocalFunctionReturningSharedMemoryByRef_AssignsTheCallerLocal(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var data = new int[8];
+
+        Run(forceManaged, () => SharedMemoryFieldKernels.LaunchLocalFunctionRefReturnKernel(data, blockDimX: 8));
+
+        Assert.Equal([90, 91, 92, 93, 94, 95, 96, 97], data);
+    }
+
     private void Run(bool forceManaged, Action launch)
     {
         Skip.If(forceManaged && IsCudaDialect, "The managed execution path exists only on the CPU dialects.");
