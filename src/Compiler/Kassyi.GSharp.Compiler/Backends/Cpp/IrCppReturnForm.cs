@@ -4,5 +4,14 @@ namespace Kassyi.GSharp.Compiler.Backends.Cpp;
 internal enum IrCppReturnForm
 {
     /// <summary>A device function: <c>return;</c> or <c>return &lt;value&gt;;</c>.</summary>
-    DeviceFunction
+    DeviceFunction,
+
+    /// <summary>A kernel without a result: <c>return;</c>.</summary>
+    KernelVoid,
+
+    /// <summary>
+    /// A kernel whose result goes to the result buffer: <c>&lt;buffer&gt;[&lt;global thread index&gt;] = &lt;value&gt;;</c>
+    /// and then <c>return;</c>.
+    /// </summary>
+    KernelResultBuffer
 }
