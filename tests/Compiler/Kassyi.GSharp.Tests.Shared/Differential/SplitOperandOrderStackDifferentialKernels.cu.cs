@@ -19,7 +19,7 @@ public struct StackOrderInlineInt4
 }
 
 /// <summary>A struct whose method changes it, so a call on a returned reference needs the address of the location.</summary>
-public struct StackOrderCounter
+public partial struct StackOrderCounter
 {
     public int Total;
 

@@ -8,7 +8,7 @@ public struct Plain
     public int X;
 }
 
-public struct Counter
+public partial struct Counter
 {
     public int Total;
 
