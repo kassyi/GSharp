@@ -6,6 +6,7 @@ import {
   DefaultPolicy,
   DefaultPort,
   MemoryVariable,
+  MemoryWatchVariable,
   Policies,
   PolicyVariable,
   PortVariable,
@@ -58,7 +59,7 @@ const Usage = [
   "  node scripts/human/job-queue.js stop",
   "  node scripts/human/job-queue.js remote-reset [<name>] [--clean]",
   "  node scripts/human/job-queue.js serve [--slots <n>] [--memory-mb <n>] [--policy hrrn|backfill|fifo]",
-  "                                        [--gpu-slots <n>] [--config <path>]",
+  "                                        [--gpu-slots <n>] [--config <path>] [--no-memory-watch]",
   "  node scripts/human/job-queue.js --self-test [--language-fuzz <n>]",
   "  node scripts/human/job-queue.js --screenshots <dir>",
   "",
@@ -115,7 +116,9 @@ const Usage = [
   "            half the physical memory, or config pools); --gpu-slots: the shared GPU turns that run at a time",
   "            (default config resources.gpu.slots, 1; from 1 up to the seats of the GPU lock; a second shared",
   "            turn starts only after the probe of resources.gpu.probe has passed); --config: the configuration",
-  "            file (default: JOB_QUEUE_CONFIG, else job-queue.config.json upward from the entry script).",
+  "            file (default: JOB_QUEUE_CONFIG, else job-queue.config.json upward from the entry script);",
+  "            --no-memory-watch: do not sample the build servers' memory (a client passes it on when",
+  `            ${MemoryWatchVariable}=0, as a scheduler started through WMI does not inherit the variable).`,
   "--screenshots",
   "            Draws the live view from a fixed sample status as SVG files into <dir> (wide.svg, small.svg,",
   "            selected.svg, help.svg; no scheduler). Regenerates the images of the README after a change to the view.",
@@ -157,6 +160,8 @@ interface Options extends RunOptions {
   untilIdle: boolean;
   /** serve --gpu-slots: the shared slots of the GPU resource; 0 for the configuration's. */
   gpuSlots: number;
+  /** serve --no-memory-watch: the scheduler samples no build servers. */
+  noMemoryWatch: boolean;
   /** What was typed for the job a mode acts on (status, wait, cancel, move, set-weight, start); null for none. */
   jobRef: JobRef | null;
   /** The full id of jobRef: set by parseArgs for a full number, by main (resolveJobRef) for the last digits; 0 for none. */
@@ -220,6 +225,7 @@ export function parseArgs(argv: string[]): Options {
     stateDir: "",
     configPath: "",
     gpuSlots: 0,
+    noMemoryWatch: false,
     json: false,
     watch: false,
     here: false,
@@ -363,6 +369,9 @@ export function parseArgs(argv: string[]): Options {
       case "--gpu-slots":
         options.gpuSlots = parsePositive("--gpu-slots", own[++i]);
         break;
+      case "--no-memory-watch":
+        options.noMemoryWatch = true;
+        break;
       case "--policy": {
         const value = own[++i];
         if (!isPolicy(value)) {
@@ -475,6 +484,9 @@ export async function main(argv: string[]): Promise<void> {
   }
   if (options.mode !== "serve" && options.gpuSlots > 0) {
     usageError("--gpu-slots goes with serve alone.");
+  }
+  if (options.mode !== "serve" && options.noMemoryWatch) {
+    usageError("--no-memory-watch goes with serve alone.");
   }
   if (options.mode === "serve" && options.gpuSlots > 0) {
     const configured = loadConfig({ mode: "serve", configPath: options.configPath || undefined, warn: prefix });
