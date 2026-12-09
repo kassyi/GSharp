@@ -66,8 +66,23 @@ public sealed class ModPowLadderStepCountTests
         Assert.Equal(popCount + 256 - 1, ModPowZeroSyncController.CountLadderSteps(hostExp, 64));
     }
 
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void CountLadderSteps_RentedArrayWithGarbageBeyondExpWords_CountsOnlyTheFirstExpWords()
+    {
+        // ArrayPool rents an array at least expWords long; the words after expWords hold what the last user left.
+        const int ExpWords = 2;
+        uint[] hostExp = [65537u, 0u, uint.MaxValue, 0x80000000u, 0x12345678u, 1u, uint.MaxValue, 7u];
+
+        // 65537: popcount 2 + (bit length 17 - 1) = 18 steps, whatever lies beyond the second word.
+        // mutant: ModPowZeroSyncController.cs:BitLength `for (var i = expWords - 1; i >= 0; i--)`
+        // -> `for (var i = hostExp.Length - 1; i >= 0; i--)` (the walk would start from the garbage)
+        Assert.Equal(18L, ModPowZeroSyncController.CountLadderSteps(hostExp, ExpWords));
+    }
+
     // wordIndex * 32 passes int.MaxValue from wordIndex 2^26 on; the bit length must not wrap there. The largest
-    // buffer an int word count allows (int.MaxValue words) has its top bit at 2^36 - 1.
+    // buffer an int word count allows (int.MaxValue words, top word index int.MaxValue - 1) has a bit length of at
+    // most 2^36 - 32, so its top bit is at most bit 2^36 - 33.
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(0, 0x1u, 1L)]

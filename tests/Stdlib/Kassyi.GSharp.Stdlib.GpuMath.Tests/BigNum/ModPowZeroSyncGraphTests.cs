@@ -260,7 +260,8 @@ public sealed class ModPowZeroSyncGraphTests
         GpuBigIntDivRem.ModPow(operands.Base, operands.Exp, operands.Mod, operands.Result);
 
         // The walk must stop at the top set bit (bit 200) rather than run the zero words of the padded buffer.
-        // mutant: ModPowZeroSyncController.cs:WalkLadder `for (var j = 0; j < top; j++)` -> `j < expWords * 32`
+        // mutant: ModPowZeroSyncController.cs:BitLength `return BitLengthOfTopWord(i, hostExp[i]);`
+        // -> `return (long)expWords * 32;` (the walk would square through the zero words)
         Assert.True(operands.Expected == operands.Result.ToBigInteger(), $"seed {Seed} mismatch");
         Assert.Equal(ExpectedLaunches, workspace.ModPowGraphLaunches - launchesBefore);
         workspace.ThrowIfDeviceErrors();

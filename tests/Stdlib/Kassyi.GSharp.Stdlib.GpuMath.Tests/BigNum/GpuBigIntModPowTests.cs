@@ -84,7 +84,7 @@ public class GpuBigIntModPowTests
         using var m = new GpuBigUInt(ctx, mArr);
         using var result = new GpuBigUInt(ctx, NumWords);
 
-        // mutant: ModPowZeroSyncController.cs:WalkLadder `j < top` -> `j < top - 2`
+        // mutant: ModPowZeroSyncController.cs:WalkLadder `for (long j = 0; j < top; j++)` -> condition `j < top - 2`
         // (the top bits would be dropped)
         GpuBigIntDivRem.ModPow(a, e, m, result);
 
