@@ -168,9 +168,66 @@ public class ManagedRaceDetectionTests
         var a = new int[blocks * Threads];
         var output = new int[blocks * Threads];
 
-        Quiet(() => ManagedRaceDetectionKernels.LaunchCooperativePhasesKernel(a, output, gridDimX: blocks, blockDimX: Threads));
+        Quiet(() => ManagedRaceDetectionKernels.LaunchCooperativePhasesKernel(a, output, gridDimX: (uint)blocks, blockDimX: Threads));
 
         Assert.Equal(Enumerable.Range(0, blocks * Threads).Select(static g => (g + Threads) % (blocks * Threads)), output);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [Scenario(TestScenario.SadPath)]
+    public void CooperativeSharedRaceBeforeSyncKernel_EveryThreadWritesTheFirstElement_ReportsTheRace(int blocks)
+    {
+        var output = new int[blocks * Threads];
+
+        var race = Race(() =>
+            ManagedRaceDetectionKernels.LaunchCooperativeSharedRaceBeforeSyncKernel(output, gridDimX: (uint)blocks, blockDimX: Threads));
+
+        Assert.Contains("byte 0 of shared memory region #1 (4 bytes)", race.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [Scenario(TestScenario.SadPath)]
+    public void CooperativeSharedRaceAfterSyncKernel_EveryThreadWritesTheFirstElementAfterTheGridSync_ReportsTheRace(int blocks)
+    {
+        var output = new int[blocks * Threads];
+
+        var race = Race(() =>
+            ManagedRaceDetectionKernels.LaunchCooperativeSharedRaceAfterSyncKernel(output, gridDimX: (uint)blocks, blockDimX: Threads));
+
+        Assert.Contains("byte 0 of shared memory region #1 (4 bytes)", race.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [Scenario(TestScenario.SadPath)]
+    public void CooperativeDynamicSharedRaceAfterSyncKernel_EveryThreadWritesTheFirstElementAfterTheGridSync_ReportsTheRace(int blocks)
+    {
+        const int count = Threads;
+        var output = new int[blocks * Threads];
+
+        var race = Race(() => ManagedRaceDetectionKernels.LaunchCooperativeDynamicSharedRaceAfterSyncKernel(
+            output, count, gridDimX: (uint)blocks, blockDimX: Threads, sharedMemBytes: count * sizeof(int)));
+
+        Assert.Contains("byte 0 of shared memory region #1 (4 bytes)", race.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [Scenario(TestScenario.HappyPath)]
+    public void CooperativeSharedOrderedAfterSyncKernel_BarrierOrdersTheNeighbourRead_RunsWithoutARace(int blocks)
+    {
+        var output = new int[blocks * Threads];
+
+        Quiet(() =>
+            ManagedRaceDetectionKernels.LaunchCooperativeSharedOrderedAfterSyncKernel(output, gridDimX: (uint)blocks, blockDimX: Threads));
+
+        Assert.Equal(Enumerable.Range(0, blocks * Threads).Select(static g => (g % Threads + 1) % Threads + 1), output);
     }
 
     [Fact]

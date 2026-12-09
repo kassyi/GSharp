@@ -24,6 +24,8 @@ public static partial class ManagedGpuContext
         public nint RaceStart { get; set; }
 
         public int RaceLength { get; set; }
+
+        public int RaceGranule { get; set; }
     }
 
     private const ulong DynamicRegionAlignment = 16;
@@ -51,6 +53,7 @@ public static partial class ManagedGpuContext
         public int RaceRun;
         public nint RaceStart;
         public ulong RaceLength;
+        public int RaceGranule;
     }
 
     // CUDA gives every template instantiation of a device function its own __shared__ array, so the element type is part

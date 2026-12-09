@@ -39,8 +39,11 @@ public static partial class ManagedGpuContext
     }
 
     // The block starts: nothing the detector remembers orders anything of it, and the shared memory of the block before
-    // it is not the memory of this one
-    private static void BeginRaceBlock(int blockX, int blockY, int blockZ, int blockDimX, int blockDimY)
+    // it is not the memory of this one. A block that resumes in a later grid phase has its shared memory back: the state
+    // machine form declares it again on resume, the stack form does not run the declarations again, so the regions the
+    // block declared in an earlier phase are registered here
+    private static void BeginRaceBlock(int blockX, int blockY, int blockZ, int blockDimX, int blockDimY,
+        int linearBlock)
     {
         if (t_blockState is not { Race: { Active: true } race } state)
         {
@@ -64,6 +67,38 @@ public static partial class ManagedGpuContext
         race.BlockDimX = blockDimX;
         race.BlockDimY = blockDimY;
         race.BeginBlock();
+        if (state.BlocksRunInPhases)
+        {
+            RegisterResumedRegions(state, linearBlock);
+        }
+    }
+
+    private static void RegisterResumedRegions(ManagedBlockState state, int linearBlock)
+    {
+        if (state.PerBlockRegions is { } blockRegions &&
+            state.PerBlockRegionCount is { } regionCounts &&
+            (uint)linearBlock < (uint)blockRegions.Length &&
+            (uint)linearBlock < (uint)regionCounts.Length &&
+            blockRegions[linearBlock] is { } regions)
+        {
+            for (var i = 0; i < regionCounts[linearBlock]; i++)
+            {
+                if (regions[i] is { } region)
+                {
+                    RegisterSharedRegion(state, region, region.RaceGranule);
+                }
+            }
+        }
+
+        if (state.PerBlockDynamic is { } dynamicBlocks &&
+            (uint)linearBlock < (uint)dynamicBlocks.Length &&
+            dynamicBlocks[linearBlock] is { } dynamic)
+        {
+            for (var i = 0; i < dynamic.RegionCount; i++)
+            {
+                RegisterDynamicRegion(state, dynamic.Bytes, ref dynamic.Regions[i], dynamic.Regions[i].RaceGranule);
+            }
+        }
     }
 
     // The static declaration of shared memory that the running block reached: registered once in the block (every thread
@@ -81,6 +116,7 @@ public static partial class ManagedGpuContext
             region.RaceRun = state.RaceBlockRun;
             region.RaceStart = start;
             region.RaceLength = region.ByteLength;
+            region.RaceGranule = granule;
             race.RegisterRange(start, region.ByteLength, granule, string.Empty,
                 RaceRangeKind.SharedMemory);
             (state.RaceSharedStarts ??= []).Add(start);
@@ -114,6 +150,7 @@ public static partial class ManagedGpuContext
             region.RaceRun = state.RaceBlockRun;
             region.RaceStart = start;
             region.RaceLength = region.Size;
+            region.RaceGranule = granule;
             race.RegisterRange(start, (nint)region.Size, granule, string.Empty,
                 RaceRangeKind.SharedMemory);
             (state.RaceSharedStarts ??= []).Add(start);

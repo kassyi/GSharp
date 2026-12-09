@@ -139,6 +139,55 @@ public static partial class ManagedRaceDetectionKernels
         output[gid] = a[(gid + BlockDimension.X) % total];
     }
 
+    // Every thread writes the first element of static shared memory before the grid sync: a race of the first phase
+    [GpuKernel(Cooperative = true)]
+    public static void CooperativeSharedRaceBeforeSyncKernel(int[] output)
+    {
+        var sh = new SharedMemory<int>(8);
+        int tid = ThreadIndex.X;
+        sh[0] = tid;
+        Gpu.SyncGrid();
+        output[BlockIndex.X * BlockDimension.X + tid] = tid;
+    }
+
+    // Every thread writes the first element of static shared memory after the grid sync: the block resumed in the second
+    // phase and the region it declared in the first one is still its shared memory
+    [GpuKernel(Cooperative = true)]
+    public static void CooperativeSharedRaceAfterSyncKernel(int[] output)
+    {
+        var sh = new SharedMemory<int>(64);
+        int tid = ThreadIndex.X;
+        sh[tid] = tid;
+        Gpu.SyncGrid();
+        sh[0] = tid;
+        output[BlockIndex.X * BlockDimension.X + tid] = tid;
+    }
+
+    // The same with dynamic shared memory
+    [GpuKernel(Cooperative = true)]
+    public static void CooperativeDynamicSharedRaceAfterSyncKernel(int[] output, int count)
+    {
+        var sh = new SharedMemory<int>(count);
+        int tid = ThreadIndex.X;
+        sh[tid] = tid;
+        Gpu.SyncGrid();
+        sh[0] = tid;
+        output[BlockIndex.X * BlockDimension.X + tid] = tid;
+    }
+
+    // After the grid sync each thread writes its own element and a barrier orders the read of a neighbour: no race
+    [GpuKernel(Cooperative = true)]
+    public static void CooperativeSharedOrderedAfterSyncKernel(int[] output)
+    {
+        var sh = new SharedMemory<int>(64);
+        int tid = ThreadIndex.X;
+        sh[tid] = tid;
+        Gpu.SyncGrid();
+        sh[tid] = tid + 1;
+        Gpu.SyncThreads();
+        output[BlockIndex.X * BlockDimension.X + tid] = sh[(tid + 1) % BlockDimension.X];
+    }
+
     // Every thread of a block writes the element of the block: a race inside the first phase
     [GpuKernel(Cooperative = true)]
     public static void CooperativeRacingKernel(int[] a, int[] output)

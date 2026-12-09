@@ -545,7 +545,7 @@ public static class ManagedStackRunner
         {
             var blockContext = geometry.ContextOf(block * threadsPerBlock);
             ManagedGpuContext.RaceBeginBlock(blockContext.BlockIdxX, blockContext.BlockIdxY, blockContext.BlockIdxZ,
-                blockContext.BlockDimX, blockContext.BlockDimY);
+                blockContext.BlockDimX, blockContext.BlockDimY, (int)block);
             if (launch.ReachesWarpCollective)
             {
                 ManagedGpuContext.RaceEnsureWarpArrays();

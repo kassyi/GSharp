@@ -145,7 +145,7 @@ public static partial class ManagedGpuContext
     public static void __gsharp_race_begin_block()
     {
         ManagedRaceTally.Current?.RecordBlockStart();
-        BeginRaceBlock(BlockIdxX, BlockIdxY, BlockIdxZ, BlockDimX, BlockDimY);
+        BeginRaceBlock(BlockIdxX, BlockIdxY, BlockIdxZ, BlockDimX, BlockDimY, LinearBlockId);
     }
 
     /// <summary>
@@ -169,10 +169,12 @@ public static partial class ManagedGpuContext
     /// <param name="blockZ">The z of the block in the grid.</param>
     /// <param name="blockDimX">The number of threads of a block in x.</param>
     /// <param name="blockDimY">The number of threads of a block in y.</param>
-    internal static void RaceBeginBlock(int blockX, int blockY, int blockZ, int blockDimX, int blockDimY)
+    /// <param name="linearBlock">The index of the block in the grid, x fastest.</param>
+    internal static void RaceBeginBlock(int blockX, int blockY, int blockZ, int blockDimX, int blockDimY,
+        int linearBlock)
     {
         ManagedRaceTally.Current?.RecordBlockStart();
-        BeginRaceBlock(blockX, blockY, blockZ, blockDimX, blockDimY);
+        BeginRaceBlock(blockX, blockY, blockZ, blockDimX, blockDimY, linearBlock);
     }
 
     /// <summary>
