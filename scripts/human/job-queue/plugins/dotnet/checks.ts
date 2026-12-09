@@ -6,7 +6,7 @@ import { CpusVariable, EntryScript, JobVariable, ProtocolVersion, type ShellName
 import { runBuildStep } from "../../client-build-step.ts";
 import { QueuedRun } from "../../client-queued-run.ts";
 import type { RunOptions } from "../../client.ts";
-import { loadConfig } from "../../config.ts";
+import { loadConfig, type QueueConfig } from "../../config.ts";
 import { commandKeys } from "../../estimate-key.ts";
 import { resolvePlaces } from "../../path-places.ts";
 import type { AssertModule } from "../../plugin-api.ts";
@@ -14,7 +14,9 @@ import { PluginHost, type BaseClientContext } from "../../plugin-host.ts";
 import { FakeHost, FakeScheduler, quietly, until } from "../../self-test-client.ts";
 import { resolveWorktree } from "../../system.ts";
 import { shortCommand } from "../../view.ts";
+import { loadHolders } from "../../memory-watch.ts";
 import { checkCharacterization, checkDotnetEstimateAndPlaces } from "./characterization-checks.ts";
+import { compilerServerIdentity } from "./memory-holder.ts";
 import dotnetPlugin, { isDotnetTest, selectsCategory } from "./plugin.ts";
 import { checkDotnetRemoteOffload } from "./remote-checks.ts";
 
@@ -455,6 +457,31 @@ function checkClassifyShortNameAndApi(assert: AssertModule): void {
   }
 }
 
+/** The compiler servers the scheduler samples: their pipe is the key, and only the repository's pipes name a worktree. */
+async function checkCompilerServerHolder(assert: AssertModule, config: QueueConfig, configRoot: string): Promise<void> {
+  const command = (pipe: string): string => `"C:/sdk/bincore/VBCSCompiler.exe" "-pipename:${pipe}"`;
+  assert.deepStrictEqual(compilerServerIdentity(command("gsharp-d108bf2a")), {
+    key: "gsharp-d108bf2a",
+    attributable: true,
+  });
+  const sdkPipe = "E9ymGUDEzdoNCi7GP8BpuuhePmCs85MKp2Dq1o9qzhs";
+  assert.deepStrictEqual(compilerServerIdentity(command(sdkPipe)), { key: sdkPipe, attributable: false });
+  assert.deepStrictEqual(compilerServerIdentity('"C:/sdk/bincore/VBCSCompiler.exe"'), {
+    key: "default",
+    attributable: false,
+  });
+  assert.strictEqual(
+    compilerServerIdentity('"C:/Program Files/dotnet/dotnet.exe" build x.csproj -pipename:gsharp-aa'),
+    undefined,
+    "a process that is not a compiler server",
+  );
+  const logs: string[] = [];
+  const holders = await loadHolders(config, configRoot, (text) => logs.push(text));
+  assert.deepStrictEqual(logs, []);
+  const holder = holders.find((candidate) => candidate.name === "compiler-server");
+  assert.deepStrictEqual(holder?.processNames, ["VBCSCompiler"], "the scheduler finds the dotnet plugin's holder");
+}
+
 export async function checks(assert: AssertModule): Promise<void> {
   const configWarnings: string[] = [];
   const loaded = loadConfig({
@@ -480,6 +507,7 @@ export async function checks(assert: AssertModule): Promise<void> {
   checkPrepareCommand(assert, host);
   await quietly(() => checkQueuedRunKeysAndEscape(assert, host));
   checkClassifyShortNameAndApi(assert);
+  await checkCompilerServerHolder(assert, loaded.config, loaded.configRoot);
   const dotnetOnlyHost = new PluginHost([dotnetPlugin], [{}], loaded.configRoot, () => {});
   await checkDotnetRemoteOffload(assert, dotnetOnlyHost);
 }

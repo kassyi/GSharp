@@ -6,6 +6,7 @@ import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
 import {
+  DefaultCompilerUnknownMb,
   ForecastNoticeMs,
   IdleExitMs,
   KeptOutcomes,
@@ -42,6 +43,7 @@ import {
   type ServerMessage,
 } from "./protocol.ts";
 import { MachineProfile } from "./machine.ts";
+import { MemoryWatch } from "./memory-watch.ts";
 import { remoteSpecsFromConfig } from "./remote/spec.ts";
 import { resourceOf, specsFromConfig, usageOf } from "./resources.ts";
 import { Scheduler, type Estimate, type Expected } from "./scheduler.ts";
@@ -126,6 +128,8 @@ export class JobServer {
   readonly environments = new Map<string, { id: number; keys: Record<string, string> }>();
   /** Measures what a second shared turn needs (server-probe.ts); stopped with the scheduler. */
   readonly probes = new ProbeRunner();
+  /** Watches the memory of the build servers (memory-watch.ts): observation only, started and stopped with the scheduler. */
+  readonly memory: MemoryWatch;
 
   constructor(options: ServeOptions) {
     this.options = options;
@@ -136,12 +140,13 @@ export class JobServer {
     const stateDirectory = options.stateDir || resolveStateDirectory();
     this.stateDirectory = stateDirectory;
     // Scheduler reads only configuration data (never loads plugin code).
-    this.config = loadConfig({
+    const loaded = loadConfig({
       mode: "serve",
       configPath: options.configPath || undefined,
       stateDir: stateDirectory,
       warn: (text) => this.log(text),
-    }).config;
+    });
+    this.config = loaded.config;
     this.legacyTestPattern = this.config.legacyClients?.testPattern
       ? new RegExp(this.config.legacyClients.testPattern)
       : null;
@@ -165,6 +170,12 @@ export class JobServer {
     this.scheduler.outcomes = this.outcomes;
     this.store = new JobStore(this, stateDirectory, options.port);
     this.observer = new DetachedObserver(this);
+    this.memory = new MemoryWatch({
+      config: this.config,
+      configRoot: loaded.configRoot,
+      log: this.log,
+      running: () => this.scheduler.running,
+    });
     this.server = net.createServer((socket) => new Connection(this, socket));
   }
 
@@ -319,7 +330,26 @@ export class JobServer {
     };
   }
 
+  /** The compile memory of the job's command in MB, as `status` shows it: learned, or what stands in for it. */
+  compileView(job: ServerJob): { compileMb?: number; compileFrom?: string; compileGrowthMb?: number } {
+    if (job.remote !== undefined || job.gpuTurn === true) {
+      return {};
+    }
+    const unknownMb = this.config.compilerMemory?.unknownMb ?? DefaultCompilerUnknownMb;
+    const context = { cwd: job.cwd, worktree: job.worktree, places: job.places };
+    const memory = this.history.compileMemory(job.command, context, unknownMb, job.keys);
+    const growth = this.memory.tracker.growthMb(job.id);
+    // A guess (the largest learned, the configured default) is shown for the jobs that take a test budget alone
+    const learned = memory.from !== "default" && memory.from !== "largest";
+    return {
+      ...(learned || (job.memoryMb ?? 0) > 0 ? { compileMb: Math.round(memory.mb), compileFrom: memory.from } : {}),
+      ...(growth !== null ? { compileGrowthMb: Math.round(growth) } : {}),
+    };
+  }
+
   private announce(granted: ServerJob[]): void {
+    // The jobs start at their grant, not at the next sample: what the build servers hold now is where their growth counts from
+    this.memory.tracker.observe(this.scheduler.running);
     for (const job of granted) {
       job.phase = "running";
       job.epoch++;
@@ -330,7 +360,12 @@ export class JobServer {
       // The machine's available memory at the grant: the compiler server that builds share holds memory no budget
       // counts, and the log shows how low it gets while builds overlap
       const available = `available ${Math.round(process.availableMemory() / 1048576)} MB`;
-      this.log(`grant ${formatJobId(job.id)} weight ${job.weight}${flags} pid ${job.pid} ${available}: ${job.command}`);
+      // And what the compiler server of its worktree holds, once it is known (builds only grow it; nothing counts it yet)
+      const held = job.remote === undefined ? this.memory.tracker.heldMb(job.worktree) : null;
+      const server = held !== null ? ` compiler-server ${Math.round(held)} MB` : "";
+      this.log(
+        `grant ${formatJobId(job.id)} weight ${job.weight}${flags} pid ${job.pid} ${available}${server}: ${job.command}`,
+      );
       this.tell(job, this.grantMessage(job));
     }
     this.notifyWaiting();
@@ -462,6 +497,7 @@ export class JobServer {
    */
   finish(job: ServerJob, outcome: Outcome, why: string): void {
     this.log(`end ${formatJobId(job.id)}: ${outcome} (${why}${outcome === "failed" ? this.sharedWith(job) : ""})`);
+    const compile = this.memory.tracker.finish(job.id);
     if (this.records.get(job.id) === job) {
       this.records.delete(job.id);
     }
@@ -491,7 +527,9 @@ export class JobServer {
         actualMs,
       );
       const context = { cwd: job.cwd, worktree: job.worktree, places: job.places };
-      targetHistory.record(job.command, actualMs, this.nextId, Date.now(), context, job.keys);
+      // The growth of the worktree's compiler server is learned only from a run that had it to itself
+      const compileMb = compile !== null && !compile.shared ? (compile.growthMb ?? undefined) : undefined;
+      targetHistory.record(job.command, actualMs, this.nextId, Date.now(), context, job.keys, compileMb);
     }
     this.scheduler.detach(job);
     if (job.quarantine !== undefined) {
@@ -689,6 +727,7 @@ export class JobServer {
   start(): void {
     const { options, scheduler } = this;
     setInterval(() => void this.observer.observe(), OrphanPollMs).unref();
+    void this.memory.start();
     this.server.on("error", (error: NodeJS.ErrnoException) => {
       if (error.code === "EADDRINUSE") {
         this.log(`port ${options.port} is in use; another scheduler runs`);

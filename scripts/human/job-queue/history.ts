@@ -2,7 +2,7 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { HistoryCommands, HistoryRunsPerCommand, LongestRunMs } from "./constants.ts";
+import { CompileMemoryDecay, HistoryCommands, HistoryRunsPerCommand, LongestRunMs } from "./constants.ts";
 import { AccuracyLog, FallbackIndex, type EstimateLevel } from "./estimate-fallback.ts";
 import { commandKeys, type CommandKeys, type KeyContext } from "./estimate-key.ts";
 import type { Estimate } from "./scheduler.ts";
@@ -12,6 +12,30 @@ interface HistoryEntry {
   lastUsed: number;
   /** The keys of the fallback, made when the run was recorded; absent from a history of an older version. */
   keys?: CommandKeys;
+  /** The learned compile memory in MB (learnCompileMb); absent until a run with a measured compiler server ended. */
+  compileMb?: number;
+}
+
+/** Where the compile memory of a command came from: its own entry, a fallback level, the largest learned, or the config. */
+export type CompileMemoryFrom = EstimateLevel | "largest" | "default";
+
+export interface CompileMemory {
+  mb: number;
+  from: CompileMemoryFrom;
+}
+
+/** The most compile memory one entry may carry (a damaged file's value beyond it is dropped), in MB. */
+const LargestCompileMb = 1_000_000;
+
+/**
+ * The learned compile memory after a run that measured `sampleMb`: a larger sample is taken at once, a smaller one moves
+ * the value by CompileMemoryDecay of the distance (so one cheap run does not forget what a full compile needs).
+ */
+export function learnCompileMb(previous: number | undefined, sampleMb: number): number {
+  if (previous === undefined || sampleMb > previous) {
+    return sampleMb;
+  }
+  return previous + CompileMemoryDecay * (sampleMb - previous);
 }
 
 /**
@@ -46,7 +70,13 @@ export class RunHistory {
           if (valid.length > 0) {
             const lastUsed = isObject(entry) && Number.isFinite(entry.lastUsed) ? (entry.lastUsed as number) : 0;
             const keys = isObject(entry) ? readKeys(entry.keys) : undefined;
-            this.commands[key] = keys === undefined ? { runs: valid, lastUsed } : { runs: valid, lastUsed, keys };
+            const compileMb = isObject(entry) ? readCompileMb(entry.compileMb) : undefined;
+            this.commands[key] = {
+              runs: valid,
+              lastUsed,
+              ...(keys !== undefined ? { keys } : {}),
+              ...(compileMb !== undefined ? { compileMb } : {}),
+            };
           }
         }
       }
@@ -91,7 +121,29 @@ export class RunHistory {
     return own !== null ? { ...own, from: "exact" } : this._fallback.lookup(command, context, keys);
   }
 
-  /** `context`: the directory and worktree the command ran in, in which its keys are made (none: paths as written). */
+  /**
+   * The compile memory of a command in MB: its own learned value, else the median of the similar commands' (the
+   * fallback levels), else the largest value learned for any command, else `unknownMb`.
+   */
+  compileMemory(command: string, context: KeyContext, unknownMb: number, keys?: CommandKeys): CompileMemory {
+    const own = this.commands[RunHistory.key(command)]?.compileMb;
+    if (own !== undefined) {
+      return { mb: own, from: "exact" };
+    }
+    const similar = this._fallback.lookupValue(command, context, (entry) => entry.compileMb, keys);
+    if (similar !== null) {
+      return { mb: similar.value, from: similar.from };
+    }
+    const learned = Object.values(this.commands)
+      .map((entry) => entry.compileMb)
+      .filter((value): value is number => value !== undefined);
+    return learned.length > 0 ? { mb: Math.max(...learned), from: "largest" } : { mb: unknownMb, from: "default" };
+  }
+
+  /**
+   * `context`: the directory and worktree the command ran in, in which its keys are made (none: paths as written).
+   * `compileSampleMb`: how far the compiler server of its worktree grew while it ran (absent: nothing was measured).
+   */
   record(
     command: string,
     ms: number,
@@ -99,6 +151,7 @@ export class RunHistory {
     now = Date.now(),
     context: KeyContext = { cwd: "", worktree: "" },
     keys?: CommandKeys,
+    compileSampleMb?: number,
   ): void {
     this.nextId = Math.max(this.nextId, nextId);
     const key = RunHistory.key(command);
@@ -106,6 +159,9 @@ export class RunHistory {
     entry.runs = entry.runs.concat(Math.min(Math.round(ms), LongestRunMs)).slice(-HistoryRunsPerCommand);
     entry.lastUsed = now;
     entry.keys = keys ?? entry.keys ?? commandKeys(command, context);
+    if (compileSampleMb !== undefined && Number.isFinite(compileSampleMb) && compileSampleMb >= 0) {
+      entry.compileMb = learnCompileMb(entry.compileMb, Math.min(compileSampleMb, LargestCompileMb));
+    }
     this.commands[key] = entry;
     this._fallback.invalidate();
     const commandNames = Object.keys(this.commands);
@@ -155,6 +211,13 @@ function readKeys(value: unknown): CommandKeys | undefined {
     typeof value.shape === "string" &&
     typeof value.kind === "string"
     ? { normalized: value.normalized, shape: value.shape, kind: value.kind }
+    : undefined;
+}
+
+/** The stored compile memory of an entry, or undefined when it is missing or damaged (an older history has none). */
+function readCompileMb(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= LargestCompileMb
+    ? value
     : undefined;
 }
 
