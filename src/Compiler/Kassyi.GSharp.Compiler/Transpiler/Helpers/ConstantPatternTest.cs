@@ -224,7 +224,16 @@ internal static class ConstantPatternTest
                 writer.Append(GSharpInternalNames.Prelude.StringEquals);
                 using (writer.Parentheses())
                 {
-                    input.Append(ref context);
+                    // A string operand is a device string value: a conditional or a coalesce is written by its parts
+                    if (input.Operand is { } operand)
+                    {
+                        DeviceStringEmitter.AppendValue(operand, ref context);
+                    }
+                    else
+                    {
+                        input.Append(ref context);
+                    }
+
                     writer.Append(',');
                     DeviceStringEmitter.AppendConstant(plan.Value as string ?? string.Empty, ref context);
                 }

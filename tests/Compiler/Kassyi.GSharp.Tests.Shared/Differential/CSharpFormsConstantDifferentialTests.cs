@@ -184,6 +184,12 @@ public class CSharpFormsConstantDifferentialTests
         // The same, with the operand read before the variable that is added to it
         Assert.Equal([1, 102, 3, 4, 5], Column(dst, columns, 9));
         Assert.Equal([101, 102, 103, 104, 105], Column(dst, columns, 10));
+        // A conditional or a coalesce of strings as the tested value: even w picks "a", odd w picks ""
+        Assert.Equal([1, 0, 1, 0, 1], Column(dst, columns, 11));
+        // (s ?? "a") with s = null, "", "a", null, "" for w = 0..4
+        Assert.Equal([1, 0, 1, 1, 0], Column(dst, columns, 12));
+        // (pick ? s : "a") with the same s, picking s for even w
+        Assert.Equal([0, 1, 1, 1, 0], Column(dst, columns, 13));
         // The nullable NaN matches only w = 3
         Assert.Equal([0, 0, 0, 1, 0], Column(dst, columns, 4));
         // The int constant 2 compared with a double, a long and a byte, and the constant 0 with an enum

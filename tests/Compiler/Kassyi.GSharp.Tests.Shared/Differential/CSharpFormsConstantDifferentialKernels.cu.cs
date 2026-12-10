@@ -255,7 +255,8 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
     public static readonly string[] IsConstantExtraColumns =
     [
         "string_empty", "string_a", "nullable_operand_once", "nan_operand_once", "nullable_nan", "double_from_int",
-        "long_from_int", "byte_from_int", "enum_from_zero", "nullable_operand_order", "nan_operand_order"
+        "long_from_int", "byte_from_int", "enum_from_zero", "nullable_operand_order", "nan_operand_order",
+        "string_conditional", "string_coalesce", "string_conditional_parameter"
     ];
 
     [GpuDeviceFunction]
@@ -263,6 +264,15 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
 
     [GpuDeviceFunction]
     public static int StringIsA(string? s) => s is TextA ? 1 : 0;
+
+    [GpuDeviceFunction]
+    public static int StringConditionalIsA(bool pick) => (pick ? "a" : "") is TextA ? 1 : 0;
+
+    [GpuDeviceFunction]
+    public static int StringCoalesceIsA(string? s) => (s ?? "a") is TextA ? 1 : 0;
+
+    [GpuDeviceFunction]
+    public static int StringConditionalParameterIsA(string? s, bool pick) => (pick ? s : "a") is TextA ? 1 : 0;
 
     [GpuDeviceFunction]
     public static int? StepNullable(ref int k)
@@ -304,7 +314,7 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
         byte by = (byte)w;
         var flags = (FormsFlags)(w & 7);
 
-        int col = t * 11;
+        int col = t * 14;
         dst[col + 0] = w % 3 == 0 ? StringIsEmpty(null) : (w % 3 == 1 ? StringIsEmpty("") : StringIsEmpty("a"));
         dst[col + 1] = w % 3 == 0 ? StringIsA(null) : (w % 3 == 1 ? StringIsA("") : StringIsA("a"));
         int onceNullable = StepNullable(ref k) is Two ? 100 : 0;
@@ -320,6 +330,9 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
         int orderJ = w;
         dst[col + 9] = (StepNullable(ref orderK) is Two ? 100 : 0) + orderK;
         dst[col + 10] = (StepNotANumber(ref orderJ) is NotANumber ? 100 : 0) + orderJ;
+        dst[col + 11] = StringConditionalIsA(w % 2 == 0);
+        dst[col + 12] = StringCoalesceIsA(w % 3 == 0 ? null : (w % 3 == 1 ? "" : "a"));
+        dst[col + 13] = StringConditionalParameterIsA(w % 3 == 0 ? null : (w % 3 == 1 ? "" : "a"), w % 2 == 0);
     }
 
     public static readonly string[] NullableSwitchColumns = ["struct_null_arm", "int_null_and_constant", "double_null_and_nan"];
