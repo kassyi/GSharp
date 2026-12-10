@@ -51,6 +51,54 @@ public class GetBitLengthsTests
         Assert.Equal(secondBits, actualSecond);
     }
 
+    // The bit length of a buffer whose word count is not a multiple of 32 (1, 3, 17, 33 words), with the top set bit at
+    // different words and bits, and a zero buffer. The lanes past the last word of the warp must not take part in the
+    // result: the kernel gives each thread a maximum of its own words (0 when it has none) and shuffles after the loop
+    // with the full mask, so every lane read by the shuffle holds a defined value. A single run cannot prove that a
+    // value read from a stopped lane is not undefined, so this test checks the shape (rows with the top word in lanes 0,
+    // 2, 14 and 16 of the first warp and in lane 0 of the second, and a lone word) while the structure is what keeps
+    // the value defined.
+    // mutant: GpuBigIntCmpKernels.cu.cs:GetBitLengthKernel `for (uint offset = 16; offset > 0; offset /= 2)` ->
+    //         `for (uint offset = 8; offset > 0; offset /= 2)` (lane 0 does not see lane 16: the rows with a top word
+    //         of 16 or more report the length of the lower words)
+    [SkippableTheory]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(1, 0)]
+    [InlineData(1, 1)]
+    [InlineData(1, 32)]
+    [InlineData(3, 0)]
+    [InlineData(3, 1)]
+    [InlineData(3, 33)]
+    [InlineData(3, 65)]
+    [InlineData(3, 96)]
+    [InlineData(17, 0)]
+    [InlineData(17, 1)]
+    [InlineData(17, 33)]
+    [InlineData(17, 480)]
+    [InlineData(17, 512)]
+    [InlineData(17, 513)]
+    [InlineData(17, 544)]
+    [InlineData(33, 0)]
+    [InlineData(33, 1)]
+    [InlineData(33, 33)]
+    [InlineData(33, 513)]
+    [InlineData(33, 1024)]
+    [InlineData(33, 1025)]
+    [InlineData(33, 1056)]
+    public void GetBitLength_WordCountNotAMultipleOf32_ReturnsTheTopSetBit(int words, int bitLength)
+    {
+        CudaCapability.EnsureGpuAvailable();
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var operand = new GpuBigUInt(workspace, ToWords(Value(bitLength, 4), words));
+
+        var provider = GSharpKernelProvider.Instance.KernelBasicMath;
+
+        Assert.Equal(bitLength, provider.GetBitLength(workspace, operand));
+        Assert.Equal(bitLength, provider.GetWideBitLength(workspace, operand));
+    }
+
     // The plan of the walk over an exponent on the device comes from its bit length alone: no word of the exponent
     // is copied to the host. It equals the plan of the same words.
     // mutant: KernelAdvancedMathHandler.cs:ReadModPowExponentPlan `GetWideBitLength(workspace, exponent))` ->

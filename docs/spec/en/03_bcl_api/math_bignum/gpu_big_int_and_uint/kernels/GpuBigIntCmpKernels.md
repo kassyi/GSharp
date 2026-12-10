@@ -69,7 +69,7 @@ public static void DeviceVectorCompareSignedParallel(VectorCompareContext ctx);
 
 ## GetBitLengthKernel(uint[], ulong[], int)
 
-A GPU kernel (`[GpuKernel]`) that writes the bit length of a large integer (`0` when it is zero) to `dResult[0]`, which must be `0` on entry. The length is 64 bits wide: a buffer of 2^27 words or more has 2^32 bits or more.
+A GPU kernel (`[GpuKernel]`) that writes the bit length of a large integer (`0` when it is zero) to `dResult[0]`, which must be `0` on entry. The length is 64 bits wide: a buffer of 2^27 words or more has 2^32 bits or more. Launch with a multiple of 32 threads per block: each thread folds its words into one maximum, and the warp reduction that follows names all 32 lanes.
 
 ```csharp
 [GpuKernel]

@@ -91,13 +91,21 @@ public static partial class GpuBigIntCmpKernels
     /// Writes the bit length of <paramref name="dA"/> (0 when it is zero) to <c>dResult[0]</c>, which must be 0 on
     /// entry. The length is a 64-bit value: a buffer of 2^27 words or more has 2^32 bits or more.
     /// </summary>
+    /// <remarks>
+    /// Launch with a multiple of 32 threads per block (at most 1024). Each thread first folds its own words, in the
+    /// stride of the whole grid, into one maximum that is 0 when it has no word. The warp shuffle comes after that
+    /// loop, outside any lane-dependent branch, and names all 32 lanes, so every lane it reads holds a defined value
+    /// (a lane past the end of the words contributes 0). A shuffle inside the loop would read a lane that had left the
+    /// loop, and the value read from a lane that does not run the shuffle is undefined.
+    /// </remarks>
     [GpuKernel]
     public static void GetBitLengthKernel(uint[] dA, ulong[] dResult, int numWords)
     {
-        Gpu.GridStrideLoop(numWords, i =>
+        ulong totalBits = 0;
+        long stride = (long)BlockDimension.X * GridDimension.X;
+        for (long i = (long)BlockIndex.X * BlockDimension.X + ThreadIndex.X; i < numWords; i += stride)
         {
-            var w = dA[i];
-            ulong totalBits = 0;
+            var w = dA[(int)i];
             if (w != 0)
             {
                 uint bitLen = 0;
@@ -106,26 +114,30 @@ public static partial class GpuBigIntCmpKernels
                     bitLen++;
                     w >>= 1;
                 }
-                totalBits = ((ulong)i << 5) + bitLen;
-            }
 
-            uint mask = Warp.ActiveMask();
-            for (uint offset = 16; offset > 0; offset /= 2)
-            {
-                uint high = Warp.ShuffleDownSync(mask, (uint)(totalBits >> 32), offset);
-                uint low = Warp.ShuffleDownSync(mask, (uint)totalBits, offset);
-                ulong otherVal = ((ulong)high << 32) | low;
-                if (otherVal > totalBits)
+                var bits = ((ulong)i << 5) + bitLen;
+                if (bits > totalBits)
                 {
-                    totalBits = otherVal;
+                    totalBits = bits;
                 }
             }
+        }
 
-            if ((ThreadIndex.X & 31) == 0 && totalBits != 0)
+        for (uint offset = 16; offset > 0; offset /= 2)
+        {
+            uint high = Warp.ShuffleDownSync(0xFFFFFFFF, (uint)(totalBits >> 32), offset);
+            uint low = Warp.ShuffleDownSync(0xFFFFFFFF, (uint)totalBits, offset);
+            ulong otherVal = ((ulong)high << 32) | low;
+            if (otherVal > totalBits)
             {
-                Gpu.AtomicMax(ref dResult[0], totalBits);
+                totalBits = otherVal;
             }
-        });
+        }
+
+        if ((ThreadIndex.X & 31) == 0 && totalBits != 0)
+        {
+            Gpu.AtomicMax(ref dResult[0], totalBits);
+        }
     }
 
     /// <summary>
