@@ -15,5 +15,8 @@ internal enum IrTemporaryKind
     Call,
 
     /// <summary>The value of a <c>?:</c>, <c>&amp;&amp;</c> or <c>||</c> written as an <see langword="if"/>.</summary>
-    Condition
+    Condition,
+
+    /// <summary>A reference to a location that a stack keeps across a split (<see cref="IrSpillReference"/>).</summary>
+    Reference
 }

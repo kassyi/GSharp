@@ -166,6 +166,9 @@ internal static class RefSyntaxHelper
             IdentifierNameSyntax identifier when model.GetSymbol(identifier) is null &&
                                                  LoweringTempNames.IsConditionTemp(identifier.Identifier.ValueText) =>
                 CppLocation.Storage,
+            // [WHY] A reference temporary declared by lowering has no symbol either; its name is the pointed-to
+            // location, so passing it by reference takes the address of that location, not of a copy.
+            IdentifierNameSyntax identifier when RefLocals.IsCompilerMade(identifier) => CppLocation.Storage,
             IdentifierNameSyntax identifier => ClassifySymbol(model.GetSymbol(identifier) ?? model.GetDeclaredSymbol<ISymbol>(identifier)),
             MemberAccessExpressionSyntax access => ClassifyMemberAccess(access, model),
             ElementAccessExpressionSyntax element => ClassifyElementAccess(element, model),
