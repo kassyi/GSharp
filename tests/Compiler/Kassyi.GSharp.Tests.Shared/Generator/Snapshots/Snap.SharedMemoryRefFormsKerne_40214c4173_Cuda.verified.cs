@@ -74,7 +74,7 @@ inline __device__ int* const& __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__S
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefFormsKernels__StoreAndLoadThroughIn(int* const* __gsharp_id_0_memory, int __gsharp_id_1_index, int __gsharp_id_2_value);
 
-inline __device__ void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefFormsKernels__AssignThenStoreThroughIn(int* const* __gsharp_id_0_read, int** __gsharp_id_1_write, int* __gsharp_id_2_other);
+inline __device__ void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefFormsKernels__AssignThenStoreThroughIn(int* const* __gsharp_id_0_read, int** __gsharp_id_1_write, int* __gsharp_id_2_other, int __gsharp_id_3_index);
 
 inline __device__ void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefFormsKernels__PickRef(int* __gsharp_id_0_a, int** __gsharp_id_1_result);
 
@@ -95,9 +95,9 @@ inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__SharedMem
 return (*__gsharp_id_0_memory)[__gsharp_id_1_index];
 }
 
-inline __device__ void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefFormsKernels__AssignThenStoreThroughIn(int* const* __gsharp_id_0_read, int** __gsharp_id_1_write, int* __gsharp_id_2_other){
+inline __device__ void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefFormsKernels__AssignThenStoreThroughIn(int* const* __gsharp_id_0_read, int** __gsharp_id_1_write, int* __gsharp_id_2_other, int __gsharp_id_3_index){
 (*__gsharp_id_1_write)=__gsharp_id_2_other;
-(*__gsharp_id_0_read)[0]=7;
+(*__gsharp_id_0_read)[__gsharp_id_3_index]=7;
 }
 
 inline __device__ void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefFormsKernels__PickRef(int* __gsharp_id_0_a, int** __gsharp_id_1_result){
@@ -157,10 +157,10 @@ new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryRefFormsKernels.cs",
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefFormsKernels__StoreAndLoadThroughIn = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefFormsKernels__StoreAndLoadThroughIn);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefFormsKernels__AssignThenStoreThroughIn(in global::Kassyi.GSharp.Core.SharedMemory<int> read, ref global::Kassyi.GSharp.Core.SharedMemory<int> write, global::Kassyi.GSharp.Core.SharedMemory<int> other)
+public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefFormsKernels__AssignThenStoreThroughIn(in global::Kassyi.GSharp.Core.SharedMemory<int> read, ref global::Kassyi.GSharp.Core.SharedMemory<int> write, global::Kassyi.GSharp.Core.SharedMemory<int> other, int index)
 {
 write = other;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref read[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefFormsKernels__AssignThenStoreThroughIn) = 7;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref read[index], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefFormsKernels__AssignThenStoreThroughIn) = 7;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefFormsKernels__AssignThenStoreThroughIn = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
@@ -1041,8 +1041,8 @@ int __gsharp_id_1_tid = (int)threadIdx.x;
 __shared__ int __gsharp_smem_0[8];
 int* __gsharp_id_2_s = __gsharp_smem_0;
 __shared__ int __gsharp_id_3_other[8];
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefFormsKernels__AssignThenStoreThroughIn(&__gsharp_id_2_s,&__gsharp_id_2_s,__gsharp_id_3_other);
-__gsharp_array_at(__gsharp_id_0_output, __gsharp_id_1_tid, 791993791u)=__gsharp_id_3_other[0];
+__gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefFormsKernels__AssignThenStoreThroughIn(&__gsharp_id_2_s,&__gsharp_id_2_s,__gsharp_id_3_other,__gsharp_id_1_tid);
+__gsharp_array_at(__gsharp_id_0_output, __gsharp_id_1_tid, 791993791u)=__gsharp_id_3_other[__gsharp_id_1_tid];
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
