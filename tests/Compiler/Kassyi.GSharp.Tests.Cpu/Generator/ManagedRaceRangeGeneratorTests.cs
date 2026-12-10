@@ -22,6 +22,9 @@ public class ManagedRaceRangeGeneratorTests
     private static readonly SyntaxTree s_tree =
         RoslynTestUtility.GetTestCaseContext("Generators/ManagedRaceRangeCases.cs").Tree;
 
+    private static readonly SyntaxTree s_waitingTree =
+        RoslynTestUtility.GetTestCaseContext("Generators/ManagedRaceWaitingValueCases.cs").Tree;
+
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void StateMachineLauncher_ArrayArguments_PinsEachAndPassesItsRangeToInitializeGrid()
@@ -150,6 +153,31 @@ public class ManagedRaceRangeGeneratorTests
         Assert.Contains("__gsharp_race_store<", kernelFile, StringComparison.Ordinal);
     }
 
+    // A compound assignment of a field and of an element, a deconstruction (two targets) and an out parameter, whose value
+    // waits, are not checked (5 sites); so are the simple assignments whose value waits behind an operator
+    // and a getter (2 sites), and behind an implicit conversion and the operator false of && (2 sites; the || of the same
+    // kernel waits nowhere and stays checked). The simple assignment of a call that waits is written after the value, an array
+    // element is stored with it, and a plain compound assignment is checked
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void StackForm_WriteReportedBeforeAValueThatWaits_IsMarkedNotChecked()
+    {
+        var kernelFile = GetKernelFile("Stack", "WaitingValueKernels", s_waitingTree);
+
+        Assert.Equal(9, Count(kernelFile, "global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.WaitingValue"));
+        Assert.Equal(1, Count(kernelFile, "__gsharp_race_assign<"));
+    }
+
+    // The state machine puts a call that waits into a temporary before the statement: every write is reported after it
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void StateMachine_WriteWhoseValueWaits_IsChecked()
+    {
+        var kernelFile = GetKernelFile(null, "WaitingValueKernels", s_waitingTree);
+
+        Assert.Equal(0, Count(kernelFile, "ManagedRaceSiteCheck.WaitingValue"));
+    }
+
     // The block that follows the last pin of the race detector has not been closed where `marker` is written: the pinned
     // memory is still pinned there
     private static void AssertFixedScopeOpenAt(string body, string marker)
@@ -205,6 +233,26 @@ public class ManagedRaceRangeGeneratorTests
         var valueBody = GetLauncherBody(kernelFile, "ValueScalarKernel");
         Assert.DoesNotContain("sizeof(global::System.Int32), \"x\")", valueBody, StringComparison.Ordinal);
         Assert.Contains("\"a\")", valueBody, StringComparison.Ordinal);
+    }
+
+    // A user struct passed by ref, in or ref readonly is pinned and has the range of its one element, whichever of the three
+    // it is: a launch that left one of them without a range would not see the writes to its fields
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(null, "RefStructKernel")]
+    [InlineData(null, "InStructKernel")]
+    [InlineData(null, "RefReadOnlyStructKernel")]
+    [InlineData("Stack", "RefStructKernel")]
+    [InlineData("Stack", "InStructKernel")]
+    [InlineData("Stack", "RefReadOnlyStructKernel")]
+    public void Launcher_UserStructByReference_RegistersTheRangeOfTheVariable(string? barrierModel, string kernel)
+    {
+        var body = GetLauncherBody(GetKernelFile(barrierModel), kernel);
+
+        Assert.Contains("fixed (global::ManagedRaceRangeGeneratorCases.Cell* __gsharp_race_pin_0 = &c)", body,
+            StringComparison.Ordinal);
+        Assert.Contains("(global::System.IntPtr)1 * sizeof(global::ManagedRaceRangeGeneratorCases.Cell), " +
+            "sizeof(global::ManagedRaceRangeGeneratorCases.Cell), \"c\")", body, StringComparison.Ordinal);
     }
 
     // An in parameter that may take the copy of its alias group refers into that copy, not into the caller's memory: both
@@ -267,8 +315,10 @@ public class ManagedRaceRangeGeneratorTests
         return count;
     }
 
-    private static string GetKernelFile(string? barrierModel) =>
-        Assert.Single(Run(barrierModel), static s => s.HintName.EndsWith("__RangeKernels.g.cs", StringComparison.Ordinal))
+    private static string GetKernelFile(string? barrierModel, string kernelClass = "RangeKernels",
+        SyntaxTree? tree = null) =>
+        Assert.Single(Run(barrierModel, tree ?? s_tree),
+                s => s.HintName.EndsWith($"__{kernelClass}.g.cs", StringComparison.Ordinal))
             .SourceText;
 
     // The launcher method of the kernel, to the end of the file: the text after its name

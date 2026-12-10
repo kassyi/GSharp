@@ -28,8 +28,9 @@ namespace Kassyi.GSharp.Compiler.Lowering;
 /// <param name="owner">The kernel or device function that declares <paramref name="body"/>.</param>
 /// <param name="body">The body as written, in a tree of the compilation.</param>
 /// <param name="names">The names of the temporaries of the method, shared with the syntax passes.</param>
+/// <param name="form">Where the temporaries live: the frame of the state machine unless said.</param>
 internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSymbol owner, CSharpSyntaxNode body,
-    LoweringTempNames names) : IBlockLoweringPass
+    LoweringTempNames names, IrSpillForm form = IrSpillForm.Frame) : IBlockLoweringPass
 {
     private static readonly SyntaxAnnotation s_irLowered = new(LoweringAnnotations.IrLoweredAnnotationKind);
 
@@ -44,7 +45,7 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
     /// <summary>Writes out the statements of the prepared body <paramref name="block"/> that the IR plans.</summary>
     public BlockSyntax Rewrite(BlockSyntax block)
     {
-        if (IrSplitStatements.TryCreate(_semanticModel, owner, body, block) is not { } statements)
+        if (IrSplitStatements.TryCreate(_semanticModel, owner, body, block, form) is not { } statements)
         {
             return block;
         }

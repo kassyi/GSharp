@@ -1682,12 +1682,14 @@ __gsharp_contexts[__gsharp_context_index] = new __gsharp_context_Kassyi__GSharp_
 }
 bool[] __gsharp_thread_at_block_barrier = new bool[__gsharp_contexts.Length];
 fixed (global::System.Int32* __gsharp_race_pin_0 = &scalar)
-fixed (global::System.Int32* __gsharp_race_pin_1 = output)
+fixed (global::Kassyi.GSharp.Tests.Shared.Syntax.RefTestStruct* __gsharp_race_pin_1 = &s)
+fixed (global::System.Int32* __gsharp_race_pin_2 = output)
 {
 global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
 [
 new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)1 * sizeof(global::System.Int32), sizeof(global::System.Int32), "scalar"),
-new((global::System.IntPtr)__gsharp_race_pin_1, (global::System.IntPtr)(output?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "output")
+new((global::System.IntPtr)__gsharp_race_pin_1, (global::System.IntPtr)1 * sizeof(global::Kassyi.GSharp.Tests.Shared.Syntax.RefTestStruct), sizeof(global::Kassyi.GSharp.Tests.Shared.Syntax.RefTestStruct), "s"),
+new((global::System.IntPtr)__gsharp_race_pin_2, (global::System.IntPtr)(output?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "output")
 ];
 global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false, __gsharp_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __gsharp_first_failure = null;

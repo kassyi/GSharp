@@ -923,7 +923,8 @@ public static partial class AtomicsDifferentialKernels
         int oldHead;
         do
         {
-            oldHead = head[0];
+            // An atomic read: a plain read of head races with the CAS of the other threads
+            oldHead = Gpu.AtomicAdd(ref head[0], 0);
             next[tid] = oldHead;
         }
         while (Gpu.AtomicCAS(ref head[0], oldHead, tid) != oldHead);
@@ -934,7 +935,8 @@ public static partial class AtomicsDifferentialKernels
         int nextHead;
         do
         {
-            curHead = head[0];
+            // An atomic read, as in the push loop
+            curHead = Gpu.AtomicAdd(ref head[0], 0);
             nextHead = curHead >= 0 ? next[curHead] : -1;
         }
         while (Gpu.AtomicCAS(ref head[0], curHead, nextHead) != curHead);
