@@ -11,8 +11,8 @@
 #   occurrences:  every node the managed writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 5322
-  DeviceFunction: 1925
+  Kernel: 5383
+  DeviceFunction: 1940
   SuspendingDeviceFunction: 666
   Iterator: 126
 reasons:
@@ -24,7 +24,7 @@ reasons:
   RemovedCall: 1
   Macro: 4
   SharedMemoryLocal: 23
-  UnsupportedForm: 569
+  UnsupportedForm: 580
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 19}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 12}
@@ -51,40 +51,40 @@ opaque:
   - {key: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
 split:
 firstHit:
-  - {key: "Managed:IrBlock/-", count: 569}
+  - {key: "Managed:IrBlock/-", count: 580}
 occurrences:
-  - {key: "Managed:IrVariableReference/-", count: 2550}
-  - {key: "Managed:IrConstant/-", count: 1045}
-  - {key: "Managed:IrBinary/-", count: 945}
-  - {key: "Managed:IrExpressionStatement/-", count: 697}
-  - {key: "Managed:IrBlock/-", count: 577}
-  - {key: "Managed:IrAssignment/-", count: 502}
+  - {key: "Managed:IrVariableReference/-", count: 2585}
+  - {key: "Managed:IrConstant/-", count: 1067}
+  - {key: "Managed:IrBinary/-", count: 957}
+  - {key: "Managed:IrExpressionStatement/-", count: 709}
+  - {key: "Managed:IrBlock/-", count: 588}
+  - {key: "Managed:IrAssignment/-", count: 505}
   - {key: "Managed:IrFieldReference/-", count: 465}
-  - {key: "Managed:IrReturn/-", count: 373}
-  - {key: "Managed:IrElementReference/NullChecked", count: 364}
+  - {key: "Managed:IrReturn/-", count: 380}
+  - {key: "Managed:IrElementReference/NullChecked", count: 367}
   - {key: "Managed:IrConversion/Transparent", count: 313}
-  - {key: "Managed:IrLocalDeclaration/-", count: 192}
-  - {key: "Managed:IrCompoundAssignment/-", count: 156}
-  - {key: "Managed:IrElementReference/None", count: 143}
+  - {key: "Managed:IrLocalDeclaration/-", count: 199}
+  - {key: "Managed:IrCompoundAssignment/-", count: 166}
+  - {key: "Managed:IrElementReference/None", count: 146}
   - {key: "Managed:IrCall/DeviceFunction", count: 100}
   - {key: "Managed:IrStructCreation/-", count: 74}
   - {key: "Managed:IrConditional/-", count: 70}
-  - {key: "Managed:IrIncrement/-", count: 63}
+  - {key: "Managed:IrIncrement/-", count: 65}
   - {key: "Managed:IrConversion/Cast", count: 56}
   - {key: "Managed:IrUnary/-", count: 38}
   - {key: "Managed:IrPropertyReference/Other", count: 33}
+  - {key: "Managed:IrPropertyReference/Getter", count: 31}
   - {key: "Managed:IrConversion/FloatToInteger", count: 24}
   - {key: "Managed:IrPropertyReference/DialectIntrinsic", count: 21}
-  - {key: "Managed:IrPropertyReference/Getter", count: 20}
   - {key: "Managed:IrCall/TargetNull", count: 17}
   - {key: "Managed:IrDefaultValue/-", count: 16}
   - {key: "Managed:IrInitializedObject/-", count: 15}
-  - {key: "Managed:IrArrayCreation/-", count: 11}
+  - {key: "Managed:IrArrayCreation/-", count: 13}
   - {key: "Managed:IrIf/-", count: 8}
   - {key: "Managed:IrCall/DialectIntrinsic", count: 5}
   - {key: "Managed:IrConversion/Unsupported", count: 5}
+  - {key: "Managed:IrPropertyReference/ArrayMember", count: 5}
   - {key: "Managed:IrCall/BclIntrinsicMap", count: 4}
-  - {key: "Managed:IrPropertyReference/ArrayMember", count: 4}
   - {key: "Managed:IrPropertyReference/StackArrayLength", count: 3}
   - {key: "Managed:IrConversion/Folded", count: 2}
 eligible: 0
