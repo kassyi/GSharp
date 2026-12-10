@@ -267,7 +267,7 @@ Scratch of at least `operand.NumWords + 1` words.
 
 Executes `GpuBigIntDivRemKernels.ModPowNttMegaKernel` in 8-word (256-bit) exponent chunks with per-chunk stream synchronization to prevent OS Timeout Detection and Recovery (TDR) watchdog resets during long modular exponentiations. The block size and the transform length are checked first, before any wait for the stream. Then the exponent is read back once (one wait for the stream), and only the words up to its top set bit are walked, so zero words above the exponent cost nothing.
 
-`GpuBigIntMath.ModPow` does not go through this method: its host controller takes the bit length of the modulus and of the exponent in one wait for the stream, and starts the launches from them.
+`GpuBigIntDivRem.ModPow` does not go through this method: its host controller takes the bit length of the modulus and of the exponent in one wait for the stream, and starts the launches from them.
 
 ```csharp
 public void ExecuteModPowNttMegaKernel(

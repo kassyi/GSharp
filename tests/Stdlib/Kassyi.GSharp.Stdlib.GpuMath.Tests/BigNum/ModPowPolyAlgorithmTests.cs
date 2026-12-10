@@ -349,13 +349,15 @@ public class ModPowPolyAlgorithmTests : IDisposable
         }
     }
 
-    // An exponent given as a view of no words is the exponent 0: the result is 1 and the kernel reads no word of it
-    // (a read of word 0 of an empty view is out of range).
+    // An exponent given as a view of no words is the exponent 0: the result is 1 and the plan has no word to walk, so
+    // the kernel reads none of it. The kernel cannot show a read of word 0: a CUDA int index is not range checked in
+    // any build, and the walk would stop at once (bit 0 is above the top bit -1) with the same values. The test asserts
+    // the plan on the host instead.
     // mutant: ModPowExponentPlan.cs:FromBitLength `return new ModPowExponentPlan(topWord: -1, topBit: -1);` ->
     //         `return new ModPowExponentPlan(topWord: 0, topBit: -1);` (the one launch walks word 0 of the exponent)
     // mutant: ModPowExponentPlan.cs:Create `return new ModPowExponentPlan(topWord: -1, topBit: -1);` ->
     //         `return new ModPowExponentPlan(topWord: 0, topBit: -1);`
-    //   input: this test (the read of word 0 traps on a checked build of the kernel)
+    //   input: this test (the plan assertions)
     [SkippableFact]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.Boundary)]
@@ -381,6 +383,14 @@ public class ModPowPolyAlgorithmTests : IDisposable
 
         Assert.Equal(BigInteger.One, gpuResult.ToBigInteger());
         Assert.Equal(baseValue, keptSquare % modValue);
+
+        // The plan of the exponent 0 has no word, from the bit length (the host controller) and from the words.
+        var fromBitLength = ModPowExponentPlan.FromBitLength(0);
+        Assert.Equal((-1, -1, 0, 1), (fromBitLength.TopWord, fromBitLength.TopBit, fromBitLength.EffectiveWords,
+            fromBitLength.LaunchCount));
+        var fromWords = ModPowExponentPlan.Create([]);
+        Assert.Equal((-1, -1, 0, 1), (fromWords.TopWord, fromWords.TopBit, fromWords.EffectiveWords,
+            fromWords.LaunchCount));
     }
 
     // 6600 words transforms 2^17 = 256 x 512 points (N1 != N2) on one block of the largest fitting block size (768
