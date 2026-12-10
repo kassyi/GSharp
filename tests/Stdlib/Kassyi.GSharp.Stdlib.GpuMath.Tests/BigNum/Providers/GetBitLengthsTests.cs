@@ -55,9 +55,9 @@ public class GetBitLengthsTests
     // different words and bits, and a zero buffer. The lanes past the last word of the warp must not take part in the
     // result: the kernel gives each thread a maximum of its own words (0 when it has none) and shuffles after the loop
     // with the full mask, so every lane read by the shuffle holds a defined value. A single run cannot prove that a
-    // value read from a stopped lane is not undefined, so this test checks the shape (rows with the top word in lanes 0,
-    // 2, 14 and 16 of the first warp and in lane 0 of the second, and a lone word) while the structure is what keeps
-    // the value defined.
+    // value read from a stopped lane is not undefined, so this test checks the shape (rows with the top word in lanes
+    // 0, 2, 14 and 16 of the first warp and in lane 0 of the second, and a lone word) while the structure is what
+    // keeps the value defined.
     // mutant: GpuBigIntCmpKernels.cu.cs:GetBitLengthKernel `for (uint offset = 16; offset > 0; offset /= 2)` ->
     //         `for (uint offset = 8; offset > 0; offset /= 2)` (lane 0 does not see lane 16: the rows with a top word
     //         of 16 or more report the length of the lower words)
