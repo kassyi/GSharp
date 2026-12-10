@@ -12,11 +12,11 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax;
 /// path (#2124 (Math.DivRem, BigMul, MaxMagnitude, MinMagnitude, CopySign, ILogB and Math.Sign of float and double have
 /// no device mapping)). The expected values are the .NET methods called on the host over every pair of a list of the
 /// corners: both zeros, the infinities, quiet and signaling NaNs with and without a payload, the subnormal limits and
-/// the extreme normal values. Unlike <c>Max</c> / <c>Min</c>, these return one of their operands, so a NaN keeps its
-/// payload and a zero keeps its sign: no NaN matches another NaN here, only the same bits. The one exception is a pair
-/// of two NaNs given to <c>MaxMagnitude</c> or <c>MinMagnitude</c>: the documentation of both methods says nothing about
-/// which NaN comes back (the .NET runtime of Linux returns the second, the Prelude the first), so such a pair is
-/// expected to give a NaN, and no particular payload or sign.
+/// the extreme normal values. Every result is compared bit for bit, so a zero keeps its sign. The exception is a pair
+/// with a NaN given to <c>MaxMagnitude</c> or <c>MinMagnitude</c>: the documentation of both methods says only that a
+/// NaN comes back, not which payload or sign (the .NET runtime of Linux returns the second of two NaNs, the Prelude the
+/// first, and .NET 11 quiets a signaling NaN while the Prelude returns it unchanged), so such a pair is expected to give
+/// a NaN, and no particular payload or sign. <c>CopySign</c> is compared in full.
 /// </summary>
 [Category(TestCategory.Syntax)]
 [TestTarget(ExecutionTarget.GpuExecution)]
@@ -98,9 +98,10 @@ public class MathMagnitudeTests : TranspilerTestBase
             ];
             for (int k = 0; k < expected.Length; k++)
             {
-                // Which NaN MaxMagnitude and MinMagnitude return for two NaNs is not defined (runtimes differ), so only
-                // that the result is a NaN is expected; CopySign copies the sign bit of y and is compared in full
-                if (k < MagnitudeOperationCount && double.IsNaN(x) && double.IsNaN(y))
+                // Which NaN MaxMagnitude and MinMagnitude return for a NaN operand is not defined (runtimes differ in
+                // the payload and in quieting), so only that the result is a NaN is expected; CopySign copies the sign
+                // bit of y and is compared in full
+                if (k < MagnitudeOperationCount && (double.IsNaN(x) || double.IsNaN(y)))
                 {
                     if (!double.IsNaN(result[i * 6 + k]))
                     {
@@ -146,7 +147,7 @@ public class MathMagnitudeTests : TranspilerTestBase
             ];
             for (int k = 0; k < expected.Length; k++)
             {
-                if (k < MagnitudeOperationCount && float.IsNaN(x) && float.IsNaN(y))
+                if (k < MagnitudeOperationCount && (float.IsNaN(x) || float.IsNaN(y)))
                 {
                     if (!float.IsNaN(result[i * 6 + k]))
                     {
