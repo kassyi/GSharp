@@ -9,6 +9,15 @@ internal static class StatementTranspilers
     // auto <name> = <capture>(<parameters>) -> <return type> { <body> };
     public static void TranspileLocalFunctionStatement(LocalFunctionStatementSyntax node, ref TranspileContext context)
     {
+        // An extern local function ([DllImport]) has no body to run: the lambda would have none either
+        if (node.Modifiers.IndexOf(SyntaxKind.ExternKeyword) is var externIndex and >= 0)
+        {
+            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node.Modifiers[externIndex].GetLocation(),
+                GpuCodeConstraints.ExternLocalFunction);
+            context.Visitor.AppendUnsupportedPlaceholder(node);
+            return;
+        }
+
         context.Emitter.Writer.Append("auto ");
         CppNameResolver.AppendDeclaredName(node, node.Identifier, ref context);
         context.Emitter.Writer.Append(" = ");

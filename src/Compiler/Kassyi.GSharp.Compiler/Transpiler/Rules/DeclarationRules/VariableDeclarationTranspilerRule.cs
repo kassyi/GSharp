@@ -199,6 +199,10 @@ public sealed class VariableDeclarationTranspilerRule : SyntaxNodeTranspilerRule
         {
             PinnableReferenceMethod.WriteInitializer(variable, in pinned, ref context);
         }
+        else if (FixedString.Plan(variable, context.Query.SemanticModel) is { } fixedString)
+        {
+            FixedString.WriteInitializer(in fixedString, ref context);
+        }
         else
         {
             DeclarationTranspilerHelper.WriteDeclaratorInitializer(variable, ref context);
