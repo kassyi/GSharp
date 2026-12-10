@@ -205,7 +205,7 @@ public static unsafe partial class CSharpFormsUnsupportedKernels
         public short B;
     }
 
-    public struct StringCounter
+    public partial struct StringCounter
     {
         public short Count;
 
