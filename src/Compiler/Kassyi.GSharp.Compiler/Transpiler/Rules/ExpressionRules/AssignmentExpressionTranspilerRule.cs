@@ -175,7 +175,8 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
     // [WHY] C# finds the location of the target first, then (for a compound assignment) reads it, then evaluates the
     // right side, and stores last (C# spec §12.21.2, §12.21.4). C++17 evaluates the right side of an assignment first
     // ([expr.ass]), so the order differs whenever the right side changes what the target reads or the other way round
-    // (#608): then the target is bound to a reference and the operands are evaluated in the C# order (EvaluationOrder).
+    // (#608), or the target and the right side each run a check: then the target is bound to a reference and the
+    // operands are evaluated in the C# order (EvaluationOrder).
     private static bool OperandsInterfere(AssignmentExpressionSyntax node, bool readsTarget, ref TranspileContext context,
         out ExpressionEffects value)
     {
@@ -186,7 +187,7 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
             ? ExpressionEffects.OfLocation(node.Left, model, readsValue: true)
             : ExpressionEffects.OfAssignmentTarget(node.Left, model);
         value = ExpressionEffects.Of(node.Right, model);
-        return EvaluationOrder.LastSpilledOperand([target, value]) >= 0;
+        return EvaluationOrder.LastSequencedOperand([target, value]) >= 0;
     }
 
     // ([&]() { auto&& __gsharp_seq_0 = <left>; <T> __gsharp_seq_1 = <right>; return __gsharp_seq_0 = __gsharp_seq_1; }())

@@ -24,12 +24,25 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 /// [WHY] The C# order of evaluation decides whether a write happens before an exception (#1786 (a throwing check in a
 /// later operand runs before an earlier call on MSVC)): <see cref="ExpressionEffects.MayThrow"/> is this answer, and
 /// <see cref="ExpressionEffects.ThrowInterferesWith"/> orders a trap against a write to memory.
+/// <see cref="EmitsCheck"/> is the part of this answer that the emitted C++ checks; two operands that both have it keep
+/// the C# order (<see cref="ExpressionEffects.CheckInterferesWith"/>).
 /// </para>
 /// </remarks>
 internal static class ExpressionTraps
 {
     /// <summary>Whether evaluating <paramref name="expression"/> may raise a run-time error.</summary>
-    public static bool MayTrap(ExpressionSyntax expression, SemanticModel model)
+    public static bool MayTrap(ExpressionSyntax expression, SemanticModel model) =>
+        MayTrap(expression, model, written: false);
+
+    /// <summary>
+    /// Whether evaluating <paramref name="expression"/> runs a check that the emitted C++ writes: <see cref="MayTrap"/>
+    /// without the errors that no writer checks yet (the value of a <c>Nullable&lt;T&gt;</c>).
+    /// </summary>
+    public static bool EmitsCheck(ExpressionSyntax expression, SemanticModel model) =>
+        MayTrap(expression, model, written: true);
+
+    // written: leave out the errors that no writer checks yet (IsUnchecked)
+    private static bool MayTrap(ExpressionSyntax expression, SemanticModel model, bool written)
     {
         if (HasLoweredArrayCheck(expression))
         {
@@ -37,8 +50,8 @@ internal static class ExpressionTraps
         }
 
         return GetOperation(expression, model) is { } operation
-            ? MayTrap(operation)
-            : MayTrapUnresolved(expression, model);
+            ? MayTrap(operation, written)
+            : MayTrapUnresolved(expression, model, written);
     }
 
     /// <summary>
@@ -48,7 +61,18 @@ internal static class ExpressionTraps
     /// and the index are evaluated, then the right operand, then the element is checked). The CLR does the same for an
     /// element of every type, a struct included (<c>ThrowOrderDifferentialTests</c>).
     /// </summary>
-    public static bool MayTrapBeforeStore(ExpressionSyntax target, SemanticModel model)
+    public static bool MayTrapBeforeStore(ExpressionSyntax target, SemanticModel model) =>
+        MayTrapBeforeStore(target, model, written: false);
+
+    /// <summary>
+    /// Whether evaluating <paramref name="target"/>, the target of a simple assignment, to its location runs a check that
+    /// the emitted C++ writes before the right operand is evaluated: <see cref="MayTrapBeforeStore"/> without the errors
+    /// that no writer checks yet.
+    /// </summary>
+    public static bool EmitsCheckBeforeStore(ExpressionSyntax target, SemanticModel model) =>
+        MayTrapBeforeStore(target, model, written: true);
+
+    private static bool MayTrapBeforeStore(ExpressionSyntax target, SemanticModel model, bool written)
     {
         if (HasLoweredArrayCheck(target))
         {
@@ -57,15 +81,15 @@ internal static class ExpressionTraps
 
         if (GetOperation(target, model) is not { } operation)
         {
-            return MayTrapUnresolved(target, model);
+            return MayTrapUnresolved(target, model, written);
         }
 
         if (operation is not IArrayElementReferenceOperation element)
         {
-            return MayTrap(operation);
+            return MayTrap(operation, written);
         }
 
-        if (MayTrap(element.ArrayReference))
+        if (MayTrap(element.ArrayReference, written))
         {
             return true;
         }
@@ -75,7 +99,7 @@ internal static class ExpressionTraps
             // An index that C# converts to ulong (a ulong, a nuint or a type with an implicit conversion to ulong) is
             // checked with conv.ovf.i.un when it is evaluated, before the right side of a simple assignment (#1988,
             // #2152); Type is the type after that conversion
-            if (index.Type?.SpecialType == SpecialType.System_UInt64 || MayTrap(index))
+            if (index.Type?.SpecialType == SpecialType.System_UInt64 || MayTrap(index, written))
             {
                 return true;
             }
@@ -84,7 +108,7 @@ internal static class ExpressionTraps
         return false;
     }
 
-    private static bool MayTrap(IOperation operation)
+    private static bool MayTrap(IOperation operation, bool written)
     {
         // A lambda is not evaluated where it is written: creating it raises nothing, its body runs when it is called
         if (operation is IAnonymousFunctionOperation or
@@ -96,17 +120,17 @@ internal static class ExpressionTraps
         // x is null and x is not null compare with null, which raises nothing; only the operand may trap
         if (operation is IIsPatternOperation { Pattern: var pattern } test && IsNullPattern(pattern))
         {
-            return MayTrap(test.Value);
+            return MayTrap(test.Value, written);
         }
 
-        if (!IsTrapFree(operation))
+        if (!IsTrapFree(operation) && !(written && IsUnchecked(operation)))
         {
             return true;
         }
 
         foreach (var child in operation.ChildOperations)
         {
-            if (MayTrap(child))
+            if (MayTrap(child, written))
             {
                 return true;
             }
@@ -137,12 +161,13 @@ internal static class ExpressionTraps
     // A node that lowering synthesized, which has no operation: a temporary or a variable of the frame
     // (__gsharp_ctx->x) reads a variable of the thread, which raises nothing; any other node may trap. Parentheses and
     // the null-forgiving operator x!, which have no operation of their own, evaluate their operand and add nothing
-    private static bool MayTrapUnresolved(ExpressionSyntax expression, SemanticModel model) => expression switch
+    private static bool MayTrapUnresolved(ExpressionSyntax expression, SemanticModel model, bool written) =>
+        expression switch
     {
         IdentifierNameSyntax or LiteralExpressionSyntax => false,
-        ParenthesizedExpressionSyntax parenthesized => MayTrap(parenthesized.Expression, model),
+        ParenthesizedExpressionSyntax parenthesized => MayTrap(parenthesized.Expression, model, written),
         PostfixUnaryExpressionSyntax suppressed when suppressed.IsKind(SyntaxKind.SuppressNullableWarningExpression) =>
-            MayTrap(suppressed.Operand, model),
+            MayTrap(suppressed.Operand, model, written),
         MemberAccessExpressionSyntax access when MemberEffects.IsFrameAccess(access) => false,
         _ => true
     };
@@ -194,6 +219,45 @@ internal static class ExpressionTraps
                                              !DeviceFunctionTraps.CallMayThrow(invocation.TargetMethod, compilation))),
         _ => false
     };
+
+    // The errors C# defines that no writer checks yet: the members of a Nullable<T> (Value, HasValue), the conversion
+    // that unwraps one, the access through a pointer (*p, p[i]) and the index of a SharedMemory<T>. Remove a line when
+    // its writer starts to check the error.
+    private static bool IsUnchecked(IOperation operation) => operation switch
+    {
+        IPropertyReferenceOperation { Property.ContainingType.OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } => true,
+        IPropertyReferenceOperation { Property: { IsIndexer: true, ContainingType: var container } } =>
+            container.IsSharedMemoryType(),
+        IConversionOperation conversion =>
+            conversion.OperatorMethod is null &&
+            (!conversion.IsChecked || conversion.Conversion is { IsImplicit: true, IsNumeric: true }) &&
+            UnwrapsNullable(conversion),
+        _ => IsPointerAccess(operation)
+    };
+
+    /// <summary>
+    /// Whether <paramref name="operation"/> reads through a pointer: <c>*p</c>, <c>p[i]</c> or the <c>*p</c> of
+    /// <c>p-&gt;F</c>, which Roslyn gives as an operation of kind <see cref="OperationKind.None"/>.
+    /// </summary>
+    internal static bool IsPointerAccess(IOperation operation) =>
+        Extensions.OperationExtensions.IsPointerDereference(operation);
+
+    /// <summary>
+    /// Whether an operand of <paramref name="operation"/> runs a check that the emitted C++ writes: the operation
+    /// itself is not looked at (the IR leaves an access through a pointer opaque).
+    /// </summary>
+    internal static bool OperandsEmitCheck(IOperation operation)
+    {
+        foreach (var child in operation.ChildOperations)
+        {
+            if (MayTrap(child, written: true))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>Whether a property access has no trap of its own (not an indexer, and stored or intrinsic).</summary>
     internal static bool IsTrapFreeProperty(IPropertySymbol property) =>
