@@ -97,6 +97,14 @@ internal static class IrCppSpellingComparer
             return;
         }
 
+        // The value of a sequence is the form the sequence was made of, at the span of the whole form: the syntax
+        // route writes that span as the lambda around it, which the comparison of the sequence itself covers
+        if (parent is IrSequence { Value: var value } && value == expression)
+        {
+            spelling.Report.AddUnobservable(key);
+            return;
+        }
+
         // A binary operator whose sequence was flattened into the sequence of the operator around it is the initializer
         // of a temporary there, over temporaries of its own. The syntax route writes it only as the combination inside
         // the lambda of the outer operator, never as a text of its own
