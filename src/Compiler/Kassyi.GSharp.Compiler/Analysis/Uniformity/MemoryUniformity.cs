@@ -154,10 +154,12 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     /// A read of a location (an element, a ref local, the result of a device function that returns by reference): how
     /// far the memory it reaches may differ since it was last written.
     /// </summary>
-    // Shared memory belongs to one block, so its elements are never more than block-uniform
+    // Shared memory belongs to one block, so its elements are never more than block-uniform. A write the analysis does
+    // not follow may reach any memory, also one that nothing in this method writes and so has no value of its own (an
+    // input only read), so every read also reads the unfollowed memory
     public ThreadVariance Read(IOperation location, ThreadVariance[] current)
     {
-        var variance = ThreadVariance.Uniform;
+        var variance = _values.Unfollowed >= 0 ? current[_values.Unfollowed] : ThreadVariance.Uniform;
         foreach (var memory in MemoryResolver.Resolve(_values, _references, location))
         {
             variance |= _values.IsShared(memory) ? current[memory] | ThreadVariance.Grid : current[memory];

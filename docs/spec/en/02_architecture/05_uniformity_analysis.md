@@ -48,7 +48,7 @@ A memory is named by the variable it is reached through, and each memory is a va
 
 Aliases also track their underlying memory: an array, span, or `SharedMemory<T>` local assigned another memory (`int[] alias = buffer;`, or both branches of `flag ? a : b`), a CFG flow capture (the array in `a[i] = c ? x : y`), and a `ref` local bound to an element (`ref int first = ref buffer[0];`).
 
-Reads and writes through these aliases reach every memory they may refer to. A `ref` local bound to an untracked location (such as a pointer) may reach any memory. Stack arrays created locally belong to one thread and are not shared memory.
+Reads and writes through these aliases reach every memory they may refer to. A `ref` local bound to an untracked location (such as a pointer) may reach any memory. Such a write writes one more memory of the function, which every read also reads, so it reaches an array the function only reads as well. Stack arrays created locally belong to one thread and are not shared memory.
 
 ### What writes and what lowers
 

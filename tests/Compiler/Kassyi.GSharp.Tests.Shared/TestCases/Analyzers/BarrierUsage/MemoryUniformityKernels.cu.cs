@@ -743,6 +743,80 @@ public static partial class MemoryUniformityKernels
 
         Gpu.SyncThreads();
     }
+
+    // A write through a pointer may reach an array that the method only reads, in the method or in a callee
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void PointerThenInputKernel(int[] values, int* pointer)
+    {
+        Gpu.SyncThreads();
+        ref int target = ref *pointer;
+        target = 1;
+        if (values[0] > 0)
+        {
+            Gpu.SyncThreads(); // Pointer then input
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void PointerCallThenInputKernel(int[] values, int* pointer)
+    {
+        Gpu.SyncThreads();
+        WriteThroughPointer(pointer);
+        if (values[0] > 0)
+        {
+            Gpu.SyncThreads(); // Pointer call then input
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // The callee waits at a block barrier after the write: other blocks may still write, so a grid barrier is reported,
+    // and not after a grid barrier
+    [GpuDeviceFunction]
+    public static unsafe void WritePointerThenWait(int* pointer)
+    {
+        ref int target = ref *pointer;
+        target = 1;
+        Gpu.SyncThreads();
+    }
+
+    [GpuKernel(Cooperative = true)]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void PointerBlockBarrierThenInputKernel(int[] values, int* pointer)
+    {
+        WritePointerThenWait(pointer);
+        if (values[0] > 0)
+        {
+            Gpu.SyncGrid(); // Pointer, block barrier, then input
+        }
+
+        Gpu.SyncGrid();
+    }
+
+    [GpuDeviceFunction]
+    public static unsafe void WritePointerThenWaitForGrid(int* pointer)
+    {
+        ref int target = ref *pointer;
+        target = 1;
+        Gpu.SyncGrid();
+    }
+
+    [GpuKernel(Cooperative = true)]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void PointerGridBarrierThenInputKernel(int[] values, int* pointer)
+    {
+        WritePointerThenWaitForGrid(pointer);
+        if (values[0] > 0)
+        {
+            Gpu.SyncGrid(); // Not reported: the grid barrier in the callee
+        }
+
+        Gpu.SyncGrid();
+    }
 }
 
 public struct MemoryMixedSlots

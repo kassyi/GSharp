@@ -57,6 +57,9 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
         }
     }
 
+    /// <summary>The value index of the memory that a write the analysis does not follow reaches, or -1.</summary>
+    public int Unfollowed => _unfollowed;
+
     /// <summary>The value index of the memory <paramref name="symbol"/> names, given one on first use.</summary>
     public int MemoryOf(ISymbol symbol)
     {

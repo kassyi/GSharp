@@ -39,14 +39,18 @@ public class MemoryUniformityAnalyzerTests : TranspilerTestBase
         // barrier (directly and through a generic callee). 648 / 677: an array of a struct argument that the callee does
         // not name, after the callee (or a callee of it) writes through a ref local bound to a pointer. 699: an array
         // that the callee writes through a property that computes it, read by the field behind the property. 720: the
-        // same through a property with a backing field whose getter returns another field.
+        // same through a property with a backing field whose getter returns another field. 757 / 771 / 794: an input
+        // that is only read, after a write through a pointer (in the method, in a callee, and in a callee that then
+        // waits at a block barrier, before a grid barrier).
         // Write, barrier, read (WriteBarrierReadKernel), an input never written (InputKernel), a read after a grid
         // barrier (GridBarrierKernel), a read after a callee that writes and then waits at a barrier
         // (CallThatSyncsKernel), after a reduction that starts with a barrier (ReduceKernel), after a helper that only
         // waits (BarrierHelperKernel), after a callee that writes its ref parameter and then waits
         // (RefWriteThenSyncKernel), a write and a read separated by a gap of Gpu.SyncGrid(body) (SyncGridGapKernel)
         // and an array of a struct argument that the callee does not write (OtherFieldThroughCallKernel, also through a
-        // property whose getter returns its own backing field: FieldGetterOtherFieldKernel) are not reported
+        // property whose getter returns its own backing field: FieldGetterOtherFieldKernel), and an input read after a
+        // callee that writes through a pointer and then waits at a grid barrier (PointerGridBarrierThenInputKernel) are
+        // not reported
         var warning = GSharpDiagnostics.LaunchDependentDivergentBarrier.Id;
         Assert.Equal(
             [
@@ -80,7 +84,10 @@ public class MemoryUniformityAnalyzerTests : TranspilerTestBase
                 (warning, 648, 13, 648, 30),
                 (warning, 677, 13, 677, 30),
                 (warning, 699, 13, 699, 27),
-                (warning, 720, 13, 720, 30)
+                (warning, 720, 13, 720, 30),
+                (warning, 757, 13, 757, 30),
+                (warning, 771, 13, 771, 30),
+                (warning, 794, 13, 794, 27)
             ],
             actual);
     }
