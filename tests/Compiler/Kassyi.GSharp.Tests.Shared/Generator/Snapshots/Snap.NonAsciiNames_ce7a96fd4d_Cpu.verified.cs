@@ -287,7 +287,7 @@ p.値 = 変;
 var q = new global::NonAsciiTest.Paar(変数, 変);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 変 - 2, global::NonAsciiTest.Kernels.計算(p.é + p.変, 変) * 1000 + p.和, __gsharp_race_first_site_sm_NonAsciiTest__Kernels__Run);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 1, 補助(変数) + p.値, __gsharp_race_first_site_sm_NonAsciiTest__Kernels__Run + 1);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 2, q.積(), __gsharp_race_first_site_sm_NonAsciiTest__Kernels__Run + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[2], __gsharp_race_first_site_sm_NonAsciiTest__Kernels__Run + 2) = q.積();
 static int 補助(int 値) => 値 * 3;
 __gsharp_ctx.__gsharp_state = -1;
 return;

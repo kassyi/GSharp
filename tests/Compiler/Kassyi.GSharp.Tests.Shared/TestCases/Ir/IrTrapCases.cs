@@ -14,8 +14,21 @@ public static class Traps
     public static void UnwrapNullable(int? n) { var result = (int)n; }
     public static void FloatMath(float x) { var result = MathF.Sqrt(x); }
     public static void IsNullTest(int[] data) { var result = data is null; }
+    public static void QuietCall(int x) { var result = Quiet(x); }
+    public static void ThrowingCall(int a, int b) { var result = Divide(a, b); }
+    public static void ArrayArgumentCall(int[] data) { var result = IgnoresArray(data); }
     public static void ElementStore(int[] data, int i, int v) { data[i] = v; }
     public static void ElementStoreAtULong(int[] data, ulong i, int v) { data[i] = v; }
+
+    // A call is a check only when its callee may throw (DeviceFunctionTraps), or the call checks an array argument
+    [GpuDeviceFunction]
+    public static int Quiet(int x) => x * 2;
+
+    [GpuDeviceFunction]
+    public static int Divide(int a, int b) => a / b;
+
+    [GpuDeviceFunction]
+    public static int IgnoresArray(int[] data) => 0;
 
     public static void TakesArray(int[] data) { }
     public static void TakesNullableArray(int[]? data) { }

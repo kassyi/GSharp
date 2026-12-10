@@ -3771,7 +3771,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, tid, global::Kassyi.GSharp.Tests.Shared.Syntax.SyncSpellingKernels.PopCount((uint)tid), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SyncSpellingKernels__OwnPopCountKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SyncSpellingKernels__OwnPopCountKernel) = global::Kassyi.GSharp.Tests.Shared.Syntax.SyncSpellingKernels.PopCount((uint)tid);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
