@@ -11,8 +11,8 @@
 #   occurrences:  every node the managed writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 5268
-  DeviceFunction: 1883
+  Kernel: 5323
+  DeviceFunction: 1909
   SuspendingDeviceFunction: 666
   Iterator: 126
 reasons:
@@ -20,16 +20,17 @@ reasons:
   IrNotBuilt: 0
   StrykerMutant: 1
   SplitCall: 0
-  OpaqueNode: 92
+  OpaqueNode: 107
   RemovedCall: 1
   Macro: 4
   SharedMemoryLocal: 23
-  UnsupportedForm: 569
+  UnsupportedForm: 574
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 19}
+  - {key: "UnsupportedOperation/ElementAccessExpression", count: 16}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 12}
-  - {key: "UnsupportedOperation/ElementAccessExpression", count: 10}
-  - {key: "UnsupportedOperation/PointerIndirectionExpression", count: 7}
+  - {key: "UnsupportedOperation/FixedStatement", count: 10}
+  - {key: "UnsupportedOperation/PointerIndirectionExpression", count: 8}
   - {key: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 7}
   - {key: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 5}
   - {key: "UnsupportedOperation/CoalesceAssignmentExpression", count: 4}
@@ -37,7 +38,6 @@ opaque:
   - {key: "UnsupportedOperation/LocalDeclarationStatement", count: 4}
   - {key: "UnsupportedOperation/CollectionExpression", count: 3}
   - {key: "UnsupportedOperation/ConditionalAccessExpression", count: 2}
-  - {key: "UnsupportedOperation/FixedStatement", count: 2}
   - {key: "UnsupportedOperation/SimpleMemberAccessExpression", count: 2}
   - {key: "UnsupportedOperation/SwitchStatement", count: 2}
   - {key: "UnsupportedShape/ElementAccessExpression", count: 2}
@@ -50,25 +50,25 @@ opaque:
   - {key: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
 split:
 firstHit:
-  - {key: "Managed:IrBlock/-", count: 569}
+  - {key: "Managed:IrBlock/-", count: 574}
 occurrences:
-  - {key: "Managed:IrVariableReference/-", count: 2550}
-  - {key: "Managed:IrConstant/-", count: 1045}
-  - {key: "Managed:IrBinary/-", count: 945}
-  - {key: "Managed:IrExpressionStatement/-", count: 697}
-  - {key: "Managed:IrBlock/-", count: 577}
-  - {key: "Managed:IrAssignment/-", count: 502}
+  - {key: "Managed:IrVariableReference/-", count: 2556}
+  - {key: "Managed:IrConstant/-", count: 1049}
+  - {key: "Managed:IrBinary/-", count: 946}
+  - {key: "Managed:IrExpressionStatement/-", count: 701}
+  - {key: "Managed:IrBlock/-", count: 582}
+  - {key: "Managed:IrAssignment/-", count: 505}
   - {key: "Managed:IrFieldReference/-", count: 465}
-  - {key: "Managed:IrReturn/-", count: 373}
+  - {key: "Managed:IrReturn/-", count: 375}
   - {key: "Managed:IrElementReference/NullChecked", count: 364}
-  - {key: "Managed:IrConversion/Transparent", count: 313}
+  - {key: "Managed:IrConversion/Transparent", count: 314}
   - {key: "Managed:IrLocalDeclaration/-", count: 192}
   - {key: "Managed:IrCompoundAssignment/-", count: 156}
   - {key: "Managed:IrElementReference/None", count: 143}
   - {key: "Managed:IrCall/DeviceFunction", count: 100}
   - {key: "Managed:IrStructCreation/-", count: 74}
   - {key: "Managed:IrConditional/-", count: 70}
-  - {key: "Managed:IrIncrement/-", count: 63}
+  - {key: "Managed:IrIncrement/-", count: 64}
   - {key: "Managed:IrConversion/Cast", count: 56}
   - {key: "Managed:IrUnary/-", count: 38}
   - {key: "Managed:IrPropertyReference/Other", count: 33}
