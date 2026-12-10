@@ -141,9 +141,9 @@
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeKernels.Shared", unsupported: "Cuda:IrInitializedObject/-", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeKernels.Shared", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeKernels.Shared", unsupported: "Cuda:IrStructCreation/-", count: 1}
-- {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeKernels.SpillFunction", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeKernels.SpillFunction", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeKernels.SpillFunction", unsupported: "Cuda:IrCall/DeviceFunction", count: 3}
-- {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeKernels.SpillFunction", unsupported: "Cuda:IrSequence/-", count: 1}
+- {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeKernels.SpillFunction", unsupported: "Cuda:IrSequence/Call", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeKernels.SpillMake", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeKernels.SpillMake", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeKernels.SpillMake", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
@@ -461,63 +461,50 @@
 - {file: "Differential/DelegateReviewKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.TwiceOf", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
 - {file: "Differential/DelegateTypeArgumentOrderKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.Narrow", reason: "None", count: 1}
 - {file: "Differential/DelegateTypeArgumentOrderKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.TypeArgumentOrderDeviceFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedArrays", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedArrays", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedArrays", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedArrays", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedArrays", unsupported: "Cuda:IrElementReference/None", count: 3}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedArrays", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedArrays", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedArrays", unsupported: "Cuda:IrVariableReference/Ref", count: 2}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedSequence", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedArrays", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedSequence", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedSequence", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedSequence", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedSequence", unsupported: "Cuda:IrElementReference/None", count: 3}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedSequence", unsupported: "Cuda:IrIncrement/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedSequence", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedSequence", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedSequence", unsupported: "Cuda:IrVariableReference/Ref", count: 2}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedSequence", unsupported: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.Bump", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.Bump", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.Bump", unsupported: "Cuda:IrElementReference/None", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWritesTarget", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWritesTarget", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWritesTarget", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWritesTarget", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWritesTarget", unsupported: "Cuda:IrElementReference/None", count: 2}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWritesTarget", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWritesTarget", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWritesTarget", unsupported: "Cuda:IrVariableReference/Ref", count: 2}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CompoundValueWritesTarget", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWritesTarget", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CompoundValueWritesTarget", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CompoundValueWritesTarget", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CompoundValueWritesTarget", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CompoundValueWritesTarget", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CompoundValueWritesTarget", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CompoundValueWritesTarget", unsupported: "Cuda:IrVariableReference/Ref", count: 2}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.DecrementChain", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CompoundValueWritesTarget", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.DecrementChain", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.DecrementChain", unsupported: "Cuda:IrIncrement/-", count: 3}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.DecrementChain", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.DecrementOnTheRight", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.DecrementOnTheRight", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.DecrementOnTheRight", unsupported: "Cuda:IrIncrement/-", count: 3}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.DecrementOnTheRight", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.DivideThenNull", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.DivideThenNull", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.DivisionChain", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.DivisionChain", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.DivisionChain", unsupported: "Cuda:IrCompoundAssignment/-", count: 3}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.DivisionChain", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndex", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndex", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndex", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndex", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndex", unsupported: "Cuda:IrElementReference/None", count: 2}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndex", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndex", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndex", unsupported: "Cuda:IrVariableReference/Ref", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndex", unsupported: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenDivision", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenDivision", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenDivision", unsupported: "Cuda:IrElementReference/NullChecked", count: 2}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenIndexWrite", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenIndexWrite", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenIndexWrite", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenIndexWrite", unsupported: "Cuda:IrElementReference/None", count: 3}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenIndexWrite", unsupported: "Cuda:IrIncrement/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenIndexWrite", unsupported: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenIndexWrite", unsupported: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementUnsignedShiftAssign", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementUnsignedShiftAssign", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementUnsignedShiftAssign", unsupported: "Cuda:IrElementReference/None", count: 2}
@@ -525,36 +512,29 @@
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenDivision", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenDivision", unsupported: "Cuda:IrElementReference/NullChecked", count: 2}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenDivision", unsupported: "Cuda:IrFieldReference/-", count: 2}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenIndexWrite", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenIndexWrite", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenIndexWrite", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenIndexWrite", unsupported: "Cuda:IrElementReference/None", count: 3}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenIndexWrite", unsupported: "Cuda:IrFieldReference/-", count: 3}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenIndexWrite", unsupported: "Cuda:IrIncrement/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenIndexWrite", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenIndexWrite", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenIndexWrite", unsupported: "Cuda:IrVariableReference/Ref", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenIndexWrite", unsupported: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.InThenRef", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.InThenRef", unsupported: "Cuda:IrIncrement/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.IncrementOnTheRight", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.IncrementOnTheRight", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.IncrementOnTheRight", unsupported: "Cuda:IrIncrement/-", count: 3}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.IncrementOnTheRight", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.IndexOfIndexOnce", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.IndexOfIndexOnce", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.IndexOfIndexOnce", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.IndexOfIndexOnce", unsupported: "Cuda:IrElementReference/None", count: 2}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.IndexOfIndexOnce", unsupported: "Cuda:IrIncrement/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.IndexOfIndexOnce", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LogicalAndAssignWritesTarget", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.IndexOfIndexOnce", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LogicalAndAssignWritesTarget", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LogicalAndAssignWritesTarget", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LogicalAndAssignWritesTarget", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LogicalAndAssignWritesTarget", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LogicalAndAssignWritesTarget", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LogicalAndAssignWritesTarget", unsupported: "Cuda:IrVariableReference/Ref", count: 2}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LongAlternatingChain", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LogicalAndAssignWritesTarget", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LongAlternatingChain", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LongAlternatingChain", unsupported: "Cuda:IrIncrement/-", count: 130}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LongAlternatingChain", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LongIncrementChain", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LongIncrementChain", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LongIncrementChain", unsupported: "Cuda:IrIncrement/-", count: 130}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LongIncrementChain", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NarrowIncrement", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NarrowIncrement", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NestedDivision", reason: "None", count: 1}
@@ -566,57 +546,45 @@
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.PostIncrementAssign", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.PostIncrementAssign", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.PostIncrementAssign", unsupported: "Cuda:IrIncrement/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.RefAlias", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.RefAlias", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.RefAlias", unsupported: "Cuda:IrIncrement/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.RefAlias", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.RefCompound", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.RefCompound", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.RefCompound", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.RefCompound", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.RefCompound", unsupported: "Cuda:IrElementReference/None", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.RefCompound", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.RefCompound", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.RefCompound", unsupported: "Cuda:IrVariableReference/Ref", count: 2}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.RemainderChain", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.RefCompound", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.RemainderChain", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.RemainderChain", unsupported: "Cuda:IrCompoundAssignment/-", count: 3}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.RemainderChain", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.SelfIncrementInValue", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.SelfIncrementInValue", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.SelfIncrementInValue", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.SelfIncrementInValue", unsupported: "Cuda:IrIncrement/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.SelfIncrementInValue", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.SelfIncrementInValue", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.SelfIncrementInValue", unsupported: "Cuda:IrVariableReference/Ref", count: 2}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ShiftCountWritesTarget", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.SelfIncrementInValue", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ShiftCountWritesTarget", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ShiftCountWritesTarget", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ShiftCountWritesTarget", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ShiftCountWritesTarget", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ShiftCountWritesTarget", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ShiftCountWritesTarget", unsupported: "Cuda:IrVariableReference/Ref", count: 2}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ShiftCountWritesTarget", unsupported: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.SignedUnsignedShiftAssign", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.SignedUnsignedShiftAssign", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.TargetWritesValueReads", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.TargetWritesValueReads", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.TargetWritesValueReads", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.TargetWritesValueReads", unsupported: "Cuda:IrElementReference/None", count: 2}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.TargetWritesValueReads", unsupported: "Cuda:IrIncrement/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.TargetWritesValueReads", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.TargetWritesValueReads", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.TargetWritesValueReads", unsupported: "Cuda:IrVariableReference/Ref", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ValueWritesIndex", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.TargetWritesValueReads", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ValueWritesIndex", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ValueWritesIndex", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ValueWritesIndex", unsupported: "Cuda:IrElementReference/None", count: 4}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ValueWritesIndex", unsupported: "Cuda:IrIncrement/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ValueWritesIndex", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ValueWritesIndex", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ValueWritesIndex", unsupported: "Cuda:IrVariableReference/Ref", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.WideIndexCompound", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ValueWritesIndex", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.WideIndexCompound", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.WideIndexCompound", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.WideIndexCompound", unsupported: "Cuda:IrElementReference/None", count: 2}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.WideIndexCompound", unsupported: "Cuda:IrIncrement/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.WideIndexCompound", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.WideIndexWrite", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.WideIndexCompound", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.WideIndexWrite", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.WideIndexWrite", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.WideIndexWrite", unsupported: "Cuda:IrElementReference/None", count: 2}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.WideIndexWrite", unsupported: "Cuda:IrIncrement/-", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.WideIndexWrite", unsupported: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.WideIndexWrite", unsupported: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/ExpressionEmissionDifferentialKernels.cu.cs", method: "ExpressionEmissionDifferentialKernels.ElementOf", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/None", count: 1}
 - {file: "Differential/ExpressionEmissionDifferentialKernels.cu.cs", method: "ExpressionEmissionDifferentialKernels.ElementOf", unsupported: "Cuda:IrElementReference/None", count: 1}
 - {file: "Differential/ExtensionBlockDeviceFunctionDifferentialKernels.cu.cs", method: "ExtensionBlockDeviceFunctions.BlockInArgument", reason: "None", count: 2}
@@ -653,9 +621,8 @@
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "DiffFieldKeywordOrder.Bump", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "DiffFieldKeywordOrder.Bump", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "DiffFieldKeywordOrder.Bump", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
-- {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "FieldKeywordPropertyDifferentialKernels.ReadTwice", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "FieldKeywordPropertyDifferentialKernels.ReadTwice", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Getter", count: 1}
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "FieldKeywordPropertyDifferentialKernels.ReadTwice", unsupported: "Cuda:IrPropertyReference/Getter", count: 2}
-- {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "FieldKeywordPropertyDifferentialKernels.ReadTwice", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.Phantom", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.Phantom", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.PhantomForward", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
@@ -816,25 +783,22 @@
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.BumpPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.CallMacroAlias", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.CallMacroAlias", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
-- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.CallMacroOnIn", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.CallMacroOnIn", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.CallMacroOnIn", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
-- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.CallMacroOnIn", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.ConstFalseHolderInlineRefCond", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
-- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.ConstFalseInRefCond", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.ConstFalseInRefCond", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.ConstFalseInRefCond", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.ConstFalseInRefCond", unsupported: "Cuda:IrConditional/RefConditional", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.ConstFalseInRefCond", unsupported: "Cuda:IrFieldReference/-", count: 2}
-- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.ConstFalseInRefCond", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.ConstFalseInlineRefCond", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
-- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.ConstTrueInRefCond", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.ConstTrueInRefCond", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.ConstTrueInRefCond", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.ConstTrueInRefCond", unsupported: "Cuda:IrConditional/RefConditional", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.ConstTrueInRefCond", unsupported: "Cuda:IrFieldReference/-", count: 2}
-- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.ConstTrueInRefCond", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.ConstTrueRwFirstInlineRefCond", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
-- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.CopyBeforeArgs", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.CopyBeforeArgs", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.CopyBeforeArgs", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
-- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.CopyBeforeArgs", unsupported: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.CopyBeforeArgs", unsupported: "Cuda:IrSequence/Call", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.IdPtr", reason: "UnsupportedForm", detail: "Cuda:IrVariableReference/Type:Pointer", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.IdPtr", unsupported: "Cuda:IrVariableReference/Type:Pointer", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.InParamMutating", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
@@ -871,17 +835,17 @@
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.SetXAndReturn", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.SetXAndReturn", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.SetXAndReturn", unsupported: "Cuda:IrFieldReference/-", count: 1}
-- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.SplitOnIn", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.SplitOnIn", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.SplitOnIn", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.SplitOnIn", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.SplitOnIn", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
-- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.SplitOnIn", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.SplitOnInTwoArgs", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.SplitOnIn", unsupported: "Cuda:IrSequence/Call", count: 1}
+- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.SplitOnInTwoArgs", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.SplitOnInTwoArgs", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.SplitOnInTwoArgs", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.SplitOnInTwoArgs", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.SplitOnInTwoArgs", unsupported: "Cuda:IrFieldReference/-", count: 1}
-- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.SplitOnInTwoArgs", unsupported: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.SplitOnInTwoArgs", unsupported: "Cuda:IrSequence/Call", count: 1}
 - {file: "Differential/IntegerMinMaxClampDifferentialKernels.cu.cs", method: "IntegerMinMaxClampDifferentialKernels.IncrementByte", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/IntegerMinMaxClampDifferentialKernels.cu.cs", method: "IntegerMinMaxClampDifferentialKernels.IncrementByte", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/IntegerMinMaxClampDifferentialKernels.cu.cs", method: "IntegerMinMaxClampDifferentialKernels.IncrementInt16", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
@@ -1038,10 +1002,9 @@
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.BumpBoth", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.BumpBoth", unsupported: "Cuda:IrCompoundAssignment/-", count: 2}
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.BumpBoth", unsupported: "Cuda:IrElementReference/NullChecked", count: 2}
-- {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.BumpPlusSync", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.BumpPlusSync", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.BumpPlusSync", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.BumpPlusSync", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
-- {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.BumpPlusSync", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.Count", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.Count", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.Count", unsupported: "Cuda:IrIncrement/-", count: 1}
@@ -1106,16 +1069,16 @@
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.AddAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.AddAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.AddAfterBarrier", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
-- {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.AddOnInReceiver", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.AddOnInReceiver", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.AddOnInReceiver", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.AddOnInReceiver", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.AddOnInReceiver", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
-- {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.AddOnInReceiver", unsupported: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.AddOnInReceiver", unsupported: "Cuda:IrSequence/Call", count: 1}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.AddOnInReceiverWithMask", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.AddOnInReceiverWithMask", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.AddOnInReceiverWithMask", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 2}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.AddOnInReceiverWithMask", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
-- {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.AddOnInReceiverWithMask", unsupported: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.AddOnInReceiverWithMask", unsupported: "Cuda:IrSequence/Call", count: 1}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.AddOnRefReceiver", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.AddOnRefReceiver", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.AddOnRefReceiver", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -1158,9 +1121,8 @@
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.WriteTargetAndWaitWithOut", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.WriteTargetAndWaitWithOut", unsupported: "Cuda:IrElementReference/None", count: 1}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.WriteTargetAndWaitWithOut", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
-- {file: "Differential/StackLinqParameterDifferentialKernels.cu.cs", method: "StackLinqParameterDifferentialKernels.CountTwo", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/StackLinqParameterDifferentialKernels.cu.cs", method: "StackLinqParameterDifferentialKernels.CountTwo", reason: "UnsupportedForm", detail: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "Differential/StackLinqParameterDifferentialKernels.cu.cs", method: "StackLinqParameterDifferentialKernels.CountTwo", unsupported: "Cuda:IrCall/TargetNull", count: 2}
-- {file: "Differential/StackLinqParameterDifferentialKernels.cu.cs", method: "StackLinqParameterDifferentialKernels.CountTwo", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "Differential/StackLinqParameterDifferentialKernels.cu.cs", method: "StackLinqParameterDifferentialKernels.SumPositive", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "Differential/StackLinqParameterDifferentialKernels.cu.cs", method: "StackLinqParameterDifferentialKernels.SumSelected", reason: "UnsupportedForm", detail: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "Differential/StackLinqParameterDifferentialKernels.cu.cs", method: "StackLinqParameterDifferentialKernels.SumSelected", unsupported: "Cuda:IrCall/TargetNull", count: 1}
@@ -1173,13 +1135,11 @@
 - {file: "Differential/StackLinqSumDifferentialKernels.cu.cs", method: "StackLinqSumDifferentialKernels.DeviceFloatSum", unsupported: "Cuda:IrCall/TargetNull", count: 2}
 - {file: "Differential/StackLinqSumDifferentialKernels.cu.cs", method: "StackLinqSumDifferentialKernels.DeviceFloatSumTransitive", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "Differential/StackScopeKernels.cu.cs", method: "StackScopeKernels.ReadGuardedMask", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
-- {file: "Differential/StackScopeKernels.cu.cs", method: "StackScopeKernels.SelectIndexWithBranchMask", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/StackScopeKernels.cu.cs", method: "StackScopeKernels.SelectIndexWithBranchMask", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/StackScopeKernels.cu.cs", method: "StackScopeKernels.SelectIndexWithBranchMask", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/StackScopeKernels.cu.cs", method: "StackScopeKernels.SelectIndexWithBranchMask", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/StackScopeKernels.cu.cs", method: "StackScopeKernels.SelectIndexWithBranchMask", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
-- {file: "Differential/StackScopeKernels.cu.cs", method: "StackScopeKernels.SelectIndexWithBranchMask", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
-- {file: "Differential/StackScopeKernels.cu.cs", method: "StackScopeKernels.SelectIndexWithBranchMask", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/StackScopeKernels.cu.cs", method: "StackScopeKernels.SelectIndexWithBranchMask", unsupported: "Cuda:IrVariableReference/Ref", count: 2}
+- {file: "Differential/StackScopeKernels.cu.cs", method: "StackScopeKernels.SelectIndexWithBranchMask", unsupported: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/StringParameterDifferentialKernels.cu.cs", method: "StringParameterDifferentialKernels.Coalesced", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "Differential/StringParameterDifferentialKernels.cu.cs", method: "StringParameterDifferentialKernels.Coalesced", unsupported: "Cuda:IrCoalesce/-", count: 1}
 - {file: "Differential/StringParameterDifferentialKernels.cu.cs", method: "StringParameterDifferentialKernels.Coalesced", unsupported: "Cuda:IrConstant/NonDeviceValue", count: 1}
@@ -1241,12 +1201,10 @@
 - {file: "Differential/StructDifferentialKernels.cu.cs", method: "StructDifferentialKernels.ReadInCopyMutatedLocally", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/StructDifferentialKernels.cu.cs", method: "StructDifferentialKernels.ReadInCopyMutatedLocally", unsupported: "Cuda:IrFieldReference/-", count: 2}
 - {file: "Differential/StructDifferentialKernels.cu.cs", method: "StructDifferentialKernels.ReadInCopyMutatedLocally", unsupported: "Cuda:IrPropertyReference/Getter", count: 2}
-- {file: "Differential/StructMutatingGetterDifferentialKernels.cu.cs", method: "StructMutatingGetterDifferentialKernels.ReadTwiceThroughIn", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/StructMutatingGetterDifferentialKernels.cu.cs", method: "StructMutatingGetterDifferentialKernels.ReadTwiceThroughIn", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Getter", count: 1}
 - {file: "Differential/StructMutatingGetterDifferentialKernels.cu.cs", method: "StructMutatingGetterDifferentialKernels.ReadTwiceThroughIn", unsupported: "Cuda:IrPropertyReference/Getter", count: 2}
-- {file: "Differential/StructMutatingGetterDifferentialKernels.cu.cs", method: "StructMutatingGetterDifferentialKernels.ReadTwiceThroughIn", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Differential/StructMutatingGetterDifferentialKernels.cu.cs", method: "StructMutatingGetterDifferentialKernels.ReadTwiceThroughRef", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Differential/StructMutatingGetterDifferentialKernels.cu.cs", method: "StructMutatingGetterDifferentialKernels.ReadTwiceThroughRef", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Getter", count: 1}
 - {file: "Differential/StructMutatingGetterDifferentialKernels.cu.cs", method: "StructMutatingGetterDifferentialKernels.ReadTwiceThroughRef", unsupported: "Cuda:IrPropertyReference/Getter", count: 2}
-- {file: "Differential/StructMutatingGetterDifferentialKernels.cu.cs", method: "StructMutatingGetterDifferentialKernels.ReadTwiceThroughRef", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "Differential/ThrowOrderDifferentialKernels.cu.cs", method: "ThrowOrderDifferentialKernels.Add", reason: "None", count: 1}
 - {file: "Differential/ThrowOrderDifferentialKernels.cu.cs", method: "ThrowOrderDifferentialKernels.AddLength", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/ArrayMember", count: 1}
 - {file: "Differential/ThrowOrderDifferentialKernels.cu.cs", method: "ThrowOrderDifferentialKernels.AddLength", unsupported: "Cuda:IrPropertyReference/ArrayMember", count: 1}
@@ -1539,17 +1497,17 @@
 - {file: "LanguageFeatures/CSharp1And2DirectivesKernels.cu.cs", method: "PragmaLineWarningKernels.PragmaLineWarningAfterBarrier", unsupported: "Cuda:IrCompoundAssignment/-", count: 3}
 - {file: "LanguageFeatures/CSharp1And2DirectivesKernels.cu.cs", method: "PreprocessorConditionalKernels.PreprocessorConditional", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2DirectivesKernels.cu.cs", method: "PreprocessorConditionalKernels.PreprocessorConditional", unsupported: "Cuda:IrCompoundAssignment/-", count: 3}
-- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrder", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrder", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrder", unsupported: "Cuda:IrCompoundAssignment/-", count: 3}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrder", unsupported: "Cuda:IrElementReference/None", count: 8}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrder", unsupported: "Cuda:IrIncrement/-", count: 4}
-- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrder", unsupported: "Cuda:IrSequence/-", count: 2}
+- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrder", unsupported: "Cuda:IrSequence/Store", count: 2}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrderAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrderAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrderAfterBarrier", unsupported: "Cuda:IrCompoundAssignment/-", count: 3}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrderAfterBarrier", unsupported: "Cuda:IrElementReference/None", count: 8}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrderAfterBarrier", unsupported: "Cuda:IrIncrement/-", count: 4}
-- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrderAfterBarrier", unsupported: "Cuda:IrSequence/-", count: 2}
+- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrderAfterBarrier", unsupported: "Cuda:IrSequence/Store", count: 2}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignIntKernels.CompoundAssignInt", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignIntKernels.CompoundAssignInt", unsupported: "Cuda:IrCompoundAssignment/-", count: 22}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignIntKernels.CompoundAssignIntAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
@@ -1560,13 +1518,14 @@
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "ConditionalOperatorKernels.ConditionalOperatorAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "ConditionalOperatorKernels.ConditionalOperatorAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "ConditionalOperatorKernels.ConditionalOperatorAfterBarrier", unsupported: "Cuda:IrCompoundAssignment/-", count: 4}
-- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.EvalOrderCalls", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.EvalOrderCalls", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.EvalOrderCalls", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.EvalOrderCalls", unsupported: "Cuda:IrCall/DeviceFunction", count: 6}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.EvalOrderCalls", unsupported: "Cuda:IrCompoundAssignment/-", count: 2}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.EvalOrderCalls", unsupported: "Cuda:IrElementReference/None", count: 2}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.EvalOrderCalls", unsupported: "Cuda:IrIncrement/-", count: 1}
-- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.EvalOrderCalls", unsupported: "Cuda:IrSequence/-", count: 3}
+- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.EvalOrderCalls", unsupported: "Cuda:IrSequence/Call", count: 1}
+- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.EvalOrderCalls", unsupported: "Cuda:IrSequence/Store", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.EvalOrderCallsAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.EvalOrderCallsAfterBarrier", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.EvalOrderCallsAfterBarrier", unsupported: "Cuda:IrCall/DeviceFunction", count: 6}
@@ -1574,22 +1533,21 @@
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.EvalOrderCallsAfterBarrier", unsupported: "Cuda:IrCompoundAssignment/-", count: 2}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.EvalOrderCallsAfterBarrier", unsupported: "Cuda:IrElementReference/None", count: 2}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.EvalOrderCallsAfterBarrier", unsupported: "Cuda:IrIncrement/-", count: 1}
-- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.EvalOrderCallsAfterBarrier", unsupported: "Cuda:IrSequence/-", count: 3}
+- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.EvalOrderCallsAfterBarrier", unsupported: "Cuda:IrSequence/Call", count: 1}
+- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.EvalOrderCallsAfterBarrier", unsupported: "Cuda:IrSequence/Store", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.Pair", reason: "None", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.Tick", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.Tick", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "IncDecFormsKernels.IncDecForms", reason: "OpaqueNode", detail: "UnsupportedOperation/ForStatement", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "IncDecFormsKernels.IncDecFormsAfterBarrier", reason: "OpaqueNode", detail: "UnsupportedOperation/ForStatement", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "IsOperatorValueTypeKernels.IsOperatorValueType", reason: "OpaqueNode", detail: "UnsupportedOperation/IsExpression", count: 1}
-- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "PrecAssignInExprKernels.PrecAssignInExpr", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "PrecAssignInExprKernels.PrecAssignInExpr", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "PrecAssignInExprKernels.PrecAssignInExpr", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "PrecAssignInExprKernels.PrecAssignInExpr", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
-- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "PrecAssignInExprKernels.PrecAssignInExpr", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "PrecAssignInExprKernels.PrecAssignInExprAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "PrecAssignInExprKernels.PrecAssignInExprAfterBarrier", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "PrecAssignInExprKernels.PrecAssignInExprAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "PrecAssignInExprKernels.PrecAssignInExprAfterBarrier", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
-- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "PrecAssignInExprKernels.PrecAssignInExprAfterBarrier", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "PrecChainAssignKernels.PrecChainAssign", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "PrecChainAssignKernels.PrecChainAssign", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "PrecChainAssignKernels.PrecChainAssignAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -1627,13 +1585,11 @@
 - {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.IsEven", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.IsOdd", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.IsOdd", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
-- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.MutualRecursionDevice", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.MutualRecursionDevice", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.MutualRecursionDevice", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
-- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.MutualRecursionDevice", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.MutualRecursionDeviceAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.MutualRecursionDeviceAfterBarrier", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
 - {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.MutualRecursionDeviceAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
-- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.MutualRecursionDeviceAfterBarrier", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "OutParamsKernels.Fill", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "OutParamsKernels.Fill", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "OutParamsKernels.OutParams", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
@@ -2066,13 +2022,11 @@
 - {file: "LanguageFeatures/CSharp1And2StructsKernels.cu.cs", method: "StructReadonlyFieldCopyKernels.StructReadonlyFieldCopy", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2StructsKernels.cu.cs", method: "StructReadonlyFieldCopyKernels.StructReadonlyFieldCopy", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "LanguageFeatures/CSharp1And2StructsKernels.cu.cs", method: "StructReadonlyFieldCopyKernels.StructReadonlyFieldCopy", unsupported: "Cuda:IrFieldReference/-", count: 2}
-- {file: "LanguageFeatures/CSharp1And2StructsKernels.cu.cs", method: "StructReadonlyFieldCopyKernels.StructReadonlyFieldCopy", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2StructsKernels.cu.cs", method: "StructReadonlyFieldCopyKernels.StructReadonlyFieldCopy", unsupported: "Cuda:IrStructCreation/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2StructsKernels.cu.cs", method: "StructReadonlyFieldCopyKernels.StructReadonlyFieldCopyAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2StructsKernels.cu.cs", method: "StructReadonlyFieldCopyKernels.StructReadonlyFieldCopyAfterBarrier", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "LanguageFeatures/CSharp1And2StructsKernels.cu.cs", method: "StructReadonlyFieldCopyKernels.StructReadonlyFieldCopyAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "LanguageFeatures/CSharp1And2StructsKernels.cu.cs", method: "StructReadonlyFieldCopyKernels.StructReadonlyFieldCopyAfterBarrier", unsupported: "Cuda:IrFieldReference/-", count: 2}
-- {file: "LanguageFeatures/CSharp1And2StructsKernels.cu.cs", method: "StructReadonlyFieldCopyKernels.StructReadonlyFieldCopyAfterBarrier", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2StructsKernels.cu.cs", method: "StructReadonlyFieldCopyKernels.StructReadonlyFieldCopyAfterBarrier", unsupported: "Cuda:IrStructCreation/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2StructsKernels.cu.cs", method: "StructThisAssignCtorChainKernels.StructThisAssignCtorChain", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2StructsKernels.cu.cs", method: "StructThisAssignCtorChainKernels.StructThisAssignCtorChain", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
@@ -2208,10 +2162,10 @@
 - {file: "LanguageFeatures/CSharp4To6MemberKernels.cu.cs", method: "CSharp4To6MemberKernels.NameLength", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "LanguageFeatures/CSharp4To6MemberKernels.cu.cs", method: "CSharp4To6MemberKernels.NameLength", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "LanguageFeatures/CSharp4To6MemberKernels.cu.cs", method: "CSharp4To6MemberKernels.NameLength", unsupported: "Cuda:IrVariableReference/Type:String", count: 1}
-- {file: "LanguageFeatures/CSharp4To6MemberKernels.cu.cs", method: "CSharp4To6MemberKernels.NamedArgumentOrder", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "LanguageFeatures/CSharp4To6MemberKernels.cu.cs", method: "CSharp4To6MemberKernels.NamedArgumentOrder", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
 - {file: "LanguageFeatures/CSharp4To6MemberKernels.cu.cs", method: "CSharp4To6MemberKernels.NamedArgumentOrder", unsupported: "Cuda:IrCall/DeviceFunction", count: 3}
 - {file: "LanguageFeatures/CSharp4To6MemberKernels.cu.cs", method: "CSharp4To6MemberKernels.NamedArgumentOrder", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
-- {file: "LanguageFeatures/CSharp4To6MemberKernels.cu.cs", method: "CSharp4To6MemberKernels.NamedArgumentOrder", unsupported: "Cuda:IrSequence/-", count: 2}
+- {file: "LanguageFeatures/CSharp4To6MemberKernels.cu.cs", method: "CSharp4To6MemberKernels.NamedArgumentOrder", unsupported: "Cuda:IrSequence/Call", count: 1}
 - {file: "LanguageFeatures/CSharp4To6MemberKernels.cu.cs", method: "CSharp4To6MemberKernels.NamedArguments", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "LanguageFeatures/CSharp4To6MemberKernels.cu.cs", method: "CSharp4To6MemberKernels.NamedArguments", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
 - {file: "LanguageFeatures/CSharp4To6MemberKernels.cu.cs", method: "CSharp4To6MemberKernels.NamedArguments", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
@@ -2398,13 +2352,11 @@
 - {file: "LanguageFeatures/CSharp9FeatureKernels.cu.cs", method: "TargetTypedNewLocalKernels.Dev", unsupported: "Cuda:IrInitializedObject/-", count: 2}
 - {file: "LanguageFeatures/CSharp9FeatureKernels.cu.cs", method: "TargetTypedNewLocalKernels.Dev", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "LanguageFeatures/CSharp9FeatureKernels.cu.cs", method: "TargetTypedNewLocalKernels.Dev", unsupported: "Cuda:IrStructCreation/-", count: 4}
-- {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.BumpThroughRef", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.BumpThroughRef", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.BumpThroughRef", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.BumpThroughRef", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.BumpThroughRef", unsupported: "Cuda:IrFieldReference/-", count: 2}
-- {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.BumpThroughRef", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
-- {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.BumpThroughRef", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.BumpThroughRef", unsupported: "Cuda:IrVariableReference/Ref", count: 2}
+- {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.BumpThroughRef", unsupported: "Cuda:IrSequence/Store", count: 1}
 - {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.Side", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.Side", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.Side", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
@@ -2639,19 +2591,19 @@
 - {file: "Syntax/IntegerSemanticsKernels.cu.cs", method: "IntegerSemanticsKernels.IntOperators", unsupported: "Cuda:IrCompoundAssignment/-", count: 10}
 - {file: "Syntax/IntegerSemanticsKernels.cu.cs", method: "IntegerSemanticsKernels.IntOperators", unsupported: "Cuda:IrElementReference/NullChecked", count: 45}
 - {file: "Syntax/IntegerSemanticsKernels.cu.cs", method: "IntegerSemanticsKernels.IntOperators", unsupported: "Cuda:IrIncrement/-", count: 8}
-- {file: "Syntax/IntegerSemanticsKernels.cu.cs", method: "IntegerSemanticsKernels.IntOperators", unsupported: "Cuda:IrSequence/-", count: 2}
+- {file: "Syntax/IntegerSemanticsKernels.cu.cs", method: "IntegerSemanticsKernels.IntOperators", unsupported: "Cuda:IrSequence/Store", count: 2}
 - {file: "Syntax/IntegerSemanticsKernels.cu.cs", method: "IntegerSemanticsKernels.LongOperators", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/IntegerSemanticsKernels.cu.cs", method: "IntegerSemanticsKernels.LongOperators", unsupported: "Cuda:IrAssignment/-", count: 35}
 - {file: "Syntax/IntegerSemanticsKernels.cu.cs", method: "IntegerSemanticsKernels.LongOperators", unsupported: "Cuda:IrCompoundAssignment/-", count: 7}
 - {file: "Syntax/IntegerSemanticsKernels.cu.cs", method: "IntegerSemanticsKernels.LongOperators", unsupported: "Cuda:IrElementReference/NullChecked", count: 35}
 - {file: "Syntax/IntegerSemanticsKernels.cu.cs", method: "IntegerSemanticsKernels.LongOperators", unsupported: "Cuda:IrIncrement/-", count: 4}
-- {file: "Syntax/IntegerSemanticsKernels.cu.cs", method: "IntegerSemanticsKernels.PackedTargetSteps", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Syntax/IntegerSemanticsKernels.cu.cs", method: "IntegerSemanticsKernels.PackedTargetSteps", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Syntax/IntegerSemanticsKernels.cu.cs", method: "IntegerSemanticsKernels.PackedTargetSteps", unsupported: "Cuda:IrAssignment/-", count: 3}
 - {file: "Syntax/IntegerSemanticsKernels.cu.cs", method: "IntegerSemanticsKernels.PackedTargetSteps", unsupported: "Cuda:IrCompoundAssignment/-", count: 2}
 - {file: "Syntax/IntegerSemanticsKernels.cu.cs", method: "IntegerSemanticsKernels.PackedTargetSteps", unsupported: "Cuda:IrElementReference/NullChecked", count: 7}
 - {file: "Syntax/IntegerSemanticsKernels.cu.cs", method: "IntegerSemanticsKernels.PackedTargetSteps", unsupported: "Cuda:IrFieldReference/-", count: 4}
 - {file: "Syntax/IntegerSemanticsKernels.cu.cs", method: "IntegerSemanticsKernels.PackedTargetSteps", unsupported: "Cuda:IrIncrement/-", count: 6}
-- {file: "Syntax/IntegerSemanticsKernels.cu.cs", method: "IntegerSemanticsKernels.PackedTargetSteps", unsupported: "Cuda:IrSequence/-", count: 4}
+- {file: "Syntax/IntegerSemanticsKernels.cu.cs", method: "IntegerSemanticsKernels.PackedTargetSteps", unsupported: "Cuda:IrSequence/Store", count: 4}
 - {file: "Syntax/IteratorKernels.cu.cs", method: "IteratorKernels.RecordEval", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/IteratorKernels.cu.cs", method: "IteratorKernels.RecordEval", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/IteratorKernels.cu.cs", method: "IteratorKernels.RecordEval", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
@@ -2931,7 +2883,6 @@
 - {file: "Syntax/OutSpanParameterKernels.cu.cs", method: "OutSpanParameterKernels.ReassignedAfterShuffle", unsupported: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "Syntax/OutSpanParameterKernels.cu.cs", method: "OutSpanParameterKernels.ReassignedAfterShuffle", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "Syntax/OutSpanParameterKernels.cu.cs", method: "OutSpanParameterKernels.ReassignedAfterShuffle", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
-- {file: "Syntax/OutSpanParameterKernels.cu.cs", method: "OutSpanParameterKernels.ReassignedAfterShuffle", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "Syntax/PartialMethodKernels.cu.cs", method: "PartialMethodKernels.AddAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/PartialMethodKernels.cu.cs", method: "PartialMethodKernels.AddAfterBarrier", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/PartialMethodKernels.cu.cs", method: "PartialMethodKernels.AddAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -3323,46 +3274,34 @@
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "UserDefinedNameofKernels.IneligibleStep", unsupported: "Cuda:IrFieldReference/-", count: 2}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "UserDefinedNameofKernels.IneligibleStep", unsupported: "Cuda:IrInitializedObject/-", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "UserDefinedNameofKernels.IneligibleStep", unsupported: "Cuda:IrStructCreation/-", count: 1}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.ActiveMaskAt", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.ActiveMaskAt", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.ActiveMaskAt", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.ActiveMaskAt", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.ActiveMaskAt", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.ActiveMaskAt", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.ActiveMaskAt", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.ActiveMaskAt", unsupported: "Cuda:IrVariableReference/Ref", count: 2}
+- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.ActiveMaskAt", unsupported: "Cuda:IrSequence/Store", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain0", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain0", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain0", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain1", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain1", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain1", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain1", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain10", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain10", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain10", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain10", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain2", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain2", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain2", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain2", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain3", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain3", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain3", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain3", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain4", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain4", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain4", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain4", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain5", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain5", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain5", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain5", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain6", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain6", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain6", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain6", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain7", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain7", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain7", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain7", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain8", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain8", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain8", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain8", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain9", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain9", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain9", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
-- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.Chain9", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.RecursiveShuffle", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.RecursiveShuffle", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.RecursiveShuffle", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -3372,9 +3311,8 @@
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.ShuffleAt", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.ShuffleAt", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "WarpEligibilityKernels.ShuffleAt", unsupported: "Cuda:IrElementReference/NullChecked", count: 2}
-- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Callers.CallsNested", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Callers.CallsNested", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Callers.CallsNested", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
-- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Callers.CallsNested", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Extensions.AddToIndex", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
 - {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Extensions.AddToIndex", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Extensions.AddToIndex", unsupported: "Cuda:IrBinary/UserDefined", count: 1}
@@ -3541,22 +3479,18 @@
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.ConditionalReadLocalSpanBeforeBroadcast", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.ConditionalReadLocalSpanBeforeBroadcast", unsupported: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.ConditionalReadLocalSpanBeforeBroadcast", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.ConditionalReadLocalSpanBeforeBroadcast", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.ConditionalReadSpanBeforeBroadcast", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.ConditionalReadSpanBeforeBroadcast", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.ConditionalReadSpanBeforeBroadcast", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.ConditionalReadSpanBeforeBroadcast", unsupported: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.ConditionalReadSpanBeforeBroadcast", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.ConditionalReadSpanBeforeBroadcast", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.ConditionalRefAssignSpanAcrossBroadcast", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.ConditionalRefAssignSpanAcrossBroadcast", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.ConditionalRefAssignSpanAcrossBroadcast", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.ConditionalRefAssignSpanAcrossBroadcast", unsupported: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.ConditionalRefAssignSpanAcrossBroadcast", unsupported: "Cuda:IrConditional/RefConditional", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.ConditionalRefAssignSpanAcrossBroadcast", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.ConditionalRefAssignSpanAcrossBroadcast", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.ConditionalRefAssignSpanAcrossBroadcast", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.ConditionalRefAssignSpanAcrossBroadcast", unsupported: "Cuda:IrVariableReference/Ref", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.ConditionalRefAssignSpanAcrossBroadcast", unsupported: "Cuda:IrSequence/Store", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.HeadAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.HeadAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.HeadAfterBarrier", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
@@ -3716,9 +3650,9 @@
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierSpilledArgumentKernels.cu.cs", method: "CrossBarrierSpilledArgumentKernels.Advance", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierSpilledArgumentKernels.cu.cs", method: "CrossBarrierSpilledArgumentKernels.Advance", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierSpilledArgumentKernels.cu.cs", method: "CrossBarrierSpilledArgumentKernels.Advance", unsupported: "Cuda:IrCall/TargetNull", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierSpilledArgumentKernels.cu.cs", method: "CrossBarrierSpilledArgumentKernels.AdvancedByEarlierArgument", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierSpilledArgumentKernels.cu.cs", method: "CrossBarrierSpilledArgumentKernels.AdvancedByEarlierArgument", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierSpilledArgumentKernels.cu.cs", method: "CrossBarrierSpilledArgumentKernels.AdvancedByEarlierArgument", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
-- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierSpilledArgumentKernels.cu.cs", method: "CrossBarrierSpilledArgumentKernels.AdvancedByEarlierArgument", unsupported: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierSpilledArgumentKernels.cu.cs", method: "CrossBarrierSpilledArgumentKernels.AdvancedByEarlierArgument", unsupported: "Cuda:IrSequence/Call", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierSpilledArgumentKernels.cu.cs", method: "CrossBarrierSpilledArgumentKernels.AdvancedInShuffleLaneArgument", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierSpilledArgumentKernels.cu.cs", method: "CrossBarrierSpilledArgumentKernels.AdvancedInShuffleLaneArgument", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierSpilledArgumentKernels.cu.cs", method: "CrossBarrierSpilledArgumentKernels.AdvancedInShuffleLaneArgument", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -4497,9 +4431,9 @@
 - {file: "TestCases/Analyzers/SuspendingCallFrameSadPath.cs", method: "FrameOwner.PrivateHoldsPrivate", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/SuspendingCallFrameSadPath.cs", method: "FrameRelay.Relays", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/SuspendingCallFrameSadPath.cs", method: "FrameRelay.Relays", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/SuspendingCallFrameSadPath.cs", method: "SpillOwner.SpillF", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallFrameSadPath.cs", method: "SpillOwner.SpillF", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
 - {file: "TestCases/Analyzers/SuspendingCallFrameSadPath.cs", method: "SpillOwner.SpillF", unsupported: "Cuda:IrCall/DeviceFunction", count: 3}
-- {file: "TestCases/Analyzers/SuspendingCallFrameSadPath.cs", method: "SpillOwner.SpillF", unsupported: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Analyzers/SuspendingCallFrameSadPath.cs", method: "SpillOwner.SpillF", unsupported: "Cuda:IrSequence/Call", count: 1}
 - {file: "TestCases/Analyzers/SuspendingCallFrameSadPath.cs", method: "SpillOwner.SpillMake", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/SuspendingCallFrameSadPath.cs", method: "SpillOwner.SpillMake", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/SuspendingCallFrameSadPath.cs", method: "SpillOwner.SpillMake", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
@@ -4770,20 +4704,17 @@
 - {file: "TestCases/Diagnostics/ImplicitCallForms.cu.cs", method: "ImplicitCallFormKernels.Inc", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "IterationMaskUnsupportedKernels.MaskOf", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "IterationMaskUnsupportedKernels.MaskOf", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
-- {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "MaskBagExtensions.Add", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "MaskBagExtensions.Add", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "MaskBagExtensions.Add", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "MaskBagExtensions.Add", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "MaskBagExtensions.Add", unsupported: "Cuda:IrFieldReference/-", count: 1}
-- {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "MaskBagExtensions.Add", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
-- {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "MaskBagExtensions.Add", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "MaskBagExtensions.Add", unsupported: "Cuda:IrVariableReference/Ref", count: 2}
+- {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "MaskBagExtensions.Add", unsupported: "Cuda:IrSequence/Store", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "MaskBuiltBuilder.Create", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "MaskBuiltBuilder.Create", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "MaskBuiltBuilder.Create", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "MaskBuiltBuilder.Create", unsupported: "Cuda:IrFieldReference/-", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "MaskBuiltBuilder.Create", unsupported: "Cuda:IrInitializedObject/-", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "MaskBuiltBuilder.Create", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
-- {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "MaskBuiltBuilder.Create", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "MaskBuiltBuilder.Create", unsupported: "Cuda:IrStructCreation/-", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "MaskMacros.Add", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "MaskMacros.Add", unsupported: "Cuda:IrAssignment/-", count: 1}
@@ -4846,9 +4777,8 @@
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp1And2Forms.cs", method: "CSharp1And2Forms.ObjectMethodsOnInt", reason: "UnsupportedForm", detail: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp1And2Forms.cs", method: "CSharp1And2Forms.ObjectMethodsOnInt", unsupported: "Cuda:IrCall/TargetNull", count: 3}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp1And2Forms.cs", method: "CSharp1And2Forms.ObjectMethodsOnInt", unsupported: "Cuda:IrCompoundAssignment/-", count: 2}
-- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp1And2Forms.cs", method: "CSharp1And2Forms.PairValue", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp1And2Forms.cs", method: "CSharp1And2Forms.PairValue", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Getter", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp1And2Forms.cs", method: "CSharp1And2Forms.PairValue", unsupported: "Cuda:IrPropertyReference/Getter", count: 2}
-- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp1And2Forms.cs", method: "CSharp1And2Forms.PairValue", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp1And2Forms.cs", method: "CSharp1And2Forms.RectangularArray", reason: "OpaqueNode", detail: "UnsupportedShape/ArrayCreationExpression", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp1And2Forms.cs", method: "CSharp1And2Forms.SizeOfStruct", reason: "OpaqueNode", detail: "UnsupportedShape/SizeOfExpression", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp1And2Forms.cs", method: "CSharp1And2Forms.Square", reason: "None", count: 1}
@@ -4895,7 +4825,6 @@
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "CSharp8And9Forms.IndexValue", unsupported: "Cuda:IrCall/TargetNull", count: 2}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "CSharp8And9Forms.IndexValue", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "CSharp8And9Forms.IndexValue", unsupported: "Cuda:IrElementReference/None", count: 2}
-- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "CSharp8And9Forms.IndexValue", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "CSharp8And9Forms.IndexValue", unsupported: "Cuda:IrUnary/NoOperator", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "CSharp8And9Forms.IsPatterns", reason: "OpaqueNode", detail: "UnsupportedShape/IsPatternExpression", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "CSharp8And9Forms.NativeIntLimits", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
@@ -5062,16 +4991,14 @@
 - {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.Bump", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.Bump", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.Bump", unsupported: "Cuda:IrCall/TargetNull", count: 1}
-- {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.ChangedInLeftOperand", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.ChangedInLeftOperand", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.ChangedInLeftOperand", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
 - {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.ChangedInLeftOperand", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
-- {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.ChangedInLeftOperand", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.ReadInLeftOperandOnly", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.ReadInLeftOperandOnly", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.ReadInLeftOperandOnly", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.ReadInLeftOperandOnly", unsupported: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.ReadInLeftOperandOnly", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
-- {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.ReadInLeftOperandOnly", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Diagnostics/StructLayoutReturnDiagnostics.cs", method: "StructLayoutReturnKernels.GuidTupleDeviceFunction", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
 - {file: "TestCases/Diagnostics/StructLayoutReturnDiagnostics.cs", method: "StructLayoutReturnKernels.GuidTupleDeviceFunction", unsupported: "Cuda:IrDefaultValue/Default", count: 1}
 - {file: "TestCases/Diagnostics/SuspendingCallInStructMember.cs", method: "AttributedHolder.Rotate", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
@@ -5295,9 +5222,8 @@
 - {file: "TestCases/Generators/DeviceExportManagedVersionLibrary.cs", method: "Ops.Add", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Generators/DeviceExportManagedVersionLibrary.cs", method: "Ops.Add", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Generators/DeviceExportManagedVersionLibrary.cs", method: "Ops.Add", unsupported: "Cuda:IrFieldReference/-", count: 5}
-- {file: "TestCases/Generators/DeviceExportManagedVersionLibrary.cs", method: "Ops.AddTwice", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Generators/DeviceExportManagedVersionLibrary.cs", method: "Ops.AddTwice", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Generators/DeviceExportManagedVersionLibrary.cs", method: "Ops.AddTwice", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
-- {file: "TestCases/Generators/DeviceExportManagedVersionLibrary.cs", method: "Ops.AddTwice", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Generators/DeviceExportManagedVersionLibrary.cs", method: "Ops.Plain", reason: "None", count: 1}
 - {file: "TestCases/Generators/DeviceExportManagedVersionLibrary.cs", method: "Ops.Twice", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
 - {file: "TestCases/Generators/DeviceExportManagedVersionLibrary.cs", method: "Ops.Twice", unsupported: "Cuda:IrAssignment/-", count: 1}
@@ -5573,9 +5499,9 @@
 - {file: "TestCases/Generators/StateMachineVisibility.cs", method: "LibSm.WaitPublic", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Generators/StateMachineVisibility.cs", method: "LibSm.WaitPublic", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Generators/StateMachineVisibility.cs", method: "LibSm.WaitPublic", unsupported: "Cuda:IrElementReference/NullChecked", count: 2}
-- {file: "TestCases/Generators/StateMachineVisibility.cs", method: "LibSm.WaitSpilled", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Generators/StateMachineVisibility.cs", method: "LibSm.WaitSpilled", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
 - {file: "TestCases/Generators/StateMachineVisibility.cs", method: "LibSm.WaitSpilled", unsupported: "Cuda:IrCall/DeviceFunction", count: 3}
-- {file: "TestCases/Generators/StateMachineVisibility.cs", method: "LibSm.WaitSpilled", unsupported: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Generators/StateMachineVisibility.cs", method: "LibSm.WaitSpilled", unsupported: "Cuda:IrSequence/Call", count: 1}
 - {file: "TestCases/Generators/StateMachineVisibility.cs", method: "LibSm.WaitThrough", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Generators/StateMachineVisibility.cs", method: "LibSm.WaitThrough", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Generators/StateMachineVisibility.cs", method: "LibSm.WaitThrough", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -5721,7 +5647,6 @@
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.MemberOfShiftOperatorResult", unsupported: "Cuda:IrBinary/UserDefined", count: 2}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.MemberOfShiftOperatorResult", unsupported: "Cuda:IrFieldReference/-", count: 4}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.MemberOfShiftOperatorResult", unsupported: "Cuda:IrInitializedObject/-", count: 2}
-- {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.MemberOfShiftOperatorResult", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.MemberOfShiftOperatorResult", unsupported: "Cuda:IrStructCreation/-", count: 2}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.Twice", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.UnboxEnum", reason: "UnsupportedForm", detail: "Cuda:IrConversion/Unsupported", count: 1}
@@ -5753,7 +5678,6 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamFieldIndexReferent", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamFieldIndexReferent", unsupported: "Cuda:IrFieldReference/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamFieldIndexReferent", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamFieldIndexReferent", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamFieldIndexValueReferent", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamFieldIndexValueReferent", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamFieldIndexValueReferent", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -5768,7 +5692,6 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamFieldSliceReferent", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamFieldSliceReferent", unsupported: "Cuda:IrFieldReference/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamFieldSliceReferent", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamFieldSliceReferent", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamNestedIndexReferent", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamNestedIndexReferent", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamNestedIndexReferent", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -5776,7 +5699,6 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamNestedIndexReferent", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamNestedIndexReferent", unsupported: "Cuda:IrFieldReference/-", count: 4}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamNestedIndexReferent", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamNestedIndexReferent", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamNestedIndexValueReferent", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamNestedIndexValueReferent", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamNestedIndexValueReferent", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -5791,14 +5713,12 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamNestedSliceReferent", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamNestedSliceReferent", unsupported: "Cuda:IrFieldReference/-", count: 4}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamNestedSliceReferent", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamNestedSliceReferent", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamVarIndexReferent", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamVarIndexReferent", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamVarIndexReferent", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamVarIndexReferent", unsupported: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamVarIndexReferent", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamVarIndexReferent", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamVarIndexReferent", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamVarIndexValueReferent", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamVarIndexValueReferent", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamVarIndexValueReferent", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -5811,14 +5731,12 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamVarSliceReferent", unsupported: "Cuda:IrCall/TargetNull", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamVarSliceReferent", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamVarSliceReferent", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamVarSliceReferent", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexRebind", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexRebind", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexRebind", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexRebind", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexRebind", unsupported: "Cuda:IrFieldReference/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexRebind", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexRebind", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexReferent", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexReferent", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexReferent", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -5826,7 +5744,6 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexReferent", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexReferent", unsupported: "Cuda:IrFieldReference/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexReferent", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexReferent", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexThrough", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexThrough", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexThrough", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -5834,7 +5751,6 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexThrough", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexThrough", unsupported: "Cuda:IrFieldReference/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexThrough", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexThrough", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexValueRebind", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexValueRebind", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldIndexValueRebind", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -5862,7 +5778,6 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldSliceRebind", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldSliceRebind", unsupported: "Cuda:IrFieldReference/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldSliceRebind", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldSliceRebind", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldSliceReferent", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldSliceReferent", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldSliceReferent", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -5870,7 +5785,6 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldSliceReferent", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldSliceReferent", unsupported: "Cuda:IrFieldReference/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldSliceReferent", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldSliceReferent", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldSliceThrough", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldSliceThrough", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldSliceThrough", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -5878,14 +5792,12 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldSliceThrough", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldSliceThrough", unsupported: "Cuda:IrFieldReference/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldSliceThrough", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamFieldSliceThrough", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexRebind", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexRebind", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexRebind", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexRebind", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexRebind", unsupported: "Cuda:IrFieldReference/-", count: 4}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexRebind", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexRebind", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexReferent", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexReferent", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexReferent", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -5893,7 +5805,6 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexReferent", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexReferent", unsupported: "Cuda:IrFieldReference/-", count: 4}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexReferent", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexReferent", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexThrough", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexThrough", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexThrough", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -5901,7 +5812,6 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexThrough", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexThrough", unsupported: "Cuda:IrFieldReference/-", count: 4}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexThrough", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexThrough", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexValueRebind", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexValueRebind", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedIndexValueRebind", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -5929,7 +5839,6 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedSliceRebind", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedSliceRebind", unsupported: "Cuda:IrFieldReference/-", count: 4}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedSliceRebind", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedSliceRebind", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedSliceReferent", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedSliceReferent", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedSliceReferent", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -5937,7 +5846,6 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedSliceReferent", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedSliceReferent", unsupported: "Cuda:IrFieldReference/-", count: 4}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedSliceReferent", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedSliceReferent", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedSliceThrough", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedSliceThrough", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedSliceThrough", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -5945,27 +5853,23 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedSliceThrough", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedSliceThrough", unsupported: "Cuda:IrFieldReference/-", count: 4}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedSliceThrough", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamNestedSliceThrough", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexRebind", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexRebind", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexRebind", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexRebind", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexRebind", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexRebind", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexReferent", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexReferent", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexReferent", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexReferent", unsupported: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexReferent", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexReferent", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexReferent", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexThrough", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexThrough", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexThrough", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexThrough", unsupported: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexThrough", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexThrough", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexThrough", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexValueRebind", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexValueRebind", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarIndexValueRebind", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -5989,21 +5893,18 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarSliceRebind", unsupported: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarSliceRebind", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarSliceRebind", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarSliceRebind", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarSliceReferent", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarSliceReferent", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarSliceReferent", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarSliceReferent", unsupported: "Cuda:IrCall/TargetNull", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarSliceReferent", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarSliceReferent", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarSliceReferent", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarSliceThrough", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarSliceThrough", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarSliceThrough", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarSliceThrough", unsupported: "Cuda:IrCall/TargetNull", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarSliceThrough", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarSliceThrough", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.RefParamVarSliceThrough", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamFieldIndexThrough", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamFieldIndexThrough", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamFieldIndexThrough", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -6011,7 +5912,6 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamFieldIndexThrough", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamFieldIndexThrough", unsupported: "Cuda:IrFieldReference/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamFieldIndexThrough", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamFieldIndexThrough", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamFieldIndexValueThrough", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamFieldIndexValueThrough", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamFieldIndexValueThrough", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -6026,7 +5926,6 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamFieldSliceThrough", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamFieldSliceThrough", unsupported: "Cuda:IrFieldReference/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamFieldSliceThrough", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamFieldSliceThrough", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamNestedIndexThrough", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamNestedIndexThrough", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamNestedIndexThrough", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -6034,7 +5933,6 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamNestedIndexThrough", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamNestedIndexThrough", unsupported: "Cuda:IrFieldReference/-", count: 4}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamNestedIndexThrough", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamNestedIndexThrough", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamNestedIndexValueThrough", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamNestedIndexValueThrough", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamNestedIndexValueThrough", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -6049,14 +5947,12 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamNestedSliceThrough", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamNestedSliceThrough", unsupported: "Cuda:IrFieldReference/-", count: 4}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamNestedSliceThrough", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamNestedSliceThrough", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamVarIndexThrough", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamVarIndexThrough", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamVarIndexThrough", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamVarIndexThrough", unsupported: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamVarIndexThrough", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamVarIndexThrough", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamVarIndexThrough", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamVarIndexValueThrough", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamVarIndexValueThrough", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamVarIndexValueThrough", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -6069,7 +5965,6 @@
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamVarSliceThrough", unsupported: "Cuda:IrCall/TargetNull", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamVarSliceThrough", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamVarSliceThrough", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.ValueParamVarSliceThrough", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.AddAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.AddAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.AddAfterBarrier", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
@@ -6094,11 +5989,10 @@
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.InReceiverWithEarlierArgument", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.InReceiverWithEarlierArgument", unsupported: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.InReceiverWithEarlierArgument", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
-- {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.InReceiverWithEarlierArgument", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.OutDeclarationInAnExpressionBody", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.OutDeclarationInAnExpressionBody", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.OutDeclarationInAnExpressionBody", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.OutDeclarationInAnExpressionBody", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
-- {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.OutDeclarationInAnExpressionBody", unsupported: "Cuda:IrSequence/-", count: 2}
+- {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.OutDeclarationInAnExpressionBody", unsupported: "Cuda:IrSequence/Call", count: 1}
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.OutDeclarationInAnExpressionBody", unsupported: "Cuda:IrVariableReference/Declaration", count: 1}
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.Pair", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.ReadonlyFieldReceiver", reason: "UnsupportedForm", detail: "Cuda:IrCall/TargetNull", count: 1}
@@ -6127,14 +6021,13 @@
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.SuspendWithOut", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.SuspendWithOut", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.SuspendWithOut", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
-- {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.TwoCallsOnTheSameInReceiver", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.TwoCallsOnTheSameInReceiver", reason: "UnsupportedForm", detail: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.TwoCallsOnTheSameInReceiver", unsupported: "Cuda:IrCall/DeviceFunction", count: 3}
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.TwoCallsOnTheSameInReceiver", unsupported: "Cuda:IrCall/TargetNull", count: 2}
-- {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.TwoCallsOnTheSameInReceiver", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.TwoCopiedCallsOnTheSameInReceiver", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.TwoCopiedCallsOnTheSameInReceiver", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.TwoCopiedCallsOnTheSameInReceiver", unsupported: "Cuda:IrCall/DeviceFunction", count: 4}
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.TwoCopiedCallsOnTheSameInReceiver", unsupported: "Cuda:IrCall/TargetNull", count: 2}
-- {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.TwoCopiedCallsOnTheSameInReceiver", unsupported: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.TwoCopiedCallsOnTheSameInReceiver", unsupported: "Cuda:IrSequence/Call", count: 1}
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.WriteOutThenRead", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.WriteOutThenRead", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverOrderCases.cs", method: "Cases.WriteOutThenRead", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -6262,10 +6155,9 @@
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.Reassign", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.Reassign", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.Reassign", unsupported: "Cuda:IrCall/TargetNull", count: 1}
-- {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.ReturnAfterSplit", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.ReturnAfterSplit", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.ReturnAfterSplit", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.ReturnAfterSplit", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
-- {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.ReturnAfterSplit", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.Store", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.Store", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Cases.Suspend", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -6288,10 +6180,9 @@
 - {file: "TestCases/Ir/IrSplitLoweringCases.cs", method: "Cases.Bump", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrSplitLoweringCases.cs", method: "Cases.Bump", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrSplitLoweringCases.cs", method: "Cases.Bump", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
-- {file: "TestCases/Ir/IrSplitLoweringCases.cs", method: "Cases.ExpressionBodied", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Ir/IrSplitLoweringCases.cs", method: "Cases.ExpressionBodied", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "TestCases/Ir/IrSplitLoweringCases.cs", method: "Cases.ExpressionBodied", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Ir/IrSplitLoweringCases.cs", method: "Cases.ExpressionBodied", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
-- {file: "TestCases/Ir/IrSplitLoweringCases.cs", method: "Cases.ExpressionBodied", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Ir/IrSplitLoweringCases.cs", method: "Cases.Pair", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrSplitLoweringCases.cs", method: "Cases.Suspend", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrSplitLoweringCases.cs", method: "Cases.Suspend", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -6553,26 +6444,20 @@
 - {file: "TestCases/Transpiler/LanguageFeaturesPending/OperatorMacroInsideStructDisposeCase.cs", method: "OperatorMacroOps.Add", unsupported: "Cuda:IrStructCreation/-", count: 1}
 - {file: "TestCases/Transpiler/LanguageFeaturesPending/UserInlinePtxCase.cs", method: "UserInlinePtxCase.InlinePtx", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/LanguageFeaturesPending/UserInlinePtxCase.cs", method: "UserInlinePtxCase.InlinePtx", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
-- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.AddLocationLast", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.AddLocationLast", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
 - {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.AddLocationLast", unsupported: "Cuda:IrCall/BclIntrinsicMap", count: 1}
 - {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.AddLocationLast", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
-- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.AddLocationLast", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
-- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.AddLocationLast", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.AddLocationLast", unsupported: "Cuda:IrVariableReference/Ref", count: 1}
+- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.AddLocationLast", unsupported: "Cuda:IrSequence/Call", count: 1}
 - {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.CoalesceAnonymous", reason: "OpaqueNode", detail: "UnsupportedOperation/CoalesceAssignmentExpression", count: 1}
 - {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.CoalesceConstant", reason: "OpaqueNode", detail: "UnsupportedOperation/CoalesceAssignmentExpression", count: 1}
-- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.CompareExchangeLocationInTheMiddle", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.CompareExchangeLocationInTheMiddle", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
 - {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.CompareExchangeLocationInTheMiddle", unsupported: "Cuda:IrCall/BclIntrinsicMap", count: 1}
 - {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.CompareExchangeLocationInTheMiddle", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
-- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.CompareExchangeLocationInTheMiddle", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
-- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.CompareExchangeLocationInTheMiddle", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.CompareExchangeLocationInTheMiddle", unsupported: "Cuda:IrVariableReference/Ref", count: 1}
-- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.CompareExchangeLocationLast", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.CompareExchangeLocationInTheMiddle", unsupported: "Cuda:IrSequence/Call", count: 1}
+- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.CompareExchangeLocationLast", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Call", count: 1}
 - {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.CompareExchangeLocationLast", unsupported: "Cuda:IrCall/BclIntrinsicMap", count: 1}
 - {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.CompareExchangeLocationLast", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
-- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.CompareExchangeLocationLast", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
-- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.CompareExchangeLocationLast", unsupported: "Cuda:IrSequence/-", count: 1}
-- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.CompareExchangeLocationLast", unsupported: "Cuda:IrVariableReference/Ref", count: 1}
+- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.CompareExchangeLocationLast", unsupported: "Cuda:IrSequence/Call", count: 1}
 - {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.ForgivingOut", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
 - {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.ReadIn", reason: "UnsupportedForm", detail: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.ReadIn", unsupported: "Cuda:IrCall/TargetNull", count: 1}
