@@ -301,7 +301,7 @@ bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_input;
 GSharpArray<int> __gsharp_id_1_output;
 int __gsharp_id_2_n;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_s;
+int* __gsharp_id_3_s;
 int __gsharp_id_4_tid;
 int __gsharp_arg_temp_0;
 int __gsharp_call_temp_1;
