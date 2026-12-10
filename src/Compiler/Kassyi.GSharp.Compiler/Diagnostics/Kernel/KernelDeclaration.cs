@@ -201,11 +201,14 @@ internal static class KernelDeclaration
     // A reference type, a ref field or a pointer is a host address the device cannot use; an array of arrays has rows
     // that are such addresses (an array of views, Memory<int>[], is converted element by element; a view of arrays,
     // Memory<int[]>, is collected by the launch alias plan and is not diagnosed here)
+    // [WHY] A fixed-size buffer is inline storage that the launcher copies with the struct, yet Roslyn gives its field
+    // the pointer type of its first element, so the field is told apart by IsFixedSizeBuffer
     private static bool IsHazard(IFieldSymbol field, FieldHazard hazard) => hazard switch
     {
         FieldHazard.ManagedReference => field.RefKind != RefKind.None ||
                                         field.Type.IsReferenceType ||
-                                        field.Type.TypeKind is TypeKind.Pointer or TypeKind.FunctionPointer,
+                                        (!field.IsFixedSizeBuffer &&
+                                         field.Type.TypeKind is TypeKind.Pointer or TypeKind.FunctionPointer),
         _ => field.Type is IArrayTypeSymbol { ElementType: IArrayTypeSymbol }
     };
 

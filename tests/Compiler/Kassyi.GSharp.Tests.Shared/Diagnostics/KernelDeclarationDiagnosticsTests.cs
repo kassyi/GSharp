@@ -130,7 +130,10 @@ public class KernelDeclarationDiagnosticsTests
                 (146, 58, 146, 138,
                     Gsh0112(
                         "holders", ParameterCases + "InArrayOfStructsWithRowsOfStructs",
-                        "KernelParameterRowsOfStructsHolder[]"))
+                        "KernelParameterRowsOfStructsHolder[]")),
+                (157, 58, 157, 99,
+                    Gsh0112(
+                        "holder", ParameterCases + "RefStructWithNestedPointer", "KernelParameterNestedPointerHolder"))
             ],
             RangesAndMessages(diagnostics, GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id));
     }
@@ -179,7 +182,8 @@ public class KernelDeclarationDiagnosticsTests
     [InlineData("Analyzers/KernelParameterType_SadPath.cs",
         new[] { "KernelParameterTypeCases" },
         new[] { "LaunchDeviceParameters(", "LaunchValueTupleParameter(", "LaunchRefStructOfValues(",
-            "LaunchRefStructWithTwoLevels(", "LaunchRefStructWithDeepValues(" },
+            "LaunchRefStructWithTwoLevels(", "LaunchRefStructWithDeepValues(",
+            "LaunchRefStructWithFixedBuffer(", "LaunchRefStructWithNestedFixedBuffer(" },
         new[]
         {
             "LaunchClassParameter(", "LaunchStringParameter(", "LaunchArrayOfClass(", "LaunchExtensionReceiver(",
@@ -188,7 +192,7 @@ public class KernelDeclarationDiagnosticsTests
             "LaunchRefStructWithArray(", "LaunchArrayOfTuplesWithArray(", "LaunchImmutableArrayOfArrays(",
             "LaunchRefStructWithTuple(", "LaunchStringJaggedArray(", "LaunchDynamicJaggedArray(", "LaunchDynamicArray(",
             "LaunchRefStructWithRefField(", "LaunchRefStructWithPointer(", "LaunchRefStructWithClass(",
-            "LaunchRefStructWithDeepStruct(", "LaunchArrayOfTupleArrays(", "LaunchSpanOfTupleArrays(",
+            "LaunchRefStructWithNestedPointer(", "LaunchRefStructWithDeepStruct(", "LaunchArrayOfTupleArrays(", "LaunchSpanOfTupleArrays(",
             "LaunchArrayOfStructsWithJaggedField(", "LaunchGenericArray(", "LaunchInArrayOfStructsWithJaggedField(",
             "LaunchInArrayOfStructsWithRowsOfStructs("
         })]

@@ -144,6 +144,17 @@ public static partial class KernelParameterTypeCases
 
     [GpuKernel]
     public static void InArrayOfStructsWithRowsOfStructs([System.Runtime.InteropServices.In] KernelParameterRowsOfStructsHolder[] holders, int[] o) { o[0] = holders[0].Nested[0][0].Data[0]; }
+
+    // A fixed buffer is inline storage, not a reference: its field type is a pointer, but the launcher copies it
+    [GpuKernel]
+    public static unsafe void RefStructWithFixedBuffer(KernelParameterFixedBufferHolder holder, int[] o) { o[0] = holder.Values[0] + holder.Count; }
+
+    [GpuKernel]
+    public static unsafe void RefStructWithNestedFixedBuffer(KernelParameterNestedFixedBufferHolder holder, int[] o) { o[0] = holder.Inner.Values[0]; }
+
+    // A pointer next to a fixed buffer in a struct nested in the ref struct is still a host address
+    [GpuKernel]
+    public static unsafe void RefStructWithNestedPointer(KernelParameterNestedPointerHolder holder, int[] o) { o[0] = holder.Inner.Values[0] + *holder.Inner.Pointer; }
 }
 
 public ref struct KernelParameterArrayHolder
@@ -212,3 +223,21 @@ public struct KernelParameterValueChain6 { public KernelParameterValueChain7 Nex
 public struct KernelParameterValueChain7 { public KernelParameterValueChain8 Next; }
 public struct KernelParameterValueChain8 { public KernelParameterValueChain9 Next; }
 public struct KernelParameterValueChain9 { public int Value; }
+
+public unsafe ref struct KernelParameterFixedBufferHolder
+{
+    public fixed int Values[4];
+    public int Count;
+}
+
+public unsafe struct KernelParameterFixedBufferInner { public fixed int Values[4]; }
+
+public ref struct KernelParameterNestedFixedBufferHolder { public KernelParameterFixedBufferInner Inner; }
+
+public unsafe struct KernelParameterPointerInner
+{
+    public fixed int Values[4];
+    public int* Pointer;
+}
+
+public ref struct KernelParameterNestedPointerHolder { public KernelParameterPointerInner Inner; }

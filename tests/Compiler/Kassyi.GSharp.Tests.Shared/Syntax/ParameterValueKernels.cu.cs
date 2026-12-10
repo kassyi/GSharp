@@ -19,6 +19,26 @@ public ref struct ValueOnlyRefStruct
     public int Scale;
 }
 
+/// <summary>A struct nested in a ref struct that holds a fixed-size buffer.</summary>
+public unsafe struct FixedBufferInner
+{
+    public fixed int Values[4];
+}
+
+/// <summary>A ref struct that holds a fixed-size buffer: inline storage, not a reference.</summary>
+public unsafe ref struct FixedBufferRefStruct
+{
+    public fixed int Values[4];
+    public int Count;
+}
+
+/// <summary>A ref struct whose field is a struct with a fixed-size buffer.</summary>
+public ref struct NestedFixedBufferRefStruct
+{
+    public FixedBufferInner Inner;
+    public int Count;
+}
+
 /// <summary>Kernel parameters whose type holds a reference without being an array of arrays.</summary>
 public static partial class ParameterValueKernels
 {
@@ -57,5 +77,17 @@ public static partial class ParameterValueKernels
     {
         int t = ThreadIndex.X;
         o[t] = holder.Count * holder.Scale + t;
+    }
+
+    [GpuKernel]
+    public static unsafe void FixedBufferRefStructKernel(FixedBufferRefStruct holder, int[] o)
+    {
+        o[0] = holder.Values[0] + holder.Values[3] + holder.Count;
+    }
+
+    [GpuKernel]
+    public static unsafe void NestedFixedBufferRefStructKernel(NestedFixedBufferRefStruct holder, int[] o)
+    {
+        o[0] = holder.Inner.Values[1] + holder.Inner.Values[2] + holder.Count;
     }
 }

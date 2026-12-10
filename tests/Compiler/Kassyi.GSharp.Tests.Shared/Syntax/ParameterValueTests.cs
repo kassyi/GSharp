@@ -95,4 +95,51 @@ public class ParameterValueTests : SpanKernelPathTestBase
         Assert.Equal([9, 10, 11], output);
         Assert.Equal([9, 10, 11], holders.Select(static h => h.Offset).ToArray());
     }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void FixedBufferRefStruct_AsKernelParameter_CopiesTheBuffer(bool managed)
+    {
+        var output = new int[1];
+
+        Run(managed, () => ParameterValueKernels.LaunchFixedBufferRefStructKernel(MakeFixedBuffer(), output, blockDimX: 1));
+
+        Assert.Equal([15], output);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void NestedFixedBufferRefStruct_AsKernelParameter_CopiesTheBuffer(bool managed)
+    {
+        var output = new int[1];
+
+        Run(
+            managed,
+            () => ParameterValueKernels.LaunchNestedFixedBufferRefStructKernel(MakeNestedFixedBuffer(), output, blockDimX: 1));
+
+        Assert.Equal([15], output);
+    }
+
+    // A ref struct cannot be captured by the lambda that Run takes, so the lambda builds it
+    private static unsafe FixedBufferRefStruct MakeFixedBuffer()
+    {
+        var holder = new FixedBufferRefStruct { Count = 10 };
+        holder.Values[0] = 1;
+        holder.Values[3] = 4;
+        return holder;
+    }
+
+    private static unsafe NestedFixedBufferRefStruct MakeNestedFixedBuffer()
+    {
+        var holder = new NestedFixedBufferRefStruct { Count = 10 };
+        holder.Inner.Values[1] = 2;
+        holder.Inner.Values[2] = 3;
+        return holder;
+    }
 }
