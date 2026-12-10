@@ -624,6 +624,12 @@ public sealed class NativeStackToolchainTests(ITestOutputHelper output)
         {
             early.Set();
             proceed.Wait();
+            if (launchAddress == 0 || totalAddress == 0)
+            {
+                // the library was not built (skipped or failed): nothing to run
+                return;
+            }
+
             try
             {
                 ulong created = 0, kept = 0;
@@ -639,18 +645,27 @@ public sealed class NativeStackToolchainTests(ITestOutputHelper output)
         thread.Start();
         early.Wait();
 
-        using (var library = NativeStackProbeLibrary.BuildForHostX64("Tasks/NativeStack/StackKeep.cpp", "stack_keep_early"))
+        try
         {
-            launchAddress = library.GetExport("ProbeKeepLaunch");
-            totalAddress = library.GetExport("__gsharp_stack_get_kept_total");
-            ulong before = ((delegate* unmanaged[Cdecl]<ulong>)totalAddress)();
+            using var library = NativeStackProbeLibrary.BuildForHostX64("Tasks/NativeStack/StackKeep.cpp", "stack_keep_early");
+            var launch = library.GetExport("ProbeKeepLaunch");
+            var total = library.GetExport("__gsharp_stack_get_kept_total");
+            ulong before = ((delegate* unmanaged[Cdecl]<ulong>)total)();
+            launchAddress = launch;
+            totalAddress = total;
             proceed.Set();
             thread.Join();
-            ulong after = ((delegate* unmanaged[Cdecl]<ulong>)totalAddress)();
+            ulong after = ((delegate* unmanaged[Cdecl]<ulong>)total)();
             Assert.Null(failure);
 
             // mutant: the constructor of __gsharp_stack_kept_release is = default: the total does not return
             Assert.Equal([8UL, before + 8UL, before], [results[0], results[1], after]);
+        }
+        finally
+        {
+            // a skipped or failed build must not leave the thread waiting: it would keep the test host alive
+            proceed.Set();
+            thread.Join();
         }
     }
 
