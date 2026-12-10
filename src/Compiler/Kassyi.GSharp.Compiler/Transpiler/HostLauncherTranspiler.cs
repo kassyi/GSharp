@@ -308,7 +308,8 @@ internal static class HostLauncherTranspiler
     // The threads run in the order of the linear index (x fastest) without a division: <thread> counts it up.
     internal static void WriteBlockLoop(in KernelStep step, bool declaresThreadsPerBlock, ref TranspileContext context)
     {
-        if (declaresThreadsPerBlock)
+        // Only the barrier release and the warp helpers read the count: the thread loops count the dimensions
+        if (declaresThreadsPerBlock && (step.HasContext || step.ReachesWarpShuffle))
         {
             context.Emitter.Writer.AppendLine(
                 $"int32_t {ThreadsPerBlock} = (int32_t)({BlockDimX} * {BlockDimY} * {BlockDimZ});");
