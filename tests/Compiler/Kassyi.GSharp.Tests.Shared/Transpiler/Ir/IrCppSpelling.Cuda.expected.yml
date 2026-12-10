@@ -3157,6 +3157,7 @@
     "IrBinary/Plain": {matched: 1}
     "IrConditional/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 2}
 "Differential/CSharpFormsFollowUpKernels.cu.cs":
   "CSharpFormsFollowUpKernels.FixedStringMemberKernel":
@@ -25935,6 +25936,7 @@
     "IrVariableReference/Parameter": {matched: 1}
   "CollectionExpressionHeapTargetCases.HeapTargetKernel":
     "IrBinary/Helper": {unobservable: 8}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 10}
     "IrVariableReference/Parameter": {matched: 1}
   "CollectionExpressionHeapTargetCases.ImmutableArrayKernel":
