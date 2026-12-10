@@ -406,6 +406,24 @@ internal static class GpuCodeConstraints
         "generic method that uses default of a type parameter, instantiated with SharedMemory<T> " +
         "(a SharedMemory<T> has no size until it is declared with new SharedMemory<T>(count))";
 
+    /// <summary>
+    /// The GSH0003 text for a store through the pointer of <c>fixed (char* p = "text")</c>: C# changes the interned
+    /// string, which the device holds as a read-only constant.
+    /// </summary>
+    public const string FixedStringWrite =
+        "write through the pointer of a fixed statement over a string (the device holds a string as a read-only constant)";
+
+    /// <summary>
+    /// The GSH0003 text for a use of the pointer of <c>fixed (char* p = "text")</c> other than reading its characters:
+    /// a callee or a later store may write through it, and the device holds a string as a read-only constant.
+    /// </summary>
+    public const string FixedStringEscape =
+        "use of the pointer of a fixed statement over a string other than reading its characters (p[i], *p, a comparison, or a local pointer read from it); the device holds a string as a read-only constant";
+
+    /// <summary>The GSH0003 text for a local function declared <c>extern</c>, which has no body to run on the device.</summary>
+    public const string ExternLocalFunction =
+        "extern local function (an external call cannot run on the device; declare the function with a body)";
+
     /// <summary>The GSH0003 text for a stack array whose size is not a constant.</summary>
     public const string DynamicArraySize = "dynamic array size";
 
