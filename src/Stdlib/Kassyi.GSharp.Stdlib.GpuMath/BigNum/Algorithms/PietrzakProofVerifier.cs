@@ -7,7 +7,16 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
 /// </summary>
 internal static class PietrzakProofVerifier
 {
-    public static FermatPrpVerificationResult Verify(FermatPrpProof proof)
+    /// <summary>Verifies <paramref name="proof"/> with the order rule at <see cref="HalfOrderSmoothPart.PrimeBound"/>.</summary>
+    public static FermatPrpVerificationResult Verify(FermatPrpProof proof) =>
+        Verify(proof, HalfOrderSmoothPart.PrimeBound);
+
+    /// <summary>
+    /// Verifies <paramref name="proof"/> with the order rule at <paramref name="primeBound"/>. Only tests pass another
+    /// bound than <see cref="HalfOrderSmoothPart.PrimeBound"/>, so that an exponent whose half order has a prime factor
+    /// above a small bound can be forged and refused without the trial division of the full bound.
+    /// </summary>
+    public static FermatPrpVerificationResult Verify(FermatPrpProof proof, int primeBound)
     {
         ArgumentNullException.ThrowIfNull(proof);
         var stopwatch = Stopwatch.StartNew();
@@ -33,35 +42,50 @@ internal static class PietrzakProofVerifier
         var a0 = math.SquareFrom(startWords, schedule.Remainder);
         var b0 = math.SquareFrom(uE, 1 + schedule.Remainder);
 
-        var alpha = schedule.DeriveMergeChallenge(uE, uK);
-        var claim = new PietrzakClaim(
-            math.Abs(math.MulPow128(b0, alpha, a0)),
-            math.Abs(math.MulPow128(uK, alpha, uE)));
-
+        // Round 0 folds the two segment claims (a_0 -> u_E and b_0 -> u_K); every later round folds the rho copies.
+        uint[][] xs = [math.Abs(a0), math.Abs(b0)];
+        uint[][] ys = [uE.ToArray(), uK.ToArray()];
+        var witnessIndex = 0;
         for (var round = 0; round < schedule.ProofPower; round++)
         {
-            var witness = proof.Witnesses[round].Span;
-            var challenge = schedule.DeriveRoundChallenge(round, claim, witness);
-            claim = math.FoldClaim(claim, challenge, witness);
+            var m = xs.Length;
+            var witnesses = new uint[m][];
+            for (var j = 0; j < m; j++)
+            {
+                witnesses[j] = proof.Witnesses[witnessIndex++].ToArray();
+            }
+
+            var challenges = new ulong[PietrzakSchedule.Repetitions * m];
+            schedule.DeriveRoundChallenges(round, xs, ys, witnesses, challenges);
+            var nextXs = new uint[PietrzakSchedule.Repetitions][];
+            var nextYs = new uint[PietrzakSchedule.Repetitions][];
+            math.FoldClaims(xs, ys, witnesses, challenges, nextXs, nextYs);
+            xs = nextXs;
+            ys = nextYs;
         }
 
-        var finalX = math.Abs(math.SquareFrom(claim.X, schedule.StepSize));
-        if (IsZero(finalX) || IsZero(claim.Y) || !finalX.AsSpan().SequenceEqual(claim.Y))
+        // Each copy is checked on its own. Checking a random combination of them would bring the chance of an error of
+        // order q back to 1 / q, which is what the copies are there to remove.
+        for (var copy = 0; copy < xs.Length; copy++)
         {
-            return FermatPrpVerificationResult.Invalid(
-                math.Squarings,
-                stopwatch.Elapsed,
-                "Final Pietrzak check X^(2^d) == Y (mod N) failed.");
+            var finalX = math.Abs(math.SquareFrom(xs[copy], schedule.StepSize));
+            if (IsZero(finalX) || IsZero(ys[copy]) || !finalX.AsSpan().SequenceEqual(ys[copy]))
+            {
+                return FermatPrpVerificationResult.Invalid(
+                    math.Squarings,
+                    stopwatch.Elapsed,
+                    $"Final Pietrzak check X^(2^d) == Y (mod N) failed for copy {copy}.");
+            }
         }
 
         var verdict = math.ComputeEndpointVerdict(proof);
-        if (!verdict.IsProbablePrime && IsOrderRuleViolated(proof, verdict, ref math, out var smoothPart))
+        if (!verdict.IsProbablePrime && IsOrderRuleViolated(proof, verdict, primeBound, ref math, out var smoothPart))
         {
             return FermatPrpVerificationResult.Invalid(
                 math.Squarings,
                 stopwatch.Elapsed,
                 $"The claimed residue a^(N-1) has an order that divides {smoothPart}, the part of (N - 1) / 2 made of " +
-                "primes up to 2^24. Such a proof cannot be told from a forged one; run the test again with another base.");
+                $"primes up to {primeBound}. Such a proof cannot be told from a forged one; run the test again with another base.");
         }
 
         return FermatPrpVerificationResult.Valid(verdict, math.Squarings, stopwatch.Elapsed);
@@ -71,16 +95,17 @@ internal static class PietrzakProofVerifier
     /// Returns whether a composite verdict rests on a claimed <c>a^(N-1)</c> of small order. A prover who claims
     /// <c>u_K * h</c> for an element <c>h</c> of odd order <c>q</c> gets its halving checks through with probability
     /// <c>1 / q</c> per try, so the claim <c>|u_K * a^10| != u_E</c> alone proves nothing. Raising both sides to
-    /// <see cref="HalfOrderSmoothPart"/> removes every <c>h</c> whose order has only prime factors up to <c>2^24</c>:
+    /// <see cref="HalfOrderSmoothPart"/> removes every <c>h</c> whose order has only prime factors up to the bound:
     /// when <c>N</c> is prime the two powers are equal, so equal powers mean the verdict cannot be trusted.
     /// </summary>
     private static bool IsOrderRuleViolated(
         FermatPrpProof proof,
         in PietrzakEndpointVerdict verdict,
+        int primeBound,
         ref PietrzakArithmetic math,
         out BigInteger smoothPart)
     {
-        smoothPart = HalfOrderSmoothPart.Of(proof.E);
+        smoothPart = HalfOrderSmoothPart.Of(proof.E, primeBound);
         if (smoothPart.IsOne)
         {
             return false;
@@ -115,9 +140,10 @@ internal static class PietrzakProofVerifier
             return $"ResidueWords {header.ResidueWords} does not match expected {expectedWords}.";
         }
 
-        if (proof.Witnesses.Count != header.ProofPower)
+        var expectedWitnesses = new PietrzakSchedule(header).WitnessCount;
+        if (proof.Witnesses.Count != expectedWitnesses)
         {
-            return $"Expected {header.ProofPower} witnesses, got {proof.Witnesses.Count}.";
+            return $"Expected {expectedWitnesses} witnesses for ProofPower {header.ProofPower}, got {proof.Witnesses.Count}.";
         }
 
         if (header.E <= QuadraticHostModulus.MaxExponent && FermatModulusHelper.IsTrivialBase(header.E, header.Base, out _, out _))
@@ -146,7 +172,7 @@ internal static class PietrzakProofVerifier
             return "ResidueK must be a non-zero residue in the signed form, at most (N - 1) / 2.";
         }
 
-        for (var t = 0; t < proof.ProofPower; t++)
+        for (var t = 0; t < proof.Witnesses.Count; t++)
         {
             if (!IsNonZeroSignedResidue(proof.Witnesses[t].Span, words, modulus, math))
             {

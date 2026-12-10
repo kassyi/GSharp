@@ -7,7 +7,7 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
 /// </summary>
 internal struct PietrzakArithmetic(ISquaringModulus modulus)
 {
-    private const int ChallengeSquarings = 127;
+    private const int ChallengeSquarings = 63;
 
     private readonly SignedResidueForm _signed = new(modulus.GetModulus(), modulus.Words);
 
@@ -32,19 +32,20 @@ internal struct PietrzakArithmetic(ISquaringModulus modulus)
     }
 
     /// <summary>
-    /// Computes <c>baseWords^exponent * factorWords mod N</c> for an exponent with bit 127 set, using only
+    /// Computes <c>baseWords^exponent * factorWords mod N</c> for an exponent with bit 63 set, using only
     /// <see cref="SquaringRegister.CheckAux"/>, <see cref="SquaringRegister.CheckD"/> and
     /// <see cref="SquaringRegister.Verdict"/> so chain registers remain untouched.
     /// </summary>
-    public uint[] MulPow128(ReadOnlySpan<uint> baseWords, UInt128 exponent, ReadOnlySpan<uint> factorWords)
+    public uint[] MulPow64(ReadOnlySpan<uint> baseWords, ulong exponent, ReadOnlySpan<uint> factorWords)
     {
+        ArgumentOutOfRangeException.ThrowIfLessThan(exponent, 1UL << ChallengeSquarings);
         modulus.Write(SquaringRegister.CheckAux, baseWords);
         modulus.Copy(SquaringRegister.Verdict, SquaringRegister.CheckAux);
 
         for (var bit = ChallengeSquarings - 1; bit >= 0; bit--)
         {
             modulus.Square(SquaringRegister.Verdict, 1);
-            if (((exponent >> bit) & UInt128.One) != 0)
+            if (((exponent >> bit) & 1) != 0)
             {
                 modulus.Multiply(SquaringRegister.Verdict, SquaringRegister.Verdict, SquaringRegister.CheckAux);
             }
@@ -56,11 +57,42 @@ internal struct PietrzakArithmetic(ISquaringModulus modulus)
         return modulus.ReadCanonical(SquaringRegister.Verdict);
     }
 
-    /// <summary>Returns the next claim <c>(|X^c * mu|, |mu^c * Y|)</c> of a halving round.</summary>
-    public PietrzakClaim FoldClaim(PietrzakClaim claim, UInt128 challenge, ReadOnlySpan<uint> witness) =>
-        new(
-            Abs(MulPow128(claim.X, challenge, witness)),
-            Abs(MulPow128(witness, challenge, claim.Y)));
+    /// <summary>
+    /// Folds <c>m</c> claims <c>(X_j, Y_j)</c> and their witnesses <c>mu_j</c> into
+    /// <see cref="PietrzakSchedule.Repetitions"/> new claims: copy <c>i</c> is
+    /// <c>(|mu_(i mod m) * prod_j X_j^c[i][j]|, |Y_(i mod m) * prod_j mu_j^c[i][j]|)</c> with <c>c[i][j]</c> at
+    /// <c>challenges[i * m + j]</c>. The prover and the verifier both call it.
+    /// </summary>
+    /// <remarks>
+    /// Each copy uses its own row of challenges, and a row draws on every column, so an error of order <c>q</c> in
+    /// any one claim is cancelled in a copy only when that row hits one residue mod <c>q</c> (probability about
+    /// <c>1 / q</c> per copy, <c>q^-rho</c> for all copies). Copy <c>i</c> starts from the witness and the right end of
+    /// claim <c>i mod m</c> so that, with <c>rho &gt;= m</c>, every claim has a copy that no other claim's error can hide.
+    /// </remarks>
+    public void FoldClaims(
+        ReadOnlySpan<uint[]> xs,
+        ReadOnlySpan<uint[]> ys,
+        ReadOnlySpan<uint[]> witnesses,
+        ReadOnlySpan<ulong> challenges,
+        uint[][] nextXs,
+        uint[][] nextYs)
+    {
+        var m = xs.Length;
+        for (var i = 0; i < PietrzakSchedule.Repetitions; i++)
+        {
+            var left = witnesses[i % m];
+            var right = ys[i % m];
+            for (var j = 0; j < m; j++)
+            {
+                var challenge = challenges[i * m + j];
+                left = MulPow64(xs[j], challenge, left);
+                right = MulPow64(witnesses[j], challenge, right);
+            }
+
+            nextXs[i] = Abs(left);
+            nextYs[i] = Abs(right);
+        }
+    }
 
     /// <summary>
     /// Compares <c>|u_K * a^10|</c> with <c>u_E</c>. The signed form leaves the sign of <c>a^(N-1)</c> open, which
