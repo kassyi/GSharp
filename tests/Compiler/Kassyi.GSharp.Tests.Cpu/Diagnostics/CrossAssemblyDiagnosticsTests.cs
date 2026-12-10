@@ -756,6 +756,25 @@ public class CrossAssemblyDiagnosticsTests
             d.Message.Contains("'PlainRef.op_Implicit' is declared in 'PlainLib'", StringComparison.Ordinal));
     }
 
+    // Two ref structs whose conversions create each other: the record cannot carry the bodies of such a cycle yet, so
+    // the consumer reports each conversion (line 12: a, line 13: b) instead of failing in the C++ build
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task RefStructsConvertingToEachOther_CycleOfBodies_ReportsGsh0089AtEachConversion(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", null,
+            RoslynTestUtility.ReadTestCase(Folder + "RefStructCycleLibrary.cs"));
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "RefStructCycleConsumer.cs"),
+            library);
+
+        Assert.Equal([(Analyzer, 12, 24, 12, 25), (Analyzer, 13, 27, 13, 28)],
+            diagnostics.Ranges(GSharpDiagnostics.DeviceExportUnusable.Id, "cycle of structs"));
+        Assert.Empty(diagnostics.Where(static d => d.Id is "GSH0088" or "GSH0090"));
+    }
+
     [Theory]
     [InlineData("Cpu", "RefStructConversionKernelConsumer.cs")]
     [InlineData("Cuda", "RefStructConversionKernelConsumer.cs")]
