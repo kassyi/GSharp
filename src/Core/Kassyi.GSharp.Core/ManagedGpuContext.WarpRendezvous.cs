@@ -196,6 +196,7 @@ public static partial class ManagedGpuContext
             Location = location
         };
         WarpWaiting[tid] = true;
+        RaceWarpArrive(tid, slot);
     }
 
     /// <summary>Internal mock for <c>Gpu.SyncWarp</c>: the lanes of the mask meet. Do not use directly.</summary>
@@ -210,8 +211,15 @@ public static partial class ManagedGpuContext
     /// </exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static void __gsharp_warp_sync_read<TFrame>(int root, ref TFrame frame, int site, uint mask, string location)
-        where TFrame : IManagedWarpFrame =>
-        GetVoteLanes(LinearThreadId, BeginWarpRead(ref frame, site), mask, "Gpu.SyncWarp", location);
+        where TFrame : IManagedWarpFrame
+    {
+        var tid = LinearThreadId;
+        var instance = BeginWarpRead(ref frame, site);
+        var lanes = GetVoteLanes(tid, instance, mask, "Gpu.SyncWarp", location);
+        // Only Gpu.SyncWarp orders memory between the lanes: a shuffle, a vote or a reduction does not (CUDA gives them no
+        // memory ordering)
+        RaceWarpJoin(tid, instance, lanes);
+    }
 
     /// <summary>
     /// Internal: <c>Warp.ActiveMask()</c> (#844): the lanes of the caller's warp that stopped at the same call in the
