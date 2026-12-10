@@ -49,6 +49,8 @@ internal sealed class TranspilerRuleRegistry
             new NullableGetValueOrDefaultRule(),
             new StringIsNullOrEmptyTranspilerRule(),
             new MathAbsTranspilerRule(),
+            new MathDivRemTranspilerRule(),
+            new MathSignFloatTranspilerRule(),
             new StackLinqFusionRule(),
             new StackLinqTranspilerRule()
         );
