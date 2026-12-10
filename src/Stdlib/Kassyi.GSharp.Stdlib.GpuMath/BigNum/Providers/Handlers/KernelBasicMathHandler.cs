@@ -229,9 +229,12 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
     /// <param name="first">The first operand.</param>
     /// <param name="second">The second operand.</param>
     /// <param name="firstBitLength">The bit length of <paramref name="first"/>; 0 when it is zero.</param>
-    /// <param name="secondBitLength">The bit length of <paramref name="second"/>; 0 when it is zero.</param>
+    /// <param name="secondBitLength">
+    /// The bit length of <paramref name="second"/>; 0 when it is zero. A <see cref="long"/> because the bit length of
+    /// a buffer of 2^26 words or more does not fit in an <see cref="int"/>.
+    /// </param>
     internal void GetBitLengths(GpuWorkspace workspace, GpuBigUInt first, GpuBigUInt second,
-        out int firstBitLength, out int secondBitLength)
+        out int firstBitLength, out long secondBitLength)
     {
         var firstDims = KernelGraphHandler.CalculateGridDim(first.NumWords);
         var secondDims = KernelGraphHandler.CalculateGridDim(second.NumWords);
@@ -247,8 +250,17 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
                 second.ToProxy(), secondResult, second.NumWords,
                 gridDimX: secondDims.GridSize, blockDimX: secondDims.BlockSize, hStream: workspace.Stream);
         });
-        firstBitLength = (int)(uint)res;
-        secondBitLength = (int)(uint)(res >> 32);
+        UnpackBitLengths(res, out firstBitLength, out secondBitLength);
+    }
+
+    /// <summary>
+    /// Splits the two result words of <see cref="GetBitLengths"/>: the first length in the low word, the second in the
+    /// high word. The second stays unsigned (a length of 2^31 or more is not negative).
+    /// </summary>
+    internal static void UnpackBitLengths(ulong packed, out int firstBitLength, out long secondBitLength)
+    {
+        firstBitLength = (int)(uint)packed;
+        secondBitLength = (long)(uint)(packed >> 32);
     }
 
     /// <inheritdoc/>

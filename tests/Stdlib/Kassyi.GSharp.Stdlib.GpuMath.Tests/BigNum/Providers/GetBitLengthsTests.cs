@@ -49,6 +49,29 @@ public class GetBitLengthsTests
         Assert.Equal(secondBits, actualSecond);
     }
 
+    // The second length is unsigned: a bit length of 2^31 (a buffer of 2^26 words whose last word is 0x80000000) or
+    // more is not negative, and a negative length would plan the walk of the exponent 0.
+    // mutant: KernelBasicMathHandler.cs UnpackBitLengths `secondBitLength = (long)(uint)(packed >> 32)` ->
+    //         `secondBitLength = (int)(uint)(packed >> 32)` (2^31 and 2^32 - 1 become negative)
+    // input: every row with a second length of 2^31 or more
+    [Theory]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(3u, 5u, 3, 5L)]
+    [InlineData(0u, 0u, 0, 0L)]
+    [InlineData(512u, 0x7FFFFFFFu, 512, 2147483647L)]
+    [InlineData(512u, 0x80000000u, 512, 2147483648L)]
+    [InlineData(0u, 0xFFFFFFFFu, 0, 4294967295L)]
+    public void UnpackBitLengths_ResultWords_KeepTheSecondLengthUnsigned(
+        uint firstWord, uint secondWord, int firstBits, long secondBits)
+    {
+        KernelBasicMathHandler.UnpackBitLengths(
+            ((ulong)secondWord << 32) | firstWord, out var actualFirst, out var actualSecond);
+
+        Assert.Equal(firstBits, actualFirst);
+        Assert.Equal(secondBits, actualSecond);
+    }
+
     // A value of exactly `bitLength` bits with an irregular bit pattern (seeded).
     private static BigInteger Value(int bitLength, int seed)
     {

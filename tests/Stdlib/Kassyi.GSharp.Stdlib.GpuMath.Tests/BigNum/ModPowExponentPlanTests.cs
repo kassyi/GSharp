@@ -93,6 +93,25 @@ public class ModPowExponentPlanTests
         Assert.Equal((-1, -1, 0, 1), Describe(plan));
     }
 
+    // A bit length of 2^31 or more (a buffer of 2^26 words or more) plans the walk of its top bit, not the exponent 0:
+    // 2^31 bits end at bit 2^31 - 1, bit 31 of word 2^26 - 1; 2^32 - 1 bits end at bit 2^32 - 2, bit 30 of word
+    // 2^27 - 1.
+    // mutant: ModPowExponentPlan.cs:FromBitLength `if (bitLength <= 0)` -> `if ((int)bitLength <= 0)` (the rows from
+    //         2^31 bits on plan the exponent 0)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(2147483647L, 67108863, 30, 67108864, 8388608)]
+    [InlineData(2147483648L, 67108863, 31, 67108864, 8388608)]
+    [InlineData(2147483649L, 67108864, 0, 67108865, 8388609)]
+    [InlineData(4294967295L, 134217727, 30, 134217728, 16777216)]
+    public void FromBitLength_BitLengthBeyondInt32_PlansTheTopBit(
+        long bitLength, int topWord, int topBit, int effectiveWords, int launchCount)
+    {
+        var plan = ModPowExponentPlan.FromBitLength(bitLength);
+
+        Assert.Equal((topWord, topBit, effectiveWords, launchCount), Describe(plan));
+    }
+
     // 2^511 + 1 in 16 words: bit 511 is bit 31 of word 15, bit length 512, 16 words in two launches of 8.
     [Fact]
     [Scenario(TestScenario.HappyPath)]
