@@ -247,6 +247,10 @@
     ir:     spill(result) spill(t + 256) split(Warp.ActiveMask())
     syntax: split(Warp.ActiveMask())
 #991 a part of a target location that the split may change
+  ActiveMaskNestedCallableKernels.cu.cs ActiveMaskNestedCallableKernels.LocalFunctionLoopsKernel: result[t + 128 + 32 * q] = Warp.ActiveMask();
+    ir:     spill(result) spill(t + 128 + 32 * q) split(Warp.ActiveMask())
+    syntax: split(Warp.ActiveMask())
+#991 a part of a target location that the split may change
   ActiveMaskNestedCallableKernels.cu.cs ActiveMaskNestedCallableKernels.LoopsOfKernelAndLambdaKernel: result[t + 64 * k] = Warp.ActiveMask();
     ir:     spill(result) spill(t + 64 * k) split(Warp.ActiveMask())
     syntax: split(Warp.ActiveMask())
