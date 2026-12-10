@@ -6835,6 +6835,15 @@
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ClampedFloat", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ClampedFloat", reason: "UnsupportedForm", detail: "NativePlain:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ClampedFloat", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CoalescesThroughTheOperator", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CoalescesThroughTheOperator", reason: "UnsupportedForm", detail: "NativePlain:IrCoalesce/-", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CoalescesThroughTheOperator", unsupported: "NativePlain:IrCoalesce/-", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsAtTheRoot", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsAtTheRoot", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsAtTheRoot", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsInAReturn", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsInAReturn", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsInAReturn", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.DivideByConstant", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.DivideByConstant", reason: "None", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.DivideByVariable", kind: "DeviceFunction", count: 1}

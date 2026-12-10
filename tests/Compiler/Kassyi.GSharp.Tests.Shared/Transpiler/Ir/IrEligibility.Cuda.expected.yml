@@ -3271,6 +3271,12 @@
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Clamped", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ClampedFloat", reason: "UnsupportedForm", detail: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ClampedFloat", unsupported: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CoalescesThroughTheOperator", reason: "UnsupportedForm", detail: "Cuda:IrCoalesce/-", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CoalescesThroughTheOperator", unsupported: "Cuda:IrCoalesce/-", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsAtTheRoot", reason: "UnsupportedForm", detail: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsAtTheRoot", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsInAReturn", reason: "UnsupportedForm", detail: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsInAReturn", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.DivideByConstant", reason: "None", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.DivideByVariable", reason: "None", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.IgnoresArray", reason: "None", count: 1}
