@@ -1147,7 +1147,7 @@ __gsharp_trap(GSharpErrorCode::InsufficientExecutionStack, message);
 // The first statement of a device function, struct member or local function that can call itself (RecursionCycles). The
 // site is the error site of the function (uint32_t) or a message that names it (const char*)
 template <typename TSite>
-inline void __gsharp_ensure_stack(TSite site)
+inline void __gsharp_ensure_stack_check(TSite site)
 {
 uintptr_t floor = __gsharp_stack_floor;
 if (floor == 0) {
@@ -1158,6 +1158,25 @@ if (reinterpret_cast<uintptr_t>(__GSHARP_FRAME_ADDRESS()) < floor) {
 __gsharp_stack_exhausted(site);
 }
 }
+
+// [WHY] The check lives in a local that the function keeps until it returns, and its destructor runs after the
+// recursive call. Without that, GCC and Clang at -O2 turn the recursion of `n == 0 ? 0 : 1 + F(n - 1)` (a call in tail
+// position, or one followed only by an addition) into a loop: the stack never grows, the check never fails, and a
+// depth that C# overflows runs to the end. The empty volatile asm in the destructor is no instruction; it only keeps
+// the call from being the last thing the function does. MSVC does not make that transformation.
+struct __gsharp_stack_scope {
+template <typename TSite>
+explicit __gsharp_stack_scope(TSite site)
+{
+__gsharp_ensure_stack_check(site);
+}
+__gsharp_stack_scope(const __gsharp_stack_scope&) = delete;
+__gsharp_stack_scope& operator=(const __gsharp_stack_scope&) = delete;
+#if defined(__GNUC__) || defined(__clang__)
+~__gsharp_stack_scope() { __asm__ volatile("""" ::: ""memory""); }
+#endif
+};
+#define __gsharp_ensure_stack(site) __gsharp_stack_scope __gsharp_stack_scope_local(site)
 
 // The failure path of a using on the CPU. The transpiler writes the body of a using in a try, and its catch disposes
 // the resource as C# runs Dispose in a finally, then rethrows (UsingCpuEmitter):
