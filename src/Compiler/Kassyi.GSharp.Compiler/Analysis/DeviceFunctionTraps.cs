@@ -93,13 +93,9 @@ internal static class DeviceFunctionTraps
         return false;
     }
 
-    // The operation that runs: an expression body and an initializer are their expression
-    private static IOperation? GetOperation(SyntaxNode body, SemanticModel model) => body switch
-    {
-        ArrowExpressionClauseSyntax arrow => model.GetOperation(arrow.Expression),
-        EqualsValueClauseSyntax initializer => model.GetOperation(initializer.Value),
-        _ => model.GetOperation(body)
-    };
+    // The operation that runs. The clause itself, not its expression: Roslyn hangs the implicit conversion to the return
+    // or member type (a user-defined operator among them) above the expression, so the expression alone misses it
+    private static IOperation? GetOperation(SyntaxNode body, SemanticModel model) => model.GetOperation(body);
 
     private static bool OperationMayThrow(IOperation operation)
     {
@@ -123,6 +119,8 @@ internal static class DeviceFunctionTraps
     private static bool MayThrowItself(IOperation operation) => operation switch
     {
         IThrowOperation => true,
+        // ?? converts the value of its left operand with a conversion that is not a child operation
+        ICoalesceOperation { ValueConversion.MethodSymbol: not null } => true,
         _ when IsStructural(operation) => false,
         IForEachLoopOperation loop => ForEachMayThrow(loop),
         ISwitchExpressionOperation expression => !HasIrrefutableArm(expression),

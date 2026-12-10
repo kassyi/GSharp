@@ -56,6 +56,21 @@ public struct StaticValues
     public static int Constant => 5;
 }
 
+// A user-defined conversion runs its operator, which may throw
+public struct Celsius
+{
+    public int V;
+
+    public static implicit operator int(Celsius c) => checked(c.V * 1000);
+
+    // The conversion at the root of the initializer runs when the struct is made
+    public int Converted = default(Celsius);
+
+    public Celsius()
+    {
+    }
+}
+
 public static class Traps
 {
     // --- Cannot throw ---
@@ -183,6 +198,20 @@ public static class Traps
 
     [GpuDeviceFunction]
     public static int SwitchWithoutDiscard(int x) => x switch { 0 => 1, 1 => 2 };
+
+    // The implicit conversion is the root of the expression body, not a child of it
+    [GpuDeviceFunction]
+    public static int ConvertsAtTheRoot(Celsius c) => c;
+
+    [GpuDeviceFunction]
+    public static int ConvertsInAReturn(Celsius c)
+    {
+        return c;
+    }
+
+    // ?? converts the value of a Celsius? with the operator
+    [GpuDeviceFunction]
+    public static int CoalescesThroughTheOperator(Celsius? c) => c ?? 5;
 
     // The array is non-nullable: the call checks it, so reading it raises nothing here
     [GpuDeviceFunction]

@@ -58,6 +58,9 @@ public class DeviceFunctionTrapsTests
     [InlineData("Clamped")]
     [InlineData("ClampedFloat")]
     [InlineData("ReadsBadStatic")]
+    [InlineData("ConvertsAtTheRoot")]
+    [InlineData("ConvertsInAReturn")]
+    [InlineData("CoalescesThroughTheOperator")]
     public void MayThrow_FunctionWithACheck_IsTrue(string name) =>
         Assert.True(DeviceFunctionTraps.MayThrow(GetMethod("TrapCases.Traps", name), s_compilation));
 
@@ -109,6 +112,12 @@ public class DeviceFunctionTrapsTests
     [Scenario(TestScenario.Boundary)]
     public void MayThrow_PrimaryConstructor_IncludesMemberInitializers() =>
         Assert.True(DeviceFunctionTraps.MayThrow(GetConstructor("TrapCases.Seeded", 2), s_compilation));
+
+    // Roslyn hangs the implicit conversion of an initializer above its expression: the walk starts at the initializer
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void MayThrow_InitializerConvertedByAnOperator_IsTrue() =>
+        Assert.True(DeviceFunctionTraps.MayThrow(GetConstructor("TrapCases.Celsius", 0), s_compilation));
 
     [Theory]
     [Scenario(TestScenario.HappyPath)]
