@@ -18771,6 +18771,7 @@
   "ParameterValueKernels.FixedBufferRefStructKernel":
     "IrBinary/Helper": {unobservable: 2}
     "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 2}
   "ParameterValueKernels.ImmutableArrayOfHoldersKernel":
     "IrBinary/Helper": {unobservable: 1}
@@ -18780,6 +18781,7 @@
   "ParameterValueKernels.NestedFixedBufferRefStructKernel":
     "IrBinary/Helper": {unobservable: 2}
     "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 2}
   "ParameterValueKernels.SpanOfHoldersKernel":
     "IrBinary/Helper": {unobservable: 1}
@@ -19128,6 +19130,7 @@
   "RefPropertyFormsKernels.ComputedOperandKernel":
     "IrBinary/Helper": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 3}
   "RefPropertyFormsKernels.FloatAndBoolKernel":
@@ -19161,6 +19164,7 @@
   "RefPropertyFormsKernels.ReadOperandKernel":
     "IrBinary/Helper": {unobservable: 1}
     "IrConstant/Literal": {matched: 4}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 3}
   "RefPropertyFormsKernels.ReceiverFormsKernel":
@@ -19255,6 +19259,7 @@
   "RefReturningStructPropertyKernels.RefReadOnlyPointerKernel":
     "IrBinary/Helper": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
 "Syntax/RefStructConversionKernels.cu.cs":
@@ -24577,6 +24582,7 @@
   "KernelParameterTypeCases.RefStructWithFixedBuffer":
     "IrBinary/Helper": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 2}
   "KernelParameterTypeCases.RefStructWithNestedFixedBuffer":
     "IrConstant/Literal": {matched: 1}
@@ -24584,6 +24590,7 @@
   "KernelParameterTypeCases.RefStructWithNestedPointer":
     "IrBinary/Helper": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 1}
   "KernelParameterTypeCases.RefStructWithPointer":
     "IrConstant/Literal": {matched: 1}
