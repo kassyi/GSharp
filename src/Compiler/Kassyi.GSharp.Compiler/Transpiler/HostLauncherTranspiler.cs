@@ -173,6 +173,7 @@ internal static class HostLauncherTranspiler
             {
                 WriteBlockCoordinates(ref context);
                 context.Emitter.Writer.AppendLine($"{ResetSharedMemory}({SharedMemBytes});");
+                WriteBlockState(ref context);
                 if (step.HasContext)
                 {
                     context.Emitter.Writer.AppendLine(
@@ -183,7 +184,7 @@ internal static class HostLauncherTranspiler
                     context.Emitter.Writer.AppendLine($"{ContextItem}.{AllContexts} = {Contexts}.data();");
 
                     context.Emitter.Writer.AppendLine("}");
-                    context.Emitter.Writer.AppendLine($"std::atomic<bool> {AnyActive}{{true}};");
+                    context.Emitter.Writer.AppendLine($"bool {AnyActive} = true;");
                     WriteRoundDeclaration(step, ref context);
                     context.Emitter.Writer.AppendLine($"while ({AnyActive})");
                     using (context.Emitter.Writer.Scope())
@@ -291,6 +292,20 @@ internal static class HostLauncherTranspiler
             $"int32_t {BlockZ} = (int32_t)({BlockLoopIndex} / ((int64_t){GridDimX} * {GridDimY}));");
     }
 
+    // __gsharp_set_block_idx(<block>, <block dimensions>, <grid dimensions>); __gsharp_active_error_slot = &<error>;
+    // [WHY] Once per block, before its threads run: nothing a thread runs writes these thread-locals, so a resume
+    // sets only threadIdx. The native build runs without /Og (#1078), so a write that is repeated is not removed.
+    internal static void WriteBlockState(ref TranspileContext context)
+    {
+        context.Emitter.Writer.AppendLine(
+            $"{SetBlockIndex}({BlockX}, {BlockY}, {BlockZ}, {BlockDimX}, {BlockDimY}, {BlockDimZ}, " +
+            $"{GridDimX}, {GridDimY}, {GridDimZ});");
+        context.Emitter.Writer.AppendLine($"{ActiveErrorSlot} = &{Error};");
+    }
+
+    // [<threads> counter;] for (<z>) { for (<y>) { for (<x>) { [<context> = contexts[<thread>];] <the thread runs>
+    // [<thread>++;] } } }
+    // The threads run in the order of the linear index (x fastest) without a division: <thread> counts it up.
     internal static void WriteBlockLoop(in KernelStep step, bool declaresThreadsPerBlock, ref TranspileContext context)
     {
         if (declaresThreadsPerBlock)
@@ -307,37 +322,25 @@ internal static class HostLauncherTranspiler
 
         // [WHY] The threads of a block run one after another on the OpenMP thread that runs the block: the shared memory
         // arena and the warp exchange of the block belong to that thread, so a nested parallel loop must not spread them
+        if (step.HasContext)
+        {
+            context.Emitter.Writer.AppendLine($"uint32_t {ContextThreadIndex} = 0;");
+        }
+
+        var counts = step.HasContext ? $", {ContextThreadIndex}++" : "";
         context.Emitter.Writer.AppendLine(
-            $"for (int32_t {ThreadLoopIndex} = 0; {ThreadLoopIndex} < {ThreadsPerBlock}; {ThreadLoopIndex}++)");
+            $"for (int32_t {ThreadZ} = 0; {ThreadZ} < (int32_t){BlockDimZ}; {ThreadZ}++)");
         using (context.Emitter.Writer.Scope())
         {
-            context.Emitter.Writer.AppendLine($"{ActiveErrorSlot} = &{Error};");
-            context.Emitter.Writer.AppendLine($"int32_t {ThreadX} = {ThreadLoopIndex} % {BlockDimX};");
             context.Emitter.Writer.AppendLine(
-                $"int32_t {ThreadY} = ({ThreadLoopIndex} / {BlockDimX}) % {BlockDimY};");
-            context.Emitter.Writer.AppendLine(
-                $"int32_t {ThreadZ} = {ThreadLoopIndex} / ({BlockDimX} * {BlockDimY});");
-            if (step.HasContext)
+                $"for (int32_t {ThreadY} = 0; {ThreadY} < (int32_t){BlockDimY}; {ThreadY}++)");
+            using (context.Emitter.Writer.Scope())
             {
                 context.Emitter.Writer.AppendLine(
-                    $"uint32_t {ContextThreadIndex} = {ThreadZ} * {BlockDimY} * {BlockDimX} + {ThreadY} * {BlockDimX} + {ThreadX};");
-                // A thread that waits at a block barrier or at the grid sync does not run
-                context.Emitter.Writer.AppendLine($"if ({RunnableCondition})");
-            }
-
-            using (step.HasContext ? context.Emitter.Writer.Scope() : default)
-            {
-                WriteSteppedThread(step, ref context);
-
-                if (step.HasContext)
+                    $"for (int32_t {ThreadX} = 0; {ThreadX} < (int32_t){BlockDimX}; {ThreadX}++{counts})");
+                using (context.Emitter.Writer.Scope())
                 {
-                    // The next round runs while a thread can go on: one that stopped at a shuffle runs again, one at a
-                    // barrier waits
-                    context.Emitter.Writer.AppendLine($"if ({RunnableCondition})");
-                    using (context.Emitter.Writer.Scope())
-                    {
-                        context.Emitter.Writer.AppendLine($"{AnyActive} = true;");
-                    }
+                    WriteThreadTurn(step, ref context);
                 }
             }
         }
@@ -350,6 +353,35 @@ internal static class HostLauncherTranspiler
         if (step.HasContext)
         {
             WriteBlockBarrierRelease(step, ref context);
+        }
+    }
+
+    // [auto& <context> = __gsharp_contexts[<thread>]; if (<runnable>) { <the thread runs>; if (<runnable>) {
+    // __gsharp_any_active = true; } }]: one turn of one thread in the loop of its block
+    private static void WriteThreadTurn(in KernelStep step, ref TranspileContext context)
+    {
+        if (step.HasContext)
+        {
+            // The context of the thread is taken once: the same reference serves every use below
+            context.Emitter.Writer.AppendLine($"auto& {ThreadContextRef} = {Contexts}[{ContextThreadIndex}];");
+            // A thread that waits at a block barrier or at the grid sync does not run
+            context.Emitter.Writer.AppendLine($"if ({RunnableCondition})");
+        }
+
+        using (step.HasContext ? context.Emitter.Writer.Scope() : default)
+        {
+            WriteSteppedThread(step, ref context);
+
+            if (step.HasContext)
+            {
+                // The next round runs while a thread can go on: one that stopped at a shuffle runs again, one at a
+                // barrier waits
+                context.Emitter.Writer.AppendLine($"if ({RunnableCondition})");
+                using (context.Emitter.Writer.Scope())
+                {
+                    context.Emitter.Writer.AppendLine($"{AnyActive} = true;");
+                }
+            }
         }
     }
 
@@ -377,13 +409,11 @@ internal static class HostLauncherTranspiler
         }
     }
 
-    // __gsharp_set_thread_idx(<thread>, <block>, <block dimensions>, <grid dimensions>);
-    private const string SetThreadIndexCall =
-        $"{SetThreadIndex}({ThreadX}, {ThreadY}, {ThreadZ}, {BlockX}, {BlockY}, {BlockZ}, " +
-        $"{BlockDimX}, {BlockDimY}, {BlockDimZ}, {GridDimX}, {GridDimY}, {GridDimZ});";
+    // __gsharp_set_thread_only_idx(<thread>); the block and grid values were set once by WriteBlockState
+    private const string SetThreadIndexCall = $"{SetThreadOnlyIndex}({ThreadX}, {ThreadY}, {ThreadZ});";
 
-    // The context of the thread being stepped
-    private const string ThreadContext = $"{Contexts}[{ContextThreadIndex}]";
+    // The context of the thread being stepped: the reference that WriteBlockLoop took once
+    private const string ThreadContext = ThreadContextRef;
 
     // <thread>.__gsharp_state != -1 && !<thread>.__gsharp_yielded_for_block_barrier && !<thread>.__gsharp_yielded_for_grid_sync
     private const string RunnableCondition =
@@ -489,7 +519,7 @@ internal static class HostLauncherTranspiler
         }
     }
 
-    // <kernel>(<arguments>[, &__gsharp_contexts[<thread>]][, __gsharp_auto_result]);
+    // <kernel>(<arguments>[, &<context of the thread>][, __gsharp_auto_result]);
     // or __gsharp_stack_resume(<thread>);
     private static void WriteKernelCall(in KernelStep step, ref TranspileContext context)
     {
@@ -503,7 +533,7 @@ internal static class HostLauncherTranspiler
         context.Emitter.Writer.AppendLine(";");
     }
 
-    // <kernel>(<arguments>[, &__gsharp_contexts[<thread>]][, __gsharp_auto_result])
+    // <kernel>(<arguments>[, &<context of the thread>][, __gsharp_auto_result])
     internal static void WriteDirectKernelCall(in KernelStep step, bool includeContext, ref TranspileContext context)
     {
         context.Emitter.Writer.Append(step.MethodName);
@@ -520,7 +550,7 @@ internal static class HostLauncherTranspiler
             if (includeContext)
             {
                 AppendArgumentSeparator(ref isFirst, ref context);
-                context.Emitter.Writer.Append($"&{Contexts}[{ContextThreadIndex}]");
+                context.Emitter.Writer.Append($"&{ThreadContextRef}");
             }
 
             if (step.HasAutoResult)
@@ -533,10 +563,10 @@ internal static class HostLauncherTranspiler
 
     // The thread stopped at Gpu.SyncGrid: in a cooperative kernel it waits there until the next phase, which clears the
     // flag; any other kernel fails.
-    // if (__gsharp_contexts[<thread>].__gsharp_yielded_for_grid_sync) { __gsharp_grid_sync_reached = true; | __gsharp_trap(...); }
+    // if (<context of the thread>.__gsharp_yielded_for_grid_sync) { __gsharp_grid_sync_reached = true; | __gsharp_trap(...); }
     private static void WriteGridSyncCheck(in KernelStep step, ref TranspileContext context)
     {
-        context.Emitter.Writer.AppendLine($"if ({Contexts}[{ContextThreadIndex}].{YieldedForGridSync})");
+        context.Emitter.Writer.AppendLine($"if ({ThreadContext}.{YieldedForGridSync})");
         using (context.Emitter.Writer.Scope())
         {
             if (step.IsCooperative)

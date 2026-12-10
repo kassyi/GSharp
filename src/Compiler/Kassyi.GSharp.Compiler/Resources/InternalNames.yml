@@ -304,6 +304,8 @@ Launcher:
     BlockLoopIndex: __gsharp_block_index
     ThreadLoopIndex: __gsharp_thread_index
     ContextThreadIndex: __gsharp_ctx_tid
+    # The reference to the context of the thread being stepped, taken once per step
+    ThreadContextRef: __gsharp_thread_ctx
     LinearThreadIndex: __gsharp_linear_tid
     ContextItem: __gsharp_launch_ctx
     AnyActive: __gsharp_any_active
@@ -508,6 +510,9 @@ Prelude:
     GridSync: { Value: __gsharp_grid_sync, Prelude: ../Prelude.cu }
     GridSyncFast: { Value: __gsharp_grid_sync_fast, Prelude: ../Prelude.cu }
     SetThreadIndex: { Value: __gsharp_set_thread_idx, Prelude: ThreadAndMemory.hpp }
+    # The two halves of SetThreadIndex: the block and grid values, which a launcher sets once per block, and threadIdx
+    SetBlockIndex: { Value: __gsharp_set_block_idx, Prelude: ThreadAndMemory.hpp }
+    SetThreadOnlyIndex: { Value: __gsharp_set_thread_only_idx, Prelude: ThreadAndMemory.hpp }
     # Gpu.GridStrideLoop: declared by ThreadAndMemory.hpp for the CPU dialects and by the CUDA prelude, and by
     # ManagedGpuContext for the loop that the CPU lowering expands (PreLoweringExpander)
     GridStrideStart: { Value: __gsharp_grid_stride_start, Prelude: ThreadAndMemory.hpp, Managed: ManagedGpuContext.GridStride.cs }
