@@ -2,7 +2,7 @@
 // Added to a module only when its device source names __gsharp_string (NativeModuleAssembler.OnDemandHeaders).
 // A C# string is immutable, so a read-only view of constant UTF-16 code units keeps its value: data is nullptr for null,
 // and a string that exists (also an empty one) has a data pointer. Literals are char16_t arrays, so a code unit is read
-// as C# reads it ("hé"[1] is 0xE9, not a UTF-8 byte). Checks are as __gsharp_array_at: the site names the place,
+// as C# reads it (element 1 of "h" followed by U+00E9 is 0xE9, not a UTF-8 byte). Checks are as __gsharp_array_at: the site names the place,
 // and the release CUDA build keeps the checks of the string functions as it keeps those of arrays.
 struct __gsharp_string {
     const char16_t* data;

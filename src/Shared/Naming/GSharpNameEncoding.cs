@@ -21,6 +21,10 @@ namespace Kassyi.GSharp.Naming;
 ///   <item><description><c>__gsharp_mb_{name}</c>: instance fields and properties of structs that G# emits.</description></item>
 ///   <item><description><c>__gsharp_bf_{name}</c>: the backing field of a property of such a struct whose accessors use
 /// the <c>field</c> keyword; it decodes to <c>{name}.field</c>.</description></item>
+///   <item><description><c>__gsharp_idx_</c> / <c>__gsharp_ilx_</c> / <c>__gsharp_mbx_</c> / <c>__gsharp_bfx_</c>: the same four
+/// families for a name that contains a character outside ASCII, laid out as the family without the x with the name escaped
+/// as a segment of <c>Encode</c> is (<c>é</c> in a local with ordinal 3 gives <c>__gsharp_idx_3__x0000e9</c>), so that the
+/// generated C++ is ASCII whatever the code page of the C++ compiler is.</description></item>
 ///   <item><description><c>__gsharp_ty_</c> / <c>__gsharp_fn_</c> / <c>__gsharp_k_</c> followed by the encoded C# path (<c>Encode</c>): types, device functions and kernel entry points, which share one global C++ scope.</description></item>
 ///   <item><description><c>__gsharp_tp_{name}</c>: template parameters.</description></item>
 ///   <item><description><c>__gsharp_gi_</c> followed by one encoded segment: the C# name of the closed copy of a
@@ -40,6 +44,16 @@ internal static class GSharpNameEncoding
     public const string InlinedIdentifierPrefix = "__gsharp_il_";
     public const string MemberPrefix = "__gsharp_mb_";
     public const string BackingFieldPrefix = "__gsharp_bf_";
+
+    // The families of the names that contain a character outside ASCII. The body is escaped as a segment of Encode is
+    // (_u for _, _x and six hex digits for any other character that is not an ASCII letter or digit), so that the C++
+    // source of a generated module is ASCII whatever the code page of the C++ compiler is. They differ from the
+    // families above in the character after the two letters, so that a C# name that looks like an escape
+    // (_x0000e9, ordinary ASCII) cannot give the same C++ name as the name that it escapes (é)
+    public const string EscapedIdentifierPrefix = "__gsharp_idx_";
+    public const string EscapedInlinedIdentifierPrefix = "__gsharp_ilx_";
+    public const string EscapedMemberPrefix = "__gsharp_mbx_";
+    public const string EscapedBackingFieldPrefix = "__gsharp_bfx_";
     public const string TypePrefix = "__gsharp_ty_";
     public const string FunctionPrefix = "__gsharp_fn_";
     public const string KernelPrefix = "__gsharp_k_";
@@ -204,9 +218,13 @@ internal static class GSharpNameEncoding
             }
 
             var kind = identifier.StartsWith(IdentifierPrefix, StringComparison.Ordinal) ||
-                       identifier.StartsWith(InlinedIdentifierPrefix, StringComparison.Ordinal) ? "id"
+                       identifier.StartsWith(InlinedIdentifierPrefix, StringComparison.Ordinal) ||
+                       identifier.StartsWith(EscapedIdentifierPrefix, StringComparison.Ordinal) ||
+                       identifier.StartsWith(EscapedInlinedIdentifierPrefix, StringComparison.Ordinal) ? "id"
                 : identifier.StartsWith(MemberPrefix, StringComparison.Ordinal) ||
-                  identifier.StartsWith(BackingFieldPrefix, StringComparison.Ordinal) ? "member"
+                  identifier.StartsWith(BackingFieldPrefix, StringComparison.Ordinal) ||
+                  identifier.StartsWith(EscapedMemberPrefix, StringComparison.Ordinal) ||
+                  identifier.StartsWith(EscapedBackingFieldPrefix, StringComparison.Ordinal) ? "member"
                 : identifier.StartsWith(TypePrefix, StringComparison.Ordinal) ? "type"
                 : identifier.StartsWith(FunctionPrefix, StringComparison.Ordinal) ? "function"
                 : identifier.StartsWith(KernelPrefix, StringComparison.Ordinal) ? "kernel"
@@ -520,6 +538,11 @@ internal static class GSharpNameEncoding
     public static bool TryDecode(string identifier, out string csharpName)
     {
         csharpName = string.Empty;
+        if (TryDecodeEscapedFamily(identifier, ref csharpName))
+        {
+            return true;
+        }
+
         if (identifier.StartsWith(MemberPrefix, StringComparison.Ordinal))
         {
             return TrySetName(identifier, MemberPrefix.Length, ref csharpName);
@@ -712,6 +735,62 @@ internal static class GSharpNameEncoding
 
         name = builder.ToString();
         return true;
+    }
+
+    // The families of the names that contain a character outside ASCII: the same layout as the families without x, with
+    // the name escaped (a name is never empty, so an empty body is no identifier)
+    private static bool TryDecodeEscapedFamily(string identifier, ref string csharpName)
+    {
+        int start;
+        var isBackingField = false;
+        if (identifier.StartsWith(EscapedMemberPrefix, StringComparison.Ordinal))
+        {
+            start = EscapedMemberPrefix.Length;
+        }
+        else if (identifier.StartsWith(EscapedBackingFieldPrefix, StringComparison.Ordinal))
+        {
+            start = EscapedBackingFieldPrefix.Length;
+            isBackingField = true;
+        }
+        else if (identifier.StartsWith(EscapedInlinedIdentifierPrefix, StringComparison.Ordinal))
+        {
+            // The copy (region) and the optional ordinal, each followed by _
+            start = SkipNumberAndSeparator(identifier, EscapedInlinedIdentifierPrefix.Length);
+            if (start == EscapedInlinedIdentifierPrefix.Length)
+            {
+                return false;
+            }
+
+            start = SkipNumberAndSeparator(identifier, start);
+        }
+        else if (identifier.StartsWith(EscapedIdentifierPrefix, StringComparison.Ordinal))
+        {
+            start = SkipNumberAndSeparator(identifier, EscapedIdentifierPrefix.Length);
+        }
+        else
+        {
+            return false;
+        }
+
+        if (start >= identifier.Length || !TryParseWholeName(identifier, start, out var name))
+        {
+            return false;
+        }
+
+        csharpName = isBackingField ? name + ".field" : name;
+        return true;
+    }
+
+    // The index after the digits at <start> and the _ that follows them; <start> when no digits and _ are there
+    private static int SkipNumberAndSeparator(string s, int start)
+    {
+        var end = start;
+        while (end < s.Length && s[end] is >= '0' and <= '9')
+        {
+            end++;
+        }
+
+        return end > start && end < s.Length && s[end] == '_' ? end + 1 : start;
     }
 
     // <display>(<module>) for <prefix><escaped module>

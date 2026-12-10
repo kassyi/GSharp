@@ -33,6 +33,7 @@ internal static class ManagedRaceSiteTable
 {
     private const string SiteType = "global::Kassyi.GSharp.Core.ManagedRaceSite";
     private const string KindType = "global::Kassyi.GSharp.Core.ManagedRaceAccessKind";
+    private const string CheckType = "global::Kassyi.GSharp.Core.ManagedRaceSiteCheck";
 
     /// <summary>
     /// Writes the table and the registration that gives its first site number, as two static fields of the class that
@@ -54,7 +55,8 @@ internal static class ManagedRaceSiteTable
         {
             var fileLiteral = SymbolDisplay.FormatLiteral(site.File, quote: true);
             writer.AppendLine(
-                $"new {SiteType}({fileLiteral}, {site.Line}, {site.Column}, {memberLiteral}, {GetKind(site.Kind)}),");
+                $"new {SiteType}({fileLiteral}, {site.Line}, {site.Column}, {memberLiteral}, {GetKind(site.Kind)}" +
+                $"{GetCheck(site.Check)}),");
         }
 
         writer.AppendLine("};");
@@ -62,6 +64,16 @@ internal static class ManagedRaceSiteTable
             $"private static readonly int {names.FirstSite} = " +
             $"{ManagedNames.Context}.{GSharpInternalNames.RaceAccess.RegisterSites}({names.Sites});");
     }
+
+    // , global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.<check>, written only for a site that is not checked: a checked
+    // site is the default of the argument
+    private static string GetCheck(RaceSiteCheck check) => check switch
+    {
+        RaceSiteCheck.AccessorReceiver => ", " + CheckType + ".AccessorReceiver",
+        RaceSiteCheck.Volatile => ", " + CheckType + ".Volatile",
+        RaceSiteCheck.WaitingValue => ", " + CheckType + ".WaitingValue",
+        _ => string.Empty
+    };
 
     // global::Kassyi.GSharp.Core.ManagedRaceAccessKind.<kind>
     private static string GetKind(RaceSiteKind kind) => kind switch

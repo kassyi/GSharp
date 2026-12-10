@@ -1,3 +1,5 @@
+using Kassyi.GSharp.Compiler.Backends.Cpp;
+
 namespace Kassyi.GSharp.Compiler.Transpiler;
 
 /// <summary>
@@ -48,14 +50,20 @@ internal static class TupleLayoutAssertEmitter
             writer.Append($"using {alias} = ");
             context.Emitter.Dialect.AppendType(ref context, type);
             writer.AppendLine(";");
-            writer.AppendLine($"static_assert(sizeof({alias})=={layout.Device.Size},\"{name}: size\");");
-            writer.AppendLine($"static_assert(alignof({alias})=={layout.Device.Alignment},\"{name}: alignment\");");
+            writer.Append($"static_assert(sizeof({alias})=={layout.Device.Size},\"");
+            CppStringLiteral.AppendAsciiMessage(writer, name);
+            writer.AppendLine(": size\");");
+            writer.Append($"static_assert(alignof({alias})=={layout.Device.Alignment},\"");
+            CppStringLiteral.AppendAsciiMessage(writer, name);
+            writer.AppendLine(": alignment\");");
             foreach (var field in layout.DeviceFields)
             {
                 // Item1 ... Item7, Rest: the field of System_ValueTuple that CppNameResolver spells for the element
                 var member = CppNameResolver.Resolve(field.Member.Symbol, field.Member.Name, context.Emitter.Dialect);
                 writer.Append($"static_assert(offsetof({alias},").AppendCppName(member);
-                writer.Append($")=={field.Offset},\"{name}.").AppendCppName(member).AppendLine(": offset\");");
+                writer.Append($")=={field.Offset},\"");
+                CppStringLiteral.AppendAsciiMessage(writer, name + "." + member.Name);
+                writer.AppendLine(": offset\");");
             }
         }
     }
