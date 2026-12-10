@@ -278,13 +278,19 @@ return epoch != 0u && (epoch & __GSHARP_CAPTURE_EPOCH) == 0u && ring != nullptr
 : __gsharp_error_slot;
 }
 
+// The abort word of a launch whose epoch is not 0. [WHY] A caller that has tested the epoch itself reads the word
+// without the null test of __gsharp_launch_abort_word, which nvcc keeps as a 64-bit compare in front of the load
+__device__ __forceinline__ unsigned int* __gsharp_launch_abort_word_of(unsigned int epoch) {
+return (epoch & __GSHARP_CAPTURE_EPOCH) != 0u
+? &__gsharp_capture_abort[epoch % __GSHARP_CAPTURE_ABORT_WORDS]
+: &__gsharp_launch_abort[epoch % __GSHARP_LAUNCH_ABORT_WORDS];
+}
+
 // The abort word of the running launch. None for epoch 0, which only a captured launch of a kernel that waits at no
 // barrier counting a fixed number of arrivals has
 __device__ __forceinline__ unsigned int* __gsharp_launch_abort_word(unsigned int epoch) {
 if (epoch == 0u) { return nullptr; }
-return (epoch & __GSHARP_CAPTURE_EPOCH) != 0u
-? &__gsharp_capture_abort[epoch % __GSHARP_CAPTURE_ABORT_WORDS]
-: &__gsharp_launch_abort[epoch % __GSHARP_LAUNCH_ABORT_WORDS];
+return __gsharp_launch_abort_word_of(epoch);
 }
 
 // Claims a record for the error of the running launch and writes it (first writer wins). A launch that records into
@@ -1668,25 +1674,37 @@ unsigned int* arrived = &cg::details::get_grid_workspace()->barrier;
 const unsigned int blocks = gridDim.x * gridDim.y * gridDim.z;
 const unsigned int add = blockIdx.x + blockIdx.y + blockIdx.z == 0u ? 0x80000000u - (blocks - 1u) : 1u;
 // [WHY] A launch of one block has no other block to wait for: the __syncthreads around this branch already wait
-// for every thread, so the block neither arrives nor polls, in both modes. The arriving thread still reads the
-// abort word and makes the block leave after a failure, as Deterministic does
-const bool alone = blocks == 1u;
+// for every thread, so the block does not poll, and in Deterministic it does not arrive either (in Fast its
+// add of 2^31 completes the barrier by itself). The arriving thread still reads the abort word and makes the
+// block leave after a failure. Only the one block of such a launch adds 2^31, so the test reads the add, which
+// the path of several blocks computes anyway, and not the block count: testing blocks == 1 raised the
+// registers of ModPowNttMega from 72 to 78
+const bool alone = add == 0x80000000u;
 unsigned int old = 0u;
-if (arriveFirst && !alone) {
+if (arriveFirst) {
 asm volatile(""atom.add.release.gpu.u32 %0,[%1],%2;"" : ""=r""(old) : ""l""(arrived), ""r""(add) : ""memory"");
 }
 // Deterministic: a block whose launch failed does not arrive (the release add would wait for this load anyway).
 // Fast: the block has arrived and leaves without waiting, taking its arrival back
 const unsigned int epoch = __gsharp_launch_epoch;
-const unsigned int* abortWord = __gsharp_launch_abort_word(epoch);
-const unsigned int aborted =
-abortWord != nullptr ? *reinterpret_cast<const volatile unsigned int*>(abortWord) : 0u;
-if (aborted != 0u && aborted == epoch) {
-if (arriveFirst && !alone) {
+// The word holds the epoch after a failure of this launch; without a word (epoch 0) ~epoch stands for it,
+// which never equals the epoch
+unsigned int aborted = ~epoch;
+if (epoch != 0u) {
+aborted = *reinterpret_cast<const volatile unsigned int*>(__gsharp_launch_abort_word_of(epoch));
+}
+const bool failed = aborted == epoch;
+// [WHY] One branch for both reasons not to wait, with | and not ||: the path of several blocks takes the
+// same two compares and one branch after the load as the test of the failure alone (ISETP, ISETP.EQ.OR, BRA
+// on sm_86), so the test of the one-block launch costs it nothing
+if (failed | alone) {
+if (failed) {
+if (arriveFirst) {
 __gsharp_grid_unarrive(old);
 }
 *reinterpret_cast<volatile unsigned int*>(&leader) = __GSHARP_WAIT_LEAVE;
-} else if (!alone) {
+}
+} else {
 if (!arriveFirst) {
 asm volatile(""atom.add.release.gpu.u32 %0,[%1],%2;"" : ""=r""(old) : ""l""(arrived), ""r""(add) : ""memory"");
 }

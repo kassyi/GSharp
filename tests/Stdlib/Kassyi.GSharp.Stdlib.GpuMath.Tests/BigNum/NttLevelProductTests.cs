@@ -132,8 +132,9 @@ public class NttLevelProductTests
     // residue column, the fewest a launch of the Newton kernels uses on larger devices) and at the grid of those
     // kernels (up to one block per multiprocessor) equals the BigInteger product word for word. One block and many
     // must not only agree with each other: both are held to BigInteger.
-    // mutant: Prelude.cu:__gsharp_grid_barrier `gridDim.x * gridDim.y * gridDim.z == 1u` -> `!= 1u`
-    // mutant: Prelude.cu:__gsharp_grid_barrier `gridDim.x * gridDim.y * gridDim.z == 1u` -> `<= 2u`
+    // mutant: Prelude.cu:__gsharp_grid_barrier `add == 0x80000000u` -> `!= 0x80000000u`
+    // mutant: Prelude.cu:__gsharp_grid_barrier `add == 0x80000000u` -> `>= 0x7FFFFFFFu`
+    //   (hangs at two blocks: the other block waits for an add that never comes)
     // input: L >= 512 at two blocks or more (each block then waits only for its own threads)
     [SkippableTheory]
     [TestTarget(ExecutionTarget.GpuExecution)]
@@ -222,8 +223,9 @@ public class NttLevelProductTests
     // at one block every warp but the first sleeps, at several blocks every block but the first. The barrier after the
     // pointwise product must hold the early threads back, as a block barrier at one block and a grid barrier at more;
     // without the delay, the order in which the threads write the residues hides a missing barrier there.
-    // mutant: Prelude.cu:__gsharp_grid_barrier `gridDim.x * gridDim.y * gridDim.z == 1u` -> `!= 1u`
-    // mutant: Prelude.cu:__gsharp_grid_barrier `gridDim.x * gridDim.y * gridDim.z == 1u` -> `<= 2u`
+    // mutant: Prelude.cu:__gsharp_grid_barrier `add == 0x80000000u` -> `!= 0x80000000u`
+    // mutant: Prelude.cu:__gsharp_grid_barrier `add == 0x80000000u` -> `>= 0x7FFFFFFFu`
+    //   (hangs at two blocks: the other block waits for an add that never comes)
     // input: 2 blocks or more
     [SkippableTheory]
     [TestTarget(ExecutionTarget.GpuExecution)]
