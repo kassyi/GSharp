@@ -9,13 +9,20 @@ internal sealed class SpilledExpressionInterceptor : IExpressionInterceptor
     /// <inheritdoc />
     public bool TryAppend(ExpressionSyntax expression, ref TranspileContext context)
     {
-        var spilledExpressions = context.Emitter.SpilledExpressions;
-        if (spilledExpressions.Count == 0 || !spilledExpressions.TryGetValue(expression, out var spilled))
+        if (!TryGetSpilled(expression, in context, out var spilled))
         {
             return false;
         }
 
         EvaluationOrder.AppendTempName(context.Emitter.Writer, spilled);
         return true;
+    }
+
+    /// <summary>The number of the temporary that stands for <paramref name="expression"/>, when there is one.</summary>
+    public static bool TryGetSpilled(ExpressionSyntax expression, in TranspileContext context, out int spilled)
+    {
+        var spilledExpressions = context.Emitter.SpilledExpressions;
+        spilled = 0;
+        return spilledExpressions.Count != 0 && spilledExpressions.TryGetValue(expression, out spilled);
     }
 }
