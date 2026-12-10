@@ -18,6 +18,10 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
     // The value indices of SharedMemory<T> memories, which are never the same across blocks
     private readonly HashSet<int> _sharedMemory = [];
 
+    // The fields and properties of array, span or SharedMemory<T> type that the method assigns (pair.First =
+    // pair.Second): after it, the memory the method writes by that field may be the one of another field
+    private readonly HashSet<ISymbol> _reassigned = new(SymbolEqualityComparer.Default);
+
     private ImmutableArray<int> _allMemory;
 
     // The value index of "a barrier on every path from the start"
@@ -56,6 +60,12 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
                 throw new InvalidOperationException("The start of the method defines the key of its memory."));
         }
     }
+
+    /// <summary>
+    /// <paramref name="member"/>, a field or property that refers to memory, is assigned: what the method writes by it
+    /// is also left in every other field (Summarize).
+    /// </summary>
+    public void Reassign(ISymbol member) => _reassigned.Add(member);
 
     /// <summary>The value index of the memory that a write the analysis does not follow reaches, or -1.</summary>
     public int Unfollowed => _unfollowed;
@@ -130,8 +140,8 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
     /// it returns, and the barrier that every path to its return passes, from the state <paramref name="exit"/> at its
     /// exit. Each field is listed by the field a caller's struct argument reaches it by (the property of a backing
     /// field). A field it does not name gets what a write the analysis does not follow left (Unfollowed, which may
-    /// reach any memory: DefineUnfollowed), and the memory of a property without a backing field, which a caller
-    /// reaches by the field behind it.
+    /// reach any memory: DefineUnfollowed), the memory of a property without a backing field, which a caller reaches by
+    /// the field behind it, and the memory of a field the method assigns (Reassign), which may be another field's.
     /// </summary>
     public (ImmutableArray<ThreadVariance> Parameters, ImmutableArray<FieldVariance> Fields, ThreadVariance OtherFields,
         ThreadVariance Unfollowed, ThreadVariance BarrierOnEveryPath) Summarize(IMethodSymbol method,
@@ -159,7 +169,8 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
                 fields ??= ImmutableArray.CreateBuilder<FieldVariance>();
                 fields.Add(new FieldVariance(key, exit[pair.Value]));
             }
-            else
+
+            if (key is null || _reassigned.Contains(pair.Key))
             {
                 otherFields |= exit[pair.Value];
             }

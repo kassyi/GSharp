@@ -75,6 +75,12 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     /// </summary>
     public void AddWrite(IOperation target, int node)
     {
+        // pair.First = pair.Second: the field now refers to memory that a caller reaches by another field
+        if (GetName(target) is (IFieldSymbol or IPropertySymbol) and var member)
+        {
+            _values.Reassign(member);
+        }
+
         target = ContainingLocation(target);
         if (target is ITupleOperation tuple)
         {

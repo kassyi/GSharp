@@ -856,6 +856,52 @@ public static partial class MemoryUniformityKernels
 
         Gpu.SyncThreads();
     }
+
+    // A callee that assigns one field of its copy from another and then writes through it: the array it writes is the
+    // one the caller reaches by the other field
+    [GpuDeviceFunction]
+    public static void SwapThenFill(MemoryPairSlots pair)
+    {
+        pair.First = pair.Second;
+        pair.First[ThreadIndex.X] = 1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void ReassignedFieldThroughCallKernel(MemoryPairSlots pair)
+    {
+        Gpu.SyncThreads();
+        SwapThenFill(pair);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Reassigned field through call
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // The same through a local copy of the struct
+    [GpuDeviceFunction]
+    public static void AliasThenFill(MemoryPairSlots pair)
+    {
+        var copy = pair;
+        copy.First = pair.Second;
+        copy.First[ThreadIndex.X] = 1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void ReassignedCopyFieldThroughCallKernel(MemoryPairSlots pair)
+    {
+        Gpu.SyncThreads();
+        AliasThenFill(pair);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Reassigned copy field through call
+        }
+
+        Gpu.SyncThreads();
+    }
 }
 
 public struct MemoryMixedSlots
