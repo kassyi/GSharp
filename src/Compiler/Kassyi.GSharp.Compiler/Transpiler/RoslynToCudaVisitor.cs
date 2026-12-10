@@ -484,7 +484,9 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
             // No 'new' is written, but C# creates a class or an interface value (List<T>, a read-only list, the class
             // that a builder returns), which device code cannot represent
             case CollectionExpressionTargetKind.HeapObject:
-                Context.Reporter.Fail(GSharpDiagnostics.ObjectCreationNotSupported, node);
+                Context.Reporter.Fail(
+                    GSharpDiagnostics.ObjectCreationNotSupported, node,
+                    GpuCodeConstraints.FormatCollectionExpressionTarget(target.Type));
                 AppendUnsupportedPlaceholder(node);
                 return;
             // A braced list would not call Add: it is a wrong value or a build error
@@ -558,7 +560,7 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
         }
         else
         {
-            Context.Reporter.Fail(GSharpDiagnostics.ObjectCreationNotSupported, node);
+            Context.Reporter.Fail(GSharpDiagnostics.ObjectCreationNotSupported, node, GpuCodeConstraints.ObjectCreation);
         }
 
         AppendUnsupportedPlaceholder(node);
@@ -566,7 +568,7 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
 
     public override void VisitImplicitArrayCreationExpression(ImplicitArrayCreationExpressionSyntax node)
     {
-        Context.Reporter.Fail(GSharpDiagnostics.ObjectCreationNotSupported, node);
+        Context.Reporter.Fail(GSharpDiagnostics.ObjectCreationNotSupported, node, GpuCodeConstraints.ObjectCreation);
         AppendUnsupportedPlaceholder(node);
     }
 

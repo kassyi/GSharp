@@ -42,6 +42,44 @@ public class CollectionExpressionHeapTargetDiagnosticsTests
             diagnostics.Ranges(GSharpDiagnostics.ObjectCreationNotSupported.Id));
     }
 
+    // No 'new' is written, so the message names the target type of the collection expression instead of 'new'
+    // (lines 73 and 75: List<int> and IReadOnlyList<int>), at the same range
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task HeapTarget_ClassesAndInterfaces_MessageNamesTheTargetType(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
+        var messages = diagnostics
+            .Where(static d => d.Id == GSharpDiagnostics.ObjectCreationNotSupported.Id && d.StartLine is 73 or 75)
+            .OrderBy(static d => d.StartLine)
+            .Select(static d => d.Message)
+            .Distinct()
+            .ToList();
+
+        Assert.Equal(2, messages.Count);
+        Assert.Contains("'System.Collections.Generic.List<int>'", messages[0], StringComparison.Ordinal);
+        Assert.Contains("'System.Collections.Generic.IReadOnlyList<int>'", messages[1], StringComparison.Ordinal);
+        Assert.All(messages, static m => Assert.DoesNotContain("'new'", m, StringComparison.Ordinal));
+        Assert.All(messages, static m => Assert.Contains("is not supported in GPU kernels.", m, StringComparison.Ordinal));
+    }
+
+    // The other uses of GSH0001 keep the text about 'new' (object creation at line 65 of the type-test case)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.Boundary)]
+    public async Task ObjectCreation_NewObject_KeepsTheNewMessage(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Diagnostics/TypeTestForms.cu.cs", dialect);
+
+        Assert.Contains(
+            diagnostics,
+            static d => d.Id == GSharpDiagnostics.ObjectCreationNotSupported.Id && d.StartLine == 65 &&
+                d.Message.StartsWith("Object creation ('new') is not supported in GPU kernels.", StringComparison.Ordinal));
+    }
+
     // A device function that returns an interface is not emitted, so the body of line 86 (=> [t]) is never visited;
     // the function itself must still be reported, not left silent
     [Theory]
