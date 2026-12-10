@@ -119,11 +119,11 @@ internal static class ParameterPointerEscape
                 IsPlainMember(info.CurrentProperty) &&
                 IsPlainMember(info.DisposeMethod) &&
                 model.GetDeclaredSymbol(loop) is { } variable &&
-                IsPlainValue(variable.Type, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default));
+                IsPlainValue(variable.Type);
         }
 
         if (model.GetTypeInfo(end).Type is not { } type ||
-            !IsPlainValue(type, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default)))
+            !IsPlainValue(type))
         {
             return false;
         }
@@ -159,7 +159,14 @@ internal static class ParameterPointerEscape
             return IsLibraryNamespace(definition.ContainingNamespace);
         }
 
-        return definition is IPropertySymbol { IsIndexer: false } property && IsAutoProperty(property);
+        // A call binds to the defining part of a partial property, which has no body; the implementing part decides
+        if (definition is IPropertySymbol { IsPartialDefinition: true } partial)
+        {
+            definition = partial.PartialImplementationPart ?? partial;
+        }
+
+        return definition is IPropertySymbol { IsIndexer: false, IsPartialDefinition: false } property &&
+            IsAutoProperty(property);
     }
 
     private static bool IsLibraryType(ITypeSymbol? type) =>
@@ -168,13 +175,18 @@ internal static class ParameterPointerEscape
 
     private static bool IsLibraryNamespace(INamespaceSymbol? ns)
     {
-        while (ns is { ContainingNamespace.IsGlobalNamespace: false })
+        // The outermost namespace, and the one directly inside it
+        INamespaceSymbol? outermost = null;
+        INamespaceSymbol? inner = null;
+        while (ns is { IsGlobalNamespace: false })
         {
+            inner = outermost;
+            outermost = ns;
             ns = ns.ContainingNamespace;
         }
 
-        return ns is { Name: "System" or "Microsoft" } ||
-            ns is { Name: "GSharp", ContainingNamespace: { Name: "Kassyi", ContainingNamespace.IsGlobalNamespace: true } };
+        return outermost is { Name: "System" or "Microsoft" } ||
+            (outermost is { Name: "Kassyi" } && inner is { Name: "GSharp" });
     }
 
     // { get; set; } without a body: the compiler writes the accessors, which only read and write the backing field
@@ -206,8 +218,19 @@ internal static class ParameterPointerEscape
         return true;
     }
 
-    // An unmanaged type that holds no pointer, native integer or function pointer: a copy of it cannot reach the memory
-    private static bool IsPlainValue(ITypeSymbol type, HashSet<ITypeSymbol> visited)
+    // The deepest nesting of one generic struct that is followed. A struct that holds a larger construction of itself
+    // (CS0523: G<T> holds G<G<T>>) never repeats a construction, so a set of the types seen does not end the walk
+    private const int MaxNestingOfOneDefinition = 8;
+
+    private static bool IsPlainValue(ITypeSymbol type) =>
+        IsPlainValue(type, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default),
+            new Dictionary<ITypeSymbol, int>(SymbolEqualityComparer.Default));
+
+    // An unmanaged type that holds no pointer, native integer or function pointer: a copy of it cannot reach the memory.
+    // A type that nests deeper than MaxNestingOfOneDefinition constructions of one definition is not followed to its end
+    // and is no plain value
+    private static bool IsPlainValue(ITypeSymbol type, HashSet<ITypeSymbol> visited,
+        Dictionary<ITypeSymbol, int> nesting)
     {
         if (type.TypeKind is TypeKind.Pointer or TypeKind.FunctionPointer ||
             type.SpecialType is SpecialType.System_IntPtr or SpecialType.System_UIntPtr ||
@@ -221,15 +244,30 @@ internal static class ParameterPointerEscape
             return true;
         }
 
-        foreach (var member in type.GetMembers())
+        var definition = type.OriginalDefinition;
+        nesting.TryGetValue(definition, out var depth);
+        if (depth >= MaxNestingOfOneDefinition)
         {
-            if (member is IFieldSymbol { IsStatic: false, IsConst: false } field &&
-                !IsPlainValue(field.Type, visited))
-            {
-                return false;
-            }
+            return false;
         }
 
-        return true;
+        nesting[definition] = depth + 1;
+        try
+        {
+            foreach (var member in type.GetMembers())
+            {
+                if (member is IFieldSymbol { IsStatic: false, IsConst: false } field &&
+                    !IsPlainValue(field.Type, visited, nesting))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+        finally
+        {
+            nesting[definition] = depth;
+        }
     }
 }

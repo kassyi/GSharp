@@ -96,4 +96,19 @@ public sealed class ReadOnlyOverlapGroupingTests
 
         Assert.Equal([99, 99], observed);
     }
+
+    // The same through a partial property: the call binds to the defining part that has no body (C# reads 99, 99)
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Launch_HeldReadOnlyMemoryPinnedByAPartialPropertyGetter_WriteIsReadThroughTheOverlappingReadOnlySpan()
+    {
+        int[] backing = [1, 2, 3, 4, 5, 6];
+        var bag = new DiffPartialPinningMemoryBag { Data = backing.AsMemory(1, 4) };
+        var observed = new int[2];
+
+        MarshalingFieldOverlapDifferentialKernels.LaunchPartialPropertyPinKernel(
+            bag, backing.AsSpan(0, 4), observed, blockDimX: 1);
+
+        Assert.Equal([99, 99], observed);
+    }
 }

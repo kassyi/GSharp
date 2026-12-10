@@ -36,6 +36,8 @@ public class ParameterPointerEscapeTests
     [InlineData("StructFieldRead")]
     [InlineData("HeldViewRead")]
     [InlineData("AutoPropertyRead")]
+    [InlineData("LibraryPropertyRead")]
+    [InlineData("NestedGenericCopy")]
     [InlineData("NotTheParameter")]
     public void Escapes_OnlyReadsOfThePlainValues_IsFalse(string method) => Assert.False(Escapes(method));
 
@@ -59,6 +61,9 @@ public class ParameterPointerEscapeTests
     [InlineData("PointerToAddressOfStruct")]
     [InlineData("StructWithPointerCopy")]
     [InlineData("PropertyWithABody")]
+    [InlineData("PartialPropertyWithABody")]
+    [InlineData("CopyOfGrowingStruct")]
+    [InlineData("CopyOfStructThroughATypeArgument")]
     [InlineData("ExpressionBodiedProperty")]
     [InlineData("IndexerOfTheUser")]
     [InlineData("EnumeratorOfTheUser")]

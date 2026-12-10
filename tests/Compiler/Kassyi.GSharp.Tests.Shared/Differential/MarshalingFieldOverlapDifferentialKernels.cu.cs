@@ -60,6 +60,33 @@ public struct DiffPinningMemoryBag
     }
 }
 
+/// <summary>
+/// A struct that holds a <see cref="ReadOnlyMemory{T}"/> of <see cref="int"/>; reading the partial property
+/// <see cref="Poke"/> runs an implementing part that pins the view and writes through the pointer.
+/// </summary>
+public partial struct DiffPartialPinningMemoryBag
+{
+    public ReadOnlyMemory<int> Data;
+
+    public unsafe partial int Poke { get; }
+}
+
+public partial struct DiffPartialPinningMemoryBag
+{
+    public unsafe partial int Poke
+    {
+        get
+        {
+            fixed (int* p = Data.Span)
+            {
+                p[0] = 99;
+            }
+
+            return 1;
+        }
+    }
+}
+
 /// <summary>A struct that holds a writable <see cref="Memory{T}"/> of <see cref="long"/>.</summary>
 public struct DiffLongMemoryBag
 {
@@ -771,6 +798,21 @@ public static partial class MarshalingFieldOverlapDifferentialKernels
     [GpuKernel]
     public static void PropertyGetterPinKernel(
         DiffPinningMemoryBag bag,
+        ReadOnlySpan<int> view,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            var poke = bag.Poke;
+            observed[0] = view[1];
+            observed[1] = bag.Data.Span[0] + poke - 1;
+        }
+    }
+
+    // The same through a partial property: the call binds to the part without a body
+    [GpuKernel]
+    public static void PartialPropertyPinKernel(
+        DiffPartialPinningMemoryBag bag,
         ReadOnlySpan<int> view,
         [Out] int[] observed)
     {

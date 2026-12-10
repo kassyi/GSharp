@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.InteropServices;
+using Kassyi.GSharp.Core;
 
 namespace Kassyi.GSharp.Tests.Shared.TestCases.Marshaling;
 
@@ -59,6 +60,48 @@ public struct EscapeEnumerator(ReadOnlyMemory<int> data)
     public bool MoveNext() => ++_index < data.Length;
 }
 
+// A partial property: a call binds to the defining part, which has no body; the implementing part pins and writes
+public partial struct EscapePartial
+{
+    public ReadOnlyMemory<int> Data;
+
+    public unsafe partial int Poke { get; }
+}
+
+public partial struct EscapePartial
+{
+    public unsafe partial int Poke
+    {
+        get
+        {
+            fixed (int* q = Data.Span)
+            {
+                q[0] = 99;
+            }
+
+            return 1;
+        }
+    }
+}
+
+// CS0523: a struct that holds a larger construction of itself, directly or through the type argument of another struct
+public struct EscapeGrowing<T>
+{
+    public EscapeGrowing<EscapeGrowing<T>> Inner;
+    public T X;
+}
+
+public struct EscapeBox<U>
+{
+    public U V;
+}
+
+public struct EscapeThroughArgument<T>
+{
+    public EscapeBox<EscapeThroughArgument<EscapeThroughArgument<T>>> Inner;
+    public T X;
+}
+
 public static unsafe class PointerEscapeCases
 {
     // --- The parameter p is only read: it does not escape ---
@@ -99,6 +142,15 @@ public static unsafe class PointerEscapeCases
     public static int HeldViewRead(EscapeHolder p) => p.Data.Span[0] + p.Tag;
 
     public static int AutoPropertyRead(EscapeAutoProperty p) => p.Tag;
+
+    // A property with a body of a type that the library owns (Kassyi.GSharp.Core) does not pin
+    public static int LibraryPropertyRead(ReadOnlySpan<Dim3> p) => p[0].X;
+
+    public static int NestedGenericCopy(EscapeBox<EscapeBox<int>> p)
+    {
+        var copy = p;
+        return copy.V.V;
+    }
 
     public static int NotTheParameter(ReadOnlySpan<int> p, int[] q)
     {
@@ -222,6 +274,20 @@ public static unsafe class PointerEscapeCases
         }
 
         return sum;
+    }
+
+    public static int PartialPropertyWithABody(EscapePartial p) => p.Poke;
+
+    public static int CopyOfGrowingStruct(EscapeGrowing<int> p)
+    {
+        var copy = p;
+        return copy.X;
+    }
+
+    public static int CopyOfStructThroughATypeArgument(EscapeThroughArgument<int> p)
+    {
+        var copy = p;
+        return copy.X;
     }
 
     public static int ConditionalAccess(EscapeAutoProperty? p) => p?.Tag ?? 0;
