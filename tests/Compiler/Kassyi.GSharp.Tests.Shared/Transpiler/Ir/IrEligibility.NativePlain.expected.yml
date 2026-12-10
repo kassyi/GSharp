@@ -4734,6 +4734,7 @@
 - {file: "Runtime/GridBarrierKernels.cu.cs", method: "GridBarrierKernels.CrossBlockVisibilityKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/GridBarrierKernels.cu.cs", method: "GridBarrierKernels.GridSyncAfterFailKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/GridBarrierKernels.cu.cs", method: "GridBarrierKernels.GridSyncRoundsKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/GridBarrierKernels.cu.cs", method: "GridBarrierKernels.NextWarpRoundsKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/GridBarrierKernels.cu.cs", method: "GridBarrierKernels.WholeBlockFailsBeforeGridSyncKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/GridSyncModeKernels.cu.cs", method: "GridSyncModeKernels.DeterministicOnlyKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/GridSyncModeKernels.cu.cs", method: "GridSyncModeKernels.EveryModeSpellingKernel", kind: "Kernel", count: 1}

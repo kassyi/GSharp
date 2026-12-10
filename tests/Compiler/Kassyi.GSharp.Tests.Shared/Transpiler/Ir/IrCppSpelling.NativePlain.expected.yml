@@ -3157,6 +3157,7 @@
     "IrBinary/Plain": {matched: 1}
     "IrConditional/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 2}
 "Differential/CSharpFormsFollowUpKernels.cu.cs":
   "CSharpFormsFollowUpKernels.FixedStringMemberKernel":
@@ -15531,6 +15532,10 @@
     "IrVariableReference/Parameter": {matched: 1}
   "GridBarrierKernels.GridSyncRoundsKernel":
     "IrBinary/Helper": {unobservable: 5}
+    "IrVariableReference/Local": {matched: 2}
+  "GridBarrierKernels.NextWarpRoundsKernel":
+    "IrBinary/Helper": {matched: 2, unobservable: 3}
+    "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 2}
   "GridBarrierKernels.WholeBlockFailsBeforeGridSyncKernel":
     "IrBinary/Helper": {unobservable: 2}
