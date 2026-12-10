@@ -153,8 +153,10 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(61873079u, "SwitchSectionS
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1054034139u, "SwitchSectionSharedNamesKernels.cs", 200, 17, "SharedFunctionUsedAboveDeclarationKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1124816167u, "SwitchSectionSharedNamesKernels.cs", 213, 17, "FunctionCallsLaterSectionFunctionKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1607338151u, "SwitchSectionSharedNamesKernels.cs", 217, 17, "FunctionCallsLaterSectionFunctionKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2069109653u, "SwitchSectionSharedNamesKernels.cs", 230, 21, "SharedRecursiveFunctionKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(9757115u, "SwitchSectionSharedNamesKernels.cs", 231, 17, "SharedRecursiveFunctionKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1662488641u, "SwitchSectionSharedNamesKernels.cs", 234, 17, "SharedRecursiveFunctionKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1220959573u, "SwitchSectionSharedNamesKernels.cs", 230, 17, "SharedRecursiveFunctionKernel", "Insufficient stack to continue executing the program."),
 };
 }
 internal static partial class __gsharp_functions
@@ -171,6 +173,7 @@ internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_SharedFunctionUsedAboveDeclarationKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__SharedFunctionUsedAboveDeclarationKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_FunctionCallsLaterSectionFunctionKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__FunctionCallsLaterSectionFunctionKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_SharedRecursiveFunctionKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__SharedRecursiveFunctionKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.RecursionNote __gsharp_recursion_SharedRecursiveFunctionKernel = new global::Kassyi.GSharp.Runtime.Aot.RecursionNote("SwitchSectionSharedNamesKernels.SharedRecursiveFunctionKernel", "Factorial at SwitchSectionSharedNamesKernels.cs(230,21)");
 }
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
@@ -1839,6 +1842,7 @@ auto __gsharp_id_2_Factorial = [&](int __gsharp_id_3_n) -> int
 return __gsharp_lf_self___gsharp_id_2_Factorial(__gsharp_lf_self___gsharp_id_2_Factorial, __gsharp_id_3_n);
 }
 ;
+__gsharp_ensure_stack(2069109653u);
 {
 return (__gsharp_id_3_n<=1?1:__gsharp_mul_i32(__gsharp_id_3_n,__gsharp_id_2_Factorial(__gsharp_sub_i32(__gsharp_id_3_n,1))));
 }
@@ -1912,6 +1916,7 @@ __gsharp_kernel_params[0] = __gsharp_proxy_0;
 // Marshal scalar: mode
 __gsharp_kernel_params[1] = &mode;
 __gsharp_kernel_params[2] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.GSharp.Tests.Shared.Syntax.SwitchSectionSharedNamesKernels.__gsharp_host.__gsharp_functions.__gsharp_recursion_SharedRecursiveFunctionKernel);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __gsharp_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -1966,6 +1971,7 @@ __gsharp_kernel_params[0] = __gsharp_proxy_0;
 // Marshal scalar: mode
 __gsharp_kernel_params[1] = &mode;
 __gsharp_kernel_params[2] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.GSharp.Tests.Shared.Syntax.SwitchSectionSharedNamesKernels.__gsharp_host.__gsharp_functions.__gsharp_recursion_SharedRecursiveFunctionKernel);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __gsharp_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim

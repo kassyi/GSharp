@@ -88,25 +88,42 @@ internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(103023625u, "LocalFunctionRecursionKernels.cs", 23, 13, "SelfRecursionKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2056186538u, "LocalFunctionRecursionKernels.cs", 21, 9, "SelfRecursionKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(428161369u, "LocalFunctionRecursionKernels.cs", 21, 25, "SelfRecursionKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(368495697u, "LocalFunctionRecursionKernels.cs", 23, 9, "SelfRecursionKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1011474146u, "LocalFunctionRecursionKernels.cs", 35, 13, "MutualRecursionKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(984235975u, "LocalFunctionRecursionKernels.cs", 41, 13, "MutualRecursionKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(810180302u, "LocalFunctionRecursionKernels.cs", 32, 29, "MutualRecursionKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1730148604u, "LocalFunctionRecursionKernels.cs", 33, 9, "MutualRecursionKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1727806940u, "LocalFunctionRecursionKernels.cs", 35, 9, "MutualRecursionKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2143555002u, "LocalFunctionRecursionKernels.cs", 41, 9, "MutualRecursionKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2082131820u, "LocalFunctionRecursionKernels.cs", 55, 14, "VoidRecursionKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(534600689u, "LocalFunctionRecursionKernels.cs", 62, 13, "VoidRecursionKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2112294281u, "LocalFunctionRecursionKernels.cs", 53, 14, "VoidRecursionKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1925550240u, "LocalFunctionRecursionKernels.cs", 55, 9, "VoidRecursionKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2013838695u, "LocalFunctionRecursionKernels.cs", 74, 13, "RecursionBeforeDeclarationKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(769777502u, "LocalFunctionRecursionKernels.cs", 72, 9, "RecursionBeforeDeclarationKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1693760850u, "LocalFunctionRecursionKernels.cs", 72, 27, "RecursionBeforeDeclarationKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1456751006u, "LocalFunctionRecursionKernels.cs", 74, 9, "RecursionBeforeDeclarationKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(676303716u, "LocalFunctionRecursionKernels.cs", 86, 13, "DelegateOfRecursiveKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(732581092u, "LocalFunctionRecursionKernels.cs", 84, 9, "DelegateOfRecursiveKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1942596114u, "LocalFunctionRecursionKernels.cs", 84, 26, "DelegateOfRecursiveKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1247964906u, "LocalFunctionRecursionKernels.cs", 86, 9, "DelegateOfRecursiveKernel", "Insufficient stack to continue executing the program."),
 };
 }
 internal static partial class __gsharp_functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_SelfRecursionKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__SelfRecursionKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.RecursionNote __gsharp_recursion_SelfRecursionKernel = new global::Kassyi.GSharp.Runtime.Aot.RecursionNote("LocalFunctionRecursionKernels.SelfRecursionKernel", "Sum at LocalFunctionRecursionKernels.cs(23,13)");
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_MutualRecursionKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__MutualRecursionKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.RecursionNote __gsharp_recursion_MutualRecursionKernel = new global::Kassyi.GSharp.Runtime.Aot.RecursionNote("LocalFunctionRecursionKernels.MutualRecursionKernel", "IsEven at LocalFunctionRecursionKernels.cs(35,13); IsOdd at LocalFunctionRecursionKernels.cs(41,13)");
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_VoidRecursionKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__VoidRecursionKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.RecursionNote __gsharp_recursion_VoidRecursionKernel = new global::Kassyi.GSharp.Runtime.Aot.RecursionNote("LocalFunctionRecursionKernels.VoidRecursionKernel", "Fill at LocalFunctionRecursionKernels.cs(55,14)");
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_RecursionBeforeDeclarationKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__RecursionBeforeDeclarationKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.RecursionNote __gsharp_recursion_RecursionBeforeDeclarationKernel = new global::Kassyi.GSharp.Runtime.Aot.RecursionNote("LocalFunctionRecursionKernels.RecursionBeforeDeclarationKernel", "Count at LocalFunctionRecursionKernels.cs(74,13)");
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_DelegateOfRecursiveKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__DelegateOfRecursiveKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.RecursionNote __gsharp_recursion_DelegateOfRecursiveKernel = new global::Kassyi.GSharp.Runtime.Aot.RecursionNote("LocalFunctionRecursionKernels.DelegateOfRecursiveKernel", "Factorial at LocalFunctionRecursionKernels.cs(86,13)");
 }
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
@@ -125,6 +142,7 @@ auto __gsharp_id_4_Sum = [&](int __gsharp_id_5_n) -> int
 return __gsharp_lf_self___gsharp_id_4_Sum(__gsharp_lf_self___gsharp_id_4_Sum, __gsharp_id_5_n);
 }
 ;
+__gsharp_ensure_stack(103023625u);
 {
 return (__gsharp_id_5_n<=0?__gsharp_id_1_bonus:__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_5_n,__gsharp_id_3_step),__gsharp_id_4_Sum(__gsharp_sub_i32(__gsharp_id_5_n,1))));
 }
@@ -183,6 +201,7 @@ __gsharp_kernel_params[0] = __gsharp_proxy_0;
 // Marshal scalar: bonus
 __gsharp_kernel_params[1] = &bonus;
 __gsharp_kernel_params[2] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.GSharp.Tests.Shared.Syntax.LocalFunctionRecursionKernels.__gsharp_host.__gsharp_functions.__gsharp_recursion_SelfRecursionKernel);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __gsharp_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -237,6 +256,7 @@ __gsharp_kernel_params[0] = __gsharp_proxy_0;
 // Marshal scalar: bonus
 __gsharp_kernel_params[1] = &bonus;
 __gsharp_kernel_params[2] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.GSharp.Tests.Shared.Syntax.LocalFunctionRecursionKernels.__gsharp_host.__gsharp_functions.__gsharp_recursion_SelfRecursionKernel);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __gsharp_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -269,6 +289,7 @@ auto __gsharp_id_6_IsOdd = [&](int __gsharp_id_7_n) -> int
 return __gsharp_lf_self___gsharp_id_6_IsOdd(__gsharp_lf_self___gsharp_id_4_IsEven, __gsharp_lf_self___gsharp_id_6_IsOdd, __gsharp_id_7_n);
 }
 ;
+__gsharp_ensure_stack(1011474146u);
 {
 __gsharp_id_2_calls=__gsharp_add_i32(__gsharp_id_2_calls,1);
 return (__gsharp_id_5_n==0?1:__gsharp_id_6_IsOdd(__gsharp_sub_i32(__gsharp_id_5_n,1)));
@@ -287,6 +308,7 @@ auto __gsharp_id_6_IsOdd = [&](int __gsharp_id_7_n) -> int
 return __gsharp_lf_self___gsharp_id_6_IsOdd(__gsharp_lf_self___gsharp_id_4_IsEven, __gsharp_lf_self___gsharp_id_6_IsOdd, __gsharp_id_7_n);
 }
 ;
+__gsharp_ensure_stack(984235975u);
 {
 __gsharp_id_2_calls=__gsharp_add_i32(__gsharp_id_2_calls,1);
 return (__gsharp_id_7_n==0?0:__gsharp_id_4_IsEven(__gsharp_sub_i32(__gsharp_id_7_n,1)));
@@ -349,6 +371,7 @@ __gsharp_proxy_0[0] = __gsharp_d_0;
 }
 __gsharp_kernel_params[0] = __gsharp_proxy_0;
 __gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.GSharp.Tests.Shared.Syntax.LocalFunctionRecursionKernels.__gsharp_host.__gsharp_functions.__gsharp_recursion_MutualRecursionKernel);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __gsharp_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -401,6 +424,7 @@ __gsharp_proxy_0[0] = data.Data;
 ((int*)(__gsharp_proxy_0 + 1))[1] = 0;
 __gsharp_kernel_params[0] = __gsharp_proxy_0;
 __gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.GSharp.Tests.Shared.Syntax.LocalFunctionRecursionKernels.__gsharp_host.__gsharp_functions.__gsharp_recursion_MutualRecursionKernel);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __gsharp_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -427,6 +451,7 @@ auto __gsharp_id_2_Fill = [&](int __gsharp_id_3_n, int __gsharp_id_4_depth) -> v
 __gsharp_lf_self___gsharp_id_2_Fill(__gsharp_lf_self___gsharp_id_2_Fill, __gsharp_id_3_n, __gsharp_id_4_depth);
 }
 ;
+__gsharp_ensure_stack(2082131820u);
 {
 if(__gsharp_id_3_n<=0)
 {
@@ -487,6 +512,7 @@ __gsharp_proxy_0[0] = __gsharp_d_0;
 }
 __gsharp_kernel_params[0] = __gsharp_proxy_0;
 __gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.GSharp.Tests.Shared.Syntax.LocalFunctionRecursionKernels.__gsharp_host.__gsharp_functions.__gsharp_recursion_VoidRecursionKernel);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __gsharp_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -539,6 +565,7 @@ __gsharp_proxy_0[0] = data.Data;
 ((int*)(__gsharp_proxy_0 + 1))[1] = 0;
 __gsharp_kernel_params[0] = __gsharp_proxy_0;
 __gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.GSharp.Tests.Shared.Syntax.LocalFunctionRecursionKernels.__gsharp_host.__gsharp_functions.__gsharp_recursion_VoidRecursionKernel);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __gsharp_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -569,6 +596,7 @@ auto __gsharp_id_2_Count = [&](int __gsharp_id_3_n) -> int
 return __gsharp_lf_self___gsharp_id_2_Count(__gsharp_lf_self___gsharp_id_2_Count, __gsharp_id_3_n);
 }
 ;
+__gsharp_ensure_stack(2013838695u);
 {
 return (__gsharp_id_3_n<=0?0:__gsharp_id_4_Bump(__gsharp_id_2_Count(__gsharp_sub_i32(__gsharp_id_3_n,1))));
 }
@@ -624,6 +652,7 @@ __gsharp_proxy_0[0] = __gsharp_d_0;
 }
 __gsharp_kernel_params[0] = __gsharp_proxy_0;
 __gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.GSharp.Tests.Shared.Syntax.LocalFunctionRecursionKernels.__gsharp_host.__gsharp_functions.__gsharp_recursion_RecursionBeforeDeclarationKernel);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __gsharp_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -676,6 +705,7 @@ __gsharp_proxy_0[0] = data.Data;
 ((int*)(__gsharp_proxy_0 + 1))[1] = 0;
 __gsharp_kernel_params[0] = __gsharp_proxy_0;
 __gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.GSharp.Tests.Shared.Syntax.LocalFunctionRecursionKernels.__gsharp_host.__gsharp_functions.__gsharp_recursion_RecursionBeforeDeclarationKernel);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __gsharp_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -702,6 +732,7 @@ auto __gsharp_id_3_Factorial = [&](int __gsharp_id_4_n) -> int
 return __gsharp_lf_self___gsharp_id_3_Factorial(__gsharp_lf_self___gsharp_id_3_Factorial, __gsharp_id_4_n);
 }
 ;
+__gsharp_ensure_stack(676303716u);
 {
 return (__gsharp_id_4_n<=1?1:__gsharp_mul_i32(__gsharp_id_4_n,__gsharp_id_3_Factorial(__gsharp_sub_i32(__gsharp_id_4_n,1))));
 }
@@ -763,6 +794,7 @@ __gsharp_proxy_0[0] = __gsharp_d_0;
 }
 __gsharp_kernel_params[0] = __gsharp_proxy_0;
 __gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.GSharp.Tests.Shared.Syntax.LocalFunctionRecursionKernels.__gsharp_host.__gsharp_functions.__gsharp_recursion_DelegateOfRecursiveKernel);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __gsharp_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -815,6 +847,7 @@ __gsharp_proxy_0[0] = data.Data;
 ((int*)(__gsharp_proxy_0 + 1))[1] = 0;
 __gsharp_kernel_params[0] = __gsharp_proxy_0;
 __gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.GSharp.Tests.Shared.Syntax.LocalFunctionRecursionKernels.__gsharp_host.__gsharp_functions.__gsharp_recursion_DelegateOfRecursiveKernel);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __gsharp_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim

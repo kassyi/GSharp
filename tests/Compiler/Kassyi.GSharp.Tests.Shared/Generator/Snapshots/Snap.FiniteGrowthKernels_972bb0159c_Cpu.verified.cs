@@ -51,6 +51,7 @@ internal static class __gsharp_sites
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1840605771u, "FiniteGrowthKernels.cs", 28, 9, "FiniteGrowthKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(785134212u, "FiniteGrowthKernels.cs", 16, 12, "FiniteGrowthKernel", "Insufficient stack to continue executing the program."),
 };
 }
 }
@@ -81,6 +82,7 @@ static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Fin_g1_b
 static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Fin_g1_bKassyi__GSharp__Tests__Shared__Layout__Box_g1_bSystem__Int32_e_e)==4,""Kassyi.GSharp.Tests.Shared.Layout.Fin<Kassyi.GSharp.Tests.Shared.Layout.Box<System.Int32>>: alignment"");
 static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Fin_g1_bKassyi__GSharp__Tests__Shared__Layout__Box_g1_bSystem__Int32_e_e,__gsharp_mb_N)==0,""Kassyi.GSharp.Tests.Shared.Layout.Fin<Kassyi.GSharp.Tests.Shared.Layout.Box<System.Int32>>.N: offset"");
 __device__ inline __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Fin_g1_bKassyi__GSharp__Tests__Shared__Layout__Box_g1_bSystem__Int32_e_e __gsharp_ctor_Kassyi__GSharp__Tests__Shared__Layout__Fin_g1_bKassyi__GSharp__Tests__Shared__Layout__Box_g1_bSystem__Int32_e_e(int __gsharp_id_0_n) {
+__gsharp_ensure_stack(785134212u);
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Fin_g1_bKassyi__GSharp__Tests__Shared__Layout__Box_g1_bSystem__Int32_e_e __gsharp_self{};
 __gsharp_self.__gsharp_mb_N=(__gsharp_id_0_n>0?__gsharp_add_i32(__gsharp_ctor_Kassyi__GSharp__Tests__Shared__Layout__Fin_g1_bKassyi__GSharp__Tests__Shared__Layout__Box_g1_bSystem__Int32_e_e(__gsharp_sub_i32(__gsharp_id_0_n,1)).__gsharp_mb_N,1):0);
 return __gsharp_self;

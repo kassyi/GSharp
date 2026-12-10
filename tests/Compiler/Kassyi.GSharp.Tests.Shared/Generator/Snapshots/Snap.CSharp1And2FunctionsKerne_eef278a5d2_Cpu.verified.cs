@@ -284,6 +284,7 @@ return false;
 }
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__Fact(int __gsharp_id_0_n){
+__gsharp_ensure_stack(758299778u);
 return (__gsharp_id_0_n<=1?1:__gsharp_mul_i32(__gsharp_id_0_n,__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__Fact(__gsharp_sub_i32(__gsharp_id_0_n,1))));
 }
 
@@ -330,10 +331,12 @@ return false;
 }
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsEven(int __gsharp_id_0_n){
+__gsharp_ensure_stack(2006969754u);
 return (__gsharp_id_0_n==0?1:__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsOdd(__gsharp_sub_i32(__gsharp_id_0_n,1)));
 }
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsOdd(int __gsharp_id_0_n){
+__gsharp_ensure_stack(1869503083u);
 return (__gsharp_id_0_n==0?0:__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsEven(__gsharp_sub_i32(__gsharp_id_0_n,1)));
 }
 
@@ -405,6 +408,27 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
 public partial class MutualRecursionDeviceKernels
 {
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsEven(int n)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_ensure_stack("IsEven", "CSharp1And2FunctionsKernels.cs(214,27)");
+return n == 0 ? 1 : global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsOdd(n - 1);
+}
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsOdd(int n)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_ensure_stack("IsOdd", "CSharp1And2FunctionsKernels.cs(216,27)");
+return n == 0 ? 0 : global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsEven(n - 1);
+}
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__MutualRecursionDevice(int t, int[] a)
+{
+int r = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsEven(t % 9) + global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsOdd(t % 7) * 10;
+return r;
+}
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __gsharp_frame_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__MutualRecursionDeviceAfterBarrier {
 internal int __gsharp_state;
 internal uint __gsharp_warp_path;
@@ -433,7 +457,7 @@ return false;
 
 case 1:
 {
-int r = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.IsEven(__gsharp_ctx.t % 9) + global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.IsOdd(__gsharp_ctx.t % 7) * 10;
+int r = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsEven(__gsharp_ctx.t % 9) + global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsOdd(__gsharp_ctx.t % 7) * 10;
 {
 __gsharp_result = r;
 __gsharp_ctx.__gsharp_state = 0;
@@ -449,7 +473,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__MutualRecursionDeviceAfterBarrier(int t, int[] a)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2FunctionsKernels.cs(238,13)");
-int r = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.IsEven(t % 9) + global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.IsOdd(t % 7) * 10;
+int r = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsEven(t % 9) + global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsOdd(t % 7) * 10;
 return r;
 }
 
@@ -485,6 +509,9 @@ internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Tab
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(154782857u, "CSharp1And2FunctionsKernels.cs", 232, 13, "MutualRecursionDeviceKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1736448073u, "CSharp1And2FunctionsKernels.cs", 247, 13, "MutualRecursionDeviceAfterBarrierKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2073564178u, "CSharp1And2FunctionsKernels.cs", 247, 57, "MutualRecursionDeviceAfterBarrierKernel", "G#: a null array is passed to the non-nullable parameter 'a' of MutualRecursionDeviceAfterBarrier. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(758299778u, "CSharp1And2FunctionsKernels.cs", 174, 27, "Fact", "Insufficient stack to continue executing the program."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2006969754u, "CSharp1And2FunctionsKernels.cs", 214, 27, "IsEven", "Insufficient stack to continue executing the program."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1869503083u, "CSharp1And2FunctionsKernels.cs", 216, 27, "IsOdd", "Insufficient stack to continue executing the program."),
 };
 }
 }
@@ -618,7 +645,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int t = global::Kassyi.GSharp.Core.ThreadIndex.X;
-int r = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.IsEven(t % 9) + global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.IsOdd(t % 7) * 10;
+int r = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsEven(t % 9) + global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsOdd(t % 7) * 10;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__MutualRecursionDeviceKernel) = r;
 __gsharp_ctx.__gsharp_state = -1;
 return;
@@ -1252,6 +1279,9 @@ internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Tab
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(107755045u, "CSharp1And2FunctionsKernels.cs", 35, 13, "OutParamsKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1111804689u, "CSharp1And2FunctionsKernels.cs", 54, 13, "OutParamsAfterBarrierKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2069799602u, "CSharp1And2FunctionsKernels.cs", 54, 45, "OutParamsAfterBarrierKernel", "G#: a null array is passed to the non-nullable parameter 'a' of OutParamsAfterBarrier. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(758299778u, "CSharp1And2FunctionsKernels.cs", 174, 27, "Fact", "Insufficient stack to continue executing the program."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2006969754u, "CSharp1And2FunctionsKernels.cs", 214, 27, "IsEven", "Insufficient stack to continue executing the program."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1869503083u, "CSharp1And2FunctionsKernels.cs", 216, 27, "IsOdd", "Insufficient stack to continue executing the program."),
 };
 }
 }
@@ -1887,6 +1917,20 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
 public partial class RecursionDeviceKernels
 {
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__Fact(int n)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_ensure_stack("Fact", "CSharp1And2FunctionsKernels.cs(174,27)");
+return n <= 1 ? 1 : n * global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.RecursionDeviceKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__Fact(n - 1);
+}
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__RecursionDevice(int t, int[] a)
+{
+int r = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.RecursionDeviceKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__Fact(t % 6);
+return r;
+}
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __gsharp_frame_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__RecursionDeviceAfterBarrier {
 internal int __gsharp_state;
 internal uint __gsharp_warp_path;
@@ -1915,7 +1959,7 @@ return false;
 
 case 1:
 {
-int r = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.RecursionDeviceKernels.Fact(__gsharp_ctx.t % 6);
+int r = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.RecursionDeviceKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__Fact(__gsharp_ctx.t % 6);
 {
 __gsharp_result = r;
 __gsharp_ctx.__gsharp_state = 0;
@@ -1931,7 +1975,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__RecursionDeviceAfterBarrier(int t, int[] a)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2FunctionsKernels.cs(196,13)");
-int r = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.RecursionDeviceKernels.Fact(t % 6);
+int r = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.RecursionDeviceKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__Fact(t % 6);
 return r;
 }
 
@@ -1967,6 +2011,9 @@ internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Tab
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(439364091u, "CSharp1And2FunctionsKernels.cs", 190, 13, "RecursionDeviceKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(502165137u, "CSharp1And2FunctionsKernels.cs", 205, 13, "RecursionDeviceAfterBarrierKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(220941542u, "CSharp1And2FunctionsKernels.cs", 205, 51, "RecursionDeviceAfterBarrierKernel", "G#: a null array is passed to the non-nullable parameter 'a' of RecursionDeviceAfterBarrier. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(758299778u, "CSharp1And2FunctionsKernels.cs", 174, 27, "Fact", "Insufficient stack to continue executing the program."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2006969754u, "CSharp1And2FunctionsKernels.cs", 214, 27, "IsEven", "Insufficient stack to continue executing the program."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1869503083u, "CSharp1And2FunctionsKernels.cs", 216, 27, "IsOdd", "Insufficient stack to continue executing the program."),
 };
 }
 }
@@ -2096,7 +2143,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int t = global::Kassyi.GSharp.Core.ThreadIndex.X;
-int r = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.RecursionDeviceKernels.Fact(t % 6);
+int r = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.RecursionDeviceKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__Fact(t % 6);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__RecursionDeviceKernel) = r;
 __gsharp_ctx.__gsharp_state = -1;
 return;
@@ -2700,6 +2747,9 @@ internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Tab
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(599802219u, "CSharp1And2FunctionsKernels.cs", 149, 13, "RefAliasSameVariableKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(991734427u, "CSharp1And2FunctionsKernels.cs", 165, 13, "RefAliasSameVariableAfterBarrierKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1090927740u, "CSharp1And2FunctionsKernels.cs", 165, 56, "RefAliasSameVariableAfterBarrierKernel", "G#: a null array is passed to the non-nullable parameter 'a' of RefAliasSameVariableAfterBarrier. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(758299778u, "CSharp1And2FunctionsKernels.cs", 174, 27, "Fact", "Insufficient stack to continue executing the program."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2006969754u, "CSharp1And2FunctionsKernels.cs", 214, 27, "IsEven", "Insufficient stack to continue executing the program."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1869503083u, "CSharp1And2FunctionsKernels.cs", 216, 27, "IsOdd", "Insufficient stack to continue executing the program."),
 };
 }
 }
@@ -3515,6 +3565,9 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1120149011u, "CSharp1And2F
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1798444137u, "CSharp1And2FunctionsKernels.cs", 99, 13, "RefParamsKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2126557223u, "CSharp1And2FunctionsKernels.cs", 123, 13, "RefParamsAfterBarrierKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(250867302u, "CSharp1And2FunctionsKernels.cs", 123, 45, "RefParamsAfterBarrierKernel", "G#: a null array is passed to the non-nullable parameter 'a' of RefParamsAfterBarrier. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(758299778u, "CSharp1And2FunctionsKernels.cs", 174, 27, "Fact", "Insufficient stack to continue executing the program."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2006969754u, "CSharp1And2FunctionsKernels.cs", 214, 27, "IsEven", "Insufficient stack to continue executing the program."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1869503083u, "CSharp1And2FunctionsKernels.cs", 216, 27, "IsOdd", "Insufficient stack to continue executing the program."),
 };
 }
 }
