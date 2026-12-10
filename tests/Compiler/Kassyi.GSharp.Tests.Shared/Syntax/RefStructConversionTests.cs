@@ -5,6 +5,10 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax;
 public partial class RefStructConversionTests : TranspilerTestBase
 {
     static partial void RunManagedPathIfSupported(Action check);
+
+    // On the CPU, fails unless the launch runs the native library (the managed path runs the C# bodies instead)
+    static partial void RequireNativePathIfCpu();
+
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void ImplicitRefStructConversion_ValidInputValues_RunsBodyAndComputesExpectedValues() =>
@@ -81,6 +85,7 @@ public partial class RefStructConversionTests : TranspilerTestBase
     [Scenario(TestScenario.Boundary)]
     public void MixedRefStructConversion_MacroConversion_NarrowsTheOperandIntoTheFirstField()
     {
+        RequireNativePathIfCpu();
         long[] input = [3, -4, 4294967299L];
         int[] fields = new int[input.Length];
 
