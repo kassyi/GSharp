@@ -69,6 +69,11 @@ export interface JobRequest {
   turn?: number | null;
   /** Memory budget the job takes from the test memory pool, in MB (absent from older clients). */
   memoryMb?: number;
+  /**
+   * Whether the command compiles, as the plugins' `compiles` hook answered (absent when no plugin knew it, and from
+   * older clients): the scheduler counts the compile memory of a job that does (memory headroom).
+   */
+  compiles?: boolean;
   /** Estimate fallback keys computed by the client (absent from older clients). */
   keys?: CommandKeys;
   /** The turn resource of a --gpu run or a holder (a name of resources.ts; absent from older clients: "gpu"). */
@@ -162,6 +167,8 @@ export interface JobView {
   gpuTurn: boolean;
   /** The memory budget it takes from the pool, in MB (absent from older schedulers). */
   memoryMb?: number;
+  /** Whether its command compiles, as its client's plugins said; absent when they did not know (JobRequest.compiles). */
+  compiles?: boolean;
   /**
    * The memory the compiler server of its worktree is learned to grow by for this command, in MB, and where the value
    * came from (exact, normalized, shape, kind, largest, default); absent for a job with nothing to say (older schedulers too).
@@ -432,6 +439,11 @@ export function isCommandKeys(value: unknown): value is CommandKeys {
 /** The `memoryMb` of a JobRequest; undefined when missing or invalid. */
 export function memoryMbField(message: Incoming): number | undefined {
   return isMemoryMb(message.memoryMb) ? message.memoryMb : undefined;
+}
+
+/** The `compiles` of a JobRequest; undefined when missing or not a boolean. */
+export function compilesField(message: Incoming): boolean | undefined {
+  return typeof message.compiles === "boolean" ? message.compiles : undefined;
 }
 
 /** The `keys` of a JobRequest, copied without other fields; undefined when missing or invalid. */

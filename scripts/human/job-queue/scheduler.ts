@@ -7,6 +7,7 @@ import {
   OverdueMs,
   LongestRunMs,
   UnknownTypicalMs,
+  HeadroomDrainMs,
   DefaultPolicy,
   type Policy,
 } from "./constants.ts";
@@ -122,8 +123,8 @@ export interface Expected {
 /**
  * What a waiting job waits for, as the grant step sees it: its predecessor (after), its client (away), the startup
  * grace after a restart (restart), the pause (paused), a GPU turn (gpu) or the probe of the GPU's free memory
- * (gpu-memory), the CPU slots (slots), the memory pool of the test runs (memory), or nothing but the jobs that go
- * first (in-line).
+ * (gpu-memory), the CPU slots (slots), the memory pool of the test runs (memory), the machine's free memory
+ * (headroom), or nothing but the jobs that go first (in-line).
  */
 export type WaitFor =
   | "after"
@@ -135,7 +136,39 @@ export type WaitFor =
   | "remote"
   | "slots"
   | "memory"
+  | "headroom"
   | "in-line";
+
+/**
+ * How the scheduler counts the memory the machine really has free, beside the test memory pool: the server measures it
+ * (the compiler servers that builds start hold memory no test budget counts). Absent from a scheduler (the self-test's,
+ * and `compilerMemory.grant` false), a job is granted by the slots and the pool alone.
+ */
+export interface MemoryHeadroom<J extends SchedulerJob = SchedulerJob> {
+  /** The memory the machine has free now, in MB (read once per grant). */
+  availableMb(): number;
+  /** What granting the job will take from it: its test budget plus the compile memory when it compiles. */
+  chargeMb(job: J): number;
+  /** What a running job is still to take: its test budget plus the compile memory it has not grown into yet. */
+  outstandingMb(job: J): number;
+  /** Free memory never handed out, in MB. */
+  reserveMb: number;
+}
+
+/** What one reading of a MemoryHeadroom said, and what is left of it (`budgetMb`) for the jobs of a grant. */
+export interface HeadroomReading {
+  availableMb: number;
+  /** The sum of outstandingMb over the running local jobs. */
+  outstandingMb: number;
+  reserveMb: number;
+  /** availableMb - outstandingMb - reserveMb, less what the jobs of this grant took. */
+  budgetMb: number;
+}
+
+/** The reading a job was granted on, and its charge: for the grant log line. */
+export interface HeadroomNote extends HeadroomReading {
+  chargeMb: number;
+}
 
 /**
  * The scheduler state. A job that holds the GPU lock is granted at once. The other waiting jobs are put in order (the
@@ -159,6 +192,12 @@ export type WaitFor =
  * Test runs also take their memory budget from a memory pool: a test run is granted only while the budgets of the
  * running jobs and its own fit in `memoryCapacity`, or when no running job holds memory (a run larger than the pool
  * then runs alone). GPU holders are granted at once, over the pool as over the slots.
+ *
+ * With a MemoryHeadroom, a job that takes slots must also fit the machine's free memory: it is granted while its charge
+ * (test budget and compile memory) is within availableMb less what the running local jobs are still to take and the
+ * reserve, or when no local job runs (it never starves). The budget is read once per grant and each grant takes its
+ * charge from it; backfilling leaves the first job's charge in it. The forecast ignores it: the free memory of the
+ * future is not known.
  */
 export class Scheduler<J extends SchedulerJob> {
   capacity: number;
@@ -180,8 +219,17 @@ export class Scheduler<J extends SchedulerJob> {
   private readonly resources = new Map<string, ResourceState>();
   /** The configured remote CPU workers by name. */
   private readonly remotes = new Map<string, RemoteState>();
+  /** The measured free memory of the machine (absent: the slots and the test pool decide alone). */
+  headroom: MemoryHeadroom<J> | undefined;
+  /** What each job granted on the memory headroom saw (the grant log line reads it); the entry goes with the job. */
+  readonly headroomNotes = new WeakMap<SchedulerJob, HeadroomNote>();
+  /** When each waiting job began to wait for the machine's free memory (grant); the entry goes when it does not. */
+  private readonly headroomSince = new Map<J, number>();
 
-  /** `resources`: the turn resources (default: "gpu", one slot, no probe). `remotes`: configured remote CPU workers. */
+  /**
+   * `resources`: the turn resources (default: "gpu", one slot, no probe). `remotes`: configured remote CPU workers.
+   * `headroom`: the machine's free memory, counted beside the test pool.
+   */
   constructor(
     capacity: number,
     holdUntil = 0,
@@ -189,11 +237,13 @@ export class Scheduler<J extends SchedulerJob> {
     memoryCapacity = Infinity,
     resources: ResourceSpec[] = [{ name: "gpu", slots: 1, probe: null }],
     remotes: RemoteSpec[] = [],
+    headroom?: MemoryHeadroom<J>,
   ) {
     this.capacity = capacity;
     this.holdUntil = holdUntil;
     this.policy = policy;
     this.memoryCapacity = memoryCapacity;
+    this.headroom = headroom;
     for (const spec of resources) {
       this.resources.set(spec.name, { spec, generation: 0, probe: null });
     }
@@ -389,6 +439,141 @@ export class Scheduler<J extends SchedulerJob> {
     return memory === 0 || held === 0 || held + memory <= this.memoryCapacity;
   }
 
+  /**
+   * True for a job that runs a command on this machine: not a remote job. A GPU turn is one (its command may compile),
+   * and its charge is whatever the headroom says: nothing for a turn that does not compile.
+   */
+  private takesLocalMemory(job: SchedulerJob): boolean {
+    return job.remote === undefined;
+  }
+
+  /** What granting the job takes of the machine's free memory, in MB; 0 without a headroom and for a remote job. */
+  private chargeOf(job: J): number {
+    if (this.headroom === undefined || !this.takesLocalMemory(job)) {
+      return 0;
+    }
+    const charge = this.headroom.chargeMb(job);
+    return Number.isFinite(charge) ? Math.max(0, charge) : 0;
+  }
+
+  /**
+   * One reading of the machine's free memory: what it has free less what the running local jobs are still to take and
+   * the reserve. Undefined without a headroom. An available memory that cannot be read counts as unlimited.
+   */
+  headroomReading(): HeadroomReading | undefined {
+    const headroom = this.headroom;
+    if (headroom === undefined) {
+      return undefined;
+    }
+    const read = headroom.availableMb();
+    const availableMb = Number.isFinite(read) ? read : Infinity;
+    let outstandingMb = 0;
+    for (const job of this.running) {
+      if (this.takesLocalMemory(job)) {
+        const owed = headroom.outstandingMb(job);
+        outstandingMb += Number.isFinite(owed) ? Math.max(0, owed) : 0;
+      }
+    }
+    const reserveMb = headroom.reserveMb;
+    return { availableMb, outstandingMb, reserveMb, budgetMb: availableMb - outstandingMb - reserveMb };
+  }
+
+  /**
+   * True when the job's charge fits what is left of `reading`: a job with no charge always does, and so does any job
+   * while no local job runs (`alone`: a charge larger than the machine would otherwise wait for ever).
+   */
+  private fitsHeadroom(job: J, budgetMb: number, alone = this.noLocalJobRuns()): boolean {
+    const charge = this.chargeOf(job);
+    return charge === 0 || alone || charge <= budgetMb;
+  }
+
+  /** True while another job has waited for the machine's free memory so long that nothing is granted ahead of it. */
+  private drainHolds(job: J, now: number): boolean {
+    const starving = this.starvingJob(now);
+    return starving !== undefined && starving !== job && !this.isManual(job);
+  }
+
+  private noLocalJobRuns(): boolean {
+    return !this.running.some((job) => this.takesLocalMemory(job));
+  }
+
+  /** A grant takes the job's charge from the reading, and the job keeps what it saw for the grant log line. */
+  private chargeHeadroom(job: J, reading: HeadroomReading | undefined): void {
+    if (reading === undefined || !this.takesLocalMemory(job)) {
+      return;
+    }
+    const chargeMb = this.chargeOf(job);
+    this.headroomNotes.set(job, { ...reading, chargeMb });
+    reading.budgetMb -= chargeMb;
+  }
+
+  /**
+   * The waiting job that has waited for the machine's free memory for HeadroomDrainMs, if any. Then no other job is
+   * granted (nor backfilled) ahead of it, so that the running jobs drain and it is granted alone: memory held outside
+   * the queue never comes back, and jobs that need none would fill the slots for ever. A job that cannot be granted
+   * here (it waits for its predecessor or its client, or runs remotely) does not drain, and nor does a job a person
+   * placed (isManual): it is not promoted ahead of the others, so the jobs held for it would wait for a job that is
+   * never looked at.
+   */
+  private starvingJob(now: number): J | undefined {
+    for (const [job, since] of this.headroomSince) {
+      if (
+        now - since >= HeadroomDrainMs &&
+        this.waiting.includes(job) &&
+        !this.isManual(job) &&
+        !this.isBlocked(job) &&
+        !this.mustRunRemotely(job, now) &&
+        !this.awaitsRemoteProbe(job, now)
+      ) {
+        return job;
+      }
+    }
+    return undefined;
+  }
+
+  /**
+   * Keeps the start of each wait for headroom. `short`: the jobs that the pass looked at as first and that wait for
+   * headroom alone (the slots and the pool would take them): a wait begins, if there is none. `fitting`: the jobs that
+   * the pass looked at and that fit the headroom, held by slots or not: their wait ends, as a job that waits only for
+   * slots must not drain. A job short of both, and a job that the pass did not look at (another is ahead of it), keep
+   * the wait they have, so that the drain of a job does not lift when another job is ordered ahead of it. A wait also
+   * ends when the job leaves the queue (granted or cancelled) or cannot be granted (blocked), and when a person places
+   * it (a manual place never owns a drain): no wait begins for such a job either.
+   */
+  private noteHeadroomWaits(short: ReadonlySet<J>, fitting: ReadonlySet<J>, now: number): void {
+    for (const job of [...this.headroomSince.keys()]) {
+      if (fitting.has(job) || !this.waiting.includes(job) || this.isBlocked(job) || this.isManual(job)) {
+        this.headroomSince.delete(job);
+      }
+    }
+    for (const job of short) {
+      if (!this.headroomSince.has(job) && !this.isManual(job)) {
+        this.headroomSince.set(job, now);
+      }
+    }
+  }
+
+  /** A job put in its place by hand (move --first, --before): a person chose it, and the drain does not hold it. */
+  private isManual(job: J): boolean {
+    return job.pin !== null || (job.before !== null && this.waiting.some((other) => other.id === job.before));
+  }
+
+  /**
+   * Pause or resume. The time of a pause does not count as waiting for the free memory: on resume every wait that began
+   * before the pause is moved on by its length, so that the jobs do not drain at once. The clocks are not kept across
+   * a restart of the scheduler.
+   */
+  setPaused(paused: boolean, now = Date.now()): void {
+    if (this.paused && !paused) {
+      const length = Math.max(0, now - this.pausedAt);
+      for (const [job, since] of this.headroomSince) {
+        this.headroomSince.set(job, since + length);
+      }
+    }
+    this.paused = paused;
+    this.pausedAt = paused ? now : 0;
+  }
+
   private start(job: J): void {
     this.running.push(job);
     // Remote jobs consume a slot on their remote worker, never local CPU slots or local test memory
@@ -484,8 +669,9 @@ export class Scheduler<J extends SchedulerJob> {
   /**
    * What a waiting job waits for (WaitFor), by the same rules as grant: a turn waits for its resource, whose first
    * grantable turn waits for a probe ("gpu-memory") or for the turns that run ("gpu"); a job that takes slots waits for
-   * slots, then for the memory pool, else for the jobs ordered before it. Undefined for a job that does not wait, and
-   * for one the next grant takes (the answer to a request comes before the settle that grants it).
+   * slots, then for the memory pool, then for the machine's free memory (headroom), else for the jobs ordered before
+   * it. Undefined for a job that does not wait, and for one the next grant takes (the answer to a request comes before
+   * the settle that grants it).
    */
   waitFor(job: J, now = Date.now()): WaitFor | undefined {
     if (!this.waiting.includes(job)) {
@@ -514,7 +700,13 @@ export class Scheduler<J extends SchedulerJob> {
       const name = resourceOf(job);
       const head = this.headTurns().get(name);
       const verdict = head === job ? turnVerdict(job, usageOf(this.running, name), this.stateOf(name), now) : "behind";
-      return verdict === "grant" ? undefined : verdict === "probe" ? "gpu-memory" : "gpu";
+      if (verdict !== "grant") {
+        return verdict === "probe" ? "gpu-memory" : "gpu";
+      }
+      // A turn that compiles waits for the machine's free memory as a job of slots does
+      return this.fitsHeadroom(job, this.headroomReading()?.budgetMb ?? Infinity) && !this.drainHolds(job, now)
+        ? undefined
+        : "headroom";
     }
     // Check if the next grant places this job on a preferred remote worker right now
     for (const state of this.remotes.values()) {
@@ -544,6 +736,14 @@ export class Scheduler<J extends SchedulerJob> {
         }
       }
       return "memory";
+    }
+    if (!this.fitsHeadroom(job, this.headroomReading()?.budgetMb ?? Infinity) || this.drainHolds(job, now)) {
+      for (const state of this.remotes.values()) {
+        if (state.spec.mode === "spillover" && fitsRemote(job, state, this.running, now)) {
+          return undefined;
+        }
+      }
+      return "headroom";
     }
     // The first job that takes local slots and fits is granted by the next settle: it waits for nothing
     const first = this.waiting.find(
@@ -712,6 +912,31 @@ export class Scheduler<J extends SchedulerJob> {
       ordered.splice(ordered.indexOf(before), 0, job);
     };
     pending.forEach(insert);
+    // A job that drains (starvingJob) goes first among the jobs of its own kind that nobody placed by hand, whatever
+    // the policy says: the grant looks at the first job of each kind, and a job that was never looked at would never be
+    // granted alone. The jobs a person placed before it go with it, in their order
+    const draining = this.starvingJob(now);
+    if (draining !== undefined && draining.pin === null && placed(draining) === undefined) {
+      const kindOf = (job: J): string => (job.gpuTurn === true ? `turn:${resourceOf(job)}` : "slots");
+      const free = (job: J): boolean =>
+        job.pin === null && placed(job) === undefined && kindOf(job) === kindOf(draining);
+      const first = ordered.find(free);
+      if (first !== undefined && first !== draining) {
+        // The jobs chained before it (move M --before D, and what goes before M) keep their place right before it
+        const goesBefore = (job: J): boolean => {
+          for (let next: J | undefined = job; next !== undefined; next = placed(next)) {
+            if (next === draining) {
+              return true;
+            }
+          }
+          return false;
+        };
+        const block = ordered.filter(goesBefore);
+        const rest = ordered.filter((job) => !goesBefore(job));
+        rest.splice(rest.indexOf(first), 0, ...block);
+        ordered.splice(0, ordered.length, ...rest);
+      }
+    }
     this.waiting.splice(0, this.waiting.length, ...ordered);
   }
 
@@ -755,15 +980,36 @@ export class Scheduler<J extends SchedulerJob> {
     if (this.paused) {
       return granted; // the places are told (order), but no waiting job starts
     }
+    // The machine's free memory, read once for the local grants of this pass (the turns and the jobs of slots); each
+    // grant takes its charge from it. The jobs that are short of it are those that wait for headroom.
+    const reading = this.headroomReading();
+    // The jobs that wait for headroom alone, and those that fit it (noteHeadroomWaits)
+    const short = new Set<J>();
+    const fitting = new Set<J>();
     // Each resource goes to its first waiting turn, in the same order as the slots, so that none is passed for ever;
-    // a turn that cannot be granted holds back the ones behind it
+    // a turn that cannot be granted holds back the ones behind it. A turn that compiles also needs the free memory.
     for (const name of this.headTurns().keys()) {
       const state = this.stateOf(name);
       for (;;) {
         const head = this.headTurns().get(name);
-        if (head === undefined || turnVerdict(head, usageOf(this.running, name), state, now) !== "grant") {
+        if (head === undefined) {
           break;
         }
+        const lacksHeadroom = !this.fitsHeadroom(head, reading?.budgetMb ?? Infinity);
+        if (!lacksHeadroom) {
+          fitting.add(head);
+        }
+        if (turnVerdict(head, usageOf(this.running, name), state, now) !== "grant") {
+          break;
+        }
+        if (lacksHeadroom) {
+          short.add(head);
+          break;
+        }
+        if (this.drainHolds(head, now)) {
+          break;
+        }
+        this.chargeHeadroom(head, reading);
         take(head);
         this.serve(head);
         state.generation++;
@@ -791,9 +1037,21 @@ export class Scheduler<J extends SchedulerJob> {
         (job) =>
           !job.gpuTurn && !this.isBlocked(job) && !this.mustRunRemotely(job, now) && !this.awaitsRemoteProbe(job, now),
       );
-      if (first === undefined || this.used + first.weight > this.capacity || !this.fitsMemory(first)) {
+      if (first === undefined) {
         break;
       }
+      const lacksHeadroom = !this.fitsHeadroom(first, reading?.budgetMb ?? Infinity);
+      const heldBySlots = this.used + first.weight > this.capacity || !this.fitsMemory(first);
+      if (!lacksHeadroom) {
+        fitting.add(first);
+      } else if (!heldBySlots) {
+        short.add(first); // the headroom is all that it waits for
+      }
+      // Nothing is granted ahead of a job that has waited for headroom too long (starvingJob)
+      if (heldBySlots || lacksHeadroom || this.drainHolds(first, now)) {
+        break;
+      }
+      this.chargeHeadroom(first, reading);
       take(first);
       this.serve(first);
     }
@@ -815,17 +1073,26 @@ export class Scheduler<J extends SchedulerJob> {
       }
     }
     if (this.policy !== "fifo") {
-      this.backfill(now).forEach((job) => {
+      this.backfill(now, reading).forEach((job) => {
         job.backfilled = true;
+        this.chargeHeadroom(job, reading);
         take(job);
         this.serve(job);
       });
     }
+    this.noteHeadroomWaits(short, fitting, now);
     return granted;
   }
 
-  /** The grantable waiting jobs after the first that may start now without delaying the first one's reserved start. */
-  backfill(now: number): J[] {
+  /**
+   * The grantable waiting jobs after the first that may start now without delaying the first one's reserved start.
+   * With a memory headroom a job must also fit what is left of `reading` and, unless it ends before the first job's
+   * reserved start, leave the first job's charge in it.
+   */
+  backfill(now: number, reading: HeadroomReading | undefined = this.headroomReading()): J[] {
+    if (this.starvingJob(now) !== undefined) {
+      return []; // the running jobs drain, so that the job that waits for headroom is granted alone
+    }
     const grantable = this.waiting.filter(
       (job) =>
         !job.gpuTurn && !this.isBlocked(job) && !this.mustRunRemotely(job, now) && !this.awaitsRemoteProbe(job, now),
@@ -861,20 +1128,30 @@ export class Scheduler<J extends SchedulerJob> {
     // Memory: a job that does not end in time also leaves the first job's budget free in the pool
     let held = this.memoryUsed;
     const firstMemory = this.memoryOf(first);
+    // The machine's free memory: what is left of the reading, and what the first job will take of it
+    let budget = reading?.budgetMb ?? Infinity;
+    const firstCharge = this.chargeOf(first);
+    const alone = this.noLocalJobRuns();
     const chosen: J[] = [];
     for (const job of grantable.slice(1)) {
       const memory = this.memoryOf(job);
       if (job.gpu || job.weight > idle || !this.fitsMemory(job, held)) {
         continue;
       }
+      const charge = this.chargeOf(job);
+      if (!this.fitsHeadroom(job, budget, alone && chosen.length === 0)) {
+        continue;
+      }
       const endsInTime = job.estimate !== null && now + job.estimate.longestMs <= reserved;
       const leavesMemory = memory === 0 || firstMemory === 0 || held + memory + firstMemory <= this.memoryCapacity;
-      if (endsInTime || (job.weight <= spare && leavesMemory)) {
+      const leavesHeadroom = charge === 0 || firstCharge === 0 || budget - charge >= firstCharge;
+      if (endsInTime || (job.weight <= spare && leavesMemory && leavesHeadroom)) {
         if (!endsInTime) {
           spare -= job.weight;
         }
         idle -= job.weight;
         held += memory;
+        budget -= charge;
         chosen.push(job);
       }
     }
