@@ -209,16 +209,73 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
 
 
     /// <inheritdoc/>
-    public int GetBitLength(GpuWorkspace workspace, GpuBigUInt leftOperand)
+    public int GetBitLength(GpuWorkspace workspace, GpuBigUInt leftOperand) =>
+        (int)GetWideBitLength(workspace, leftOperand);
+
+    /// <summary>
+    /// The bit length of <paramref name="leftOperand"/> computed on the device, as an unsigned value in a
+    /// <see cref="long"/>: a buffer of 2^26 words or more has 2^31 bits or more, which a signed <see cref="int"/>
+    /// cannot hold, and the kernel counts in 64 bits (a buffer of 2^27 words or more has 2^32 bits or more). Nothing of
+    /// the operand is copied to the host except the length.
+    /// </summary>
+    /// <param name="workspace">The workspace whose stream the kernel runs on.</param>
+    /// <param name="leftOperand">The operand.</param>
+    /// <returns>The bit length; 0 when the operand is zero.</returns>
+    internal long GetWideBitLength(GpuWorkspace workspace, GpuBigUInt leftOperand)
     {
         var dims = KernelGraphHandler.CalculateGridDim(leftOperand.NumWords);
-        var res = EvaluateKernelResult<uint>(workspace, 1, resultPtr =>
+        var res = EvaluateKernelResult<ulong>(workspace, 2, resultPtr =>
         {
+            // The kernel writes one ulong; the buffer holds two words, so the length is stated in ulong elements.
             GpuBigIntCmpKernels.LaunchGetBitLengthKernelPtr(
-                leftOperand.ToProxy(), resultPtr, leftOperand.NumWords,
+                leftOperand.ToProxy(), new GSharpArrayProxy(resultPtr.Data, 1), leftOperand.NumWords,
                 gridDimX: dims.GridSize, blockDimX: dims.BlockSize, hStream: workspace.Stream);
         });
-        return (int)res;
+        return (long)res;
+    }
+
+    /// <summary>
+    /// Reads the bit lengths of two operands with one wait for the stream: both lengths are computed on the device and
+    /// travel in the same copy back.
+    /// </summary>
+    /// <param name="workspace">The workspace whose stream the kernels run on.</param>
+    /// <param name="first">The first operand.</param>
+    /// <param name="second">The second operand.</param>
+    /// <param name="firstBitLength">The bit length of <paramref name="first"/>; 0 when it is zero.</param>
+    /// <param name="secondBitLength">
+    /// The bit length of <paramref name="second"/>; 0 when it is zero. A <see cref="long"/> because the bit length of
+    /// a buffer of 2^26 words or more does not fit in an <see cref="int"/>.
+    /// </param>
+    internal void GetBitLengths(GpuWorkspace workspace, GpuBigUInt first, GpuBigUInt second,
+        out int firstBitLength, out long secondBitLength)
+    {
+        var firstDims = KernelGraphHandler.CalculateGridDim(first.NumWords);
+        var secondDims = KernelGraphHandler.CalculateGridDim(second.NumWords);
+
+        // Result: two 64-bit lengths, the first operand's at byte 0 and the second's at byte 8.
+        var res = EvaluateKernelResult<UInt128>(workspace, 4, resultPtr =>
+        {
+            var firstResult = new GSharpArrayProxy(resultPtr.Data, 1);
+            GpuBigIntCmpKernels.LaunchGetBitLengthKernelPtr(
+                first.ToProxy(), firstResult, first.NumWords,
+                gridDimX: firstDims.GridSize, blockDimX: firstDims.BlockSize, hStream: workspace.Stream);
+            var secondResult = new GSharpArrayProxy { Data = IntPtr.Add(resultPtr.Data, sizeof(ulong)), Length = 1 };
+            GpuBigIntCmpKernels.LaunchGetBitLengthKernelPtr(
+                second.ToProxy(), secondResult, second.NumWords,
+                gridDimX: secondDims.GridSize, blockDimX: secondDims.BlockSize, hStream: workspace.Stream);
+        });
+        UnpackBitLengths(res, out firstBitLength, out secondBitLength);
+    }
+
+    /// <summary>
+    /// Splits the result of <see cref="GetBitLengths"/>: the first length in the low 64 bits, the second in the high 64
+    /// bits. The second stays unsigned and 64 bits wide (a length of 2^31 or more is not negative, and one of 2^32 or
+    /// more does not wrap).
+    /// </summary>
+    internal static void UnpackBitLengths(UInt128 packed, out int firstBitLength, out long secondBitLength)
+    {
+        firstBitLength = (int)(ulong)packed;
+        secondBitLength = (long)(ulong)(packed >> 64);
     }
 
     /// <inheritdoc/>
@@ -226,18 +283,19 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
     {
         var dims = KernelGraphHandler.CalculateGridDim(value.NumWords);
 
-        // Result words: [0] bit length (GetBitLengthKernel), [1] and [2] the leading 64 bits, [3] unused.
+        // Result words: [0] and [1] the 64-bit bit length (GetBitLengthKernel), [2] and [3] the leading 64 bits.
         var res = EvaluateKernelResult<UInt128>(workspace, 4, resultPtr =>
         {
+            // The length is one ulong of the buffer; the leading bits kernel sees the four words (uint elements).
             GpuBigIntCmpKernels.LaunchGetBitLengthKernelPtr(
-                value.ToProxy(), resultPtr, value.NumWords,
+                value.ToProxy(), new GSharpArrayProxy(resultPtr.Data, 1), value.NumWords,
                 gridDimX: dims.GridSize, blockDimX: dims.BlockSize, hStream: workspace.Stream);
             GpuBigIntCmpKernels.LaunchLeadingBitsKernelPtr(
                 value.ToProxy(), resultPtr, value.NumWords,
                 gridDimX: 1, blockDimX: 32, hStream: workspace.Stream);
         });
-        bitLength = (int)(uint)res;
-        leadingBits = (ulong)(res >> 32);
+        bitLength = (int)(ulong)res;
+        leadingBits = (ulong)(res >> 64);
     }
 
 

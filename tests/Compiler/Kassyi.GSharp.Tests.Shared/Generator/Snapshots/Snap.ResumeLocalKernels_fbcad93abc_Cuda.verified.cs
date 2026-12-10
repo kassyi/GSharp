@@ -2502,7 +2502,7 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-if (([&](auto __gsharp_id_4_x) {
+if (([&](int __gsharp_id_4_x) {
 return __gsharp_id_4_x>__gsharp_id_3_p[0];
 }
 )(__gsharp_val_0))

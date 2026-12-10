@@ -304,6 +304,8 @@ Launcher:
     BlockLoopIndex: __gsharp_block_index
     ThreadLoopIndex: __gsharp_thread_index
     ContextThreadIndex: __gsharp_ctx_tid
+    # The reference to the context of the thread being stepped, taken once per step
+    ThreadContextRef: __gsharp_thread_ctx
     LinearThreadIndex: __gsharp_linear_tid
     ContextItem: __gsharp_launch_ctx
     AnyActive: __gsharp_any_active
@@ -479,6 +481,12 @@ Prelude:
     # The array that a C# array read (Length, an element, foreach) goes through: a null array fails with
     # NullReferenceException on every build; declared by ErrorChannel.hpp and the CUDA prelude
     ArrayRef: { Value: __gsharp_array_ref, Prelude: ErrorChannel.hpp }
+    # The call of a delegate that may be null, and the null test of a delegate; on the device the null literal of a delegate type
+    # is NullDelegate<result type>, whose call fails with NullReferenceException
+    DelegateCall: { Value: __gsharp_delegate_call, Prelude: ErrorChannel.hpp }
+    DelegateIsNull: { Value: __gsharp_delegate_is_null, Prelude: ErrorChannel.hpp }
+    DelegateCopy: { Value: __gsharp_delegate_copy, Prelude: ErrorChannel.hpp }
+    NullDelegate: { Value: __gsharp_null_delegate, Prelude: ../Prelude.cu }
     # The ArraySegment<T> of a foreach: a default one has no array and fails with InvalidOperationException
     SegmentRef: { Value: __gsharp_segment_ref, Prelude: ErrorChannel.hpp }
     # The array a StackLinq query starts from: a null array fails with ArgumentNullException (source)
@@ -508,6 +516,9 @@ Prelude:
     GridSync: { Value: __gsharp_grid_sync, Prelude: ../Prelude.cu }
     GridSyncFast: { Value: __gsharp_grid_sync_fast, Prelude: ../Prelude.cu }
     SetThreadIndex: { Value: __gsharp_set_thread_idx, Prelude: ThreadAndMemory.hpp }
+    # The two halves of SetThreadIndex: the block and grid values, which a launcher sets once per block, and threadIdx
+    SetBlockIndex: { Value: __gsharp_set_block_idx, Prelude: ThreadAndMemory.hpp }
+    SetThreadOnlyIndex: { Value: __gsharp_set_thread_only_idx, Prelude: ThreadAndMemory.hpp }
     # Gpu.GridStrideLoop: declared by ThreadAndMemory.hpp for the CPU dialects and by the CUDA prelude, and by
     # ManagedGpuContext for the loop that the CPU lowering expands (PreLoweringExpander)
     GridStrideStart: { Value: __gsharp_grid_stride_start, Prelude: ThreadAndMemory.hpp, Managed: ManagedGpuContext.GridStride.cs }
