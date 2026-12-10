@@ -470,6 +470,8 @@ An older nvcc is not only unsupported: in the reported runs with CUDA 12.0, the 
 
 A stack overflow ends only the thread that overflows. A GPU thread that hits its stack guard on the native CPU stack model records `GSharpErrorCode.InsufficientExecutionStack` and ends without terminating the process. The remaining threads of the block continue. The host launcher then throws `InsufficientExecutionStackException` naming the thread, block, kernel, reserved stack size in KiB, and `GSharpNativeStackBytes`.
 
+The stacks outlive the launch. When a launch ends, each OS thread keeps the stacks it used, up to 256 stacks and 256 MiB of reserved address space per thread and native module, and its next launch reuses them: the OS creates and deletes stacks one at a time for the whole process, so creating them for every launch stops the launch from scaling with threads. On Windows x64 a fiber whose stack has committed more than 64 KiB is not kept. On Linux the stacks that all threads keep take at most a quarter of `vm.max_map_count`. A thread frees its stacks when it ends.
+
 ## 1.6 Expression Lowering (IIFE)
 
 To support expressive C# syntax like `switch` expressions, tuple swaps `(a,b) = (b,a)`, and null-coalescing `??` without incurring managed heap allocations or breaking C++ structural constraints, the transpiler employs **Immediately Invoked Function Expressions (IIFE)**.
