@@ -257,21 +257,35 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
     }
 
     // The form of a binary expression whose operands interfere. <Type> is the type of the operation for a remainder
-    // and the type C# converts the operands to for a promoted operator. The error site is planned when the operands are
-    // declared, not here, so that the sites are numbered in the order the expressions are visited.
+    // and the type C# converts the operands to for a promoted operator. <Left> and <Right> are the plans of the operands
+    // that are written in the same sequence, null for an operand that is evaluated in the initializer of its temporary:
+    // the whole tree is decided before the lambda is opened. The error site is planned when the operands are declared,
+    // not here, so that the sites are numbered in the order the expressions are visited.
     private sealed record SequencedBinary(
         SequencedForm Form,
         string? Function = null,
         IBinaryOperation? Operation = null,
         ITypeSymbol? Type = null,
         ITypeSymbol? NarrowEnumType = null,
-        NullCheckSite? Site = null);
+        NullCheckSite? Site = null,
+        SequencedBinary? Left = null,
+        SequencedBinary? Right = null);
 
     // The form node is written in when its operands interfere, or null when they are written in place. It follows the
     // order of the decisions of Transpile that come after the operands are known to be written by this rule: a
     // remainder, an integer helper, then an operator that C++ leaves unsequenced (a shift keeps the C# order, and >>>
     // is written by Transpile)
     private static SequencedBinary? PlanSequence(BinaryExpressionSyntax node, IBinaryOperation? operation,
+        ref TranspileContext context) =>
+        PlanForm(node, operation, ref context) is { } form
+            ? form with
+            {
+                Left = PlanOperand(node.Left, ref context),
+                Right = PlanOperand(node.Right, ref context)
+            }
+            : null;
+
+    private static SequencedBinary? PlanForm(BinaryExpressionSyntax node, IBinaryOperation? operation,
         ref TranspileContext context)
     {
         if (operation is { Type: { } remainderType } && FloatingPointRemainder.GetHelper(operation) is { } remainder)
@@ -304,7 +318,7 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
     // they are read without writing or reporting anything.
     private static SequencedBinary? PlanOperand(ExpressionSyntax operand, ref TranspileContext context)
     {
-        if (operand.UnwrapParentheses() is not BinaryExpressionSyntax inner ||
+        if (operand.UnwrapParenthesesAndNullForgiving() is not BinaryExpressionSyntax inner ||
             inner.Kind() is SyntaxKind.IsExpression or SyntaxKind.AsExpression or SyntaxKind.CoalesceExpression)
         {
             return null;
@@ -356,22 +370,27 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         ref TranspileContext context)
     {
         var type = plan.Form == SequencedForm.Remainder ? plan.Type : null;
-        var left = DeclareOperand(node.Left, type, ref context);
-        var right = DeclareOperand(node.Right, type, ref context);
+        var left = DeclareOperand(node.Left, plan.Left, type, ref context);
+        var right = DeclareOperand(node.Right, plan.Right, type, ref context);
         return (left, right);
     }
 
     // An operand that is itself a sequenced binary expression has its temporaries declared here, in the same sequence,
     // and the temporary of the operand takes the combination of the inner ones: the sequence does not nest one lambda
     // per operator. Any other operand is evaluated in the initializer of its temporary.
-    private static int DeclareOperand(ExpressionSyntax operand, ITypeSymbol? type, ref TranspileContext context)
+    // The flattened operand does not go through Visit, so the expression interceptors (ImplicitConversionInterceptor,
+    // SpilledExpressionInterceptor) do not run for it. That is safe: the operands of a built-in operator carry no
+    // user-defined implicit conversion (a user-defined operator is not planned, see PlanOperand), and an operand that
+    // is itself a sequenced binary expression is not spilled by another pass.
+    private static int DeclareOperand(ExpressionSyntax operand, SequencedBinary? plan, ITypeSymbol? type,
+        ref TranspileContext context)
     {
-        if (PlanOperand(operand, ref context) is not { } plan)
+        if (plan is null)
         {
             return EvaluationOrder.DeclareTemp(ref context, operand, reference: false, type);
         }
 
-        var inner = (BinaryExpressionSyntax)operand.UnwrapParentheses();
+        var inner = (BinaryExpressionSyntax)operand.UnwrapParenthesesAndNullForgiving();
         plan = PlanSite(inner, plan, ref context);
         var (left, right) = DeclareOperands(inner, plan, ref context);
         var temp = EvaluationOrder.BeginDeclaration(ref context, type);
