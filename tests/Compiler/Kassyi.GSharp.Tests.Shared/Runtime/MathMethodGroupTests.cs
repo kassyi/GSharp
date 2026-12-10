@@ -204,6 +204,55 @@ public class MathMethodGroupTests : TranspilerTestBase
         Assert.StartsWith("Attempted to divide by zero.", exception.Message);
     }
 
+    // mutant: MathMethodGroupEmitter writing [&](auto x) closures (a variable that holds one cannot be assigned
+    // another, and the arms of ?: have two types)
+    [SkippableTheory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Sign_ReassignedGroup_GivesTheSign(bool forceManaged)
+    {
+        double[] values = [-2.5, 0.0, 3.0];
+        var result = new int[values.Length];
+
+        Run(forceManaged,
+            () => MathMethodGroupKernels.LaunchSignReassignedGroupKernel(values, result, blockDimX: 3));
+
+        Assert.Equal([-1, 0, 1], result);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Sign_ConditionalOfTwoGroups_GivesTheSign(bool forceManaged)
+    {
+        double[] values = [-2.5, 0.0, 3.0, -2.5];
+        int[] flag = [1, 1, 0, 0];
+        var result = new int[values.Length];
+
+        Run(forceManaged,
+            () => MathMethodGroupKernels.LaunchSignConditionalGroupsKernel(values, flag, result, blockDimX: 4));
+
+        Assert.Equal([-1, 0, 1, -1], result);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Sign_ConditionalOfGroupAndDeviceFunction_PicksTheArm(bool forceManaged)
+    {
+        double[] values = [3.0, 3.0, -2.5, -2.5];
+        int[] flag = [1, 0, 1, 0];
+        var result = new int[values.Length];
+
+        Run(forceManaged,
+            () => MathMethodGroupKernels.LaunchSignMixedGroupsKernel(values, flag, result, blockDimX: 4));
+
+        Assert.Equal([1, -1, -1, -1], result);
+    }
+
     // mutant: IdentifierNameTranspiler trying TryAppendUnqualifiedIntrinsic before MathMethodGroupEmitter (the native
     // build stops: the function name alone converts to no delegate)
     [SkippableTheory]

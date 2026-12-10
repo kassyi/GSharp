@@ -80,6 +80,39 @@ public static partial class MathMethodGroupKernels
         quotient[i] = divRem(a[i], b[i], out long r);
         remainder[i] = r;
     }
+
+    // A variable that holds a Math method group is assigned another one
+    [GpuKernel]
+    public static void SignReassignedGroupKernel(double[] value, int[] result)
+    {
+        int i = ThreadIndex.X;
+        Func<double, int> sign = double.Sign;
+        sign = Math.Sign;
+        sign = double.Sign;
+        result[i] = sign(value[i]);
+    }
+
+    // Both arms of a conditional are Math method groups
+    [GpuKernel]
+    public static void SignConditionalGroupsKernel(double[] value, int[] flag, int[] result)
+    {
+        int i = ThreadIndex.X;
+        Func<double, int> sign = flag[i] != 0 ? double.Sign : Math.Sign;
+        result[i] = sign(value[i]);
+    }
+
+    // One arm is a Math method group and the other a method group of an ordinary device function
+    [GpuKernel]
+    public static void SignMixedGroupsKernel(double[] value, int[] flag, int[] result)
+    {
+        int i = ThreadIndex.X;
+        Func<double, int> sign = flag[i] != 0 ? double.Sign : AlwaysMinusOne;
+        result[i] = sign(value[i]);
+    }
+
+    [GpuDeviceFunction]
+    private static int AlwaysMinusOne(double value) => -1;
+
     // The only use of the group is in a device function, which the managed path gives its own version for
     [GpuKernel]
     public static void DivRemGroupInDeviceFunctionKernel(int[] a, int[] b, int[] quotient, int[] remainder)
