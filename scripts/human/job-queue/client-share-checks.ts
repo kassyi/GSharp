@@ -846,6 +846,37 @@ function checkGpuExclusiveFlag(assert: AssertModule): void {
   assert.deepStrictEqual([plain.gpu, plain.gpuExclusive === true], [true, false]);
 }
 
+/**
+ * What the plugins say about compiling goes to the scheduler in the registration, for a GPU turn as for a job of slots
+ * (`just test --gpu` compiles inside its turn); a command no plugin knows sends nothing.
+ */
+async function checkCompilesRegistration(assert: AssertModule): Promise<void> {
+  const plugin: QueuePlugin = {
+    name: "compiles",
+    apiVersion: PluginApiVersion,
+    compiles: (command) => (command.includes("compile") ? true : command.includes("quiet") ? false : undefined),
+  };
+  const host = new PluginHost([plugin], [undefined], process.cwd(), () => {});
+  const scheduler = new FakeScheduler();
+  await scheduler.listen();
+  try {
+    let index = 0;
+    const registered = async (command: string, gpuTurn: boolean): Promise<unknown> => {
+      const run = await startRun(scheduler, index++, runOptions({ command, gpu: false }), false, gpuTurn, host);
+      run.drop();
+      return run.registration.compiles;
+    };
+    for (const gpuTurn of [true, false]) {
+      const kind = gpuTurn ? "a GPU turn" : "a job of slots";
+      assert.strictEqual(await registered("just test compile", gpuTurn), true, `${kind} that compiles says so`);
+      assert.strictEqual(await registered("just test quiet", gpuTurn), false, `${kind} that does not says so`);
+      assert.strictEqual(await registered("just test other", gpuTurn), undefined, `${kind} nobody knows sends nothing`);
+    }
+  } finally {
+    scheduler.close();
+  }
+}
+
 export const ShareClientChecks: Record<string, (assert: AssertModule) => Promise<void>> = {
   checkTurnShare: (assert) => quietly(() => checkTurnShare(assert)),
   checkOlderSchedulerLock: (assert) => quietly(() => checkOlderSchedulerLock(assert)),
@@ -853,6 +884,7 @@ export const ShareClientChecks: Record<string, (assert: AssertModule) => Promise
   checkCheckShare: (assert) => quietly(() => checkCheckShare(assert)),
   checkStillValid: (assert) => quietly(() => checkStillValid(assert)),
   checkBuildBeforeShareCheck: (assert) => quietly(() => checkBuildBeforeShareCheck(assert)),
+  checkCompilesRegistration: (assert) => quietly(() => checkCompilesRegistration(assert)),
   checkGpuExclusiveFlag: async (assert) => checkGpuExclusiveFlag(assert),
   checkGpuLockArguments: async (assert) => checkGpuLockArguments(assert),
 };

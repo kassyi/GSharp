@@ -51,7 +51,8 @@ function waitsForProbe(job: StatusJob, reply: StatusReply): boolean {
 /**
  * What a waiting job waits for, in words a person reads without the docs: "after j0821" (its --after job), "GPU busy"
  * (another job has the GPU), "GPU memory" (a shared turn waits for the probe of the free GPU memory), "CPU full"
- * (every slot in use), "mem full" (the memory pool of the test runs), or
+ * (every slot in use), "mem full" (the memory pool of the test runs), "mem low" (the machine's free memory, with
+ * the compiler servers counted), or
  * "in line" (there is room, but an earlier job goes first), "paused" (the queue is paused; start <id> still runs it),
  * "away" (its client is gone for now) or "restart" (the scheduler waits for the running jobs to re-register).
  */
@@ -76,6 +77,8 @@ function waitReason(job: StatusJob, reply: StatusReply): string {
       return "CPU full";
     case "memory":
       return "mem full";
+    case "headroom":
+      return "mem low";
     case "in-line":
       return "in line";
     default:
