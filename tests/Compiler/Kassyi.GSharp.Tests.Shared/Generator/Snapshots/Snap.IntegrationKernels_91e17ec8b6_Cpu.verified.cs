@@ -99,6 +99,7 @@ internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Tab
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1413497597u, "Tier1_IntegrationKernels.cs", 92, 34, "AllInOneKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(223582599u, "Tier1_IntegrationKernels.cs", 99, 36, "AllInOneKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(19984668u, "Tier1_IntegrationKernels.cs", 124, 28, "AllInOneKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(175364620u, "Tier1_IntegrationKernels.cs", 168, 35, "AllInOneKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1142406648u, "Tier1_IntegrationKernels.cs", 172, 13, "AllInOneKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(256409802u, "Tier1_IntegrationKernels.cs", 184, 35, "AllInOneKernel", "G#: a null array is read"),
@@ -475,25 +476,25 @@ float __gsharp_id_19_sum = 0;
 {
 if(0!=1)
 {
-__gsharp_id_19_sum+=__gsharp_id_18_arr[0];
+__gsharp_id_19_sum+=__gsharp_id_18_arr[__gsharp_element_index(0, 4, 19984668u)];
 }
 }
 {
 if(1!=1)
 {
-__gsharp_id_19_sum+=__gsharp_id_18_arr[1];
+__gsharp_id_19_sum+=__gsharp_id_18_arr[__gsharp_element_index(1, 4, 19984668u)];
 }
 }
 {
 if(2!=1)
 {
-__gsharp_id_19_sum+=__gsharp_id_18_arr[2];
+__gsharp_id_19_sum+=__gsharp_id_18_arr[__gsharp_element_index(2, 4, 19984668u)];
 }
 }
 {
 if(3!=1)
 {
-__gsharp_id_19_sum+=__gsharp_id_18_arr[3];
+__gsharp_id_19_sum+=__gsharp_id_18_arr[__gsharp_element_index(3, 4, 19984668u)];
 }
 }
 float __gsharp_id_21_foreachSum = 0;

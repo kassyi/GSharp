@@ -26,17 +26,11 @@
     - case: ThrowOrderDifferentialKernels.OutOfRangeDeconstructionThenDivisionKernel
       paths: [Native, Cuda]
       columns: [$exception]
-    # Span, Slice, ArraySegment, Memory and InlineArray bounds and the bounds-check elimination guards on native
+    # Span, Slice and Memory bounds and the bounds-check elimination guards on native
     - case: BoundsAndMemoryDifferentialKernels.SpanCanaryIndexBoundsKernel
       paths: [Native]
       columns: [$exception]
-    - case: BoundsAndMemoryDifferentialKernels.ArraySegmentBoundsKernel
-      paths: [Native]
-      columns: [$exception]
     - case: BoundsAndMemoryDifferentialKernels.MemoryBoundsKernel
-      paths: [Native]
-      columns: [$exception]
-    - case: BoundsAndMemoryDifferentialKernels.InlineArrayBoundsKernel
       paths: [Native]
       columns: [$exception]
     - case: BoundsAndMemoryDifferentialKernels.BoundsCheckEliminationOffByOneKernel

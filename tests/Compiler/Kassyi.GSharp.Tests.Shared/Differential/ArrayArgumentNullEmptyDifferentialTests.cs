@@ -31,8 +31,14 @@ public sealed partial class ArrayArgumentNullEmptyDifferentialTests
     private static readonly (string Name, Func<int[]?> Create)[] s_arrayValues =
         [("Null", static () => null), ("Empty", static () => []), ("One", static () => [7])];
 
+    // Declared before s_cases: static fields are initialized in the order written
+    private static readonly Dictionary<DiffPath, string> s_uncheckedSegmentIndex = new()
+    {
+        [DiffPath.Cuda] = "#718 (the release CUDA build does not check the index of an ArraySegment<T>)",
+    };
+
     internal static readonly DifferentialCase[] s_cases =
-        [.. CreateCases(), .. CreateSpanLikeCases(), .. CreateNullableViewCases()];
+        [.. CreateCases(), .. CreateSpanLikeCases(), .. CreateSegmentIndexCases(), .. CreateNullableViewCases()];
 
     /// <summary>
     /// The names of <see cref="s_cases"/> without the class name and the <c>Kernel</c> suffix, short enough to read in
@@ -133,7 +139,7 @@ public sealed partial class ArrayArgumentNullEmptyDifferentialTests
 
     // The launch is the oracle unless the case gives a model of the kernel's C#
     private static DifferentialCase Create(string kernel, string value, ArrayArgumentRead read, Action<int[], LaunchShape> launch,
-        Action<int[]>? model = null) =>
+        Action<int[]>? model = null, IReadOnlyDictionary<DiffPath, string>? skippedPaths = null) =>
         new(DiffKernelNames.Of(typeof(ArrayArgumentNullEmptyDifferentialKernels), kernel, $"{value}.{read}"))
         {
             Shape = LaunchShapes.SingleThread(),
@@ -143,5 +149,6 @@ public sealed partial class ArrayArgumentNullEmptyDifferentialTests
             Launch = (b, s) => launch(b.Get<int>("o"), s),
             OracleIsLaunch = model is null,
             Oracle = model is null ? null : (b, _) => model(b.Get<int>("o")),
+            SkippedPaths = skippedPaths,
         };
 }

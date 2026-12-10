@@ -101,9 +101,9 @@ __noinline__ __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__Z
 int __gsharp_id_2_junk[8]{};
 for(int __gsharp_id_3_i = 0;__gsharp_id_3_i<8;__gsharp_id_3_i++)
 {
-__gsharp_id_2_junk[(__gsharp_add_i32(__gsharp_id_3_i,__gsharp_id_1_index))&7]=__gsharp_id_0_value;
+__gsharp_id_2_junk[__gsharp_element_index((__gsharp_add_i32(__gsharp_id_3_i,__gsharp_id_1_index))&7, 8, ""Index was outside the bounds of the array. at ZeroInitKernels.cs(210,13)"")]=__gsharp_id_0_value;
 }
-return __gsharp_add_i32(__gsharp_id_2_junk[__gsharp_id_1_index&7],__gsharp_id_2_junk[(__gsharp_add_i32(__gsharp_id_1_index,5))&7]);
+return __gsharp_add_i32(__gsharp_id_2_junk[__gsharp_element_index(__gsharp_id_1_index&7, 8, ""Index was outside the bounds of the array. at ZeroInitKernels.cs(213,16)"")],__gsharp_id_2_junk[__gsharp_element_index((__gsharp_add_i32(__gsharp_id_1_index,5))&7, 8, ""Index was outside the bounds of the array. at ZeroInitKernels.cs(213,34)"")]);
 }
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__ZeroInitKernels__SumSpan(GSharpArray<int> __gsharp_id_0_values){
@@ -174,9 +174,9 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ZeroInitPair __gsharp_tmp{}; 
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ZeroInitItems8 __gsharp_id_3_items = {};
 for(int __gsharp_id_4_i = 0;__gsharp_id_4_i<8;__gsharp_id_4_i++)
 {
-__gsharp_id_3_items[(__gsharp_add_i32(__gsharp_id_4_i,__gsharp_id_1_index))&7]=__gsharp_id_0_value;
+__gsharp_id_3_items[__gsharp_element_index((__gsharp_add_i32(__gsharp_id_4_i,__gsharp_id_1_index))&7, 8, ""Index was outside the bounds of the array. at ZeroInitKernels.cs(391,13)"")]=__gsharp_id_0_value;
 }
-return __gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_2_pair.__gsharp_mb_X,__gsharp_id_2_pair.__gsharp_mb_Y),__gsharp_id_3_items[__gsharp_id_1_index&7]),__gsharp_id_3_items[(__gsharp_add_i32(__gsharp_id_1_index,4))&7]);
+return __gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_2_pair.__gsharp_mb_X,__gsharp_id_2_pair.__gsharp_mb_Y),__gsharp_id_3_items[__gsharp_element_index(__gsharp_id_1_index&7, 8, ""Index was outside the bounds of the array. at ZeroInitKernels.cs(394,34)"")]),__gsharp_id_3_items[__gsharp_element_index((__gsharp_add_i32(__gsharp_id_1_index,4))&7, 8, ""Index was outside the bounds of the array. at ZeroInitKernels.cs(394,53)"")]);
 }
 
 #ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ZeroInitPair__
@@ -217,7 +217,7 @@ static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ZeroIni
 __noinline__ __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__ZeroInitKernels__ReadDefaults(int __gsharp_id_0_index){
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ZeroInitPair __gsharp_id_1_r = {};
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ZeroInitItems8 __gsharp_id_2_items = {};
-return __gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_1_r.__gsharp_mb_X,__gsharp_id_1_r.__gsharp_mb_Y),__gsharp_id_2_items[__gsharp_id_0_index&7]),__gsharp_id_2_items[(__gsharp_add_i32(__gsharp_id_0_index,4))&7]);
+return __gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_1_r.__gsharp_mb_X,__gsharp_id_1_r.__gsharp_mb_Y),__gsharp_id_2_items[__gsharp_element_index(__gsharp_id_0_index&7, 8, ""Index was outside the bounds of the array. at ZeroInitKernels.cs(405,28)"")]),__gsharp_id_2_items[__gsharp_element_index((__gsharp_add_i32(__gsharp_id_0_index,4))&7, 8, ""Index was outside the bounds of the array. at ZeroInitKernels.cs(405,47)"")]);
 }
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__ZeroInitKernels__Pair2(int __gsharp_id_0_a, int __gsharp_id_1_b){
@@ -388,6 +388,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(136721834u, "ZeroInitKerne
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1935640586u, "ZeroInitKernels.cs", 89, 13, "NewArrayKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(749382698u, "ZeroInitKernels.cs", 95, 13, "NewArrayKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(123566194u, "ZeroInitKernels.cs", 96, 13, "NewArrayKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(282837512u, "ZeroInitKernels.cs", 86, 17, "NewArrayKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(816385962u, "ZeroInitKernels.cs", 123, 13, "ElementTypesKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(388840774u, "ZeroInitKernels.cs", 173, 13, "ElementTypesKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(687929424u, "ZeroInitKernels.cs", 174, 13, "ElementTypesKernel", "G#: a null array is read"),
@@ -395,6 +396,20 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1023983522u, "ZeroInitKern
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(305173976u, "ZeroInitKernels.cs", 176, 13, "ElementTypesKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1144453806u, "ZeroInitKernels.cs", 177, 13, "ElementTypesKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(307218960u, "ZeroInitKernels.cs", 178, 13, "ElementTypesKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1979396572u, "ZeroInitKernels.cs", 114, 17, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1545331962u, "ZeroInitKernels.cs", 115, 17, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1770355143u, "ZeroInitKernels.cs", 116, 17, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2008925350u, "ZeroInitKernels.cs", 117, 17, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(121811308u, "ZeroInitKernels.cs", 118, 17, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(874728522u, "ZeroInitKernels.cs", 119, 17, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(392961351u, "ZeroInitKernels.cs", 120, 17, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1660812103u, "ZeroInitKernels.cs", 142, 21, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1228808285u, "ZeroInitKernels.cs", 142, 40, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(321822191u, "ZeroInitKernels.cs", 147, 21, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1473543257u, "ZeroInitKernels.cs", 152, 21, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1723561331u, "ZeroInitKernels.cs", 157, 21, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(294658807u, "ZeroInitKernels.cs", 162, 21, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1913480297u, "ZeroInitKernels.cs", 167, 21, "ElementTypesKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1630327438u, "ZeroInitKernels.cs", 195, 13, "StackAllocInLoopKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1043185821u, "ZeroInitKernels.cs", 198, 9, "StackAllocInLoopKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1409763357u, "ZeroInitKernels.cs", 223, 9, "GenericStackAllocKernel", "G#: a null array is read"),
@@ -402,6 +417,8 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1270738233u, "ZeroInitKern
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1296831953u, "ZeroInitKernels.cs", 225, 9, "GenericStackAllocKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1247562013u, "ZeroInitKernels.cs", 226, 9, "GenericStackAllocKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1922962337u, "ZeroInitKernels.cs", 228, 9, "GenericStackAllocKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(997626231u, "ZeroInitKernels.cs", 228, 21, "GenericStackAllocKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1486269002u, "ZeroInitKernels.cs", 45, 20, "get_Element", "Index was outside the bounds of the array."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(381896497u, "ZeroInitKernels.cs", 236, 9, "ReadOnlyStackAllocKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(305529053u, "ZeroInitKernels.cs", 237, 9, "ReadOnlyStackAllocKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2028328985u, "ZeroInitKernels.cs", 246, 9, "ReadOnlyStackAllocSkipLocalsInitKernel", "G#: a null array is read"),
@@ -1104,7 +1121,7 @@ struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ZeroInitGenericBox_g1_
 int __gsharp_mb_Index;
 __device__ inline int __gsharp_mb_Element() const {
 int __gsharp_id_0_s[8]{};
-return __gsharp_id_0_s[__gsharp_mb_Index&7];
+return __gsharp_id_0_s[__gsharp_element_index(__gsharp_mb_Index&7, 8, 1486269002u)];
 }
 }
 ;
@@ -1119,7 +1136,7 @@ struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ZeroInitGenericBox_g1_
 int __gsharp_mb_Index;
 __device__ inline float __gsharp_mb_Element() const {
 float __gsharp_id_0_s[8]{};
-return __gsharp_id_0_s[__gsharp_mb_Index&7];
+return __gsharp_id_0_s[__gsharp_element_index(__gsharp_mb_Index&7, 8, 1486269002u)];
 }
 }
 ;
@@ -1140,7 +1157,7 @@ __gsharp_array_at(__gsharp_id_0_output, 0, 1270738233u)=__gsharp_id_3_intBox.__g
 __gsharp_array_at(__gsharp_id_0_output, 3, 1296831953u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__ZeroInitKernels__DirtyFrame(9,__gsharp_id_2_index);
 __gsharp_array_at(__gsharp_id_1_floats, 0, 1247562013u)=__gsharp_id_4_floatBox.__gsharp_mb_Element();
 int __gsharp_id_5_fromArray[4]{};
-__gsharp_array_at(__gsharp_id_0_output, 1, 1922962337u)=__gsharp_add_i32(__gsharp_id_5_fromArray[__gsharp_id_2_index&3],4);
+__gsharp_array_at(__gsharp_id_0_output, 1, 1922962337u)=__gsharp_add_i32(__gsharp_id_5_fromArray[__gsharp_element_index(__gsharp_id_2_index&3, 4, 997626231u)],4);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

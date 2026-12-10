@@ -54,6 +54,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2026966056u, "ArrayViewDef
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1836815196u, "ArrayViewDefaultDifferentialKernels.cs", 37, 9, "SegmentSliceKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(701945552u, "ArrayViewDefaultDifferentialKernels.cs", 38, 31, "SegmentSliceKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1239743516u, "ArrayViewDefaultDifferentialKernels.cs", 42, 9, "SegmentSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(443268403u, "ArrayViewDefaultDifferentialKernels.cs", 42, 54, "SegmentSliceKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1458947088u, "ArrayViewDefaultDifferentialKernels.cs", 49, 13, "SegmentCopyToKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(242921441u, "ArrayViewDefaultDifferentialKernels.cs", 53, 18, "SegmentCopyToKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1562034742u, "ArrayViewDefaultDifferentialKernels.cs", 58, 9, "SegmentCopyToKernel", "G#: a null array is read"),
@@ -101,7 +102,7 @@ __gsharp_id_3_s=__gsharp_id_0_segment;
 }
 __gsharp_array_at(__gsharp_id_2_dst, 0, 1836815196u)=1;
 GSharpArray<int> __gsharp_id_4_t = (__gsharp_array_at(__gsharp_id_1_mode, 1, 701945552u)==0?__gsharp_id_3_s.template CheckedSlice<GSharpErrorCode::InvalidOperation>(1,1):__gsharp_id_3_s.template CheckedSlice<GSharpErrorCode::InvalidOperation>(1));
-__gsharp_array_at(__gsharp_id_2_dst, 1, 1239743516u)=__gsharp_add_i32(__gsharp_add_i32(100,__gsharp_mul_i32(__gsharp_id_4_t.length,10)),(__gsharp_id_4_t.length>0?__gsharp_id_4_t[0]:0));
+__gsharp_array_at(__gsharp_id_2_dst, 1, 1239743516u)=__gsharp_add_i32(__gsharp_add_i32(100,__gsharp_mul_i32(__gsharp_id_4_t.length,10)),(__gsharp_id_4_t.length>0?__gsharp_segment_at(__gsharp_id_4_t, 0, 443268403u):0));
 __gsharp_state=-1;
 return;
 }

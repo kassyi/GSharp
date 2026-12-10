@@ -264,6 +264,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1833368005u, "AssignmentFo
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1508001308u, "AssignmentFormsDifferentialKernels.cs", 249, 25, "FloatRemainderKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(619495720u, "AssignmentFormsDifferentialKernels.cs", 250, 9, "FloatRemainderKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(394659252u, "AssignmentFormsDifferentialKernels.cs", 253, 16, "FloatRemainderKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1059640553u, "AssignmentFormsDifferentialKernels.cs", 256, 9, "FloatRemainderKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(636473495u, "AssignmentFormsDifferentialKernels.cs", 256, 19, "FloatRemainderKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(178819832u, "AssignmentFormsDifferentialKernels.cs", 257, 9, "FloatRemainderKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(319070548u, "AssignmentFormsDifferentialKernels.cs", 260, 9, "FloatRemainderKernel", "G#: a null array is read"),
@@ -341,6 +342,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1382819047u, "AssignmentFo
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1549287327u, "AssignmentFormsDifferentialKernels.cs", 454, 9, "ComputedPropertyKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1517027415u, "AssignmentFormsDifferentialKernels.cs", 457, 9, "ComputedPropertyKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(489818199u, "AssignmentFormsDifferentialKernels.cs", 459, 9, "ComputedPropertyKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1315985481u, "AssignmentFormsDifferentialKernels.cs", 463, 9, "ComputedPropertyKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2093711839u, "AssignmentFormsDifferentialKernels.cs", 464, 9, "ComputedPropertyKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2066649895u, "AssignmentFormsDifferentialKernels.cs", 465, 9, "ComputedPropertyKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(882498347u, "AssignmentFormsDifferentialKernels.cs", 470, 9, "ComputedPropertyKernel", "G#: a null array is read"),
@@ -364,6 +366,8 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1955976351u, "AssignmentFo
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(977417683u, "AssignmentFormsDifferentialKernels.cs", 533, 9, "DeconstructionShapesKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1343929727u, "AssignmentFormsDifferentialKernels.cs", 534, 9, "DeconstructionShapesKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1510240019u, "AssignmentFormsDifferentialKernels.cs", 535, 9, "DeconstructionShapesKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1691339072u, "AssignmentFormsDifferentialKernels.cs", 539, 10, "DeconstructionShapesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(241193284u, "AssignmentFormsDifferentialKernels.cs", 539, 21, "DeconstructionShapesKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1122361711u, "AssignmentFormsDifferentialKernels.cs", 540, 9, "DeconstructionShapesKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(261199563u, "AssignmentFormsDifferentialKernels.cs", 541, 9, "DeconstructionShapesKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1209609019u, "AssignmentFormsDifferentialKernels.cs", 542, 9, "DeconstructionShapesKernel", "G#: a null array is read"),
@@ -1337,7 +1341,7 @@ __gsharp_id_15_s[1]=1.0f;
 int __gsharp_id_16_k = 0;
 ([&]() {
 auto __gsharp_seq_5 = __gsharp_sub_i32((__gsharp_id_16_k=__gsharp_add_i32(__gsharp_id_16_k,1)),1);
-return __gsharp_id_15_s[__gsharp_seq_5]=fmodf(__gsharp_id_15_s[__gsharp_seq_5],__gsharp_array_at(__gsharp_id_4_b, __gsharp_id_2_t, 636473495u));
+return __gsharp_id_15_s[__gsharp_element_index(__gsharp_seq_5, 2, 1059640553u)]=fmodf(__gsharp_id_15_s[__gsharp_element_index(__gsharp_seq_5, 2, 1059640553u)],__gsharp_array_at(__gsharp_id_4_b, __gsharp_id_2_t, 636473495u));
 }());
 __gsharp_array_at(__gsharp_id_7_rf, __gsharp_add_i32(__gsharp_id_9_o,7), 178819832u)=__gsharp_id_15_s[0]+__gsharp_id_15_s[1]*__gsharp_id_16_k;
 int __gsharp_id_17_p = __gsharp_mul_i32(__gsharp_id_2_t,5);
@@ -2390,7 +2394,7 @@ return __gsharp_seq_24;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__DiffScaled __gsharp_id_15_cells[2]{};
 int __gsharp_id_16_k = 0;
 ([&]() {
-auto&& __gsharp_seq_25 = __gsharp_id_15_cells[__gsharp_sub_i32((__gsharp_id_16_k=__gsharp_add_i32(__gsharp_id_16_k,1)),1)];
+auto&& __gsharp_seq_25 = __gsharp_id_15_cells[__gsharp_element_index(__gsharp_sub_i32((__gsharp_id_16_k=__gsharp_add_i32(__gsharp_id_16_k,1)),1), 2, 1315985481u)];
 auto __gsharp_seq_26 = __gsharp_seq_25.__gsharp_mb_Value();
 auto __gsharp_seq_27 = 5;
 auto __gsharp_seq_28 = (int)__gsharp_add_i32(__gsharp_seq_26,__gsharp_seq_27);
@@ -2640,8 +2644,8 @@ __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_3_o,7), 15102400
 int __gsharp_id_9_k = 0;
 int __gsharp_id_10_arr[4]{};
 ([&]() {
-auto&& __gsharp_seq_0 = __gsharp_id_10_arr[__gsharp_sub_i32((__gsharp_id_9_k=__gsharp_add_i32(__gsharp_id_9_k,1)),1)];
-auto&& __gsharp_seq_1 = __gsharp_id_10_arr[__gsharp_sub_i32((__gsharp_id_9_k=__gsharp_add_i32(__gsharp_id_9_k,1)),1)];
+auto&& __gsharp_seq_0 = __gsharp_id_10_arr[__gsharp_element_index(__gsharp_sub_i32((__gsharp_id_9_k=__gsharp_add_i32(__gsharp_id_9_k,1)),1), 4, 1691339072u)];
+auto&& __gsharp_seq_1 = __gsharp_id_10_arr[__gsharp_element_index(__gsharp_sub_i32((__gsharp_id_9_k=__gsharp_add_i32(__gsharp_id_9_k,1)),1), 4, 241193284u)];
 auto __gsharp_tuple_0 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next(&__gsharp_id_9_k);
 auto __gsharp_tuple_1 = __gsharp_id_9_k;
 auto __gsharp_tuple_2 = __gsharp_mul_i32(__gsharp_id_9_k,2);

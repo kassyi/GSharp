@@ -81,6 +81,18 @@ public static partial class ArrayArgumentNullEmptyDifferentialKernels
         }
     }
 
+    // The first element of a segment: C# throws ArgumentOutOfRangeException for a default segment and for an empty one
+    [GpuKernel]
+    public static void SegmentIndexKernel(ArraySegment<int> g, int[] o)
+    {
+        if (ThreadIndex.X != 0)
+        {
+            return;
+        }
+
+        o[0] = g[0];
+    }
+
     // A barrier in the body lowers the foreach into an indexed loop over the segment, which the CPU paths run in their
     // state machine; a default segment throws at the loop entry as in the plain loop
     [GpuKernel]

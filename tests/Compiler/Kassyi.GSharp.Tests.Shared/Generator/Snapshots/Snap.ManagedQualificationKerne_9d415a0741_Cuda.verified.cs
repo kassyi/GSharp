@@ -405,7 +405,9 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(6901840u, "ManagedQualific
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2045498307u, "ManagedQualificationKernels.cs", 150, 27, "RefStructInitializerKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1320318530u, "ManagedQualificationKernels.cs", 152, 13, "RefStructInitializerKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1506398653u, "ManagedQualificationKernels.cs", 162, 25, "TypeFormsKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(134930648u, "ManagedQualificationKernels.cs", 182, 13, "TypeFormsKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2067415430u, "ManagedQualificationKernels.cs", 183, 13, "TypeFormsKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1972297570u, "ManagedQualificationKernels.cs", 183, 27, "TypeFormsKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1286062223u, "ManagedQualificationKernels.cs", 195, 26, "ExtensionCallKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(610588934u, "ManagedQualificationKernels.cs", 198, 22, "ExtensionCallKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1000638870u, "ManagedQualificationKernels.cs", 200, 13, "ExtensionCallKernel", "G#: a null array is read"),
@@ -1176,8 +1178,8 @@ break;
 }
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__Qualification__QualifyPair __gsharp_id_7_empty = {};
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__Qualification__QualifyPair __gsharp_id_8_pairs[4]{};
-__gsharp_id_8_pairs[__gsharp_id_2_tid].__gsharp_mb_A=__gsharp_id_3_box.__gsharp_mb_Value;
-__gsharp_array_at(__gsharp_id_1_result, __gsharp_id_2_tid, 2067415430u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_8_pairs[__gsharp_id_2_tid].__gsharp_mb_A,__gsharp_id_6_weight),__gsharp_id_4_inner.__gsharp_mb_X),__gsharp_id_7_empty.__gsharp_mb_A),__gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__Qualification__QualifyMath__Twice(1));
+__gsharp_id_8_pairs[__gsharp_element_index(__gsharp_id_2_tid, 4, 134930648u)].__gsharp_mb_A=__gsharp_id_3_box.__gsharp_mb_Value;
+__gsharp_array_at(__gsharp_id_1_result, __gsharp_id_2_tid, 2067415430u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_8_pairs[__gsharp_element_index(__gsharp_id_2_tid, 4, 1972297570u)].__gsharp_mb_A,__gsharp_id_6_weight),__gsharp_id_4_inner.__gsharp_mb_X),__gsharp_id_7_empty.__gsharp_mb_A),__gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__Qualification__QualifyMath__Twice(1));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
