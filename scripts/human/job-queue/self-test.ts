@@ -16,6 +16,7 @@ import { MemoryChecks } from "./memory-checks.ts";
 import { QueueHintChecks } from "./queue-hint-checks.ts";
 import { SchedulerChecks } from "./scheduler-checks.ts";
 import { FairnessChecks } from "./scheduler-fairness-checks.ts";
+import { HeadroomChecks } from "./scheduler-headroom-checks.ts";
 import { RemoteChecks } from "./remote/checks.ts";
 import { ResourceChecks } from "./resource-checks.ts";
 import { JobServerChecks, JobStateChecks } from "./server-job-checks.ts";
@@ -210,6 +211,7 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
         ...JobIdChecks,
         ...FairnessChecks,
         ...SchedulerChecks,
+        ...HeadroomChecks,
         ...RemoteChecks,
         ...ResourceChecks,
         ...JobStateChecks,

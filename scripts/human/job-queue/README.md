@@ -155,7 +155,7 @@ only (no `enum`, `namespace` or parameter properties) and Node built-in modules 
 | `plugin-host-checks.ts`                                                                                                | Checks of `PluginHost` itself: per-field `classify` composition with `forced-exclusive`, `checkOffload` answers and fail-closed failures, a throwing plugin skipped with one warning, `prepareCommand` / `shortName` / `check` in sequence, and the validation of returned values (`memoryMb`, `share`, `shareReason`, step keys, split plans)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `scheduler-intake-checks.ts`                                                                                           | Checks of the scheduler side of the optional `memoryMb`/`keys` fields: the job record, history key lookup/preservation, state-file `keys` persistence, and version skew                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `constants.ts`                                                                                                         | Shared constants and the `GSHARP_JOB_QUEUE_*` variable names                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `self-test*.ts`, `scheduler-checks.ts`, `scheduler-fairness-checks.ts`, `server-job-checks.ts`, `queue-hint-checks.ts` | The self-test (`job-queue.js --self-test`); runs core unit checks, loads plugin `checks.ts` suites dynamically via `plugin-host.ts`, and runs end-to-end checks; `self-test-support.ts` holds its fixture, `QueueFixture`; `server-job-checks.ts` checks the plans and a scheduler in the self-test's own process; `self-test-client.ts` drives a client (`QueuedRun` with a fake `RunHost`) in process; `self-test-cancel.ts` cancels real commands and looks for survivors (msys, WSL, Linux, a lost client's job, also across a scheduler restart); `self-test-view.ts` draws the live view from a fixed status and drives its keys; `queue-hint-checks.ts` checks what a waiting job is told (`waitFor`, the latest end), `status --here`, the worktree notice and the environment log; a plugin's `checks.ts` loads its own checks (the agents plugin's `self-test-chats.ts` draws its chat panel)                                                                                                                                                                                                                                                                            |
+| `self-test*.ts`, `scheduler-checks.ts`, `scheduler-fairness-checks.ts`, `scheduler-headroom-checks.ts`, `server-job-checks.ts`, `queue-hint-checks.ts` | The self-test (`job-queue.js --self-test`); runs core unit checks, loads plugin `checks.ts` suites dynamically via `plugin-host.ts`, and runs end-to-end checks; `self-test-support.ts` holds its fixture, `QueueFixture`; `server-job-checks.ts` checks the plans and a scheduler in the self-test's own process; `self-test-client.ts` drives a client (`QueuedRun` with a fake `RunHost`) in process; `self-test-cancel.ts` cancels real commands and looks for survivors (msys, WSL, Linux, a lost client's job, also across a scheduler restart); `self-test-view.ts` draws the live view from a fixed status and drives its keys; `queue-hint-checks.ts` checks what a waiting job is told (`waitFor`, the latest end), `status --here`, the worktree notice and the environment log; a plugin's `checks.ts` loads its own checks (the agents plugin's `self-test-chats.ts` draws its chat panel)                                                                                                                                                                                                                                                                                               |
 
 ## How a job runs
 
@@ -212,8 +212,8 @@ sequenceDiagram
     turn whose command holds nothing yet has not settled). A holder counts on the resource of the turn that started it.
 -   **What a waiting job waits for**: `Scheduler.waitFor` answers by the rules of `grant()`, in its order: the
     predecessor (`after`), the client (`away`), the startup grace (`restart`), the pause, a turn (`gpu`, or `gpu-memory`
-    when the first waiting turn of its resource waits for the probe), the slots, the memory pool, else the jobs ordered
-    first (`in-line`). It goes out in every outlook (`queued`, `waiting`, `status`) with `latestEndAt`, the end at the
+    when the first waiting turn of its resource waits for the probe, and `headroom` for a turn that compiles and does not fit
+    the machine's free memory), the slots, the memory pool, the machine's free memory (`headroom`, below), else the jobs ordered first (`in-line`). It goes out in every outlook (`queued`, `waiting`, `status`) with `latestEndAt`, the end at the
     longest recorded run time. The scheduler tells every change of it; the client prints a new one at most every 30 s
     (`ReasonNoticeMs`), later if it still holds then. A job the next grant takes has none. The live view uses it and guesses from the totals only
     for an older scheduler.
@@ -227,7 +227,7 @@ sequenceDiagram
     memory at that moment (`available <n> MB`, from `process.availableMemory()`, which counts the limit of the
     scheduler's own cgroup). The samples show how low memory gets while builds overlap (the shared compiler server
     holds memory that no budget counts), but only at grants: memory that builds take between two grants is not seen.
--   **The memory of the build servers** (observation only, no grant reads it): the compiler server outlives the builds
+-   **The memory of the build servers** (measured here; the memory headroom below counts it in the grants): the compiler server outlives the builds
     that use it and holds gigabytes that no budget counts. A plugin names such a holder in `plugins/<name>/memory-holder.ts`
     (`ExternalMemoryHolder` in `plugin-api.ts`: process names, and `identify` from a command line to a key and whether a job
     can be blamed; the dotnet plugin's key is the `-pipename:` and only `gsharp-` pipes, one per worktree, are attributable).
@@ -255,7 +255,7 @@ sequenceDiagram
     names the worktree's server in MB.
     The pipe is decided by the `Directory.Build.targets` that defines `_GSharpCompilerServerKey` above the built project,
     not by the directory of the job that started the server, so the tracker asks the holder first: `buildRoot(command,
-    cwd)` (optional on `ExternalMemoryHolder`) of the dotnet plugin reads the queued command (`cd` before a step, the
+cwd)` (optional on `ExternalMemoryHolder`) of the dotnet plugin reads the queued command (`cd` before a step, the
     project paths of `dotnet build|test|run|msbuild|pack|publish`: a positional path, `--project`, a `.cs` file; after
     `run` every positional word is the app's argument: only `--project`, `--file` or a first `.cs` word names what is
     built; a step with `--no-build` builds nothing) and returns the folder of that targets file with links and junctions
@@ -267,9 +267,68 @@ sequenceDiagram
     command when there is one, else to the job's worktree, and the first outranks the second whatever the order. When one
     key is claimed for two different worktrees by claims of the same kind, it is marked ambiguous for the life of the
     scheduler: no job's growth and no worktree's held MB counts it, and one line says so (`was started from <A> and <B>;
-    not attributed`; later claims say `is ambiguous`). A build root read from a command settles an ambiguity made of
+not attributed`; later claims say `is ambiguous`). A build root read from a command settles an ambiguity made of
     job claims. A server that was alive when the scheduler started stays unmapped until it
     exits (the scheduler never saw its parents' jobs), so a busy worktree may go long without learning.
+-   **Memory headroom** (`MemoryHeadroom` in `scheduler.ts`, built by the server): a job that takes CPU slots is also
+    granted only while the machine has the memory it will take. Per grant the scheduler reads `availableMb()` once
+    (`process.availableMemory()`) and takes `budget = available - sum(outstanding of the running local jobs) - reserve`;
+    a job fits when its `charge <= budget`, when its charge is 0, or when no local job runs (a running GPU turn counts
+    as a local job). So a run larger than the machine, or a machine that is full of something else, still starts when
+    nothing of the queue runs. No starving: a job that is first in its queue and has waited for the free memory for
+    `HeadroomDrainMs` (10 minutes) stops the backfilling and every other grant of a job of slots or a turn (a GPU
+    holder, `start <id>` and a job put in its place by hand, `move --first` or `--before`, keep their grant), and the
+    policy order puts it first among the jobs of its kind that nobody placed by hand (the jobs a person placed right
+    before it with `move --before` go with it, in their order), so that the grant looks at it whatever the response
+    ratio of the jobs that queue later. A job a person placed (`move --first` or `--before`) never drains itself: it
+    has no wait, and loses the one it had when it is placed. The running jobs then end, nobody is left to run, and
+    it is granted alone; that can last until the longest running local job ends, a long GPU test that needs no
+    memory included. The wait begins at the first grant that looks at the job as first of its queue and finds the memory the
+    only thing it waits for (the slots and the pool would take it); a job that waits for slots alone never drains, and
+    its wait ends in any pass in which it fits the memory. A pass in which it is short of both keeps the wait it has
+    but does not begin one, and a pass that did not look at it (another job is ahead) keeps it too. The wait also
+    ends when the job leaves the queue (granted or cancelled) or cannot be granted (it waits for its predecessor or
+    its client). The time of a pause does not count (`setPaused` moves each wait on by it). The waits are not kept
+    across a restart of the scheduler. The `status` forecast does not see the drain either, so the expected start of
+    the jobs behind a job that drains is too early. Each job granted in the grant takes its charge from the budget at once (what it will hold is not in `available`
+    yet). Backfilling needs the same, and also that the candidate leaves the first waiting job's charge in the budget
+    (unless it ends before the first job's reserved start), as `leavesMemory` does for the test pool. A job held for
+    it waits for `headroom` (`mem low` in the live view). The grant after it is the 5 s regrant of `settle`, so free
+    memory that appears with no event is taken within 5 s; a held job is logged once (`held <id> for memory headroom`),
+    not at every regrant. The `status` forecast does not look at the headroom (the free memory of the future is not
+    known), so a job held for it may start later than the forecast says.
+    The charge of a local job is its test budget (`memoryMb`) plus, when it compiles, its learned compile memory
+    (`RunHistory.compileMemory`: its own value, a similar command's, else the largest learned, else
+    `compilerMemory.unknownMb`); what a running job still owes (`outstanding`) is the test budget plus the compile
+    memory less how far the compiler servers of its worktree have grown (`MemoryTracker.creditedGrowthMb`; null, as for
+    too few samples, counts as 0, so the whole learned value stays). Builds of one worktree share one compiler
+    server, so its growth is credited once: to the earliest granted of the jobs of the worktree that have a growth to
+    tell, and the others get 0. The test run's own processes
+    are not measured: the test budget stays outstanding for the whole run. A remote job charges nothing (its worker's
+    memory is not this machine's). A GPU turn is charged its compile memory when its command compiles (`just test --gpu`
+    is not split into a build and its tests, as the dotnet commands are, so the compile starts inside the turn), and
+    nothing otherwise; it is granted at the head of its resource only when it fits, and waits for `headroom` otherwise.
+    Once the command of a running turn has registered as a GPU holder, the holder owes the compile memory and the turn
+    owes none.
+    Whether a command compiles is the `compiles(command, shell)` hook of the plugins (the first boolean answer wins;
+    sent to the scheduler as `compiles` in the request, kept in the state file): the dotnet plugin answers true for a
+    `dotnet build|test|run|msbuild|pack|publish` step without `--no-build` (read with `readCommand`, the reader of the
+    estimate keys), and false only when every step is such a step with `--no-build` or a test of an assembly
+    (`dotnet test A.dll`); any other step (`just build`, a tool, a script) leaves the answer open. A line with a pipe leaves the answer open (the stage
+    after the pipe is not read). The Henicos plugin answers true for the `just` test recipes and the scripts behind
+    them (a script says true even with `--no-build`: its options are not read, so such a job may wait for headroom), and false only when every step is a bare recipe that passes its arguments on to `dotnet test` (`just test`,
+    `just test-differential-cpu`, `just test-checked`, ... with `VAR=value` in front at most) with `--no-build` among them:
+    no option of `just` (a `-f` or `-d` reads another justfile, and `-f justfile` is not read), no `cd`, assignment,
+    `echo`, `$` step or other program, no pipe. Any other line gives no answer, unless it has a test
+    recipe or script that does not say `--no-build` (or cannot be read): that says true. When no plugin answers (or the client sends none), the compile memory is
+    charged only when it was learned for that command or a similar one (`exact`, `normalized`, `shape`, `kind`), never
+    for the `largest` or `default` guess. `compilerMemory.reserveMb` (2048) is the free memory kept back, and
+    `compilerMemory.grant` false switches the headroom off (the decision as before it, without a code change). The
+    headroom exists only where the options of the scheduler give it the machine's free memory (`availableMb`): `serve`
+    does, unless `--no-memory-headroom` or `GSHARP_JOB_QUEUE_MEMORY_HEADROOM=0` (a client passes the switch on to the
+    scheduler it starts, as for `--no-memory-watch`); the self-test's schedulers, in process and started, have none,
+    as the memory of the machine is no business of their checks, and the headroom checks give their own. The
+    grant line of a job with a charge says what it saw: `headroom <budget> MB (available, outstanding, reserve), charge`.
 -   **A slot follows the command**: when a client dies while its command runs on, the scheduler keeps the slot and polls
     the processes until the command has exited.
 

@@ -10,6 +10,7 @@ import {
   type OffloadAnswer,
   type OffloadCheckRequest,
   type QueuePlugin,
+  type ReadStep,
   type ResourceRequest,
   type ShareAnswer,
   isTrivialStep,
@@ -48,6 +49,69 @@ function onlyListsTests(command: string): boolean {
         programOf(step.words[0] ?? "") === "dotnet" && step.words[1] === "test" && step.words.includes("--list-tests"),
     )
   );
+}
+
+/**
+ * The test recipes of the justfile that pass their arguments on to `dotnet test`, with the number of parameters before
+ * the arguments (`test-checked filter *args`): a --no-build among the arguments reaches dotnet test, so the recipe
+ * builds nothing. The other recipes and scripts run their own build whatever their arguments say.
+ */
+export const ForwardingRecipes: ReadonlyMap<string, number> = new Map([
+  ["test", 0],
+  ["test-coverage", 0],
+  ["test-differential-cpu", 0],
+  ["test-native-stack", 0],
+  ["test-managed-stack", 0],
+  ["test-differential-cuda", 0],
+  ["test-checked", 1],
+  ["test-gpu-trap", 1],
+  ["test-category", 1],
+]);
+
+/** The words of a step before a `--`: what `just` takes as its own arguments. */
+function beforeDashes(words: readonly string[]): readonly string[] {
+  const end = words.indexOf("--");
+  return end < 0 ? words : words.slice(0, end);
+}
+
+/**
+ * Whether the step is a bare forwarding recipe given --no-build: `just <recipe> <parameters> --no-build ...` with no
+ * option of just in front of the recipe (a -f / -d selects another justfile, and even `-f justfile` is not read), the
+ * leading VAR=value words already left out by the reader. The table describes the repository's justfile, whose recipe
+ * passes the arguments on to `dotnet test`, so the --no-build reaches it and nothing builds.
+ */
+function isBareNoBuildRecipe(words: readonly string[]): boolean {
+  const skip = programOf(words[0] ?? "") === "just" ? ForwardingRecipes.get(words[1] ?? "") : undefined;
+  return skip !== undefined && beforeDashes(words.slice(2 + skip)).includes("--no-build");
+}
+
+/**
+ * true when a test recipe or script builds; false only for a line whose every step is a bare forwarding recipe given
+ * --no-build; undefined otherwise (also for a line that is no Henicos test). Any other step (a cd, an assignment, a
+ * `$` step, another program) or a stage after a pipe may build, or run in another directory with another justfile, so
+ * the line is not called a non-build. A step of the test family that does not say --no-build builds: true.
+ */
+function compilesHenicosTest(command: string): boolean | undefined {
+  if (!HenicosTestPattern.test(command)) {
+    return undefined;
+  }
+  const line = readCommandLine(command);
+  if (line === null) {
+    return true;
+  }
+  if (!line.piped && line.steps.length > 0 && line.steps.every((step) => isBareNoBuildRecipe(step.words))) {
+    return false;
+  }
+  // A `just` step with options in front of its recipe and a --no-build: which justfile it reads, and whether the recipe
+  // passes the argument on, is not known
+  const unsure = (words: readonly string[]): boolean =>
+    programOf(words[0] ?? "") === "just" &&
+    /^-|=/.test(words[1] ?? "") && // an option or a variable of just before the recipe; arguments after it change nothing
+    words.some((word) => ForwardingRecipes.has(word)) &&
+    beforeDashes(words).includes("--no-build");
+  const builds = (step: ReadStep): boolean =>
+    HenicosTestPattern.test(step.words.join(" ")) && !isBareNoBuildRecipe(step.words) && !unsure(step.words);
+  return line.steps.some(builds) ? true : undefined;
 }
 
 export function isHenicosTest(command: string): boolean {
@@ -317,6 +381,13 @@ const plugin = {
       offloadable: offload.offloadable,
       ...(offload.localReason !== undefined ? { localReason: offload.localReason } : {}),
     };
+  },
+
+  // The test recipes of the justfile (and the scripts behind them) build before they test, except a recipe that
+  // forwards its arguments to dotnet test when one of them is --no-build; dotnet commands are the dotnet plugin's to
+  // answer (a dotnet test --no-build there does not compile)
+  compiles(command: string): boolean | undefined {
+    return compilesHenicosTest(command);
   },
 
   // A --gpu run whose filter names tests only is shared when the runner lists no Stress, Benchmark or GpuTrap test

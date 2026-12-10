@@ -1,3 +1,5 @@
+using Kassyi.GSharp.Compiler.Backends.Cpp;
+
 namespace Kassyi.GSharp.Compiler.Transpiler;
 
 /// <summary>
@@ -207,7 +209,9 @@ internal static class RefLocals
     public static void AppendReturnType(IMethodSymbol? method, ref TranspileContext context)
     {
         var isReadOnly = method is { RefKind: RefKind.RefReadOnly };
-        AppendReferencedType(method?.ReturnType, isReadOnly, ref context);
+        CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, isReadOnly, method?.ReturnType);
+        context.Emitter.Dialect.AppendType(ref context, method?.ReturnType);
+        CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, isReadOnly, method?.ReturnType);
         context.Emitter.Writer.AppendIf(method is { RefKind: RefKind.Ref or RefKind.RefReadOnly }, "&");
     }
 
@@ -226,9 +230,12 @@ internal static class RefLocals
         ref TranspileContext context)
     {
         var isReadOnly = refType.ReadOnlyKeyword.IsKind(SyntaxKind.ReadOnlyKeyword);
-        if (context.Query.SemanticModel.GetTypeSymbol(declarator) is { } type)
+        var type = context.Query.SemanticModel.GetTypeSymbol(declarator);
+        CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, isReadOnly, type);
+        if (type is not null)
         {
-            AppendReferencedType(type, isReadOnly, ref context);
+            context.Emitter.Dialect.AppendType(ref context, type);
+            CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, isReadOnly, type);
         }
         else
         {
@@ -242,22 +249,10 @@ internal static class RefLocals
     // [const ]<type>* , the type of the pointer that the ref local holds
     internal static void WriteType(ILocalSymbol local, ref TranspileContext context)
     {
-        AppendReferencedType(local.Type, local.RefKind == RefKind.RefReadOnly, ref context);
+        var isReadOnly = local.RefKind == RefKind.RefReadOnly;
+        CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, isReadOnly, local.Type);
+        context.Emitter.Dialect.AppendType(ref context, local.Type);
+        CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, isReadOnly, local.Type);
         context.Emitter.Writer.Append("* ");
-    }
-
-    // The type that a reference refers to, constant when the reference is readonly: <c>const int</c>, and for a pointer
-    // <c>int* const</c> (a <c>const</c> in front would make the pointee constant and not the referenced pointer)
-    private static void AppendReferencedType(ITypeSymbol? type, bool isReadOnly, ref TranspileContext context)
-    {
-        if (isReadOnly && type is IPointerTypeSymbol)
-        {
-            context.Emitter.Dialect.AppendType(ref context, type);
-            context.Emitter.Writer.Append(" const");
-            return;
-        }
-
-        context.Emitter.Writer.AppendIf(isReadOnly, "const ");
-        context.Emitter.Dialect.AppendType(ref context, type);
     }
 }

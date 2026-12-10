@@ -87,7 +87,10 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
     {
         if (!isAccessorProperty &&
             node.Right is not RefExpressionSyntax &&
-            OperandsInterfere(node, readsTarget: false, ref context, out _))
+            (OperandsInterfere(node, readsTarget: false, ref context, out _) ||
+             // The getter of a ref property may change what the right side reads, and C++17 evaluates the right side
+             // first, so the target is bound before it
+             MemberEffects.IsRefPropertyAccess(node.Left, context.Query.SemanticModel)))
         {
             TranspileSequencedAssignment(node, ref context);
             return;
@@ -247,7 +250,8 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
         var model = context.Query.SemanticModel;
         var readsBeforeRight = rightEffects.Writes
                                    .Overlaps(ExpressionEffects.RootOf(node.Left, model)) ||
-                               NeedsDecltype(model.GetTypeSymbol(node.Left));
+                               NeedsDecltype(model.GetTypeSymbol(node.Left)) ||
+                               MemberEffects.IsRefPropertyAccess(node.Left, model);
         using var sequence = EvaluationOrder.BeginSequence(writer);
         var target = EvaluationOrder.DeclareLocation(ref context, node.Left);
         var current = readsBeforeRight || target.Path is not null

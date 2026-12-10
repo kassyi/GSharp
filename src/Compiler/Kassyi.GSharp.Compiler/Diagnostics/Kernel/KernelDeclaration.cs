@@ -75,40 +75,147 @@ internal static class KernelDeclaration
     /// The reference type that makes a kernel parameter of <paramref name="type"/> have no device representation: the
     /// type itself when it is a reference type other than an array (a class, <see cref="string"/>, an interface, a
     /// delegate, <see cref="object"/>, <c>dynamic</c>), or such a type inside it: the innermost element of an array or
-    /// span, the value of a <see cref="Nullable{T}"/>, an element of a tuple; otherwise <see langword="null"/>. GSH0112
-    /// reports it, except <c>dynamic</c>, which GSH0003 reports.
+    /// span, the value of a <see cref="Nullable{T}"/>, an element of a tuple; an array or span whose element is again
+    /// an array or span (<c>int[][]</c>), whose rows the launcher would have to pass one buffer each; otherwise
+    /// <see langword="null"/>. GSH0112 reports it, except <c>dynamic</c>, which GSH0003 reports.
     /// </summary>
-    public static ITypeSymbol? FindManagedReference(ITypeSymbol type) => FindManagedReference(type, skipDelegates: false);
+    public static ITypeSymbol? FindManagedReference(ITypeSymbol type) =>
+        FindManagedReference(type, skipDelegates: false, isLaunched: true);
 
     /// <summary>
     /// The reference type that makes a device function parameter of <paramref name="type"/> have no device
     /// representation: <see cref="FindManagedReference(ITypeSymbol)"/> without the delegates, which a device function
-    /// takes as a callable value, and without a <see cref="string"/> parameter, which it takes as a view of UTF-16
-    /// code units (a string inside an array, a tuple or a nullable still has none).
+    /// takes as a callable value, without a <see cref="string"/> parameter, which it takes as a view of UTF-16
+    /// code units (a string inside an array, a tuple or a nullable still has none), and without the arrays of arrays,
+    /// which device code builds from views of its own (<c>int[][] rows = new int[2][]</c>) and passes on.
     /// </summary>
     public static ITypeSymbol? FindDeviceFunctionManagedReference(ITypeSymbol type) =>
-        type.SpecialType == SpecialType.System_String ? null : FindManagedReference(type, skipDelegates: true);
+        type.SpecialType == SpecialType.System_String
+            ? null
+            : FindManagedReference(type, skipDelegates: true, isLaunched: false);
 
-    private static ITypeSymbol? FindManagedReference(ITypeSymbol type, bool skipDelegates)
+    private static ITypeSymbol? FindManagedReference(ITypeSymbol type, bool skipDelegates, bool isLaunched,
+        bool insideArrayLike = false)
     {
         var element = type.UnwrapNullable();
-        while (element.TryGetArrayLikeElementType(out var inner))
+        var arrayOfArrays = StepIntoArrayLike(ref element, isLaunched, ref insideArrayLike);
+        if (isLaunched && FindHoldingStruct(element) is { } holder)
         {
-            element = inner.UnwrapNullable();
+            return holder;
         }
 
         if (element is INamedTypeSymbol { IsTupleType: true } tuple)
         {
             return tuple.TupleElements
                 .AsStackEnumerable()
-                .Select(skipDelegates, static (field, skip) => FindManagedReference(field.Type, skip))
-                .FirstOrDefault(static reference => reference is not null);
+                .Select(
+                    (skipDelegates, isLaunched, insideArrayLike),
+                    static (field, rules) => FindManagedReference(
+                        field.Type, rules.skipDelegates, rules.isLaunched, rules.insideArrayLike))
+                .FirstOrDefault(static reference => reference is not null) ?? arrayOfArrays;
         }
 
         return element is { IsReferenceType: true } and not (ITypeParameterSymbol or IErrorTypeSymbol) &&
                !(skipDelegates && element.TypeKind == TypeKind.Delegate)
             ? element
-            : null;
+            : arrayOfArrays;
+    }
+
+    // Replaces element by the innermost element of the arrays and spans around it, and returns the first array or span
+    // that is itself an element of another
+    private static ITypeSymbol? StepIntoArrayLike(ref ITypeSymbol element, bool isLaunched, ref bool insideArrayLike)
+    {
+        ITypeSymbol? arrayOfArrays = null;
+        while (true)
+        {
+            // [WHY] The launcher pins the outer array and passes its elements as they are: the row references of a
+            // jagged array are 8-byte managed references, which the device reads as 16-byte views of its own. The same
+            // holds for an array or span of tuples that hold an array. A reference type inside the rows (string,
+            // dynamic) is reported first, as for a one-dimensional array of it
+            if (isLaunched && insideArrayLike && element.IsArrayLikeType())
+            {
+                arrayOfArrays ??= element;
+            }
+
+            if (!element.TryGetArrayLikeElementType(out var inner))
+            {
+                return arrayOfArrays;
+            }
+
+            insideArrayLike = true;
+            element = inner.UnwrapNullable();
+        }
+    }
+
+    // The struct itself when the launcher cannot copy it to the device
+    private static ITypeSymbol? FindHoldingStruct(ITypeSymbol element) => element switch
+    {
+        // [WHY] A ref struct with a field that holds a reference (an array, a span such as a StackLinq query, a ref
+        // field, a pointer, a class) has nothing the launcher can copy to the device; its marshaling helpers fail to
+        // build (CS0192, CS9244). A ref struct of plain values has no such field and launches
+        INamedTypeSymbol { IsRefLikeType: true, IsTupleType: false } refStruct
+            when HoldsField(refStruct, FieldHazard.ManagedReference) => refStruct,
+        // [WHY] A struct that holds an array is marshaled element by element, but the rows of a field that is an array
+        // of arrays are managed references, which the marshaling cannot pin (ArgumentException at the launch), as for a
+        // parameter of that type
+        INamedTypeSymbol
+            {
+                TypeKind: TypeKind.Struct, IsRefLikeType: false, IsTupleType: false, SpecialType: SpecialType.None
+            } plain when HoldsField(plain, FieldHazard.JaggedArray) => plain,
+        _ => null
+    };
+
+    // Whether an instance field of the struct, or of a struct in it, has the hazard. A struct cannot contain itself
+    // (CS0523), so the walk ends; the set only keeps broken code from looping, and a struct met twice has been walked.
+    // A larger construction of a generic struct that names itself (G<T> { G<G<T>> Inner; }) is never the same type
+    // twice, so it stops there (GrowingGenericStructs)
+    private static bool HoldsField(INamedTypeSymbol structType, FieldHazard hazard,
+        HashSet<INamedTypeSymbol>? visited = null)
+    {
+        foreach (var member in structType.GetMembers())
+        {
+            if (member is not IFieldSymbol { IsStatic: false, IsConst: false } field)
+            {
+                continue;
+            }
+
+            if (IsHazard(field, hazard))
+            {
+                return true;
+            }
+
+            if (field.Type is INamedTypeSymbol { TypeKind: TypeKind.Struct, SpecialType: SpecialType.None } inner)
+            {
+                visited ??= new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default) { structType };
+                if (!GrowingGenericStructs.IsLargerConstruction(inner, visited) && visited.Add(inner) &&
+                    HoldsField(inner, hazard, visited))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    // A reference type, a ref field or a pointer is a host address the device cannot use; an array of arrays has rows
+    // that are such addresses (an array of views, Memory<int>[], is converted element by element; a view of arrays,
+    // Memory<int[]>, is collected by the launch alias plan and is not diagnosed here)
+    // [WHY] A fixed-size buffer is inline storage that the launcher copies with the struct, yet Roslyn gives its field
+    // the pointer type of its first element, so the field is told apart by IsFixedSizeBuffer
+    private static bool IsHazard(IFieldSymbol field, FieldHazard hazard) => hazard switch
+    {
+        FieldHazard.ManagedReference => field.RefKind != RefKind.None ||
+                                        field.Type.IsReferenceType ||
+                                        (!field.IsFixedSizeBuffer &&
+                                         field.Type.TypeKind is TypeKind.Pointer or TypeKind.FunctionPointer),
+        _ => field.Type is IArrayTypeSymbol { ElementType: IArrayTypeSymbol }
+    };
+
+    private enum FieldHazard
+    {
+        ManagedReference,
+        JaggedArray
     }
 
     /// <summary>The text of GSH0111 that names <paramref name="placement"/>.</summary>
