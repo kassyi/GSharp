@@ -56,6 +56,24 @@ internal static class NullRepresentationEmitter
     }
 
     /// <summary>
+    /// Emits <c>(__gsharp_delegate_is_null(&lt;operand&gt;))</c> for the null test of a delegate (the negated
+    /// test when <paramref name="isNull"/> is false): a closure is never null, a function pointer is when it is
+    /// <c>nullptr</c>, and the null literal of a delegate type is a tag type that is.
+    /// </summary>
+    public static void AppendDelegateNullTest(ExpressionSyntax operand, bool isNull, ref TranspileContext context)
+    {
+        using (context.Emitter.Writer.Parentheses())
+        {
+            context.Emitter.Writer.AppendIf(!isNull, "!");
+            context.Emitter.Writer.Append(GSharpInternalNames.Prelude.DelegateIsNull);
+            using (context.Emitter.Writer.Parentheses())
+            {
+                context.Visitor.Visit(operand);
+            }
+        }
+    }
+
+    /// <summary>
     /// Emits <c>&lt;left&gt; ?? &lt;right&gt;</c>:
     /// <c>([&amp;]() { auto tmp = &lt;left&gt;; return tmp.HasValue ? tmp.Value : &lt;right&gt;; })()</c>, casting both
     /// branches to the C# result type when the C++ conditional operator would otherwise promote or narrow. An array
