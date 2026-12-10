@@ -282,6 +282,12 @@ internal static class HoistedVariableAnalysis
             {
                 Variables.Add((node, usingStatement.Span.End));
             }
+            // The pointer of a fixed statement is in scope in that statement only (C# scope). Its declaration stays a
+            // local that ContextHoister cannot move, so a barrier after the statement must not hoist it
+            else if (node.Parent?.Parent is FixedStatementSyntax fixedStatement)
+            {
+                Variables.Add((node, fixedStatement.Span.End));
+            }
             else if (node.FirstAncestorOrSelf<BlockSyntax>() is { } parentBlock)
             {
                 Variables.Add((node, parentBlock.Span.End));

@@ -148,6 +148,14 @@ public static class LoweringAnnotations
     public const string ArgumentTempAnnotationKind = "GSharpArgumentTemp";
 
     /// <summary>
+    /// Annotation kind that marks the declarator, and each use, of a reference that a lowering pass declared
+    /// (<c>ref var __gsharp_ref_temp_&lt;n&gt; = ref ...;</c>, <see cref="Kassyi.GSharp.Compiler.Ir.Splitting.IrSpillReference"/>). The reference is not
+    /// in the source, so no symbol says that it is a ref local; the transpiler reads the mark instead
+    /// (<c>RefLocals.IsCompilerMade</c>), and takes its type from the spilled type span of the declarator.
+    /// </summary>
+    public const string RefTempAnnotationKind = "GSharpRefTemp";
+
+    /// <summary>
     /// Annotation kind that records the span of the original expression that a lowering temporary
     /// (<c>__gsharp_arg_temp_&lt;n&gt;</c>, <c>__gsharp_warp_temp_&lt;n&gt;</c>, <c>__gsharp_call_temp_&lt;n&gt;</c>) was
     /// spilled from, so that <see cref="SemanticModelExtensions.GetTypeSymbol"/> and

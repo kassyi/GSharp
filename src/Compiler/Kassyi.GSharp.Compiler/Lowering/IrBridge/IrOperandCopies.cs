@@ -23,7 +23,7 @@ internal static class IrOperandCopies
         {
             var skip = step switch
             {
-                IrSpillValue or IrSpillCheck => Check(
+                IrSpillValue or IrSpillCheck or IrSpillReference => Check(
                     root.FindNode(step.Node.Source.Span, getInnermostNodeForTie: true),
                     step is IrSpillValue,
                     semanticModel

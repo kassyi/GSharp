@@ -57,6 +57,32 @@ public class PreciseHoistingTests
         Assert.Equal(["t = ThreadIndex.X", "y = 1", "y = 2", "z = 3", "z = 4"], DescribeContextFields(lowered));
     }
 
+    // The pointer of a fixed statement lives to the end of that statement, so a barrier after it leaves it a local
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Hoist_FixedLocalBeforeBarrier_StaysLocal()
+    {
+        var (lowered, _, _) = Lower(withModel: true, "FixedScopeDemo.cs", "FixedThenBarrier");
+
+        Assert.Equal(["t"], ContextFieldNames(lowered));
+    }
+
+    // A barrier inside the statement is rejected by the analyzer in a normal project; with it off, the pointer still
+    // lives across the barrier and moves into the context as before
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Hoist_FixedLocalWithBarrierInside_IsStillHoisted()
+    {
+        var (lowered, _, _) = Lower(withModel: true, "FixedScopeDemo.cs", "FixedWithBarrierInside");
+
+        Assert.Equal(["t", "p"], ContextFieldNames(lowered));
+    }
+
+    private static string[] ContextFieldNames(LoweredStateMachine lowered) =>
+        lowered.ContextFields
+            .Select(static f => f.Identifier.ValueText)
+            .ToArray();
+
     private static string[] DescribeContextFields(LoweredStateMachine lowered) =>
         lowered.ContextFields
             .Select(static f => $"{f.Identifier.ValueText} = {f.Initializer?.Value}")
@@ -68,14 +94,15 @@ public class PreciseHoistingTests
         access.Name == name;
 
     private static (LoweredStateMachine Lowered, SemanticModel Model, MethodDeclarationSyntax Method) Lower(
-        bool withModel)
+        bool withModel,
+        string testCase = "SiblingHoistDemo.cs",
+        string? methodName = null)
     {
-        var (_, tree, model) = RoslynTestUtility.GetTestCaseContext(
-            Path.Combine("StateMachines", "SiblingHoistDemo.cs"));
+        var (_, tree, model) = RoslynTestUtility.GetTestCaseContext(Path.Combine("StateMachines", testCase));
         var method = tree.GetRoot()
             .DescendantNodes()
             .OfType<MethodDeclarationSyntax>()
-            .Single();
+            .Single(m => methodName is null || m.Identifier.ValueText == methodName);
 
         var symbol = model.GetDeclaredSymbol<IMethodSymbol>(method);
 
