@@ -220,7 +220,7 @@ case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 int value = tid + 1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, tid, global::Kassyi.GSharp.Tests.Shared.Syntax.GlobalNames.FirstScaler.Scale(value) + global::Kassyi.GSharp.Tests.Shared.Syntax.GlobalNames.SecondScaler.Scale(value) + global::Kassyi.GSharp.Tests.Shared.Syntax.GlobalNames.SecondScaler.Twice(value) * 10000, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__GlobalNames__GlobalNameCollisionKernels__SameNameDeviceFunctionsKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__GlobalNames__GlobalNameCollisionKernels__SameNameDeviceFunctionsKernel) = global::Kassyi.GSharp.Tests.Shared.Syntax.GlobalNames.FirstScaler.Scale(value) + global::Kassyi.GSharp.Tests.Shared.Syntax.GlobalNames.SecondScaler.Scale(value) + global::Kassyi.GSharp.Tests.Shared.Syntax.GlobalNames.SecondScaler.Twice(value) * 10000;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -517,7 +517,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, tid, global::Kassyi.GSharp.Tests.Shared.Syntax.GlobalNames.SecondScaler.Pick(tid) * 10 + global::Kassyi.GSharp.Tests.Shared.Syntax.GlobalNames.SecondScaler.Pick(1.5), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__GlobalNames__GlobalNameCollisionKernels__OverloadResolutionKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__GlobalNames__GlobalNameCollisionKernels__OverloadResolutionKernel) = global::Kassyi.GSharp.Tests.Shared.Syntax.GlobalNames.SecondScaler.Pick(tid) * 10 + global::Kassyi.GSharp.Tests.Shared.Syntax.GlobalNames.SecondScaler.Pick(1.5);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
