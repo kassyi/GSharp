@@ -156,22 +156,31 @@ internal static class ActiveMaskIterationEmitter
     /// </summary>
     public static void VisitMacroExpressionBody(ExpressionSyntax body, ref TranspileContext context)
     {
-        if (!context.Emitter.Dialect.IsCuda || body.Parent is not { } callable)
-        {
-            context.Visitor.Visit(body);
-            return;
-        }
-
-        var enclosing = new EnclosingPlan(context.Emitter.ActiveMaskIterations, context.Emitter.ActiveMaskPrefixKeys);
-        context.Emitter.ActiveMaskPrefixKeys = PrefixOfMacroBody(callable, in enclosing);
+        var enclosing = BeginExpressionBody(body, ref context);
         try
         {
             context.Visitor.Visit(body);
         }
         finally
         {
-            context.Emitter.ActiveMaskPrefixKeys = enclosing.PrefixKeys;
+            EndCallable(enclosing, ref context);
         }
+    }
+
+    /// <summary>
+    /// Makes the keys of the loops around the macro call that holds <paramref name="body"/>, the expression of its lambda,
+    /// the keys of the reads of the mask in it. The plan stays the current one: an expression holds no loop. The caller
+    /// ends it with <see cref="EndCallable"/>.
+    /// </summary>
+    public static EnclosingPlan BeginExpressionBody(ExpressionSyntax body, ref TranspileContext context)
+    {
+        var enclosing = new EnclosingPlan(context.Emitter.ActiveMaskIterations, context.Emitter.ActiveMaskPrefixKeys);
+        if (context.Emitter.Dialect.IsCuda && body.Parent is { } callable)
+        {
+            context.Emitter.ActiveMaskPrefixKeys = PrefixOfMacroBody(callable, in enclosing);
+        }
+
+        return enclosing;
     }
 
     private static BlockSyntax? GetBlock(SyntaxNode callable) => callable switch

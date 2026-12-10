@@ -194,6 +194,9 @@ public partial class WarpActiveMaskNestedCallableCudaTests
                 .LaunchGotoLoopThroughConstantForLoopDifferentIterationsLoopInLocalFunctionCalledInLoopKernel(output, blockDimX: 32),
             ExpectedForLoopInCallee(), 0, 224);
 
+    // The lanes of another pass of the caller's loop may share the read of a lambda by the language (06_semantics.md), so
+    // the per-pass values of this test rest on nvcc, which inlines the lambda at each call: reads of different passes
+    // are different instructions. A local function receives the iteration mask of its caller, which holds the pass
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void ActiveMask_LoopInLambdaCalledInGotoLoop_SeparatesTheIterations() =>
@@ -282,6 +285,8 @@ public partial class WarpActiveMaskNestedCallableCudaTests
             [1u, 0u, 0u, 0u]);
 
     // The lambda made in the body of a ForUnroll in a goto loop runs where it is called, with the lanes that call it
+    // The per-pass values rest on nvcc inlining the lambda at each call, as for LoopInLambdaCalledInGotoLoop: the language
+    // lets a lambda read the lanes of other passes
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void ActiveMask_LambdaInForUnrollBodyInGotoLoop_HoldsTheLanesOfTheCall() =>
@@ -309,4 +314,32 @@ public partial class WarpActiveMaskNestedCallableCudaTests
     public void ActiveMask_GotoLoopInForUnrollBodyOfIterator_SeparatesTheIterations() =>
         RunGotoLoop(static output => WarpActiveMaskNestedCallableCudaKernels
             .LaunchGotoLoopInForUnrollBodyOfIteratorKernel(output, blockDimX: 32));
+
+    // The break block of a loop in a copied Gpu.SyncGrid body: its read holds the lanes of one iteration, which a copy that
+    // lost the key of its loop would not (ReturnInLoopInCopiedNestedSyncGridBody reads only where the lanes still run
+    // together)
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_BreakBlockOfWhileInCopiedNestedSyncGridBody_SeparatesTheIterations() =>
+        RunBreakBlock(static output => WarpActiveMaskNestedCallableCudaKernels
+            .LaunchBreakBlockWhileReturnInCopiedNestedSyncGridBodyKernel(output, 1, gridDimX: 1, blockDimX: 32));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_BreakBlockOfForInCopiedNestedSyncGridBody_SeparatesTheIterations() =>
+        RunBreakBlock(static output => WarpActiveMaskNestedCallableCudaKernels
+            .LaunchBreakBlockForReturnInCopiedNestedSyncGridBodyKernel(output, 1, gridDimX: 1, blockDimX: 32));
+
+    // A Gpu.SyncGrid body written as an expression is in the loops around the call, as the block body is
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_BreakBlockInWhileOfExpressionSyncGridBody_SeparatesTheIterations() =>
+        RunBreakBlock(static output => WarpActiveMaskNestedCallableCudaKernels
+            .LaunchBreakBlockInWhileOfExpressionSyncGridBodyKernel(output, gridDimX: 1, blockDimX: 32));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_BreakBlockInForOfExpressionSyncGridBody_SeparatesTheIterations() =>
+        RunBreakBlock(static output => WarpActiveMaskNestedCallableCudaKernels
+            .LaunchBreakBlockInForOfExpressionSyncGridBodyKernel(output, gridDimX: 1, blockDimX: 32));
 }

@@ -65,8 +65,30 @@ internal sealed class SyncGridMacroRule : IMacroTranspilerRule
         ref int index,
         ref TranspileContext context)
     {
-        if (!context.Emitter.Dialect.IsCuda || statements.Bodies[bodyIndex] is not { Parent: { } lambda } body ||
-            body is not BlockSyntax block)
+        if (!context.Emitter.Dialect.IsCuda || statements.Bodies[bodyIndex] is not { Parent: { } lambda } body)
+        {
+            EmitBody(statements, bodyIndex, bodyIds, ref index, counters: null, ref context);
+            return;
+        }
+
+        // [WHY] An expression holds no loop, so it has no plan, but a read of the mask in it is still in the loops around
+        // the macro call, as the block form of the body is
+        if (body is ExpressionSyntax expression)
+        {
+            var enclosingKeys = ActiveMaskIterationEmitter.BeginExpressionBody(expression, ref context);
+            try
+            {
+                EmitBody(statements, bodyIndex, bodyIds, ref index, counters: null, ref context);
+            }
+            finally
+            {
+                ActiveMaskIterationEmitter.EndCallable(enclosingKeys, ref context);
+            }
+
+            return;
+        }
+
+        if (body is not BlockSyntax block)
         {
             EmitBody(statements, bodyIndex, bodyIds, ref index, counters: null, ref context);
             return;

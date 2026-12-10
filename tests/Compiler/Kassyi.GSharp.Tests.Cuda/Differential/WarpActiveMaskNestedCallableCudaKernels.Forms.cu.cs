@@ -980,4 +980,116 @@ public static partial class WarpActiveMaskNestedCallableCudaKernels
             result[t + 224] += (uint)k;
         }
     }
+
+    // The loop of ReturnInLoopInCopiedNestedSyncGridBodyKernel with a break block, and a counter-keyed while form of it: the
+    // lanes leave the loop at different iterations, so a read in the break block that lost the key of the loop would hold
+    // the lanes of several iterations. Slots: 0..3 per iteration, 4 the break block, 5 after
+    [GpuKernel(Cooperative = true)]
+    public static void BreakBlockWhileReturnInCopiedNestedSyncGridBodyKernel(uint[] result, int n)
+    {
+        int t = ThreadIndex.X;
+        Gpu.SyncGrid(() =>
+        {
+            if (n > 0)
+            {
+                Gpu.SyncGrid(() =>
+                {
+                    int i = 0;
+                    while (i < 4)
+                    {
+                        if (n > 1000)
+                        {
+                            return;
+                        }
+
+                        result[t + 32 * i] = Warp.ActiveMask();
+                        if (i == (t & 3))
+                        {
+                            result[t + 128] = Warp.ActiveMask();
+                            break;
+                        }
+
+                        i++;
+                    }
+
+                    result[t + 160] = Warp.ActiveMask();
+                });
+                return;
+            }
+        });
+    }
+
+    // The same with a for loop
+    [GpuKernel(Cooperative = true)]
+    public static void BreakBlockForReturnInCopiedNestedSyncGridBodyKernel(uint[] result, int n)
+    {
+        int t = ThreadIndex.X;
+        Gpu.SyncGrid(() =>
+        {
+            if (n > 0)
+            {
+                Gpu.SyncGrid(() =>
+                {
+                    for (int i = 0; i < 4; i++)
+                    {
+                        if (n > 1000)
+                        {
+                            return;
+                        }
+
+                        result[t + 32 * i] = Warp.ActiveMask();
+                        if (i == (t & 3))
+                        {
+                            result[t + 128] = Warp.ActiveMask();
+                            break;
+                        }
+                    }
+
+                    result[t + 160] = Warp.ActiveMask();
+                });
+                return;
+            }
+        });
+    }
+
+    // The break block of a lane-dependent while loop reads the mask in the expression body of Gpu.SyncGrid: the body is
+    // written where the loop is, so its read holds the lanes of the same iteration as the read of the block body does.
+    // Slots: 0..3 per iteration, 4 the break block, 5 after
+    [GpuKernel(Cooperative = true)]
+    public static void BreakBlockInWhileOfExpressionSyncGridBodyKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = 0;
+        while (i < 4)
+        {
+            result[t + 32 * i] = Warp.ActiveMask();
+            if (i == (t & 3))
+            {
+                Gpu.SyncGrid(() => result[t + 128] = Warp.ActiveMask());
+                break;
+            }
+
+            i++;
+        }
+
+        result[t + 160] = Warp.ActiveMask();
+    }
+
+    // The same with a for loop
+    [GpuKernel(Cooperative = true)]
+    public static void BreakBlockInForOfExpressionSyncGridBodyKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        for (int i = 0; i < 4; i++)
+        {
+            result[t + 32 * i] = Warp.ActiveMask();
+            if (i == (t & 3))
+            {
+                Gpu.SyncGrid(() => result[t + 128] = Warp.ActiveMask());
+                break;
+            }
+        }
+
+        result[t + 160] = Warp.ActiveMask();
+    }
 }
