@@ -32,6 +32,7 @@ native	GridBarrierKernels.CooperativeFailKernel	Cooperative	#2105
 native	GridBarrierKernels.CrossBlockVisibilityKernel	Cooperative	#2105
 native	GridBarrierKernels.GridSyncAfterFailKernel	Cooperative	#2105
 native	GridBarrierKernels.GridSyncRoundsKernel	Cooperative	#2105
+native	GridBarrierKernels.NextWarpRoundsKernel	Cooperative	#2105
 native	GridBarrierKernels.WholeBlockFailsBeforeGridSyncKernel	Cooperative	#2105
 native	GridSyncAndSingleThreadDifferentialKernels.CooperativeMultiPhaseReduceNormalizeKernel	Cooperative	#2105
 native	GridSyncAndSingleThreadDifferentialKernels.CooperativePingPongStencilAndXorSwapKernel	Cooperative	#2105
