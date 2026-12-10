@@ -661,7 +661,7 @@ return __gsharp_mul_i32(__gsharp_id_7_concept,3);
 }
 ;
 __gsharp_id_2_total=__gsharp_add_i32(__gsharp_id_2_total,__gsharp_id_6_requires(2));
-auto __gsharp_id_8_constexpr = [&](auto __gsharp_id_9_xor) {
+auto __gsharp_id_8_constexpr = [&](int __gsharp_id_9_xor) {
 return __gsharp_add_i32(__gsharp_id_9_xor,4);
 }
 ;
