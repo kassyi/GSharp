@@ -725,6 +725,31 @@ public static partial class MarshalingOverlapDifferentialKernels
             observed[0] = b[0];
         }
     }
+
+    // The attribute is on the defining part of a partial method, which has no body; the implementing part pins the
+    // view and writes through the pointer
+    [GpuKernel]
+    public static unsafe partial void FixedWritePartialKernel(
+        ReadOnlySpan<int> a,
+        ReadOnlySpan<int> b,
+        [Out] int[] observed);
+
+    public static unsafe partial void FixedWritePartialKernel(
+        ReadOnlySpan<int> a,
+        ReadOnlySpan<int> b,
+        int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            fixed (int* p = a)
+            {
+                p[1] = 99;
+            }
+
+            observed[0] = b[0];
+            observed[1] = a[1];
+        }
+    }
 }
 
 /// <summary>

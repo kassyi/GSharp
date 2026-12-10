@@ -102,8 +102,39 @@ public struct EscapeThroughArgument<T>
     public T X;
 }
 
-public static unsafe class PointerEscapeCases
+public static unsafe partial class PointerEscapeCases
 {
+    // --- Partial methods: the symbol is the defining part, which has no body; the implementing part decides ---
+    public static partial int ReadInTheImplementingPart(ReadOnlySpan<int> p);
+
+    public static partial int ReadInTheImplementingPart(ReadOnlySpan<int> p) => p[0] + p.Length;
+
+    public static partial void PinnedInTheImplementingPart(ReadOnlySpan<int> p);
+
+    public static partial void PinnedInTheImplementingPart(ReadOnlySpan<int> p)
+    {
+        fixed (int* q = p)
+        {
+            q[1] = 99;
+        }
+    }
+
+    // The implementing part names the parameter differently (CS8826): its body uses its own name
+    public static partial void PinnedUnderAnotherName(ReadOnlySpan<int> p);
+
+    public static partial void PinnedUnderAnotherName(ReadOnlySpan<int> view)
+    {
+        fixed (int* q = view)
+        {
+            q[1] = 99;
+        }
+    }
+
+    // The implementing parts of these are in PointerEscapePartialSource.cs, another syntax tree
+    public static partial int ReadInAnotherFile(ReadOnlySpan<int> p);
+
+    public static partial void PinnedInAnotherFile(ReadOnlySpan<int> p);
+
     // --- The parameter p is only read: it does not escape ---
     public static int ElementRead(ReadOnlySpan<int> p, int i) => p[i] + p.Length + (p.IsEmpty ? 1 : 0);
 

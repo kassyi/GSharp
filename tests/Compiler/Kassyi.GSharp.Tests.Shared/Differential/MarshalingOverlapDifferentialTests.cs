@@ -1553,4 +1553,28 @@ public sealed class MarshalingOverlapDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void ReadOnlyOverlap_ElementAddressWritten_ReadThroughTheOtherViewOnEveryPath() =>
         DifferentialRunner.Run(s_addressOfElementWrite);
+
+    // The same pin and write in the implementing part of a partial kernel whose defining part has the attribute
+    internal static readonly DifferentialCase s_fixedWritePartial = new(
+        KernelName(nameof(MarshalingOverlapDifferentialKernels.FixedWritePartialKernel)))
+    {
+        Shape = LaunchShapes.SingleThread(),
+        Seeds = [0],
+        Inputs = static (_, _) => new DiffBuffers()
+            .In("backing", Backing(6), OutputPolicy.Ignore)
+            .Out<int>("observed", 2, OutputPolicy.Exact),
+        OracleIsLaunch = true,
+        Launch = static (b, s) =>
+        {
+            int[] backing = b.Get<int>("backing");
+            MarshalingOverlapDifferentialKernels.LaunchFixedWritePartialKernel(
+                backing.AsSpan(0, 4), backing.AsSpan(1, 4), b.Get<int>("observed"),
+                gridDimX: s.GridX, blockDimX: s.BlockX);
+        },
+    };
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReadOnlyOverlap_ViewPinnedAndWrittenInPartialImplementation_ReadThroughTheOtherViewOnEveryPath() =>
+        DifferentialRunner.Run(s_fixedWritePartial);
 }

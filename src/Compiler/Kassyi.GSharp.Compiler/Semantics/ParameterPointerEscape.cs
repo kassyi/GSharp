@@ -23,31 +23,42 @@ namespace Kassyi.GSharp.Compiler.Semantics;
 internal static class ParameterPointerEscape
 {
     /// <summary>
-    /// Whether <paramref name="parameter"/> of a kernel escapes (see the type remarks). Without a semantic model of
-    /// the kernel's syntax tree, or without the kernel's source, every parameter escapes.
+    /// Whether <paramref name="parameter"/> of a kernel escapes (see the type remarks). Without a semantic model, or
+    /// without the kernel's source, every parameter escapes.
     /// </summary>
     public static bool Escapes(IParameterSymbol parameter, SemanticModel? model)
     {
-        if (model is null || parameter.ContainingSymbol is not IMethodSymbol method ||
-            method.DeclaringSyntaxReferences.IsEmpty)
+        if (model is null || parameter.ContainingSymbol is not IMethodSymbol method)
+        {
+            return true;
+        }
+
+        // The attribute of a partial kernel may be on the defining part, which has no body. The body of the
+        // implementing part uses that part's parameters, under the names that it gives them
+        if (method.PartialImplementationPart is { } implementation)
+        {
+            method = implementation;
+            parameter = implementation.Parameters[parameter.Ordinal];
+        }
+
+        if (method.DeclaringSyntaxReferences.IsEmpty)
         {
             return true;
         }
 
         foreach (var reference in method.DeclaringSyntaxReferences)
         {
-            // A part of a partial method in another tree is not read by this model
-            if (reference.SyntaxTree != model.SyntaxTree)
-            {
-                return true;
-            }
+            // The implementing part may be in another file than the attributed one
+            var treeModel = reference.SyntaxTree == model.SyntaxTree
+                ? model
+                : model.Compilation.GetSemanticModel(reference.SyntaxTree);
 
             foreach (var node in reference.GetSyntax().DescendantNodes())
             {
                 if (node is IdentifierNameSyntax name &&
                     name.Identifier.ValueText == parameter.Name &&
-                    IsParameter(name, parameter, model) &&
-                    !IsOnlyRead(name, model))
+                    IsParameter(name, parameter, treeModel) &&
+                    !IsOnlyRead(name, treeModel))
                 {
                     return true;
                 }

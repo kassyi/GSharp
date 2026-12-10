@@ -16,9 +16,15 @@ public class ParameterPointerEscapeTests
 {
     private static readonly string s_source = RoslynTestUtility.ReadTestCase("Marshaling/PointerEscapeSource.cs");
 
+    // The implementing parts of partial methods that s_source defines, in a syntax tree of their own
+    private static readonly string s_partialSource =
+        RoslynTestUtility.ReadTestCase("Marshaling/PointerEscapePartialSource.cs");
+
+    // The symbol of a partial method is its defining part, as the generator gets it from the attribute on that part,
+    // with the semantic model of the defining part's tree
     private static bool Escapes(string method)
     {
-        var compilation = RoslynTestUtility.CreateCompilation(s_source);
+        var compilation = RoslynTestUtility.CreateCompilation(s_source, s_partialSource);
         var type = compilation.GetTypeByMetadataName("Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.PointerEscapeCases");
         Assert.NotNull(type);
         var symbol = type.GetMembers(method).OfType<IMethodSymbol>().Single();
@@ -39,6 +45,8 @@ public class ParameterPointerEscapeTests
     [InlineData("LibraryPropertyRead")]
     [InlineData("NestedGenericCopy")]
     [InlineData("NotTheParameter")]
+    [InlineData("ReadInTheImplementingPart")]
+    [InlineData("ReadInAnotherFile")]
     public void Escapes_OnlyReadsOfThePlainValues_IsFalse(string method) => Assert.False(Escapes(method));
 
     [Theory]
@@ -68,7 +76,29 @@ public class ParameterPointerEscapeTests
     [InlineData("IndexerOfTheUser")]
     [InlineData("EnumeratorOfTheUser")]
     [InlineData("ConditionalAccess")]
+    [InlineData("PinnedInTheImplementingPart")]
+    [InlineData("PinnedUnderAnotherName")]
+    [InlineData("PinnedInAnotherFile")]
     public void Escapes_PointerReferenceOrPassedOnView_IsTrue(string method) => Assert.True(Escapes(method));
+
+    // The attribute may be on the implementing part as well: its symbol has the body itself
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("ReadInTheImplementingPart", false)]
+    [InlineData("PinnedInTheImplementingPart", true)]
+    [InlineData("ReadInAnotherFile", false)]
+    [InlineData("PinnedInAnotherFile", true)]
+    public void Escapes_SymbolOfTheImplementingPart_DecidedByItsBody(string method, bool escapes)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(s_source, s_partialSource);
+        var type = compilation.GetTypeByMetadataName("Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.PointerEscapeCases");
+        Assert.NotNull(type);
+        var implementation = type.GetMembers(method).OfType<IMethodSymbol>().Single().PartialImplementationPart;
+        Assert.NotNull(implementation);
+        var model = compilation.GetSemanticModel(implementation.DeclaringSyntaxReferences.Single().SyntaxTree);
+
+        Assert.Equal(escapes, ParameterPointerEscape.Escapes(implementation.Parameters[0], model));
+    }
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
