@@ -192,13 +192,14 @@ internal static class MemoryResolver
         foreach (var operand in call.ChildOperations)
         {
             var value = operand is IArgumentOperation argument ? argument.Value : operand;
-            if (IsReferenceToLocation(operand))
-            {
-                CollectLocation(values, references, ContainingFieldLocation(value), memories, visited, ref all);
-            }
-            else if (value.Type is IPointerTypeSymbol || Unwrap(value).Type is IPointerTypeSymbol)
+            // A pointer first, also one passed by reference, which may reach any memory
+            if (value.Type is IPointerTypeSymbol || Unwrap(value).Type is IPointerTypeSymbol)
             {
                 all = true;
+            }
+            else if (IsReferenceToLocation(operand))
+            {
+                CollectLocation(values, references, ContainingFieldLocation(value), memories, visited, ref all);
             }
             else if (value.Type is INamedTypeSymbol { IsValueType: true } structType && !IsMemoryType(structType))
             {

@@ -106,7 +106,8 @@ public class MemoryUniformityAnalyzerTests : TranspilerTestBase
     // a ref argument. 407 / 429 / 444: the method whose callee aliases First to Second through ref (a device function,
     // a kernel), or that aliases them itself, then writes First and reads Second. 468: a member that repoints its
     // receiver, after which every field of the struct may alias in the kernel. 492 / 507: a callee returns the struct
-    // with First repointed, assigned back to the parameter or to a new local. A callee that writes First only
+    // with First repointed, assigned back to the parameter or to a new local. 524: a field passed by ref to a callee
+    // that assigns it, in the kernel. A callee that writes First only
     // through a member of the struct (MemberWritesOneFieldKernel), a readonly member
     // (ReadonlyMemberWritesOneFieldKernel), a function that takes First by value (FieldPassedByValueKernel) or the
     // struct by ref (StructPassedByRefKernel) is not reported
@@ -114,19 +115,21 @@ public class MemoryUniformityAnalyzerTests : TranspilerTestBase
     [Scenario(TestScenario.SadPath)]
     public async Task FieldsThatMayAlias_CalleeWritesThroughOneField_EveryFieldIsWritten()
     {
-        int[] lines = [59, 81, 103, 131, 153, 180, 205, 233, 261, 379, 407, 429, 444, 468, 492, 507];
+        int[] lines = [59, 81, 103, 131, 153, 180, 205, 233, 261, 379, 407, 429, 444, 468, 492, 507, 524];
         Assert.Equal(ExpectedBarriers(lines), await GetBarrierDiagnosticsAsync("MemoryUniformityAliasKernels.cu.cs"));
     }
 
-    // A member a callee calls may make a field refer to the memory of another field. 76: the caller reads a property
-    // whose getter returns the field the callee writes. 105: a member reached through an interface constraint. 127: a
-    // property setter. 149: a user-defined operator that returns a struct built from the operand's other field. 171: a
-    // readonly getter that returns a copy with the fields swapped
+    // A member a callee calls may make a field refer to the memory of another field. 91: the caller reads a property
+    // whose getter returns the field the callee writes. 120: a member reached through an interface constraint. 142: a
+    // property setter. 164: a user-defined operator that returns a struct built from the operand's other field. 186: a
+    // readonly getter that returns a copy with the fields swapped. 202 / 218: a setter that repoints a field, or
+    // stores into another field than the one its getter returns, in the method that then writes First and reads
+    // Second. A getter that returns its backing field in parentheses (ParenthesizedGetterKernel) is not reported
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public async Task FieldsThatMayAlias_MemberRepointsAField_EveryFieldIsWritten()
     {
-        int[] lines = [76, 105, 127, 149, 171];
+        int[] lines = [91, 120, 142, 164, 186, 202, 218];
         Assert.Equal(ExpectedBarriers(lines),
             await GetBarrierDiagnosticsAsync("MemoryUniformityAliasMemberKernels.cu.cs"));
     }

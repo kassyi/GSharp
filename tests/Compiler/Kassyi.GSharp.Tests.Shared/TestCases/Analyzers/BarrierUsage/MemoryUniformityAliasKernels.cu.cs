@@ -509,6 +509,23 @@ public static partial class MemoryUniformityAliasKernels
 
         Gpu.SyncThreads();
     }
+
+    // A field passed by ref to a callee that assigns it another field's array, in the method that then writes First
+    // and reads Second
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void ReplacedByRefFlowKernel(AliasPairSlots pair)
+    {
+        Gpu.SyncThreads();
+        Replace(ref pair.First, pair.Second);
+        FillFirstOnly(pair);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Replaced by ref in the kernel
+        }
+
+        Gpu.SyncThreads();
+    }
 }
 
 public readonly struct AliasReadonlyPair

@@ -36,6 +36,21 @@ public struct AliasSetterPair
     }
 }
 
+public struct AliasKeyedSetterPair
+{
+    public int[] First;
+    public int[] Second;
+
+    public int[] Data { get => field; set => Second = value; }
+}
+
+public struct AliasParenthesizedSlots
+{
+    public int[] Other;
+
+    public int[] Data { get => (field); set; }
+}
+
 public struct AliasOperatorPair
 {
     public int[] First;
@@ -169,6 +184,59 @@ public static partial class MemoryUniformityAliasMemberKernels
         if (pair.Second[0] > 0)
         {
             Gpu.SyncThreads(); // Readonly getter result
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // A setter that repoints a field of its receiver, in the method that then writes First and reads Second
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void SetterRepointFlowKernel(AliasSetterPair pair)
+    {
+        Gpu.SyncThreads();
+        pair.Repoint = 0;
+        pair.First[ThreadIndex.X] = 1;
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Setter repoints in the kernel
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // A getter that returns its backing field does not make the setter store there: this one stores into Second
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void KeyedGetterOtherSetterKernel(AliasKeyedSetterPair pair)
+    {
+        Gpu.SyncThreads();
+        pair.Data = pair.First;
+        pair.First[ThreadIndex.X] = 1;
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Setter stores into another field
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // Not reported: a getter that returns its backing field in parentheses keeps the property a field of its own
+    [GpuDeviceFunction]
+    public static void FillParenthesizedData(AliasParenthesizedSlots slots)
+    {
+        slots.Data[ThreadIndex.X] = 1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void ParenthesizedGetterKernel(AliasParenthesizedSlots slots)
+    {
+        Gpu.SyncThreads();
+        FillParenthesizedData(slots);
+        if (slots.Other[0] > 0)
+        {
+            Gpu.SyncThreads(); // Parenthesized backing field
         }
 
         Gpu.SyncThreads();

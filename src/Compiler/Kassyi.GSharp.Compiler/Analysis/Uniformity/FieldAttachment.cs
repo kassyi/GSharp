@@ -73,6 +73,10 @@ internal sealed class FieldAttachment
     // may return one whose fields refer to each other's memory, wherever the method then puts it
     private readonly List<(IMethodSymbol Callee, ITypeSymbol Type)> _returnCalls = [];
 
+    // The calls that take bare memory in a field of a struct by ref or out (Replace(ref p.First, p.Second)), with the
+    // type of that struct: a callee that does not keep its fields apart may make the field refer to another field
+    private readonly List<(IMethodSymbol Callee, ITypeSymbol Type)> _fieldRefCalls = [];
+
     /// <summary>
     /// The structs that hold memory passed by ref or out or as a receiver, whose fields a callee may alias.
     /// </summary>
@@ -135,7 +139,8 @@ internal sealed class FieldAttachment
     /// <summary>
     /// The aliases that hold in the flow of the method, from its start: those its callees make in the structs it
     /// passes them by ref or as a receiver (<see cref="CalleeVariance.FieldAliases"/>), and the struct types whose
-    /// fields all may alias, as a callee that does not keep its fields apart takes or returns one of them.
+    /// fields all may alias, as a callee that does not keep its fields apart takes one of them (also as the receiver
+    /// of an accessor, or a field of one by ref) or returns one.
     /// </summary>
     public void AddFlowAliases(UniformityValueReader reader, List<FieldAlias> aliases, List<ITypeSymbol> structs)
     {
@@ -154,7 +159,18 @@ internal sealed class FieldAttachment
             }
         }
 
+        // A function without a body (a StackLinq stage, a member of Span<T>) returns a library struct whose fields the
+        // method does not name; one with a body whose summary does not keep its fields apart may return the struct
+        // with a field repointed
         foreach (var (method, type) in _returnCalls)
+        {
+            if (reader.TryGetSummarizedCallee(method, out _, out _) && !TryGetAttachedSummary(reader, method, out _))
+            {
+                structs.Add(type);
+            }
+        }
+
+        foreach (var (method, type) in _fieldRefCalls)
         {
             if (!TryGetAttachedSummary(reader, method, out _))
             {
@@ -314,12 +330,22 @@ internal sealed class FieldAttachment
     }
 
     // A struct that holds memory passed by ref or out: the callee may make its fields refer to other memory
+    // (or bare memory in a field of such a struct, which the callee may make refer to the memory of another field)
     private bool AddRefCall(IArgumentOperation argument, IMethodSymbol callee, bool bare)
     {
-        if (!bare && argument.Parameter is { RefKind: RefKind.Ref or RefKind.Out } &&
-            callee.MethodKind != MethodKind.LocalFunction)
+        if (argument.Parameter is not { RefKind: RefKind.Ref or RefKind.Out } ||
+            callee.MethodKind == MethodKind.LocalFunction)
+        {
+            return true;
+        }
+
+        if (!bare)
         {
             AddRefCall(callee, argument.Value);
+        }
+        else if (Unwrap(argument.Value) is IMemberReferenceOperation { Instance.Type: { IsValueType: true } type })
+        {
+            _fieldRefCalls.Add((callee, type));
         }
 
         return true;
@@ -359,6 +385,14 @@ internal sealed class FieldAttachment
         if (callee is { MethodKind: not MethodKind.LocalFunction })
         {
             _returnCalls.Add((callee, type));
+        }
+    }
+
+    private void AddAccessorCall(IOperation? instance, IMethodSymbol accessor)
+    {
+        if (instance is not null)
+        {
+            AddReceiverCall(instance, accessor, IsBare(instance.Type));
         }
     }
 
@@ -457,15 +491,19 @@ internal sealed class FieldAttachment
             reference.Parent is IIncrementOrDecrementOperation or ITupleOperation;
         // A readonly getter cannot repoint the receiver, but the struct that holds memory it returns may refer to
         // other memory (a copy with its fields swapped)
+        // An accessor that may write the receiver is a call on it, whose aliases hold in the flow (AddFlowAliases)
+        var instance = reference.Instance;
         if (!assigned && property.GetMethod is { } getter &&
             (!getter.IsReadOnly || (HoldsMemory(property.Type) && !IsBare(property.Type))))
         {
             _callees.Add(getter);
+            AddAccessorCall(instance, getter);
         }
 
         if (written && property.SetMethod is { IsReadOnly: false } setter)
         {
             _callees.Add(setter);
+            AddAccessorCall(instance, setter);
         }
 
         return true;

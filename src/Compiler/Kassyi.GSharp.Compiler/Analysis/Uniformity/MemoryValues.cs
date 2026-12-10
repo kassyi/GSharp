@@ -228,22 +228,34 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
     }
 
     // Whether the getter of a property declared in source returns its backing field: get;, get => field, or
-    // get { return field; } (on the implementing part of a partial property). From metadata the getter is not seen
+    // get { return field; }, the field also in parentheses (on the implementing part of a partial property). From
+    // metadata the getter is not seen
     private static bool GetterReturnsField(IPropertySymbol property) =>
         (property.PartialImplementationPart ?? property).DeclaringSyntaxReferences is [var reference] &&
         reference.GetSyntax() switch
         {
-            PropertyDeclarationSyntax { ExpressionBody.Expression: var body } => FieldKeywordExpression.IsKeyword(body),
+            PropertyDeclarationSyntax { ExpressionBody.Expression: var body } => IsFieldKeyword(body),
             PropertyDeclarationSyntax { AccessorList.Accessors: var accessors } => accessors
                 .AsStackEnumerable()
                 .Any(static accessor => accessor.Keyword.IsKind(SyntaxKind.GetKeyword) && accessor switch
                 {
                     { Body: null, ExpressionBody: null } => true,
-                    { ExpressionBody.Expression: var expression } => FieldKeywordExpression.IsKeyword(expression),
+                    { ExpressionBody.Expression: var expression } => IsFieldKeyword(expression),
                     { Body.Statements: [ReturnStatementSyntax { Expression: { } returned }] } =>
-                        FieldKeywordExpression.IsKeyword(returned),
+                        IsFieldKeyword(returned),
                     _ => false
                 }),
             _ => false
         };
+
+    // The field keyword, also in parentheses (get => (field);)
+    private static bool IsFieldKeyword(ExpressionSyntax expression)
+    {
+        while (expression is ParenthesizedExpressionSyntax parenthesized)
+        {
+            expression = parenthesized.Expression;
+        }
+
+        return FieldKeywordExpression.IsKeyword(expression);
+    }
 }

@@ -10,19 +10,20 @@ internal static class MemoryAliasGroups
     public static int[][] Join(List<HashSet<int>> groups)
     {
         var parent = new Dictionary<int, int>();
+        var size = new Dictionary<int, int>();
         foreach (var group in groups)
         {
             var first = -1;
             foreach (var memory in group)
             {
-                var root = Find(parent, memory);
+                var root = Find(parent, size, memory);
                 if (first < 0)
                 {
                     first = root;
                 }
                 else if (root != first)
                 {
-                    parent[root] = first;
+                    first = Union(parent, size, first, root);
                 }
             }
         }
@@ -30,7 +31,7 @@ internal static class MemoryAliasGroups
         var members = new Dictionary<int, List<int>>();
         foreach (var memory in parent.Keys)
         {
-            var root = Find(parent, memory);
+            var root = Find(parent, size, memory);
             if (!members.TryGetValue(root, out var list))
             {
                 list = [];
@@ -70,20 +71,41 @@ internal static class MemoryAliasGroups
         }
     }
 
-    private static int Find(Dictionary<int, int> parent, int memory)
+    // The root of a memory's set, with the path to it compressed (a memory met for the first time is its own set)
+    private static int Find(Dictionary<int, int> parent, Dictionary<int, int> size, int memory)
     {
-        if (!parent.TryGetValue(memory, out var next))
+        if (!parent.TryGetValue(memory, out var root))
         {
             parent.Add(memory, memory);
+            size.Add(memory, 1);
             return memory;
         }
 
-        while (next != memory)
+        while (parent[root] != root)
         {
-            memory = next;
-            next = parent[memory];
+            root = parent[root];
         }
 
-        return memory;
+        while (memory != root)
+        {
+            var next = parent[memory];
+            parent[memory] = root;
+            memory = next;
+        }
+
+        return root;
+    }
+
+    // Joins two roots by size, the smaller under the larger, and returns the root of the joined set
+    private static int Union(Dictionary<int, int> parent, Dictionary<int, int> size, int first, int second)
+    {
+        if (size[first] < size[second])
+        {
+            (first, second) = (second, first);
+        }
+
+        parent[second] = first;
+        size[first] += size[second];
+        return first;
     }
 }

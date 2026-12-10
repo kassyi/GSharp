@@ -84,14 +84,15 @@ internal static class MemoryRecording
         foreach (var operand in Unwrap(call).ChildOperations)
         {
             var value = operand is IArgumentOperation argument ? argument.Value : operand;
-            if (IsReferenceToLocation(operand))
+            // A pointer first, also one passed by reference: a span made over it may be any memory (MemoryResolver),
+            // also a field the method does not name
+            if (value.Type is IPointerTypeSymbol || Unwrap(value).Type is IPointerTypeSymbol)
+            {
+                values.DefineUnfollowed();
+            }
+            else if (IsReferenceToLocation(operand))
             {
                 AllocateLocation(values, ContainingFieldLocation(value));
-            }
-            else if (value.Type is IPointerTypeSymbol || Unwrap(value).Type is IPointerTypeSymbol)
-            {
-                // A span made over a pointer may be any memory (MemoryResolver), also a field the method does not name
-                values.DefineUnfollowed();
             }
             else
             {
