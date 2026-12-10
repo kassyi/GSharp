@@ -162,6 +162,8 @@ Generated launchers isolate errors using per-launch epochs (`LaunchErrorRecords`
 
 Blocks that leave a grid barrier after a failure take back their arrival while the barrier is incomplete. On driver 621.14, a graph preserves cooperative grid workspace across replays, so an unremoved arrival would let the next replay pass barriers early; taking it back is also safe if a driver clears the workspace.
 
+A launch of one block does not wait on the arrival counter (sm_70 and later). The block barriers inside the grid barrier already wait for every thread, so the leader only reads the abort word: in `Deterministic` it neither adds nor polls, and in `Fast` its add of 2^31 completes the barrier by itself, so it skips only the poll. The leader recognizes the launch by its add (only the single block of a one-block launch adds exactly 2^31) and tests it in the same branch as the abort word, so a launch of several blocks takes no extra instruction.
+
 These modes have the following known limits.
 
 Any stream synchronization can consume a shared-slot error (cross-stream consumption). It need not be the stream that ran the graph or shared-range launch.
