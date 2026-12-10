@@ -51,6 +51,50 @@ public static partial class ManagedGpuContext
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static long __gsharp_rem_i64(long a, long b) => b == -1 ? 0 : a % b;
 
+    /// <summary>
+    /// <c>Math.DivRem(a, b, out result)</c> where <c>MinValue / -1</c> gives MinValue and the remainder 0, as the GPU
+    /// does, where .NET throws <see cref="OverflowException"/> (#2124). A zero divisor throws
+    /// <see cref="DivideByZeroException"/> as in C#.
+    /// </summary>
+    /// <param name="a">The dividend.</param>
+    /// <param name="b">The divisor.</param>
+    /// <param name="result">The remainder, with the sign of the dividend.</param>
+    /// <returns>The quotient, rounded toward zero.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static int __gsharp_divrem_out_i32(int a, int b, out int result)
+    {
+        if (b == -1)
+        {
+            result = 0;
+            return unchecked(-a);
+        }
+
+        return Math.DivRem(a, b, out result);
+    }
+
+    /// <summary>
+    /// <c>Math.DivRem(a, b, out result)</c> where <c>MinValue / -1</c> gives MinValue and the remainder 0, as the GPU
+    /// does, where .NET throws <see cref="OverflowException"/> (#2124). A zero divisor throws
+    /// <see cref="DivideByZeroException"/> as in C#.
+    /// </summary>
+    /// <param name="a">The dividend.</param>
+    /// <param name="b">The divisor.</param>
+    /// <param name="result">The remainder, with the sign of the dividend.</param>
+    /// <returns>The quotient, rounded toward zero.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static long __gsharp_divrem_out_i64(long a, long b, out long result)
+    {
+        if (b == -1)
+        {
+            result = 0;
+            return unchecked(-a);
+        }
+
+        return Math.DivRem(a, b, out result);
+    }
+
     /// <summary><c>target /= b</c>, <c>MinValue / -1</c> giving MinValue.</summary>
     /// <param name="target">The variable divided and assigned.</param>
     /// <param name="b">The divisor.</param>
