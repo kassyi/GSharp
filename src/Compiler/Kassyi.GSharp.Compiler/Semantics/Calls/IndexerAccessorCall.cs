@@ -123,10 +123,13 @@ internal static class IndexerAccessorCall
             ? PropertyAccessorCall.CopyTypeOf(indexer, currentStruct, model.Compilation)
             : null;
 
-    // Whether the receiver is a value (a conditional expression, an assignment, a call, a creation) rather than a
-    // variable: a variable is a name, an element, this, a ref result, or a field of a variable. A field of a struct is
-    // a variable only when the struct is: (f ? a : b).Field and an auto property's value .Field are values, as in
-    // ReadOnlyReceivers.IsReadOnlyVariable.
+    // Whether the receiver is a value that C# calls the getter on a temporary of, rather than a variable. The value
+    // forms are listed and anything else is a variable: a name, an element, this, a ref result, a field of a variable,
+    // and the forms Roslyn gives no public operation type (a pointer indirection *p, p->F, p[i]), which are variables
+    // in C#. A form missing from the list would call the getter on the variable itself, which is what C++ does for
+    // the same receiver, so only the copy of a value needs the list to be complete.
+    // A field of a struct is a value only when the struct is: (f ? a : b).Field and an auto property's value .Field
+    // are values, as in ReadOnlyReceivers.IsReadOnlyVariable.
     private static bool IsValue(IOperation receiver) =>
         receiver switch
         {
@@ -134,12 +137,18 @@ internal static class IndexerAccessorCall
             IFieldReferenceOperation { Instance: { } instance, Field.ContainingType.IsValueType: true } =>
                 IsValue(instance),
             IInlineArrayAccessOperation inlineArray => IsValue(inlineArray.Instance),
-            ILocalReferenceOperation or IParameterReferenceOperation or IFieldReferenceOperation or
-                IArrayElementReferenceOperation or IInstanceReferenceOperation => false,
             IInvocationOperation invocation => invocation.TargetMethod.RefKind == RefKind.None,
+            IFunctionPointerInvocationOperation pointerInvocation =>
+                pointerInvocation.Target.Type is IFunctionPointerTypeSymbol { Signature.RefKind: RefKind.None },
             IPropertyReferenceOperation reference => reference.Property.RefKind == RefKind.None,
             IConditionalOperation conditional => !conditional.IsRef,
-            _ => true
+            ISimpleAssignmentOperation simple => !simple.IsRef,
+            IAssignmentOperation or IObjectCreationOperation or ITypeParameterObjectCreationOperation or
+                IDefaultValueOperation or IWithOperation or IConversionOperation or IUnaryOperation or
+                IBinaryOperation or IIncrementOrDecrementOperation or ICoalesceOperation or
+                ISwitchExpressionOperation or IConditionalAccessOperation or IConditionalAccessInstanceOperation or
+                IAwaitOperation or ILiteralOperation => true,
+            _ => false
         };
 
     /// <summary>

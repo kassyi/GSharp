@@ -1,4 +1,5 @@
 // ReSharper disable All
+using System.Runtime.CompilerServices;
 using Kassyi.GSharp.Core;
 
 namespace Kassyi.GSharp.Tests.Shared.Syntax;
@@ -130,6 +131,18 @@ public struct IndexHolder
 public struct IndexHolderOuter
 {
     public IndexHolder HAuto { get; set; }
+}
+
+// An element of an inline array of structs: a value when the array is, a variable otherwise
+[InlineArray(2)]
+public struct IndexCellBuffer
+{
+    private IndexCountingCell _first;
+}
+
+public struct IndexBufferHolder
+{
+    public IndexCellBuffer Buffer;
 }
 
 public interface IIndexProbe
@@ -315,5 +328,41 @@ public static partial class StructIndexerKernels
         int t = ThreadIndex.X;
         var unused = new IndexUnusedValueTypes { V = t };
         output[t] = unused.V * 3 + 1;
+    }
+
+    [GpuKernel]
+    public static void IndexInlineArrayReceiverKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        bool even = t % 2 == 0;
+        var h1 = new IndexBufferHolder();
+        h1.Buffer[0] = new IndexCountingCell { A = t };
+        var h2 = new IndexBufferHolder();
+        h2.Buffer[0] = new IndexCountingCell { A = t + 10 };
+        // an element of the inline array of a value is a value: the getter changes a copy
+        output[4 * t] = (even ? h1 : h2).Buffer[0][1];
+        output[4 * t + 1] = h1.Buffer[0].A * 100 + h2.Buffer[0].A;
+        // an element of the inline array of a variable is a variable
+        output[4 * t + 2] = h1.Buffer[0][2];
+        output[4 * t + 3] = h1.Buffer[0].A;
+    }
+
+    [GpuKernel]
+    public static unsafe void IndexPointerReceiverKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        var holder = new IndexHolder { Inner = new IndexCountingCell { A = t } };
+        IndexHolder* holderPointer = &holder;
+        // a pointer indirection is a variable: the getter changes holder itself
+        output[8 * t] = holderPointer->Inner[1];
+        output[8 * t + 1] = holder.Inner.A;
+        output[8 * t + 2] = (*holderPointer).Inner[2];
+        output[8 * t + 3] = holder.Inner.A;
+        var cell = new IndexCountingCell { A = t + 10 };
+        IndexCountingCell* cellPointer = &cell;
+        output[8 * t + 4] = (*cellPointer)[1];
+        output[8 * t + 5] = cell.A;
+        output[8 * t + 6] = cellPointer[0][1];
+        output[8 * t + 7] = cell.A;
     }
 }

@@ -173,6 +173,57 @@ public partial class StructIndexerTests
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
+    public void IndexInlineArrayReceiverKernel_ElementsOfValuesAndVariables_CallTheGetterOnACopyOrOnTheVariable() =>
+        OnEveryPathAgainstCSharp(static () =>
+        {
+            var output = new int[4 * Count];
+
+            StructIndexerKernels.LaunchIndexInlineArrayReceiverKernel(output, blockDimX: Count);
+
+            // Per thread t: (even ? h1 : h2).Buffer[0][1], h1.Buffer[0].A * 100 + h2.Buffer[0].A, h1.Buffer[0][2],
+            // h1.Buffer[0].A. Only the read of h1.Buffer[0][2] has a variable as its receiver, so only h1 changes
+            var expected = new int[4 * Count];
+            for (int t = 0; t < Count; t++)
+            {
+                expected[4 * t] = (t % 2 == 0 ? t + 1 : t + 11) * 10 + 1;
+                expected[4 * t + 1] = t * 100 + t + 10;
+                expected[4 * t + 2] = (t + 1) * 10 + 2;
+                expected[4 * t + 3] = t + 1;
+            }
+
+            Assert.Equal(expected, output);
+        });
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void IndexPointerReceiverKernel_PointerIndirections_CallTheGetterOnTheVariable() =>
+        OnEveryPathAgainstCSharp(static () =>
+        {
+            var output = new int[8 * Count];
+
+            StructIndexerKernels.LaunchIndexPointerReceiverKernel(output, blockDimX: Count);
+
+            // Per thread t: holderPointer->Inner[1], holder.Inner.A, (*holderPointer).Inner[2], holder.Inner.A,
+            // (*cellPointer)[1], cell.A, cellPointer[0][1], cell.A. Each receiver is a variable, so each getter
+            // call changes it (holder.Inner.A starts at t, cell.A at t + 10)
+            var expected = new int[8 * Count];
+            for (int t = 0; t < Count; t++)
+            {
+                expected[8 * t] = (t + 1) * 10 + 1;
+                expected[8 * t + 1] = t + 1;
+                expected[8 * t + 2] = (t + 2) * 10 + 2;
+                expected[8 * t + 3] = t + 2;
+                expected[8 * t + 4] = (t + 11) * 10 + 1;
+                expected[8 * t + 5] = t + 11;
+                expected[8 * t + 6] = (t + 12) * 10 + 1;
+                expected[8 * t + 7] = t + 12;
+            }
+
+            Assert.Equal(expected, output);
+        });
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
     public void IndexUnusedValueTypesKernel_IndexersOfDeviceLessTypes_DoNotStopTheStructFromCompiling() =>
         OnEveryPathAgainstCSharp(static () =>
         {
