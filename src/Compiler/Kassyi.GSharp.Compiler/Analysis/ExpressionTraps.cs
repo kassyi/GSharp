@@ -7,9 +7,11 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 /// <summary>
 /// Whether evaluating an expression may raise a run-time error that C# defines (an exception): an integer division or
 /// remainder by a divisor that may be zero or -1, checked arithmetic or a checked conversion, the value of a
-/// <c>Nullable&lt;T&gt;</c> converted to <c>T</c>, a member of an array that may be null (<c>Length</c>), an element
-/// access, a call (other than floating-point math), an object creation, a computed property, a user-defined operator or
-/// conversion, or a throw. Any operation this class does not list may trap.
+/// <c>Nullable&lt;T&gt;</c> converted to <c>T</c>, a member of an array that may be null (<c>Length</c>), a member read
+/// through any other reference that may be null (<c>s.Length</c> of a <c>string</c> parameter), an element
+/// access, a call (other than floating-point math, which leaves out <c>Clamp</c>, and a call of a function that cannot
+/// throw, <see cref="DeviceFunctionTraps"/>), an object creation, a computed property (a static one with a body
+/// included), a user-defined operator or conversion, or a throw. Any operation this class does not list may trap.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -159,14 +161,15 @@ internal static class ExpressionTraps
             .Any();
 
     // The operation itself, not its operands
-    private static bool IsTrapFree(IOperation operation) => operation switch
+    internal static bool IsTrapFree(IOperation operation) => operation switch
     {
-        ILiteralOperation or ILocalReferenceOperation or IParameterReferenceOperation or IFieldReferenceOperation or
-            IDefaultValueOperation or IParenthesizedOperation or IConditionalOperation or IArgumentOperation or
-            IInstanceReferenceOperation or ISimpleAssignmentOperation or IDeclarationExpressionOperation or
-            IDiscardOperation => true,
+        ILiteralOperation or ILocalReferenceOperation or IParameterReferenceOperation or IDefaultValueOperation or
+            IParenthesizedOperation or IConditionalOperation or IArgumentOperation or IInstanceReferenceOperation or
+            ISimpleAssignmentOperation or IDeclarationExpressionOperation or IDiscardOperation => true,
+        IFieldReferenceOperation field => !MayRaiseOnNullReceiver(field.Instance),
         IPropertyReferenceOperation { Property: var property } reference =>
-            IsTrapFreeProperty(property) && !ReadsArrayThatMayBeNull(reference),
+            IsTrapFreeProperty(property) && !ReadsArrayThatMayBeNull(reference) &&
+            !MayRaiseOnNullReceiver(reference.Instance),
         IBinaryOperation binary =>
             binary is { OperatorMethod: null, IsChecked: false } &&
             !MayFailDivision(binary.OperatorKind, binary.Type, binary.LeftOperand, binary.RightOperand),
@@ -184,7 +187,11 @@ internal static class ExpressionTraps
             conversion.OperatorMethod is null &&
             (!conversion.IsChecked || conversion.Conversion is { IsImplicit: true, IsNumeric: true }) &&
             !UnwrapsNullable(conversion),
-        IInvocationOperation invocation => IsFloatingPointMath(invocation.TargetMethod),
+        // A call is a check unless its callee, which may be a function with a body, cannot throw
+        IInvocationOperation invocation => !MayRaiseOnNullReceiver(invocation.Instance) &&
+                                           (IsFloatingPointMath(invocation.TargetMethod) ||
+                                            (invocation.SemanticModel?.Compilation is { } compilation &&
+                                             !DeviceFunctionTraps.CallMayThrow(invocation.TargetMethod, compilation))),
         _ => false
     };
 
@@ -192,11 +199,49 @@ internal static class ExpressionTraps
     internal static bool IsTrapFreeProperty(IPropertySymbol property) =>
         !property.IsIndexer && IsStoredOrIntrinsic(property);
 
-    // A field-like property, or the length of an array or span: a computed property of a struct runs its getter
+    // A field-like property, or the length of an array or span: a computed property runs its getter
     private static bool IsStoredOrIntrinsic(IPropertySymbol property) =>
-        !StructAbiMembers.HasAccessorFunctions(property) ||
+        (!StructAbiMembers.HasAccessorFunctions(property) && !IsStaticComputedProperty(property)) ||
         property.ContainingType.SpecialType == SpecialType.System_Array ||
         (property.GetMethod is { } getter && DeviceIntrinsicEffects.IsPureIntrinsic(getter));
+
+    /// <summary>
+    /// Whether <paramref name="property"/> is a static property of this compilation whose accessors have a body of
+    /// their own (<c>static int Bad { get { throw null; } }</c>, <c>static int Zero =&gt; 0;</c>): it runs its getter
+    /// as a computed property does, which <see cref="StructAbiMembers.HasAccessorFunctions"/> does not say of a static
+    /// property.
+    /// </summary>
+    internal static bool IsStaticComputedProperty(IPropertySymbol property) =>
+        property is { IsStatic: true, IsIndexer: false, IsImplicitlyDeclared: false, GetMethod: not null } &&
+        !property.DeclaringSyntaxReferences.IsEmpty &&
+        !MemberEffects.IsIntrinsicProperty(property) &&
+        !StructAbiMembers.AreAccessorsAutoImplemented(property);
+
+    /// <summary>
+    /// Whether a read of <paramref name="property"/> runs a getter: a computed property of a struct, or a static one
+    /// with a body.
+    /// </summary>
+    internal static bool IsComputedProperty(IPropertySymbol property) =>
+        !property.IsIndexer && (StructAbiMembers.HasAccessorFunctions(property) || IsStaticComputedProperty(property));
+
+    /// <summary>
+    /// Whether a member read through <paramref name="instance"/> raises <see cref="NullReferenceException"/> in C#
+    /// when the receiver is null: a receiver of a reference type that no form proves non-null. An array is the
+    /// business of <see cref="ArrayNullCheck"/> (<see cref="ReadsArrayThatMayBeNull"/>); <c>this</c>, the instance
+    /// that a conditional access has tested, a constant other than null and a value type hold a value.
+    /// </summary>
+    internal static bool MayRaiseOnNullReceiver(IOperation? instance) =>
+        instance is not (null or IInstanceReferenceOperation or IConditionalAccessInstanceOperation) &&
+        MayHoldNullReference(instance.Type, instance.ConstantValue);
+
+    /// <summary>
+    /// Whether a receiver of <paramref name="type"/> with <paramref name="constantValue"/> may be a null reference: a
+    /// reference type or a type parameter that is neither an array (<see cref="ArrayNullCheck"/> decides it) nor a
+    /// non-null constant (a string literal).
+    /// </summary>
+    internal static bool MayHoldNullReference(ITypeSymbol? type, Optional<object?> constantValue) =>
+        type is { IsValueType: false, TypeKind: not (TypeKind.Pointer or TypeKind.FunctionPointer or TypeKind.Array) } &&
+        constantValue is not { HasValue: true, Value: not null };
 
     // a.Length of an array that may be null: C# raises NullReferenceException, and G# checks it (ArrayNullCheck)
     private static bool ReadsArrayThatMayBeNull(IPropertyReferenceOperation reference) =>
@@ -291,14 +336,16 @@ internal static class ExpressionTraps
             SpecialType.System_UInt32 or SpecialType.System_Int64 or SpecialType.System_UInt64 or
             SpecialType.System_IntPtr or SpecialType.System_UIntPtr;
 
-    // Math.Sqrt, MathF.Max, float.IsNaN ...: pure, and over floating-point values only, which raise nothing
+    // Math.Sqrt, MathF.Max, float.IsNaN ...: pure, and over floating-point values only, which raise nothing; Clamp is
+    // left out: it throws ArgumentException when min is greater than max
     internal static bool IsFloatingPointMath(IMethodSymbol method) =>
+        method.Name != "Clamp" &&
         DeviceIntrinsicEffects.IsPureIntrinsic(method) &&
         (IsFloatingPoint(method.ReturnType) || method.ReturnType.SpecialType == SpecialType.System_Boolean) &&
         method.Parameters
             .AsStackEnumerable()
             .All(static p => p.RefKind == RefKind.None && IsFloatingPoint(p.Type));
 
-    private static bool IsFloatingPoint(ITypeSymbol type) =>
+    internal static bool IsFloatingPoint(ITypeSymbol type) =>
         type.SpecialType is SpecialType.System_Single or SpecialType.System_Double;
 }
