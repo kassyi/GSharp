@@ -21,4 +21,14 @@ public static class Sequences
     public static long CallConverted(int a) { long s = Identity(a); return s; }
     public static void Accumulate(double target, double value) { target += value; }
     public static void Count(int target) { target++; }
+
+    // Divisions nested twenty deep, each one the divisor of the next under a cast (a divisor of its own, so no check
+    // is proved away)
+    public static long NestedDivisions(long a, int b)
+    {
+        long s = a / (int)(a / (int)(a / (int)(a / (int)(a / (int)(a / (int)(a / (int)(a / (int)(a / (int)(a / (int)(
+            a / (int)(a / (int)(a / (int)(a / (int)(a / (int)(a / (int)(a / (int)(a / (int)(a / (int)(a / (int)(
+            a / b))))))))))))))))))));
+        return s;
+    }
 }

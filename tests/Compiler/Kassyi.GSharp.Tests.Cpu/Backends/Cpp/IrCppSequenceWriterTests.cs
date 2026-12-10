@@ -248,6 +248,28 @@ public class IrCppSequenceWriterTests
         Assert.NotEmpty(scene.Nodes.OfType<IrSequence>());
     }
 
+    // The value of a sequence reads its temporaries and the declarations hold the same initializers, so a sequence
+    // under a cast is reached twice from the one around it; the sites stay in the order of the syntax route. Planning
+    // each sequence once keeps this test at a few milliseconds; walking each level twice took about 40 seconds
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Write_DivisionsNestedTwentyDeep_PlanEachSiteOnceInTheOrderOfTheSyntaxRoute()
+    {
+        // A file of its own gives each division a place, and so a site, of its own
+        var compilation = RoslynTestUtility.CreateCompilationAt("/__dummy__/IrCppSequenceCases.cs",
+            RoslynTestUtility.ReadTestCase(CasesFile));
+        var method = IrTestCases.FindMethod(compilation, CasesType, "NestedDivisions");
+
+        var legacy = IrCppRouteComparer.Compare(compilation, method, s_plain.Dialect).Legacy;
+        var scene = Forced(compilation, method, s_plain, BinaryOperatorKind.Divide);
+        var table = new ErrorSiteTable();
+        scene.Write(table);
+
+        Assert.Equal(21, scene.Nodes.OfType<IrSequence>().Count());
+        Assert.Equal(21, legacy.ErrorSites.Length);
+        Assert.True(legacy.ErrorSites.SequenceEqual(table.Entries));
+    }
+
     // A one-line change of the writer turns the tests red: the declarations in the other order
     [Fact]
     [Scenario(TestScenario.Boundary)]

@@ -26,23 +26,35 @@ internal static class IrCppSequenceSites
             return;
         }
 
-        PlanNode(sequence, sequence.Value, in context);
+        PlanSequence(sequence, [], in context);
+    }
+
+    // The value reads the temporaries and the loop walks their initializers again, so a sequence inside an initializer
+    // is reached twice; planned is what keeps sequences nested n deep from being planned 2^n times
+    private static void PlanSequence(IrSequence sequence, HashSet<IrSequence> planned, in IrCppContext context)
+    {
+        if (!planned.Add(sequence))
+        {
+            return;
+        }
+
+        PlanNode(sequence, sequence.Value, planned, in context);
         foreach (var statement in sequence.SideEffects)
         {
-            PlanNode(sequence, statement, in context);
+            PlanNode(sequence, statement, planned, in context);
         }
     }
 
     // The node, then what it holds, with a read of a temporary of the sequence replaced by its initializer
-    private static void PlanNode(IrSequence owner, IrNode node, in IrCppContext context)
+    private static void PlanNode(IrSequence owner, IrNode node, HashSet<IrSequence> planned, in IrCppContext context)
     {
         switch (node)
         {
             case IrVariableReference reference when InitializerOf(owner, reference.Variable) is { } initializer:
-                PlanNode(owner, initializer, in context);
+                PlanNode(owner, initializer, planned, in context);
                 return;
             case IrSequence nested:
-                Plan(nested, in context);
+                PlanSequence(nested, planned, in context);
                 return;
             case IrBinary { Decided.Site: { } site } binary when IrCppBinaryShapes.Of(binary) == IrCppBinaryShape.Helper:
                 context.Outputs.PlanSite(site);
@@ -56,7 +68,7 @@ internal static class IrCppSequenceSites
 
         foreach (var child in IrNodeChildren.Of(node))
         {
-            PlanNode(owner, child, in context);
+            PlanNode(owner, child, planned, in context);
         }
     }
 
