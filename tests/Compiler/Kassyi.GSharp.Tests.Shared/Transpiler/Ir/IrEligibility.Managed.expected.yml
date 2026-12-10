@@ -273,6 +273,24 @@
 - {file: "Differential/BoundsAndMemoryDifferentialKernels.cu.cs", method: "BoundsAndMemoryDifferentialKernels.ReadNonNullableHolder", unsupported: "Managed:IrPropertyReference/ArrayMember", count: 1}
 - {file: "Differential/BoundsAndMemoryDifferentialKernels.cu.cs", method: "BoundsAndMemoryDifferentialKernels.ReadNonNullableHolder", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "Differential/BoundsAndMemoryDifferentialKernels.cu.cs", method: "BoundsAndMemoryDifferentialKernels.ReadNonNullableHolder", unsupported: "Managed:IrVariableReference/-", count: 4}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringCallees", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringConstant", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringDerivedReads", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringLiteral", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringParameter", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringParameterEnd", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringProbe", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringTerminator", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.Half", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.Half", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.Half", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.Half", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.Half", unsupported: "Managed:IrConstant/-", count: 2}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.Half", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.Half", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.Half", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.ReadAt", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.SumTo", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
 - {file: "Differential/CallerInfoDifferentialKernels.cu.cs", method: "CallerInfoDifferentialKernels.LineWithSum", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "Differential/CallerInfoDifferentialKernels.cu.cs", method: "CallerInfoDifferentialKernels.LineWithSum", unsupported: "Managed:IrBinary/-", count: 2}
 - {file: "Differential/CallerInfoDifferentialKernels.cu.cs", method: "CallerInfoDifferentialKernels.LineWithSum", unsupported: "Managed:IrBlock/-", count: 1}
@@ -4106,26 +4124,44 @@
 - {file: "TestCases/Diagnostics/CSharp14And15UnsupportedForms.cs", method: "Scaled3Builder.Create", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharp14And15UnsupportedForms.cs", method: "Scaled3Builder.Create", unsupported: "Managed:IrStructCreation/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharp14And15UnsupportedForms.cs", method: "Scaled3Builder.Create", unsupported: "Managed:IrVariableReference/-", count: 6}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "Managed:IrBinary/-", count: 1}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "Managed:IrConstant/-", count: 1}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "Managed:IrExpressionStatement/-", count: 1}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "Managed:IrFieldReference/-", count: 1}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "Managed:IrVariableReference/-", count: 2}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", unsupported: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", unsupported: "Managed:IrExpressionStatement/-", count: 1}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", unsupported: "Managed:IrFieldReference/-", count: 1}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", unsupported: "Managed:IrVariableReference/-", count: 2}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", unsupported: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", unsupported: "Managed:IrExpressionStatement/-", count: 1}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", unsupported: "Managed:IrFieldReference/-", count: 1}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.Bump", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.Bump", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.Bump", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.Bump", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.Bump", unsupported: "Managed:IrVariableReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FillFirst", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FillPartial", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FillWalking", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.ReadFirst", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.ReadIn", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.ReadIn", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.ReadIn", unsupported: "Managed:IrConversion/Transparent", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.ReadIn", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.ReadIn", unsupported: "Managed:IrVariableReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.ReadPartial", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.SetOut", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.SetOut", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.SetOut", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.SetOut", unsupported: "Managed:IrConstant/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.SetOut", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.SetOut", unsupported: "Managed:IrVariableReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.SetRef", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.SetRef", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.SetRef", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.SetRef", unsupported: "Managed:IrConstant/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.SetRef", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.SetRef", unsupported: "Managed:IrVariableReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Increment", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Increment", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Increment", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Increment", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Increment", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Increment", unsupported: "Managed:IrVariableReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", unsupported: "Managed:IrVariableReference/-", count: 1}
 - {file: "TestCases/Diagnostics/CollectionInitializerSuspendingElement.cs", method: "ValueBagExtensions.Add", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Diagnostics/CollectionInitializerSuspendingElement.cs", method: "ValueBagExtensions.Add", unsupported: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Diagnostics/CollectionInitializerSuspendingElement.cs", method: "ValueBagExtensions.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
@@ -4164,6 +4200,8 @@
 - {file: "TestCases/Diagnostics/FieldKeywordPropertyUnsupported.cu.cs", method: "FieldKeywordMacroValue.Add", unsupported: "Managed:IrExpressionStatement/-", count: 2}
 - {file: "TestCases/Diagnostics/FieldKeywordPropertyUnsupported.cu.cs", method: "FieldKeywordMacroValue.Add", unsupported: "Managed:IrFieldReference/-", count: 5}
 - {file: "TestCases/Diagnostics/FieldKeywordPropertyUnsupported.cu.cs", method: "FieldKeywordMacroValue.Add", unsupported: "Managed:IrVariableReference/-", count: 5}
+- {file: "TestCases/Diagnostics/FixedStringConcatUnsupported.cu.cs", method: "FixedStringConcatKernels.FirstOfParameter", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "TestCases/Diagnostics/FixedStringConcatUnsupported.cu.cs", method: "FixedStringConcatKernels.FirstOfTwice", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
 - {file: "TestCases/Diagnostics/GenericDeviceFunction.cu.cs", method: "GenericPhantomCases.Phantom", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Diagnostics/GenericDeviceFunction.cu.cs", method: "GenericPhantomCases.Phantom", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/GenericDeviceFunction.cu.cs", method: "GenericPhantomCases.Phantom", unsupported: "Managed:IrBinary/-", count: 2}
