@@ -21990,12 +21990,366 @@
     "IrVariableReference/Parameter": {matched: 1}
   "MacroSpellingSuspendingCallKernels.SpelledForUnrollKernel":
     "IrConstant/Literal": {matched: 6}
+"TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs":
+  "MemoryUniformityAliasKernels.AliasFirstToSecond":
+    "IrVariableReference/RefParameter": {matched: 2}
+  "MemoryUniformityAliasKernels.AliasInCalleeFlowKernel":
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasKernels.AliasInKernelFlowKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MemoryUniformityAliasKernels.AliasThenBranchOnSecond":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MemoryUniformityAliasKernels.ConstructedViewKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasKernels.ConstructorRepointKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasKernels.FactoryViewKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasKernels.FieldPassedByValueKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasKernels.FillFactoryView":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasKernels.FillFirstByMember":
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasKernels.FillFirstByReadonlyMember":
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasKernels.FillFirstByRef":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "MemoryUniformityAliasKernels.FillFirstOnly":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasKernels.FillThroughView":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasKernels.FillView":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasKernels.MakeView":
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasKernels.MemberRepointKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasKernels.MemberWritesOneFieldKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasKernels.NestedRefRepointKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasKernels.OwnAliasFlowKernel":
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasKernels.OwnAliasThenBranchOnSecond":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 4}
+  "MemoryUniformityAliasKernels.PassByRefToFillFirst":
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasKernels.PassViewOfSecond":
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasKernels.PassedViewKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasKernels.PointFirstAtSecond":
+    "IrVariableReference/RefParameter": {matched: 2}
+  "MemoryUniformityAliasKernels.PointFirstThenFillSecond":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 3}
+  "MemoryUniformityAliasKernels.ReadonlyMemberWritesOneFieldKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasKernels.RebuildThenFillFirst":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "MemoryUniformityAliasKernels.RebuiltStructKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasKernels.ReceiverRepointFlowKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MemoryUniformityAliasKernels.RefRepointKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasKernels.Replace":
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "MemoryUniformityAliasKernels.ReplaceThenFillFirst":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MemoryUniformityAliasKernels.ReplacedByRefFlowKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 4}
+  "MemoryUniformityAliasKernels.ReplacedByRefKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasKernels.RepointByConstructorThenFillFirst":
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasKernels.RepointByMemberThenFillFirst":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasKernels.RepointByRefThenFillFirst":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasKernels.ReturnFirstAtSecond":
+    "IrVariableReference/Parameter": {matched: 3}
+  "MemoryUniformityAliasKernels.ReturnedRepointFlowKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 4}
+  "MemoryUniformityAliasKernels.ReturnedRepointLocalFlowKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasKernels.StoreAt":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasKernels.StoreAtFirst":
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasKernels.StructPassedByRefKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasKernels.SwapThenFillFirst":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasKernels.SwappedFieldsKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs":
+  "MemoryUniformityAliasMemberKernels.FillFirstOfSum":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasMemberKernels.FillFirstOfSwapped":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasMemberKernels.FillOther":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasMemberKernels.FillParenthesizedData":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasMemberKernels.GenericRepointKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasMemberKernels.GetterOfOtherFieldKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasMemberKernels.KeyedGetterOtherSetterKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 4}
+  "MemoryUniformityAliasMemberKernels.OperatorResultKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasMemberKernels.ParenthesizedGetterKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasMemberKernels.ReadonlyGetterResultKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasMemberKernels.RepointBySetterThenFillFirst":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasMemberKernels.RepointGenericThenFillFirst":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasMemberKernels.SetterRepointFlowKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MemoryUniformityAliasMemberKernels.SetterRepointKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs":
+  "MemoryUniformityAliasPointerKernels.AddressDereferenceKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MemoryUniformityAliasPointerKernels.AddressElementKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MemoryUniformityAliasPointerKernels.CreatedSpanKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasPointerKernels.CreatedSpanOverConditionalElementKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MemoryUniformityAliasPointerKernels.CreatedSpanOverConditionalElementOnlyKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MemoryUniformityAliasPointerKernels.FillCreatedSpanOverConditionalElement":
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "MemoryUniformityAliasPointerKernels.FillCreatedSpanOverConditionalElementOnly":
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MemoryUniformityAliasPointerKernels.FillFirstAndAddress":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasPointerKernels.FillFirstAndCell":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasPointerKernels.FillFirstAndCreatedSpan":
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasPointerKernels.FillFirstAndInPointer":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasPointerKernels.FillFirstAndPointer":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasPointerKernels.FillFirstAndRefPointer":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverElement":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverPointer":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverSecond":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalElement":
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalElementOnly":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalRefLocal":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MemoryUniformityAliasPointerKernels.FillSpanOverElementOfConditionalArray":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MemoryUniformityAliasPointerKernels.FillThroughTuple":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+  "MemoryUniformityAliasPointerKernels.InPointerArgumentKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasPointerKernels.Pick":
+    "IrVariableReference/RefParameter": {matched: 1}
+  "MemoryUniformityAliasPointerKernels.PointerElementKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasPointerKernels.PointerFieldRefKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasPointerKernels.RefPointerArgumentKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasPointerKernels.SpanArgumentKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasPointerKernels.SpanOverConditionalElementKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MemoryUniformityAliasPointerKernels.SpanOverConditionalElementOnlyKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MemoryUniformityAliasPointerKernels.SpanOverConditionalRefLocalKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MemoryUniformityAliasPointerKernels.SpanOverElementKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasPointerKernels.SpanOverElementOfConditionalArrayKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MemoryUniformityAliasPointerKernels.SpanOverFieldKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasPointerKernels.SpanOverPointerKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasPointerKernels.SpanOverPointerOnlyKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasPointerKernels.StoreAtSpan":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasPointerKernels.StoreAtSpanOverSecond":
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityAliasPointerKernels.TupleOfFieldKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityAliasPointerKernels.WriteSpanOverPointer":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
 "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs":
   "MemoryUniformityKernels.AliasReadKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityKernels.AliasThenFill":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
   "MemoryUniformityKernels.AliasWriteKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
@@ -22031,6 +22385,10 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityKernels.ComputedPropertyThroughCallKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
   "MemoryUniformityKernels.DeconstructionKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
@@ -22040,11 +22398,37 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 3}
+  "MemoryUniformityKernels.FieldBackedGetterThroughCallKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityKernels.FieldGetterOtherFieldKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
   "MemoryUniformityKernels.FieldThroughCallKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
   "MemoryUniformityKernels.FillAll":
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityKernels.FillFirstAndCallPointerWriter":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityKernels.FillFirstAndPointer":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityKernels.FillFirstAndPointerAt":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityKernels.FillFirstThenWait":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityKernels.FillKept":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityKernels.FillMixed":
+    "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
   "MemoryUniformityKernels.FillNested":
     "IrConstant/Literal": {matched: 1}
@@ -22053,6 +22437,13 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
   "MemoryUniformityKernels.FillSlots":
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityKernels.FillViewThenWait":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityKernels.GenericFieldThroughCallKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 2}
   "MemoryUniformityKernels.GridBarrierKernel":
     "IrBinary/Plain": {unobservable: 1}
@@ -22069,6 +22460,42 @@
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 2}
   "MemoryUniformityKernels.NestedFieldThroughCallKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityKernels.NestedPointerFieldThroughCallKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityKernels.OtherFieldThroughCallKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityKernels.PointerBlockBarrierThenInputKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityKernels.PointerCallThenInputKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityKernels.PointerFieldThroughCallKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityKernels.PointerGridBarrierThenInputKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityKernels.PointerThenInputKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityKernels.ReassignedCopyFieldThroughCallKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityKernels.ReassignedFieldThroughCallKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
@@ -22089,6 +22516,14 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityKernels.RefReturnOverPointerFieldThroughCallKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityKernels.RefReturnOverPointerKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
   "MemoryUniformityKernels.RefReturnWriteKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
@@ -22096,6 +22531,10 @@
   "MemoryUniformityKernels.RefWriteThenSyncKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityKernels.SameFieldThroughCallKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
   "MemoryUniformityKernels.SharedAfterGridKernel":
     "IrBinary/Plain": {unobservable: 1}
@@ -22118,6 +22557,9 @@
     "IrVariableReference/Parameter": {matched: 2}
   "MemoryUniformityKernels.StoreAndSync":
     "IrVariableReference/Parameter": {matched: 2}
+  "MemoryUniformityKernels.SwapThenFill":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
   "MemoryUniformityKernels.SyncAndIncrement":
     "IrVariableReference/RefParameter": {matched: 1}
   "MemoryUniformityKernels.SyncGridFirstStatementKernel":
@@ -22139,6 +22581,12 @@
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
+  "MemoryUniformityKernels.WritePointerThenWait":
+    "IrConstant/Literal": {matched: 1}
+  "MemoryUniformityKernels.WritePointerThenWaitForGrid":
+    "IrConstant/Literal": {matched: 1}
+  "MemoryUniformityKernels.WriteThroughPointer":
+    "IrConstant/Literal": {matched: 1}
 "TestCases/Analyzers/BarrierUsage/MutuallyRecursiveDeviceFunctionBarrierKernels.cu.cs":
   "MutuallyRecursiveDeviceFunctionBarrierKernels.MutualRecursionKernel":
     "IrVariableReference/Parameter": {matched: 1}

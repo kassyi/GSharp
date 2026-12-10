@@ -7272,7 +7272,370 @@
 - {file: "TestCases/Analyzers/BarrierUsage/MacroSpellingSuspendingCallKernels.cu.cs", method: "LookalikeMacroSuspendingCallKernels.LookalikeForUnrollKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MacroSpellingSuspendingCallKernels.cu.cs", method: "MacroSpellingSuspendingCallKernels.Broadcast", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MacroSpellingSuspendingCallKernels.cu.cs", method: "MacroSpellingSuspendingCallKernels.SpelledForUnrollKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.AliasFirstToSecond", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.AliasFirstToSecond", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.AliasFirstToSecond", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.AliasFirstToSecond", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.AliasInCalleeFlowKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.AliasInKernelFlowKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.AliasThenBranchOnSecond", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.ConstructedViewKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.ConstructorRepointKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FactoryViewKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FieldPassedByValueKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFactoryView", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFactoryView", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFactoryView", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFactoryView", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFactoryView", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFactoryView", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFactoryView", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFirstByMember", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFirstByMember", reason: "UnsupportedForm", detail: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFirstByMember", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFirstByReadonlyMember", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFirstByReadonlyMember", reason: "UnsupportedForm", detail: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFirstByReadonlyMember", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFirstByRef", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFirstByRef", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFirstByRef", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFirstByRef", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFirstByRef", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFirstByRef", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFirstOnly", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFirstOnly", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFirstOnly", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFirstOnly", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFirstOnly", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillFirstOnly", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillThroughView", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillThroughView", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillThroughView", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillThroughView", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillThroughView", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillThroughView", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillThroughView", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillView", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillView", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillView", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillView", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillView", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.FillView", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.MakeView", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.MakeView", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.MakeView", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.MakeView", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.MakeView", unsupported: "NativePlain:IrInitializedObject/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.MakeView", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.MemberRepointKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.MemberWritesOneFieldKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.NestedRefRepointKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.OwnAliasFlowKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.OwnAliasThenBranchOnSecond", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.PassByRefToFillFirst", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.PassByRefToFillFirst", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.PassByRefToFillFirst", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.PassViewOfSecond", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.PassViewOfSecond", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.PassViewOfSecond", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.PassViewOfSecond", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.PassViewOfSecond", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.PassedViewKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.PointFirstAtSecond", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.PointFirstAtSecond", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.PointFirstAtSecond", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.PointFirstAtSecond", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.PointFirstThenFillSecond", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.PointFirstThenFillSecond", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.PointFirstThenFillSecond", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.PointFirstThenFillSecond", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.PointFirstThenFillSecond", unsupported: "NativePlain:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.PointFirstThenFillSecond", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.ReadonlyMemberWritesOneFieldKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RebuildThenFillFirst", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RebuildThenFillFirst", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RebuildThenFillFirst", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RebuildThenFillFirst", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RebuildThenFillFirst", unsupported: "NativePlain:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RebuildThenFillFirst", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RebuildThenFillFirst", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RebuiltStructKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.ReceiverRepointFlowKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RefRepointKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.Replace", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.Replace", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.Replace", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.ReplaceThenFillFirst", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.ReplaceThenFillFirst", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.ReplaceThenFillFirst", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.ReplaceThenFillFirst", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.ReplaceThenFillFirst", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.ReplaceThenFillFirst", unsupported: "NativePlain:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.ReplaceThenFillFirst", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.ReplacedByRefFlowKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.ReplacedByRefKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByConstructorThenFillFirst", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByConstructorThenFillFirst", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByConstructorThenFillFirst", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByConstructorThenFillFirst", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByConstructorThenFillFirst", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByConstructorThenFillFirst", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByConstructorThenFillFirst", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByMemberThenFillFirst", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByMemberThenFillFirst", reason: "UnsupportedForm", detail: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByMemberThenFillFirst", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByMemberThenFillFirst", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByMemberThenFillFirst", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByMemberThenFillFirst", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByMemberThenFillFirst", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByRefThenFillFirst", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByRefThenFillFirst", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByRefThenFillFirst", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByRefThenFillFirst", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByRefThenFillFirst", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByRefThenFillFirst", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.RepointByRefThenFillFirst", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.ReturnFirstAtSecond", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.ReturnFirstAtSecond", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.ReturnFirstAtSecond", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.ReturnFirstAtSecond", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.ReturnedRepointFlowKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.ReturnedRepointLocalFlowKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.StoreAt", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.StoreAt", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.StoreAt", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.StoreAt", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.StoreAt", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.StoreAtFirst", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.StoreAtFirst", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.StoreAtFirst", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.StoreAtFirst", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.StructPassedByRefKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.SwapFields", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.SwapFields", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.SwapThenFillFirst", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.SwapThenFillFirst", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.SwapThenFillFirst", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.SwapThenFillFirst", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.SwapThenFillFirst", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.SwapThenFillFirst", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.SwapThenFillFirst", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", method: "MemoryUniformityAliasKernels.SwappedFieldsKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillFirstOfSum", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillFirstOfSum", reason: "UnsupportedForm", detail: "NativePlain:IrBinary/UserDefined", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillFirstOfSum", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillFirstOfSum", unsupported: "NativePlain:IrBinary/UserDefined", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillFirstOfSum", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillFirstOfSum", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillFirstOfSum", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillFirstOfSwapped", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillFirstOfSwapped", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillFirstOfSwapped", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillFirstOfSwapped", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillFirstOfSwapped", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillFirstOfSwapped", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillFirstOfSwapped", unsupported: "NativePlain:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillOther", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillOther", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillOther", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillOther", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillOther", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillOther", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillParenthesizedData", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillParenthesizedData", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillParenthesizedData", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillParenthesizedData", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillParenthesizedData", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.FillParenthesizedData", unsupported: "NativePlain:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.GenericRepointKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.GetterOfOtherFieldKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.KeyedGetterOtherSetterKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.OperatorResultKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.ParenthesizedGetterKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.ReadonlyGetterResultKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.RepointBySetterThenFillFirst", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.RepointBySetterThenFillFirst", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.RepointBySetterThenFillFirst", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.RepointBySetterThenFillFirst", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.RepointBySetterThenFillFirst", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.RepointBySetterThenFillFirst", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.RepointBySetterThenFillFirst", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.RepointGeneric", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.RepointGenericThenFillFirst", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.RepointGenericThenFillFirst", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.RepointGenericThenFillFirst", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.RepointGenericThenFillFirst", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.RepointGenericThenFillFirst", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.RepointGenericThenFillFirst", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.RepointGenericThenFillFirst", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.SetterRepointFlowKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasMemberKernels.cu.cs", method: "MemoryUniformityAliasMemberKernels.SetterRepointKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.AddressDereferenceKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.AddressElementKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.CreatedSpanKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.CreatedSpanOverConditionalElementKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.CreatedSpanOverConditionalElementOnlyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillCreatedSpanOverConditionalElement", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillCreatedSpanOverConditionalElement", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillCreatedSpanOverConditionalElement", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillCreatedSpanOverConditionalElement", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillCreatedSpanOverConditionalElement", unsupported: "NativePlain:IrConditional/RefConditional", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillCreatedSpanOverConditionalElement", unsupported: "NativePlain:IrElementReference/NullChecked", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillCreatedSpanOverConditionalElement", unsupported: "NativePlain:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillCreatedSpanOverConditionalElement", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillCreatedSpanOverConditionalElement", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillCreatedSpanOverConditionalElementOnly", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillCreatedSpanOverConditionalElementOnly", reason: "UnsupportedForm", detail: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillCreatedSpanOverConditionalElementOnly", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillCreatedSpanOverConditionalElementOnly", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillCreatedSpanOverConditionalElementOnly", unsupported: "NativePlain:IrConditional/RefConditional", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillCreatedSpanOverConditionalElementOnly", unsupported: "NativePlain:IrElementReference/NullChecked", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillCreatedSpanOverConditionalElementOnly", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillCreatedSpanOverConditionalElementOnly", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillCreatedSpanOverConditionalElementOnly", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndAddress", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndAddress", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndCell", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndCell", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndCreatedSpan", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndCreatedSpan", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndCreatedSpan", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndCreatedSpan", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndCreatedSpan", unsupported: "NativePlain:IrElementReference/NullChecked", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndCreatedSpan", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndCreatedSpan", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndCreatedSpan", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndInPointer", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndInPointer", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndInPointer", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndInPointer", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndInPointer", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndInPointer", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndInPointer", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndInPointer", unsupported: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndPointer", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndPointer", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndRefPointer", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndRefPointer", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndRefPointer", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndRefPointer", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndRefPointer", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndRefPointer", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndRefPointer", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndRefPointer", unsupported: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverElement", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverElement", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverElement", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverElement", unsupported: "NativePlain:IrElementReference/NullChecked", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverElement", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverElement", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverElement", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverElement", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverPointer", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverPointer", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverPointer", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverPointer", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverPointer", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverPointer", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverPointer", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverPointer", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverPointer", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverPointer", unsupported: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverSecond", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverSecond", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverSecond", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverSecond", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverSecond", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverSecond", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverSecond", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillFirstAndSpanOverSecond", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalElement", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalElement", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalElement", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalElement", unsupported: "NativePlain:IrConditional/RefConditional", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalElement", unsupported: "NativePlain:IrElementReference/NullChecked", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalElement", unsupported: "NativePlain:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalElement", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalElement", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalElement", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalElementOnly", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalElementOnly", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalElementOnly", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalElementOnly", unsupported: "NativePlain:IrConditional/RefConditional", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalElementOnly", unsupported: "NativePlain:IrElementReference/NullChecked", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalElementOnly", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalElementOnly", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalElementOnly", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalElementOnly", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalRefLocal", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalRefLocal", reason: "UnsupportedForm", detail: "NativePlain:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalRefLocal", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalRefLocal", unsupported: "NativePlain:IrConditional/RefConditional", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalRefLocal", unsupported: "NativePlain:IrElementReference/NullChecked", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalRefLocal", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalRefLocal", unsupported: "NativePlain:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalRefLocal", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalRefLocal", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalRefLocal", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverConditionalRefLocal", unsupported: "NativePlain:IrVariableReference/RefLocal", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverElementOfConditionalArray", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverElementOfConditionalArray", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverElementOfConditionalArray", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverElementOfConditionalArray", unsupported: "NativePlain:IrConditional/RefConditional", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverElementOfConditionalArray", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverElementOfConditionalArray", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverElementOfConditionalArray", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverElementOfConditionalArray", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillSpanOverElementOfConditionalArray", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillThroughTuple", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.FillThroughTuple", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.InPointerArgumentKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.Pick", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.Pick", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.PointerAt", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.PointerAt", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.PointerAtIn", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.PointerAtIn", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.PointerElementKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.PointerFieldRefKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.RefPointerArgumentKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.SpanArgumentKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.SpanOverConditionalElementKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.SpanOverConditionalElementOnlyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.SpanOverConditionalRefLocalKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.SpanOverElementKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.SpanOverElementOfConditionalArrayKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.SpanOverFieldKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.SpanOverPointerKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.SpanOverPointerOnlyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.StoreAtSpan", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.StoreAtSpan", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.StoreAtSpan", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.StoreAtSpan", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.StoreAtSpan", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.StoreAtSpanOverSecond", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.StoreAtSpanOverSecond", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.StoreAtSpanOverSecond", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.StoreAtSpanOverSecond", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.StoreAtSpanOverSecond", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.TupleOfFieldKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.WriteDereferencedAddress", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.WriteDereferencedAddress", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.WriteSpanOverPointer", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.WriteSpanOverPointer", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.WriteSpanOverPointer", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.WriteSpanOverPointer", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.WriteSpanOverPointer", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.WriteSpanOverPointer", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.WriteSpanOverPointer", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityAliasPointerKernels.cu.cs", method: "MemoryUniformityAliasPointerKernels.WriteSpanOverPointer", unsupported: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.AliasReadKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.AliasThenFill", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.AliasThenFill", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.AliasThenFill", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.AliasThenFill", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.AliasThenFill", unsupported: "NativePlain:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.AliasThenFill", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.AliasWriteKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.At", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.At", reason: "UnsupportedForm", detail: "NativePlain:IrElementReference/NullChecked", count: 1}
@@ -7284,13 +7647,48 @@
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.BlockThenGridKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.CallAndAtomicKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.CallThatSyncsKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.ComputedPropertyThroughCallKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.DeconstructionKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.EarlyReturnCalleeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FieldBackedGetterThroughCallKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FieldGetterOtherFieldKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FieldThroughCallKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillAll", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillAll", reason: "UnsupportedForm", detail: "NativePlain:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillAll", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillAll", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillFirstAndCallPointerWriter", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillFirstAndCallPointerWriter", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillFirstAndCallPointerWriter", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillFirstAndCallPointerWriter", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillFirstAndCallPointerWriter", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillFirstAndCallPointerWriter", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillFirstAndCallPointerWriter", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillFirstAndCallPointerWriter", unsupported: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillFirstAndPointer", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillFirstAndPointer", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillFirstAndPointerAt", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillFirstAndPointerAt", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillFirstAndPointerAt", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillFirstAndPointerAt", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillFirstAndPointerAt", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillFirstAndPointerAt", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillFirstAndPointerAt", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillFirstAndPointerAt", unsupported: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillFirstThenWait", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillGenericThenWait", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillKept", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillKept", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillKept", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillKept", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillKept", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillKept", unsupported: "NativePlain:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillMixed", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillMixed", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillMixed", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillMixed", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillMixed", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillMixed", unsupported: "NativePlain:IrPropertyReference/Getter", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillNested", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillNested", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillNested", unsupported: "NativePlain:IrAssignment/-", count: 1}
@@ -7309,18 +7707,34 @@
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillSlots", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillSlots", unsupported: "NativePlain:IrFieldReference/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillSlots", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.FillViewThenWait", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.GenericFieldThroughCallKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.GridBarrierKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.IncrementAndSync", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.IncrementKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.InputKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.NestedFieldThroughCallKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.NestedPointerFieldThroughCallKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.OtherFieldThroughCallKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.PointerAt", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.PointerAt", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.PointerBlockBarrierThenInputKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.PointerCallThenInputKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.PointerFieldThroughCallKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.PointerGridBarrierThenInputKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.PointerThenInputKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.ReassignedCopyFieldThroughCallKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.ReassignedFieldThroughCallKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.ReceiverKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.ReduceKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.ReduceWithLeadingSync", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.RefLocalReadKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.RefLocalWriteKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.RefReturnOverPointerFieldThroughCallKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.RefReturnOverPointerKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.RefReturnWriteKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.RefWriteThenSyncKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.SameFieldThroughCallKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.SharedAfterGridKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.SharedAliasKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.SpanAliasKernel", kind: "Kernel", count: 1}
@@ -7331,6 +7745,12 @@
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.Store", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.Store", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.StoreAndSync", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.SwapThenFill", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.SwapThenFill", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.SwapThenFill", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.SwapThenFill", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.SwapThenFill", unsupported: "NativePlain:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.SwapThenFill", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.SyncAndIncrement", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.SyncGridFirstStatementKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.SyncGridGapKernel", kind: "Kernel", count: 1}
@@ -7339,6 +7759,10 @@
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.WaitForBlock", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.WriteAfterBarrierKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.WriteBarrierReadKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.WritePointerThenWait", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.WritePointerThenWaitForGrid", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.WriteThroughPointer", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/MemoryUniformityKernels.cu.cs", method: "MemoryUniformityKernels.WriteThroughPointer", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MutualRecursiveLocalFunctionBarrierKernels.cu.cs", method: "MutualRecursiveLocalFunctionBarrierKernels.MethodGroupRecursiveLocalFunctionBarrierKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MutualRecursiveLocalFunctionBarrierKernels.cu.cs", method: "MutualRecursiveLocalFunctionBarrierKernels.MutualRecursiveLocalFunctionBarrierKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/MutuallyRecursiveDeviceFunctionBarrierKernels.cu.cs", method: "MutuallyRecursiveDeviceFunctionBarrierKernels.MutualRecursionKernel", kind: "Kernel", count: 1}
