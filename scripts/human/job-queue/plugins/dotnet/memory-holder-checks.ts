@@ -264,6 +264,11 @@ export function checkDotnetBuildRoot(assert: AssertModule): void {
       assert.strictEqual(rootOf(command, a) ?? "none", "none", `no root from: ${command}`);
     }
     assert.strictEqual(rootOf("dotnet build", "") ?? "none", "none", "no directory: nothing to resolve from");
+    // A folder that the command makes before it cds into it: unknown until it exists
+    const made = "cd ../wt-b/gen && dotnet build ../src/Lib/Lib.csproj";
+    assert.strictEqual(rootOf(made, a) ?? "none", "none", "the cd target is not there yet");
+    fs.mkdirSync(path.join(b, "gen"));
+    assert.strictEqual(rootOf(made, a), keyB, "and known once it is");
 
     assert.strictEqual(holder.buildRoot, dotnetBuildRoot, "the holder offers it");
   } finally {

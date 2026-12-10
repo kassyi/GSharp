@@ -647,6 +647,53 @@ export function checkMemoryWorktreeMapping(assert: AssertModule): void {
     assert.strictEqual(t.finish(2)?.shared, true);
   }
   {
+    // Two jobs of one worktree that build for two others, seen before the holders loaded, are not shared once they load
+    const t = new MemoryTracker(() => {});
+    const jobs = [jobOf(1, "wa", 100, "build:wb"), jobOf(2, "wa", 101, "build:wc"), jobOf(3, "wa", 102, "build:wb")];
+    t.observe(jobs);
+    t.setHolders([stand()]);
+    assert.strictEqual(t.finish(2)?.shared, false, "wc has no other job: it is learned from");
+    // The two that build for wb still overlap, so they stay shared
+    assert.strictEqual(t.finish(1)?.shared, true, "real overlap after the holders loaded");
+    assert.strictEqual(t.finish(3)?.shared, true);
+  }
+  {
+    // A job whose command could not be read at its grant (the folder it cds into was made by the command) is tied at the claim
+    const t = new MemoryTracker(() => {});
+    let made = false;
+    t.setHolders([
+      { ...Stand, buildRoot: (command) => (made && command.startsWith("build:") ? command.slice(6) : undefined) },
+    ]);
+    const jobs = [jobOf(1, "wa", 100, "build:wb"), jobOf(2, "wb", 101, "node y.js")];
+    t.observe(jobs);
+    made = true;
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chainFor(100, 500)), jobs);
+    t.ingest(reading([proc(500, 5000, 300)]), jobs);
+    assert.strictEqual(t.heldMbFor(jobs[0] as TrackedJob), 300, "the job builds for wb, as its command now says");
+    assert.deepStrictEqual(t.finish(1), { growthMb: 200, shared: true }, "it is blamed for wb's growth, with wb's job");
+    assert.strictEqual(t.finish(2)?.shared, true);
+  }
+  {
+    // A job that moves to the worktree its command builds for leaves what it was recorded for behind, even when that
+    // holder's key is later tied to the new worktree
+    const t = new MemoryTracker(() => {});
+    let made = false;
+    t.setHolders([
+      { ...Stand, buildRoot: (command) => (made && command.startsWith("build:") ? command.slice(6) : undefined) },
+    ]);
+    const jobs = [jobOf(1, "wa", 100, "build:wb"), jobOf(2, "wb", 101, "build:wb")];
+    t.observe(jobs);
+    t.ingest(reading([proc(400, 4000, 100)], { 400: "srv:k0" }, chainFor(100, 400)), jobs);
+    t.ingest(reading([proc(400, 4000, 500)]), jobs);
+    assert.strictEqual(t.growthMb(1), 400, "while the command could not be read, k0 was wa's");
+    made = true;
+    t.ingest(reading([proc(400, 4000, 500), proc(500, 5000, 100)], { 500: "srv:k1" }, chainFor(100, 500)), jobs);
+    t.ingest(reading([proc(500, 5000, 100)]), jobs); // k0's server ends
+    t.ingest(reading([proc(500, 5000, 100), proc(700, 7000, 50)], { 700: "srv:k0" }, chainFor(101, 700)), jobs);
+    t.ingest(reading([proc(500, 5000, 300), proc(700, 7000, 60)]), jobs);
+    assert.strictEqual(t.growthMb(1), 210, "k1 grew 200 and the new k0 10; the 400 of the old k0 is not wb's");
+  }
+  {
     // What a job's holder grew counts only while the key is still tied to the job's worktree
     const t = new MemoryTracker(() => {});
     t.setHolders([stand()]);

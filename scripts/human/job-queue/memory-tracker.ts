@@ -191,14 +191,23 @@ export class MemoryTracker {
     for (const track of this.tracks.values()) {
       const worktree = this.buildWorktreeOf(track.job);
       if (worktree !== track.worktree) {
-        track.worktree = worktree;
-        track.holders.clear();
+        this.moveTrack(track, worktree);
         changed = true;
       }
     }
     if (changed) {
+      // What was shared was judged by the jobs' own worktrees: judge again by the ones they build for
+      for (const track of this.tracks.values()) {
+        track.shared = false;
+      }
       this.markShared();
     }
+  }
+
+  /** The job builds for `worktree` after all: what was recorded for the one it was given no longer counts. */
+  private moveTrack(track: JobTrack, worktree: string): void {
+    track.worktree = worktree;
+    track.holders.clear();
   }
 
   /**
@@ -296,6 +305,13 @@ export class MemoryTracker {
     const claim: Mapping = { worktree: root ?? owner.worktree, source: root !== undefined ? "build-root" : "job" };
     const from = claim.worktree === owner.worktree ? "" : ` (built from ${owner.worktree})`;
     const under = `(started under ${formatJobId(owner.id)})`;
+    // A job whose command could not be read at its grant (a folder it `cd`s into is made by the command itself) is
+    // read now: it builds for the root the command names
+    const track = this.tracks.get(owner.id);
+    if (root !== undefined && track !== undefined && track.worktree !== root) {
+      // The sample's `observe` groups the jobs again right after the claims
+      this.moveTrack(track, root);
+    }
     const known = this.worktreeOf.get(key);
     if (known === undefined || (claim.source === "build-root" && known.source === "job")) {
       this.worktreeOf.set(key, claim);
