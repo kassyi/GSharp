@@ -511,13 +511,16 @@ export class Scheduler<J extends SchedulerJob> {
    * The waiting job that has waited for the machine's free memory for HeadroomDrainMs, if any. Then no other job is
    * granted (nor backfilled) ahead of it, so that the running jobs drain and it is granted alone: memory held outside
    * the queue never comes back, and jobs that need none would fill the slots for ever. A job that cannot be granted
-   * here (it waits for its predecessor or its client, or runs remotely) does not drain.
+   * here (it waits for its predecessor or its client, or runs remotely) does not drain, and nor does a job a person
+   * placed (isManual): it is not promoted ahead of the others, so the jobs held for it would wait for a job that is
+   * never looked at.
    */
   private starvingJob(now: number): J | undefined {
     for (const [job, since] of this.headroomSince) {
       if (
         now - since >= HeadroomDrainMs &&
         this.waiting.includes(job) &&
+        !this.isManual(job) &&
         !this.isBlocked(job) &&
         !this.mustRunRemotely(job, now) &&
         !this.awaitsRemoteProbe(job, now)
@@ -534,16 +537,17 @@ export class Scheduler<J extends SchedulerJob> {
    * the pass looked at and that fit the headroom, held by slots or not: their wait ends, as a job that waits only for
    * slots must not drain. A job short of both, and a job that the pass did not look at (another is ahead of it), keep
    * the wait they have, so that the drain of a job does not lift when another job is ordered ahead of it. A wait also
-   * ends when the job leaves the queue (granted or cancelled) or cannot be granted (blocked).
+   * ends when the job leaves the queue (granted or cancelled) or cannot be granted (blocked), and when a person places
+   * it (a manual place never owns a drain): no wait begins for such a job either.
    */
   private noteHeadroomWaits(short: ReadonlySet<J>, fitting: ReadonlySet<J>, now: number): void {
     for (const job of [...this.headroomSince.keys()]) {
-      if (fitting.has(job) || !this.waiting.includes(job) || this.isBlocked(job)) {
+      if (fitting.has(job) || !this.waiting.includes(job) || this.isBlocked(job) || this.isManual(job)) {
         this.headroomSince.delete(job);
       }
     }
     for (const job of short) {
-      if (!this.headroomSince.has(job)) {
+      if (!this.headroomSince.has(job) && !this.isManual(job)) {
         this.headroomSince.set(job, now);
       }
     }
@@ -910,16 +914,27 @@ export class Scheduler<J extends SchedulerJob> {
     pending.forEach(insert);
     // A job that drains (starvingJob) goes first among the jobs of its own kind that nobody placed by hand, whatever
     // the policy says: the grant looks at the first job of each kind, and a job that was never looked at would never be
-    // granted alone
+    // granted alone. The jobs a person placed before it go with it, in their order
     const draining = this.starvingJob(now);
     if (draining !== undefined && draining.pin === null && placed(draining) === undefined) {
       const kindOf = (job: J): string => (job.gpuTurn === true ? `turn:${resourceOf(job)}` : "slots");
       const free = (job: J): boolean =>
         job.pin === null && placed(job) === undefined && kindOf(job) === kindOf(draining);
-      const at = ordered.findIndex(free);
-      if (at >= 0 && ordered[at] !== draining) {
-        ordered.splice(ordered.indexOf(draining), 1);
-        ordered.splice(ordered.findIndex(free), 0, draining);
+      const first = ordered.find(free);
+      if (first !== undefined && first !== draining) {
+        // The jobs chained before it (move M --before D, and what goes before M) keep their place right before it
+        const goesBefore = (job: J): boolean => {
+          for (let next: J | undefined = job; next !== undefined; next = placed(next)) {
+            if (next === draining) {
+              return true;
+            }
+          }
+          return false;
+        };
+        const block = ordered.filter(goesBefore);
+        const rest = ordered.filter((job) => !goesBefore(job));
+        rest.splice(rest.indexOf(first), 0, ...block);
+        ordered.splice(0, ordered.length, ...rest);
       }
     }
     this.waiting.splice(0, this.waiting.length, ...ordered);

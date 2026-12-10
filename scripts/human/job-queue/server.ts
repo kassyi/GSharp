@@ -411,7 +411,8 @@ export class JobServer {
         if (job.gpuTurn === true && this.scheduler.running.some((other) => other.turn === job.id)) {
           return 0;
         }
-        const growth = this.memory.tracker.growthMb(job.id) ?? 0;
+        // The growth of one physical server is credited to one job of its worktree, not to each of them
+        const growth = this.memory.tracker.creditedGrowthMb(job.id) ?? 0;
         return (job.memoryMb ?? 0) + Math.max(0, this.compileChargeMb(job) - growth);
       },
       reserveMb: compilerMemory?.reserveMb ?? DefaultCompilerReserveMb,

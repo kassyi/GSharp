@@ -329,6 +329,101 @@ export function checkHeadroomDrainOrdered(assert: AssertModule): void {
 }
 
 /**
+ * A job that a person placed (move --before) never owns a drain: it is not promoted, so the jobs held for it would wait
+ * for a job that is never looked at. Its wait for the memory is dropped, and the queue runs on.
+ */
+export function checkHeadroomDrainManual(assert: AssertModule): void {
+  const { headroom } = machine(10000);
+  const s = scheduler("fifo", headroom);
+  const a = charged(1, 1, 6000);
+  assert.deepStrictEqual(s.enqueue(a, 0), [a]);
+  const d = charged(2, 1, 4000, 1000);
+  assert.deepStrictEqual(s.enqueue(d, 1000), [], "D waits for the memory alone, from 1000");
+  const f = charged(3, 4, 0, 2000);
+  const t = charged(4, 1, 0, 3000);
+  assert.deepStrictEqual(s.enqueue(f, 2000), [], "F needs every slot");
+  assert.deepStrictEqual(s.enqueue(t, 3000), [], "and T waits behind it");
+  assert.strictEqual(s.placeBefore(d, t), null);
+  s.order(4000);
+  assert.deepStrictEqual(
+    s.waiting.map((job) => job.id),
+    [3, 2, 4],
+    "the order is F, D, T",
+  );
+  const late = 1000 + HeadroomDrainMs + 1;
+  assert.deepStrictEqual(s.remove(a, late), [f], "ten minutes on, A ends: D is manual and owns no drain, F is granted");
+  // A job that waited for the memory and was then placed by hand loses its wait: placed again by the policy, it starts
+  // a new one, and nothing is held for it yet
+  const v = scheduler("fifo", machine(10000).headroom);
+  v.enqueue(charged(1, 1, 6000), 0);
+  const g = charged(2, 1, 4000, 1000);
+  assert.deepStrictEqual(v.enqueue(g, 1000), [], "G waits for the memory alone, from 1000");
+  const big = charged(3, 4, 0, 2000);
+  const last = charged(4, 1, 0, 3000);
+  v.enqueue(big, 2000);
+  v.enqueue(last, 3000);
+  assert.strictEqual(v.placeBefore(g, last), null);
+  assert.deepStrictEqual(v.grant(late), [], "ten minutes on, G is placed by hand: its wait is dropped");
+  v.resetPlace(g);
+  const turn = Object.assign(charged(5, 0, 0, late + 1), { gpuTurn: true });
+  assert.deepStrictEqual(v.enqueue(turn, late + 1), [turn], "G drains from now on, not from 1000: a turn runs");
+  // A job put first by hand that waits for the memory starts no wait: the jobs behind it are still backfilled
+  const u = scheduler("backfill", machine(10000).headroom);
+  u.enqueue(charged(1, 1, 6000, 0, times(80000, 100000)), 0);
+  const e = Object.assign(charged(2, 1, 4000, 1000, times(1200, 1500)), { pin: 1 });
+  assert.deepStrictEqual(u.enqueue(e, 1000), [], "E is first, by hand, and short of the memory");
+  const free = charged(3, 1, 0, late, times(10, 20));
+  assert.deepStrictEqual(
+    u.enqueue(free, late),
+    [free],
+    "ten minutes on, nothing drains for it: a job that needs nothing runs",
+  );
+  // Put back to the policy order, it waits from now on, not from the time it was looked at as a manual place
+  const w = scheduler("fifo", machine(10000).headroom);
+  w.enqueue(charged(1, 1, 6000), 0);
+  const h = Object.assign(charged(2, 1, 4000, 1000), { pin: 1 });
+  assert.deepStrictEqual(w.enqueue(h, 1000), [], "H is first, by hand, and short of the memory");
+  w.resetPlace(h);
+  const turn2 = Object.assign(charged(5, 0, 0, late + 1), { gpuTurn: true });
+  assert.deepStrictEqual(
+    w.enqueue(turn2, late + 1),
+    [turn2],
+    "H starts a wait when the policy places it: no drain yet",
+  );
+}
+
+/**
+ * The job that drains is promoted together with the jobs a person chained before it (move M --before D): M stays
+ * right before D, so D is not started ahead of M.
+ */
+export function checkHeadroomDrainChain(assert: AssertModule): void {
+  const { headroom } = machine(10000);
+  const s = scheduler("hrrn", headroom);
+  const a = charged(1, 1, 6000, 0, times(80000, 100000));
+  assert.deepStrictEqual(s.enqueue(a, 0), [a]);
+  const d = charged(2, 1, 4000, 1000, times(1200, 1500));
+  assert.deepStrictEqual(s.enqueue(d, 1000), [], "D waits for the memory alone, from 1000");
+  const m = charged(3, 4, 0, 1500, times(1200, 1500));
+  const f = charged(4, 4, 0, 2000, times(10, 20));
+  assert.deepStrictEqual(s.enqueue(m, 1500), [], "M needs every slot");
+  assert.deepStrictEqual(s.enqueue(f, 2000), [], "and so does F");
+  assert.strictEqual(s.placeBefore(m, d), null);
+  s.order(3000);
+  assert.deepStrictEqual(
+    s.waiting.map((job) => job.id),
+    [4, 3, 2],
+    "the response ratio puts F first, and M stays right before D",
+  );
+  const late = 1000 + HeadroomDrainMs + 1;
+  assert.deepStrictEqual(s.grant(late), [], "ten minutes on: D drains, and nothing is granted ahead of it");
+  assert.deepStrictEqual(
+    s.waiting.map((job) => job.id),
+    [3, 2, 4],
+    "D is first of the free jobs, with M in front of it, and F behind",
+  );
+}
+
+/**
  * A job that waits for slots alone does not drain: with the memory there, a turn and the jobs that need nothing are
  * granted whatever the time it has waited, and it says "slots", not "headroom".
  */
@@ -617,6 +712,64 @@ export async function checkHeadroomCharges(assert: AssertModule): Promise<void> 
     server.scheduler.running.push(holder);
     assert.strictEqual(headroom.outstandingMb(turn), 0, "its holder runs: the holder owes it");
     server.scheduler.running.pop();
+    // Two builds of one worktree share one compiler server: its growth is credited once, not for each of them
+    const sharedCommand = "node scripts/c.js";
+    server.history.record(sharedCommand, 1000, undefined, 1, context, undefined, 3700);
+    const first = server.createJob(
+      { ...registration(sharedCommand, 1, process.pid), cwd: directory, memoryMb: 100, compiles: true },
+      51,
+      "running",
+    );
+    const second = server.createJob(
+      { ...registration(sharedCommand, 1, process.pid), cwd: directory, memoryMb: 100, compiles: true },
+      52,
+      "running",
+    );
+    first.grantedAt = 1000;
+    second.grantedAt = 2000;
+    server.scheduler.running.push(second, first);
+    tracker.observe(server.scheduler.running);
+    growth = 3000;
+    assert.strictEqual(headroom.chargeMb(first), 3800);
+    assert.strictEqual(headroom.outstandingMb(first), 800, "the earlier job takes the 3000 of growth");
+    assert.strictEqual(headroom.outstandingMb(second), 3800, "the later one gets none: it is the same server");
+    assert.strictEqual(
+      headroom.outstandingMb(first) + headroom.outstandingMb(second),
+      4600,
+      "two 3800 charges and 3000 of growth leave 4600 to come, not 1600",
+    );
+    // The earlier job has no growth to tell (fewer than two samples): the credit goes to the one that has
+    Object.assign(tracker, { growthMb: (id: number) => (id === 52 ? 3000 : null) });
+    assert.strictEqual(headroom.outstandingMb(second), 800, "the earlier job has none: the later one takes the credit");
+    assert.strictEqual(headroom.outstandingMb(first), 3800, "and the earlier owes all of it");
+    Object.assign(tracker, { growthMb: () => growth });
+    // A build of another worktree has a server of its own: its growth is its own to credit
+    const other = server.createJob(
+      {
+        ...registration(sharedCommand, 1, process.pid),
+        cwd: path.join(directory, "other"),
+        memoryMb: 100,
+        compiles: true,
+      },
+      53,
+      "running",
+    );
+    other.grantedAt = 3000;
+    server.scheduler.running.push(other);
+    tracker.observe(server.scheduler.running);
+    assert.strictEqual(headroom.outstandingMb(other), 800, "another worktree: its own credit");
+    assert.strictEqual(headroom.outstandingMb(first), 800, "and the first worktree's is unchanged");
+    server.scheduler.running.pop();
+    tracker.observe(server.scheduler.running);
+    growth = null;
+    assert.strictEqual(headroom.outstandingMb(second), 3800, "no growth known: all of it, for each");
+    growth = 3000;
+    server.scheduler.running.splice(server.scheduler.running.indexOf(first), 1);
+    tracker.observe(server.scheduler.running);
+    assert.strictEqual(headroom.outstandingMb(second), 800, "the earlier job ended: the later one has the credit");
+    server.scheduler.running.length = 0;
+    tracker.observe(server.scheduler.running);
+
     const remote = made(learnedCommand, { compiles: true });
     remote.remote = "ubuntu";
     assert.strictEqual(headroom.chargeMb(remote), 100, "its worker's memory is not this machine's");
@@ -750,6 +903,8 @@ export const HeadroomChecks: Record<string, (assert: AssertModule) => void | Pro
   checkHeadroomForecast,
   checkHeadroomDrain,
   checkHeadroomDrainOrdered,
+  checkHeadroomDrainManual,
+  checkHeadroomDrainChain,
   checkHeadroomDrainPause,
   checkHeadroomSlotsOnly,
   checkHeadroomTurnClock,

@@ -492,6 +492,13 @@ function checkCompiles(assert: AssertModule): void {
     ["dotnet test A --no-build; dotnet tool run x", undefined],
     ["cd tests; dotnet test App --no-build", undefined],
     ["dotnet test A --no-build && dotnet test B --no-build && just test", undefined],
+    // The stage after a pipe is not read: it may build, so a line with a pipe is never called a non-build
+    ["dotnet test A --no-build | dotnet build B", undefined],
+    ["dotnet test A --no-build | tee out.log", undefined],
+    ["dotnet test A.dll | tee out.log", undefined],
+    ["dotnet build A | tee out.log", true],
+    ["dotnet test A --no-build || dotnet test B --no-build", undefined],
+    ["dotnet test A --no-build || dotnet build B", true],
     // An assembly is tested as it is
     ["dotnet test A.dll", false],
     ["dotnet test bin/Release/net10.0/A.EXE --filter X", false],

@@ -50,6 +50,59 @@ function onlyListsTests(command: string): boolean {
   );
 }
 
+/**
+ * The test recipes of the justfile that pass their arguments on to `dotnet test`, with the number of parameters before
+ * the arguments (`test-checked filter *args`): a --no-build among the arguments reaches dotnet test, so the recipe
+ * builds nothing. The other recipes and scripts run their own build whatever their arguments say.
+ */
+export const ForwardingRecipes: ReadonlyMap<string, number> = new Map([
+  ["test", 0],
+  ["test-coverage", 0],
+  ["test-differential-cpu", 0],
+  ["test-native-stack", 0],
+  ["test-managed-stack", 0],
+  ["test-differential-cuda", 0],
+  ["test-checked", 1],
+  ["test-gpu-trap", 1],
+  ["test-category", 1],
+]);
+
+/** Whether the step is a forwarding recipe whose arguments (before a `--`) carry --no-build to dotnet test. */
+function isNoBuildRecipe(words: readonly string[]): boolean {
+  if (programOf(words[0] ?? "") !== "just") {
+    return false;
+  }
+  const positional = justPositionals(words);
+  const skip = ForwardingRecipes.get(positional[0] ?? "");
+  if (skip === undefined) {
+    return false;
+  }
+  const args = positional.slice(1 + skip);
+  const end = args.indexOf("--");
+  return (end < 0 ? args : args.slice(0, end)).includes("--no-build");
+}
+
+/**
+ * true for a test recipe or script that builds; false when every step of the line is a forwarding recipe given
+ * --no-build; undefined for a line that is no Henicos test. A line with a stage this reader does not see (a pipe) or a
+ * step of another program is not called a non-build: another step (a dotnet build) may compile.
+ */
+function compilesHenicosTest(command: string): boolean | undefined {
+  if (!HenicosTestPattern.test(command)) {
+    return undefined;
+  }
+  const line = readCommandLine(command);
+  if (line === null) {
+    return true;
+  }
+  const work = line.steps.filter((step) => !isTrivialStep(step));
+  const building = work.filter((step) => !isNoBuildRecipe(step.words));
+  if (building.length === 0 && !line.piped) {
+    return false;
+  }
+  return building.some((step) => HenicosTestPattern.test(step.words.join(" "))) ? true : undefined;
+}
+
 export function isHenicosTest(command: string): boolean {
   return isDotnetTest(command) || HenicosTestPattern.test(command);
 }
@@ -319,10 +372,11 @@ const plugin = {
     };
   },
 
-  // The test recipes of the justfile (and the scripts behind them) build before they test; dotnet commands are the
-  // dotnet plugin's to answer (a dotnet test --no-build there does not compile)
+  // The test recipes of the justfile (and the scripts behind them) build before they test, except a recipe that
+  // forwards its arguments to dotnet test when one of them is --no-build; dotnet commands are the dotnet plugin's to
+  // answer (a dotnet test --no-build there does not compile)
   compiles(command: string): boolean | undefined {
-    return HenicosTestPattern.test(command) ? true : undefined;
+    return compilesHenicosTest(command);
   },
 
   // A --gpu run whose filter names tests only is shared when the runner lists no Stress, Benchmark or GpuTrap test

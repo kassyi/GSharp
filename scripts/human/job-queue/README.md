@@ -278,8 +278,10 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     nothing of the queue runs. No starving: a job that is first in its queue and has waited for the free memory for
     `HeadroomDrainMs` (10 minutes) stops the backfilling and every other grant of a job of slots or a turn (a GPU
     holder, `start <id>` and a job put in its place by hand, `move --first` or `--before`, keep their grant), and the
-    policy order puts it first among the jobs of its kind that nobody placed by hand, so that the grant looks at it
-    whatever the response ratio of the jobs that queue later. The running jobs then end, nobody is left to run, and
+    policy order puts it first among the jobs of its kind that nobody placed by hand (the jobs a person placed right
+    before it with `move --before` go with it, in their order), so that the grant looks at it whatever the response
+    ratio of the jobs that queue later. A job a person placed (`move --first` or `--before`) never drains itself: it
+    has no wait, and loses the one it had when it is placed. The running jobs then end, nobody is left to run, and
     it is granted alone; that can last until the longest running local job ends, a long GPU test that needs no
     memory included. The wait begins at the first grant that looks at the job as first of its queue and finds the memory the
     only thing it waits for (the slots and the pool would take it); a job that waits for slots alone never drains, and
@@ -298,8 +300,10 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     The charge of a local job is its test budget (`memoryMb`) plus, when it compiles, its learned compile memory
     (`RunHistory.compileMemory`: its own value, a similar command's, else the largest learned, else
     `compilerMemory.unknownMb`); what a running job still owes (`outstanding`) is the test budget plus the compile
-    memory less how far the compiler servers of its worktree have grown (`MemoryTracker.growthMb`; null, as for a
-    shared worktree or too few samples, counts as 0, so the whole learned value stays). The test run's own processes
+    memory less how far the compiler servers of its worktree have grown (`MemoryTracker.creditedGrowthMb`; null, as for
+    too few samples, counts as 0, so the whole learned value stays). Builds of one worktree share one compiler
+    server, so its growth is credited once: to the earliest granted of the jobs of the worktree that have a growth to
+    tell, and the others get 0. The test run's own processes
     are not measured: the test budget stays outstanding for the whole run. A remote job charges nothing (its worker's
     memory is not this machine's). A GPU turn is charged its compile memory when its command compiles (`just test --gpu`
     is not split into a build and its tests, as the dotnet commands are, so the compile starts inside the turn), and
@@ -310,8 +314,10 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     sent to the scheduler as `compiles` in the request, kept in the state file): the dotnet plugin answers true for a
     `dotnet build|test|run|msbuild|pack|publish` step without `--no-build` (read with `readCommand`, the reader of the
     estimate keys), and false only when every step is such a step with `--no-build` or a test of an assembly
-    (`dotnet test A.dll`); any other step (`just build`, a tool, a script) leaves the answer open. The Henicos plugin answers true for the `just` test
-    recipes and the scripts behind them. When no plugin answers (or the client sends none), the compile memory is
+    (`dotnet test A.dll`); any other step (`just build`, a tool, a script) leaves the answer open. A line with a pipe leaves the answer open (the stage
+    after the pipe is not read). The Henicos plugin answers true for the `just` test recipes and the scripts behind
+    them, and false when every step is a recipe that passes its arguments on to `dotnet test` (`test`,
+    `test-differential-cpu`, `test-checked`, ...) with `--no-build` among them. When no plugin answers (or the client sends none), the compile memory is
     charged only when it was learned for that command or a similar one (`exact`, `normalized`, `shape`, `kind`), never
     for the `largest` or `default` guess. `compilerMemory.reserveMb` (2048) is the free memory kept back, and
     `compilerMemory.grant` false switches the headroom off (the decision as before it, without a code change). The

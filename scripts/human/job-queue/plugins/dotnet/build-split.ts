@@ -20,7 +20,7 @@
 import {
   bare,
   rawWords,
-  readCommand,
+  readCommandLine,
   segmentParts,
   segmentsOf,
   variablePrefix,
@@ -218,14 +218,16 @@ function testsAssembly(args: string[]): boolean {
  * Whether `command` compiles: true when a dotnet build, test, run, msbuild, pack or publish step lacks --no-build
  * (and does not test an assembly), false only when every step is such a step with --no-build or an assembly, and
  * undefined otherwise: any other step (a script, a restore, `just build`, a tool) may compile, or may not, and a
- * command that cannot be read is not known either. The steps are those of readCommand (the reader of the estimate
- * keys), and --no-build is read as testBuild reads it: by name, before a `--`.
+ * command that cannot be read is not known either, nor is a line with a pipe (the stage after it is not among the
+ * steps, and may build). The steps are those of readCommand (the reader of the estimate keys), and --no-build is read
+ * as testBuild reads it: by name, before a `--`.
  */
 export function compilesCommand(command: string): boolean | undefined {
-  const steps = readCommand(command);
-  if (steps === null) {
+  const line = readCommandLine(command);
+  if (line === null) {
     return undefined;
   }
+  const steps = line.steps;
   let onlyBuilt = steps.length > 0;
   for (const { words } of steps) {
     const program = (words[0] ?? "").split(/[\\/]/).pop()?.toLowerCase();
@@ -239,7 +241,8 @@ export function compilesCommand(command: string): boolean | undefined {
       return true;
     }
   }
-  return onlyBuilt ? false : undefined;
+  // The stage after a pipe is not among the steps: it may be a build, so the line is not called a non-build
+  return onlyBuilt && !line.piped ? false : undefined;
 }
 
 /**
