@@ -65,6 +65,9 @@ public static partial class HostWrapperNameCollisionKernels
                         kernelParamsValue.A + kernelParamsValue.B;
         }
 
+        // Every thread has read pinned above: the last thread writes it only after a barrier
+        Gpu.SyncThreads();
+
         if (idx == args.Length - 1)
         {
             pinned += 10;

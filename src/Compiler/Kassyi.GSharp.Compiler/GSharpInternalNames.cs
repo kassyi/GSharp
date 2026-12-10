@@ -23,6 +23,10 @@ internal static partial class GSharpInternalNames
         public const string InlinedIdentifierPrefix = GSharpNameEncoding.InlinedIdentifierPrefix;
         public const string MemberPrefix = GSharpNameEncoding.MemberPrefix;
         public const string BackingFieldPrefix = GSharpNameEncoding.BackingFieldPrefix;
+        public const string EscapedIdentifierPrefix = GSharpNameEncoding.EscapedIdentifierPrefix;
+        public const string EscapedInlinedIdentifierPrefix = GSharpNameEncoding.EscapedInlinedIdentifierPrefix;
+        public const string EscapedMemberPrefix = GSharpNameEncoding.EscapedMemberPrefix;
+        public const string EscapedBackingFieldPrefix = GSharpNameEncoding.EscapedBackingFieldPrefix;
     }
 
     internal static partial class StateMachine

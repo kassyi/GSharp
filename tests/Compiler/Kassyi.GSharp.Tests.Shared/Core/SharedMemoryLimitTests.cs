@@ -99,8 +99,10 @@ public partial class SharedMemoryLimitTests : TranspilerTestBase
         Run(forceManaged, () => SharedMemoryLimitKernels.LaunchManyStaticDeclarationsKernel(output, Threads, blockDimX: Threads,
             sharedMemBytes: Threads * sizeof(int)));
 
-        // Each static buffer k holds k: 0 + 1 + ... + 69
-        Assert.Equal(Enumerable.Range(0, Threads).Select(static t => t + 69 * 70 / 2), output);
+        // The test checks that the declarations are accepted and not counted, so only threads 0 to 3 touch the static
+        // buffers: each reads back its own element of every buffer k, which holds k (0 + 1 + ... + 69). The others
+        // read the dynamic buffer only
+        Assert.Equal(Enumerable.Range(0, Threads).Select(static t => t < 4 ? t + 69 * 70 / 2 : t), output);
     }
 
     // Two blocks with counts 4 and 8, kept across a barrier (managed: the redeclaration at a resume finds the region only)

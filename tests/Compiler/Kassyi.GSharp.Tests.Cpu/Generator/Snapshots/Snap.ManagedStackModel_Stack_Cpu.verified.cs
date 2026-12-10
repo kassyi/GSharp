@@ -461,7 +461,16 @@ if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(
 global::System.Int32[] __gsharp_csharp_arg_0 = input;
 global::System.Int32[] __gsharp_csharp_arg_1 = output;
 global::System.Int32 __gsharp_csharp_arg_2 = n;
-global::Kassyi.GSharp.Runtime.Aot.ManagedStackRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "StackModelKernels.ReverseKernel", __gsharp_csharp_thread => global::ManagedStackModelGeneratorCases.StackModelKernels.__gsharp_stackmodel_ManagedStackModelGeneratorCases__StackModelKernels__ReverseKernel(__gsharp_csharp_arg_0, __gsharp_csharp_arg_1, __gsharp_csharp_arg_2));
+fixed (global::System.Int32* __gsharp_race_pin_0 = __gsharp_csharp_arg_0)
+fixed (global::System.Int32* __gsharp_race_pin_1 = __gsharp_csharp_arg_1)
+{
+global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+[
+new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(__gsharp_csharp_arg_0?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "input"),
+new((global::System.IntPtr)__gsharp_race_pin_1, (global::System.IntPtr)(__gsharp_csharp_arg_1?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "output")
+];
+global::Kassyi.GSharp.Runtime.Aot.ManagedStackRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "StackModelKernels.ReverseKernel", false, false, __gsharp_race_ranges, __gsharp_csharp_thread => global::ManagedStackModelGeneratorCases.StackModelKernels.__gsharp_stackmodel_ManagedStackModelGeneratorCases__StackModelKernels__ReverseKernel(__gsharp_csharp_arg_0, __gsharp_csharp_arg_1, __gsharp_csharp_arg_2));
+}
 return;
 }
 __gsharp_delegate_ReverseKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_ReverseKernel>("__gsharp_launch_ManagedStackModelGeneratorCases__StackModelKernels__ReverseKernel", __gsharp_module.NativeLibraryPath, global::ManagedStackModelGeneratorCases.StackModelKernels.__gsharp_host.__gsharp_sites.Table);
@@ -660,7 +669,16 @@ if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(
 {
 global::System.Int32[] __gsharp_csharp_arg_0 = input;
 global::System.Int32[] __gsharp_csharp_arg_1 = output;
-global::Kassyi.GSharp.Runtime.Aot.ManagedStackRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "StackModelKernels.ShuffleKernel", true, __gsharp_csharp_thread => global::ManagedStackModelGeneratorCases.StackModelKernels.__gsharp_stackmodel_ManagedStackModelGeneratorCases__StackModelKernels__ShuffleKernel(__gsharp_csharp_arg_0, __gsharp_csharp_arg_1));
+fixed (global::System.Int32* __gsharp_race_pin_0 = __gsharp_csharp_arg_0)
+fixed (global::System.Int32* __gsharp_race_pin_1 = __gsharp_csharp_arg_1)
+{
+global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+[
+new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(__gsharp_csharp_arg_0?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "input"),
+new((global::System.IntPtr)__gsharp_race_pin_1, (global::System.IntPtr)(__gsharp_csharp_arg_1?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "output")
+];
+global::Kassyi.GSharp.Runtime.Aot.ManagedStackRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "StackModelKernels.ShuffleKernel", true, false, __gsharp_race_ranges, __gsharp_csharp_thread => global::ManagedStackModelGeneratorCases.StackModelKernels.__gsharp_stackmodel_ManagedStackModelGeneratorCases__StackModelKernels__ShuffleKernel(__gsharp_csharp_arg_0, __gsharp_csharp_arg_1));
+}
 return;
 }
 __gsharp_delegate_ShuffleKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_ShuffleKernel>("__gsharp_launch_ManagedStackModelGeneratorCases__StackModelKernels__ShuffleKernel", __gsharp_module.NativeLibraryPath, global::ManagedStackModelGeneratorCases.StackModelKernels.__gsharp_host.__gsharp_sites.Table);
@@ -882,7 +900,16 @@ if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(
 {
 global::System.Int32[] __gsharp_csharp_arg_0 = input;
 global::System.Int32[] __gsharp_csharp_arg_1 = output;
-global::Kassyi.GSharp.Runtime.Aot.ManagedStackRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "StackModelKernels.WarpCallKernel", true, __gsharp_csharp_thread => global::ManagedStackModelGeneratorCases.StackModelKernels.__gsharp_stackmodel_ManagedStackModelGeneratorCases__StackModelKernels__WarpCallKernel(__gsharp_csharp_arg_0, __gsharp_csharp_arg_1));
+fixed (global::System.Int32* __gsharp_race_pin_0 = __gsharp_csharp_arg_0)
+fixed (global::System.Int32* __gsharp_race_pin_1 = __gsharp_csharp_arg_1)
+{
+global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+[
+new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(__gsharp_csharp_arg_0?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "input"),
+new((global::System.IntPtr)__gsharp_race_pin_1, (global::System.IntPtr)(__gsharp_csharp_arg_1?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "output")
+];
+global::Kassyi.GSharp.Runtime.Aot.ManagedStackRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "StackModelKernels.WarpCallKernel", true, false, __gsharp_race_ranges, __gsharp_csharp_thread => global::ManagedStackModelGeneratorCases.StackModelKernels.__gsharp_stackmodel_ManagedStackModelGeneratorCases__StackModelKernels__WarpCallKernel(__gsharp_csharp_arg_0, __gsharp_csharp_arg_1));
+}
 return;
 }
 __gsharp_delegate_WarpCallKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_WarpCallKernel>("__gsharp_launch_ManagedStackModelGeneratorCases__StackModelKernels__WarpCallKernel", __gsharp_module.NativeLibraryPath, global::ManagedStackModelGeneratorCases.StackModelKernels.__gsharp_host.__gsharp_sites.Table);
@@ -1167,7 +1194,14 @@ global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StackModelKe
 if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
 {
 global::System.UInt32[] __gsharp_csharp_arg_0 = output;
-global::Kassyi.GSharp.Runtime.Aot.ManagedStackRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "StackModelKernels.ActiveMaskKernel", true, __gsharp_csharp_thread => global::ManagedStackModelGeneratorCases.StackModelKernels.__gsharp_stackmodel_ManagedStackModelGeneratorCases__StackModelKernels__ActiveMaskKernel(__gsharp_csharp_arg_0));
+fixed (global::System.UInt32* __gsharp_race_pin_0 = __gsharp_csharp_arg_0)
+{
+global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+[
+new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(__gsharp_csharp_arg_0?.Length ?? 0) * sizeof(global::System.UInt32), sizeof(global::System.UInt32), "output")
+];
+global::Kassyi.GSharp.Runtime.Aot.ManagedStackRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "StackModelKernels.ActiveMaskKernel", true, false, __gsharp_race_ranges, __gsharp_csharp_thread => global::ManagedStackModelGeneratorCases.StackModelKernels.__gsharp_stackmodel_ManagedStackModelGeneratorCases__StackModelKernels__ActiveMaskKernel(__gsharp_csharp_arg_0));
+}
 return;
 }
 __gsharp_delegate_ActiveMaskKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_ActiveMaskKernel>("__gsharp_launch_ManagedStackModelGeneratorCases__StackModelKernels__ActiveMaskKernel", __gsharp_module.NativeLibraryPath, global::ManagedStackModelGeneratorCases.StackModelKernels.__gsharp_host.__gsharp_sites.Table);

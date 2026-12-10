@@ -307,8 +307,8 @@ private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tes
 public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__ReadTagPlusTenOnIn(in global::Kassyi.GSharp.Tests.Shared.Differential.DiffGenBox<int> box) => global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in box, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__ReadTagPlusTenOnIn).TagPlusTen + (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in box, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__ReadTagPlusTenOnIn + 1).IsPositiveTag ? 5 : 0);
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__ReadTagPlusTenOnIn = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("LanguageGenericsAndTypesDifferentialKernels.cs", 161, 9, "ReadTagPlusTenOnIn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("LanguageGenericsAndTypesDifferentialKernels.cs", 161, 27, "ReadTagPlusTenOnIn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LanguageGenericsAndTypesDifferentialKernels.cs", 161, 9, "ReadTagPlusTenOnIn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LanguageGenericsAndTypesDifferentialKernels.cs", 161, 27, "ReadTagPlusTenOnIn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__ReadTagPlusTenOnIn = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__ReadTagPlusTenOnIn);
 

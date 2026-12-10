@@ -10,5 +10,11 @@ internal enum IrSplitPolicy
     /// A split call is no reason: the route spells a barrier, a warp operation and a suspending call as the ordinary
     /// calls they are, so the scan ignores the split calls it found.
     /// </summary>
-    SpellAsCalls
+    SpellAsCalls,
+
+    /// <summary>
+    /// A block barrier that stands alone as a statement is no reason: the route spells it where it stands. Every other
+    /// split call (a barrier inside an expression, a warp operation, a suspending call) still makes the body ineligible.
+    /// </summary>
+    BlockBarrierInPlace
 }

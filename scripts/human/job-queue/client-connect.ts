@@ -6,7 +6,7 @@ import * as net from "node:net";
 import * as path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { unmarkedEnvironment } from "./command-marker.ts";
-import { LogRotateBytes, type Policy } from "./constants.ts";
+import { LogRotateBytes, MemoryWatchVariable, type Policy } from "./constants.ts";
 import { errorCode, errorMessage } from "./history.ts";
 import {
   onMessages,
@@ -241,6 +241,10 @@ export class SchedulerLauncher {
       args.push("--memory-mb", String(endpoint.memoryMb));
     }
     args.push("--state-dir", stateDirectory);
+    // A scheduler started through WMI does not inherit the environment, so the switch goes on its command line
+    if (process.env[MemoryWatchVariable] === "0") {
+      args.push("--no-memory-watch");
+    }
     // A scheduler started from inside a job must not carry that job's marker: a cancel of the job would stop it
     const env = unmarkedEnvironment();
     if (files.configPath) {

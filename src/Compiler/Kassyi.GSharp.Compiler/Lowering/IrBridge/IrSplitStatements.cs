@@ -38,8 +38,9 @@ internal sealed class IrSplitStatements
     /// <param name="owner">The method that declares <paramref name="body"/>.</param>
     /// <param name="body">The body as written, in a tree of the compilation.</param>
     /// <param name="prepared">The body after its preparation, with its split points annotated.</param>
+    /// <param name="form">Where the temporaries of the plans live (the frame of the state machine unless said).</param>
     public static IrSplitStatements? TryCreate(SemanticModel model, IMethodSymbol owner, CSharpSyntaxNode body,
-        BlockSyntax prepared)
+        BlockSyntax prepared, IrSpillForm form = IrSpillForm.Frame)
     {
         var compilation = model.Compilation;
         if (!owner.TryGetDeclaringSyntax<SyntaxNode>(out var declaration) || body.Parent != declaration ||
@@ -58,7 +59,7 @@ internal sealed class IrSplitStatements
         var treeOrdinal = SemanticModelExtensions.GetSyntaxTreeOrdinal(compilation, body.SyntaxTree);
         var statements = new IrSplitStatements(body.SyntaxTree.GetRoot(), treeOrdinal);
         statements.Add(classified.Body);
-        foreach (var plan in IrSpillPlanner.Plan(classified, compilation).Statements)
+        foreach (var plan in IrSpillPlanner.Plan(classified, compilation, form).Statements)
         {
             statements._plans[plan.Statement] = plan;
         }

@@ -21,6 +21,12 @@ export const NoticeIntervalMs = 5 * 60 * 1000;
 export const ReasonNoticeMs = 30 * 1000;
 export const StartupGraceMs = 1500;
 export const OrphanPollMs = 2000;
+/** How often the memory sampler reads the processes of the external memory holders (the compiler servers). */
+export const MemorySampleMs = 2000;
+/** The compile memory of a command with no learned value anywhere, in MB (about what one Tests.Cpu compile adds). */
+export const DefaultCompilerUnknownMb = 3800;
+/** The share of the distance to a lower sample that a learned compile memory moves (a higher one is taken at once). */
+export const CompileMemoryDecay = 0.2;
 export const LogRotateBytes = 5 * 1024 * 1024;
 export const CancelledExitCode = 4;
 export const UsageExitCode = 2;
@@ -107,6 +113,8 @@ export const PolicyVariable = "GSHARP_JOB_QUEUE_POLICY";
 export const PortVariable = "GSHARP_JOB_QUEUE_PORT";
 export const SlotsVariable = "GSHARP_JOB_QUEUE_SLOTS";
 export const MemoryVariable = "GSHARP_JOB_QUEUE_MEMORY_MB";
+/** "0": the scheduler does not sample the memory of the compiler servers (the self-test's schedulers set it). */
+export const MemoryWatchVariable = "GSHARP_JOB_QUEUE_MEMORY_WATCH";
 /** "0": disable transparent remote offload; "1": allow (default when configured). */
 export const OffloadVariable = "GSHARP_JOB_QUEUE_OFFLOAD";
 /** "0": keep --disable-build-servers / -nodeReuse:false on remote Linux runs instead of keeping VBCSCompiler warm. */

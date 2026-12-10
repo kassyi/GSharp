@@ -78,6 +78,37 @@ internal struct PietrzakArithmetic(ISquaringModulus modulus)
         return new PietrzakEndpointVerdict(
             verdictResidue.AsSpan().SequenceEqual(uE),
             FermatModulusHelper.Low64(verdictResidue),
-            FermatModulusHelper.Low64(uE));
+            FermatModulusHelper.Low64(uE),
+            verdictResidue);
+    }
+
+    /// <summary>
+    /// Returns <c>|x^exponent|</c> for a residue <paramref name="words"/> in the signed form, reading the exponent from
+    /// its top bit and using only <see cref="SquaringRegister.CheckAux"/> and <see cref="SquaringRegister.Verdict"/> so
+    /// that chain registers remain untouched. Costs <c>bitLength(exponent) - 1</c> squarings.
+    /// </summary>
+    public uint[] PowAbs(ReadOnlySpan<uint> words, BigInteger exponent)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(exponent.Sign);
+        if (exponent.IsOne)
+        {
+            return Abs(words.ToArray());
+        }
+
+        modulus.Write(SquaringRegister.CheckAux, words);
+        modulus.Copy(SquaringRegister.Verdict, SquaringRegister.CheckAux);
+
+        var bits = (int)exponent.GetBitLength();
+        for (var bit = bits - 2; bit >= 0; bit--)
+        {
+            modulus.Square(SquaringRegister.Verdict, 1);
+            if (!((exponent >> bit) & BigInteger.One).IsZero)
+            {
+                modulus.Multiply(SquaringRegister.Verdict, SquaringRegister.Verdict, SquaringRegister.CheckAux);
+            }
+        }
+
+        Squarings += bits - 1;
+        return Abs(modulus.ReadCanonical(SquaringRegister.Verdict));
     }
 }

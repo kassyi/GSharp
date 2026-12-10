@@ -83,6 +83,11 @@ public static partial class IrCppDeviceFunctions
         int z = i + n; return z;
     }
 
+    // Each initializer is a value C# folds: nothing below it is written
+    [GpuDeviceFunction] public static bool FoldedStringComparison() { bool same = "a" == "a"; return same; }
+    [GpuDeviceFunction] public static int FoldedShiftCast() { int wrapped = (int)(3L << 65); return wrapped; }
+    [GpuDeviceFunction] public static float FoldedFloatCast() { float infinity = (float)(1.0 / 0.0); return infinity; }
+
     [GpuDeviceFunction]
     public static uint UnsignedShifts(int x, uint u, int y)
     {

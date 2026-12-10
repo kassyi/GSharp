@@ -44,7 +44,7 @@ internal static class IrCppUnaryWriter
         if (decided.PromotedType is { } promotedType)
         {
             // A converted operand begins with a parenthesis or is a literal, so it cannot merge with the operator
-            writer.Append(text);
+            IrCppSpacing.AppendOperator(writer, text, decided.ConvertsOperand ? null : unary.Operand);
             IrCppOperand.Write(unary.Operand, decided.ConvertsOperand, promotedType, in context);
             return;
         }
