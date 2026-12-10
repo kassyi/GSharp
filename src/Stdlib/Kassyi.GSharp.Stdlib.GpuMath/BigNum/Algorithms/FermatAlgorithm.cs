@@ -139,7 +139,11 @@ public sealed class FermatAlgorithm : IDisposable
 
     /// <summary>
     /// Verifies a dual-segment batched Pietrzak proof modulo <c>N(E) = 2^(2E+1) - 2^E + 11</c> in
-    /// <c>2 * (E mod 2^k) + 1 + floor(E / 2^k) + 254 * (k + 1)</c> modular squarings.
+    /// <c>2 * (E mod 2^k) + 1 + 3 * floor(E / 2^k) + 756 + 1134 * (k - 1)</c> modular squarings, plus
+    /// <c>2 * (bitLength(L) - 1)</c> when the verdict is composite, where <c>L</c> is the part of <c>(N - 1) / 2</c>
+    /// made of primes up to <c>2^28</c> (see <see cref="FermatPrpVerificationResult.IsValid"/>). A composite verdict
+    /// first computes <c>L</c> by trial division of <c>(N - 1) / 2</c> by the primes up to <c>2^28</c>, which takes
+    /// seconds on one thread and is done once per exponent.
     /// </summary>
     /// <param name="proof">The Pietrzak proof to verify.</param>
     /// <returns>The proof validity, probable-prime verdict, 64-bit residues and modular squaring count.</returns>

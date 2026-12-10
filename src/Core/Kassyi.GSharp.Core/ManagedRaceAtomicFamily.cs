@@ -41,10 +41,15 @@ public enum ManagedRaceAtomicFamily
     /// <summary>A bitwise exclusive OR (<c>Gpu.AtomicXor</c>). It commutes with another exclusive OR.</summary>
     Xor,
 
-    /// <summary>An integer minimum (<c>Gpu.AtomicMin</c>). It commutes with another minimum.</summary>
+    /// <summary>
+    /// A signed integer minimum (<c>Gpu.AtomicMin</c> of a signed type). It commutes with another signed minimum, not with
+    /// an unsigned one, which orders the same bits differently.
+    /// </summary>
     Min,
 
-    /// <summary>An integer maximum (<c>Gpu.AtomicMax</c>). It commutes with another maximum.</summary>
+    /// <summary>
+    /// A signed integer maximum (<c>Gpu.AtomicMax</c> of a signed type). It commutes with another signed maximum.
+    /// </summary>
     Max,
 
     /// <summary>
@@ -83,5 +88,15 @@ public enum ManagedRaceAtomicFamily
     /// An atomic read (<c>Interlocked.Read</c>). It changes nothing, but its result is the point of the call, so the
     /// report says that the result is used.
     /// </summary>
-    Load
+    Load,
+
+    /// <summary>
+    /// An unsigned integer minimum (<c>Gpu.AtomicMin</c> of an unsigned type). It commutes with another unsigned minimum.
+    /// </summary>
+    MinUnsigned,
+
+    /// <summary>
+    /// An unsigned integer maximum (<c>Gpu.AtomicMax</c> of an unsigned type). It commutes with another unsigned maximum.
+    /// </summary>
+    MaxUnsigned
 }

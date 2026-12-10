@@ -14,8 +14,9 @@ using static FermatTestMath;
 /// <list type="bullet">
 /// <item><description><b>P-completeness</b>: honest runs across host (<c>E &lt;= 31</c>), GPU (<c>E &gt;= 32</c>) and CPU
 /// fallback stages, for both <c>r_0 = E mod 2^k == 0</c> and <c>r_0 &gt; 0</c>, and for both probable-prime and composite
-/// exponents, emit proofs accepted by <see cref="FermatAlgorithm.VerifyProof"/> in exactly
-/// <c>2 * r_0 + 1 + floor(E / 2^k) + 254 * (k + 1)</c> modular squarings while leaving <c>u_K'</c> in
+/// exponents, emit proofs of <c>3k - 1</c> witnesses accepted by <see cref="FermatAlgorithm.VerifyProof"/> in exactly
+/// <c>2 * r_0 + 1 + 3 * floor(E / 2^k) + 756 + 1134 * (k - 1)</c> modular squarings (plus <c>2 * (bitLength(L) - 1)</c> for a
+/// composite verdict, see <see cref="FermatPrpProofSmallOrderTests"/>) while leaving <c>u_K'</c> in
 /// <see cref="FermatAlgorithm.GetState"/>.</description></item>
 /// <item><description><b>P-rollback-invariance</b>: Gerbicz-Li rollbacks across leaf boundaries and checkpoint restores
 /// (in-memory and disk-backed via <see cref="FermatPrpOptions.ProofLeafFile"/>) produce the exact same canonical proof
@@ -23,8 +24,9 @@ using static FermatTestMath;
 /// <item><description><b>P-soundness-forgery</b>: forging <c>u_E' = u_K * a^10 mod N</c> on a composite modulus satisfies
 /// the Fermat congruence <c>u_K * a^10 == u_E'</c> yet is rejected with <c>IsValid == false</c> and
 /// <c>IsProbablePrime == false</c>.</description></item>
-/// <item><description><b>P-soundness-signflip</b>: odd 128-bit Fiat-Shamir challenges reject order-2 sign-flip forgeries
-/// (<c>v -&gt; N - v</c> on <c>u_E</c>, <c>u_K</c> or any <c>mu_t</c>) deterministically.</description></item>
+/// <item><description><b>P-soundness-signflip</b>: the signed form rejects order-2 sign-flip forgeries
+/// (<c>v -&gt; N - v</c> on <c>u_E</c>, <c>u_K</c> or any witness) deterministically, whatever the parity of the
+/// challenges.</description></item>
 /// <item><description><b>P-signed-form</b>: every residue of an honest proof is <c>|x| = min(x, N - x)</c>
 /// (forgeries through the sign: <see cref="FermatPrpProofSignedFormTests"/>).</description></item>
 /// <item><description><b>P-domain-guards</b>: 1-bit tampering, zero residues, non-canonical (<c>&gt;= N</c>) residues,
@@ -68,12 +70,13 @@ public class FermatPrpProofTests
         var proof = runner.LastProof;
 
         // P-completeness: proof exists, matches canonical u_E and u_K, preserves final chain state u_K', and verifies in
-        // 2 * r_0 + 1 + d + 254 * (k + 1) squarings.
+        // 2 * r_0 + 1 + 3 * d + 756 + 1134 * (k - 1) squarings (plus 2 * (bitLength(L) - 1) for a composite verdict).
         // mutant: SquaringChainDriver.cs RunAsync initial `ProofSession?.RecordIfLeaf(k)` at k = 0 removed (fails E = 32, k = 3 where r_0 = 0)
         // mutant: PietrzakProofVerifier.cs Verify `1 + schedule.Remainder` -> `schedule.Remainder` (wrong B_0 exponent)
+        // mutant: PietrzakArithmetic.cs FoldClaims `right = MulPow64(witnesses[j], challenge, right);` -> `right = MulPow64(witnesses[j], challenge, right); Squarings--;` (one squaring fewer per fold)
         Assert.NotNull(proof);
         Assert.Equal(new FermatPrpProofHeader(e, @base, proofPower, runner.ResidueWords), proof.Header);
-        Assert.Equal(proofPower, proof.Witnesses.Count);
+        Assert.Equal(2 + 3 * (proofPower - 1), proof.Witnesses.Count);
         var n = ModulusOf(e);
         Assert.Equal(Signed(Squarings(e, @base, e), n), FromWords(proof.ResidueE.Span));
         Assert.Equal(Signed(Squarings(e, @base, 2L * e + 1), n), FromWords(proof.ResidueK.Span));
@@ -90,7 +93,12 @@ public class FermatPrpProofTests
         var leafCount = 1 << proofPower;
         var stepSize = e / leafCount;
         var remainder = e - leafCount * stepSize;
-        var expectedVerifySquarings = 2L * remainder + 1 + stepSize + 254L * (proofPower + 1);
+        var expectedVerifySquarings = 2L * remainder + 1 + 3L * stepSize + 756 + 1134L * (proofPower - 1);
+        if (!expected.IsProbablePrime)
+        {
+            // A composite verdict raises |u_K * a^10| and u_E to L, the part of (N - 1) / 2 made of primes up to 2^28.
+            expectedVerifySquarings += 2 * ((long)SmoothPartOfHalfOrder(e).GetBitLength() - 1);
+        }
 
         Assert.True(verification.IsValid, verification.FailureReason);
         Assert.Null(verification.FailureReason);
@@ -352,8 +360,7 @@ public class FermatPrpProofTests
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
         const int E = 61;
-        const int ProofPower = 3;
-        using var runner = new FermatAlgorithm(E, 3, new FermatPrpOptions { ProofPower = ProofPower });
+        using var runner = new FermatAlgorithm(E, 3, new FermatPrpOptions { ProofPower = 3 });
         runner.Run();
         var proof = runner.LastProof;
         Assert.NotNull(proof);
@@ -362,8 +369,9 @@ public class FermatPrpProofTests
         var header = proof.Header;
         var words = proof.ResidueWords;
 
-        // 1. Order-2 sign-flip forgery: v -> N - v on u_K, u_E and every witness mu_t.
-        // mutant: PietrzakSchedule.cs ForceMsbAndOdd `| UInt128.One` removed (even challenges allow (-1)^c == 1)
+        // 1. Order-2 sign-flip forgery: v -> N - v on u_K, u_E and every witness. Challenges are not forced odd, so what
+        // refuses a flipped value is the signed form.
+        // mutant: PietrzakProofVerifier.cs IsNonZeroSignedResidue `&& math.IsSigned(words)` removed
         var negUk = ToWords(n - FromWords(proof.ResidueK.Span), words);
         Assert.False(FermatAlgorithm.VerifyProof(
             new FermatPrpProof(header, proof.ResidueE, negUk, proof.Witnesses)).IsValid);
@@ -372,7 +380,7 @@ public class FermatPrpProofTests
         Assert.False(FermatAlgorithm.VerifyProof(
             new FermatPrpProof(header, negUe, proof.ResidueK, proof.Witnesses)).IsValid);
 
-        for (var t = 0; t < ProofPower; t++)
+        for (var t = 0; t < proof.Witnesses.Count; t++)
         {
             var negWitnesses = CloneWitnesses(proof.Witnesses);
             negWitnesses[t] = ToWords(n - FromWords(proof.Witnesses[t].Span), words);
@@ -380,8 +388,8 @@ public class FermatPrpProofTests
                 new FermatPrpProof(header, proof.ResidueE, proof.ResidueK, negWitnesses)).IsValid);
         }
 
-        // Across deterministic host exponents, replacing the final witness mu_(k-1) with N - mu_(k-1) hits raw SHA-256
-        // digests with even LSB; without forcing LSB = 1 on c_(k-1), X_k^(2^d) == Y_k accepts the malleated proof.
+        // Across deterministic host exponents, replacing the final witness with N minus it is refused whatever the
+        // challenges of that round are.
         foreach (var hostE in new[] { 17, 19, 21, 23, 25, 27, 29, 31 })
         {
             using var hostRunner = new FermatAlgorithm(hostE, 3, new FermatPrpOptions { ProofPower = 2 });
@@ -408,7 +416,7 @@ public class FermatPrpProofTests
         Assert.False(FermatAlgorithm.VerifyProof(
             new FermatPrpProof(header, proof.ResidueE, flippedUk, proof.Witnesses)).IsValid);
 
-        for (var t = 0; t < ProofPower; t++)
+        for (var t = 0; t < proof.Witnesses.Count; t++)
         {
             var tamperedWitnesses = CloneWitnesses(proof.Witnesses);
             tamperedWitnesses[t] = FlipLowBitBelowModulus(proof.Witnesses[t].Span, n, words);
@@ -472,9 +480,18 @@ public class FermatPrpProofTests
         Assert.False(FermatAlgorithm.VerifyProof(
             new FermatPrpProof(header, valid.ResidueE, atModulus, valid.Witnesses)).IsValid);
 
-        // Wrong witness count, wrong word count, non-coprime base (E = 30, base 3 -> 3 | N), out-of-range ProofPower.
+        // Wrong witness count (one too few, one too many, and k of them as the earlier formats had), wrong word count,
+        // non-coprime base (E = 30, base 3 -> 3 | N), out-of-range ProofPower.
+        // mutant: PietrzakSchedule.cs WitnessCount `2 + Repetitions * (ProofPower - 1)` -> `ProofPower`
+        Assert.Equal(5, valid.Witnesses.Count);
         Assert.False(FermatAlgorithm.VerifyProof(
             new FermatPrpProof(header, valid.ResidueE, valid.ResidueK, [valid.Witnesses[0]])).IsValid);
+        Assert.False(FermatAlgorithm.VerifyProof(
+            new FermatPrpProof(header, valid.ResidueE, valid.ResidueK, [.. valid.Witnesses.Take(4)])).IsValid);
+        Assert.False(FermatAlgorithm.VerifyProof(
+            new FermatPrpProof(header, valid.ResidueE, valid.ResidueK, [.. valid.Witnesses, valid.Witnesses[0]])).IsValid);
+        Assert.False(FermatAlgorithm.VerifyProof(
+            new FermatPrpProof(header, valid.ResidueE, valid.ResidueK, [.. valid.Witnesses.Take(header.ProofPower)])).IsValid);
         Assert.False(FermatAlgorithm.VerifyProof(
             new FermatPrpProof(header with { ResidueWords = words + 1 }, valid.ResidueE, valid.ResidueK, valid.Witnesses)).IsValid);
         Assert.False(FermatAlgorithm.VerifyProof(
@@ -540,6 +557,15 @@ public class FermatPrpProofTests
             badVersion[4] = 99;
             File.WriteAllBytes(tempProofPath, badVersion);
             Assert.Throws<InvalidDataException>(() => FermatPrpProof.Load(tempProofPath));
+
+            // A file of format version 2 (one witness per round, no mixed copies) is refused even with a valid digest.
+            // mutant: FermatPrpProof.cs `FormatVersion = 3` -> `FormatVersion = 2`
+            Assert.Equal((byte)3, rawBytes[4]);
+            var versionTwo = (byte[])rawBytes.Clone();
+            versionTwo[4] = 2;
+            File.WriteAllBytes(tempProofPath, versionTwo);
+            var refused = Assert.Throws<InvalidDataException>(() => FermatPrpProof.Load(tempProofPath));
+            Assert.Contains("version 2", refused.Message);
         }
         finally
         {

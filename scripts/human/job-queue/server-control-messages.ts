@@ -15,7 +15,7 @@ function status(connection: Connection, message: Incoming): void {
   const scheduler = server.scheduler;
   scheduler.order();
   const forecast = scheduler.forecast();
-  const view = (j: ServerJob) => ({ ...describeJob(j), ...server.outlook(j, forecast) });
+  const view = (j: ServerJob) => ({ ...describeJob(j), ...server.outlook(j, forecast), ...server.compileView(j) });
   const remotes = scheduler.remoteStates().map((state) => describeRemote(state, scheduler.running));
   const requestedId = idField(message, "id");
   const quarantine =
@@ -228,6 +228,7 @@ function stop(connection: Connection): void {
   server.log("stop requested");
   server.stopping = true;
   server.probes.stopAll();
+  server.memory.stop();
   send(socket, { type: "stopping", running: scheduler.running.length, waiting: scheduler.waiting.length });
   // Deliver what was sent to the clients (a cancel just before the stop) before leaving: end every connection and exit
   // when the clients have closed their side too, or after a second. Exiting once our data is only flushed is not

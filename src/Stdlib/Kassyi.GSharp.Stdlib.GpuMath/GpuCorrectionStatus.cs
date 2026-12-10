@@ -13,10 +13,12 @@ namespace Kassyi.GSharp.Stdlib.GpuMath;
 /// <remarks>
 /// <para>
 /// <b>Writers:</b> the final corrections of <c>ReduceZeroSync</c> (<c>BarrettCorrectionKernel</c>), <c>ReciprocalMega</c>,
-/// <c>InverseSqrtMega</c> and <c>SqrtFloor</c> (<c>SqrtFloorCorrectionKernel</c>) add 1 to the count with an atomic add and
-/// store their code (<see cref="GpuBigIntDivRemKernels.ReduceZeroSyncCorrectionFailed"/> and the three after it) in the
+/// <c>InverseSqrtMega</c>, <c>SqrtFloor</c> (<c>SqrtFloorCorrectionKernel</c>) and the n-word Barrett reduction
+/// (<c>NWordBarrettCorrectionKernel</c>) add 1 to the count with an atomic add and
+/// store their code (<see cref="GpuBigIntDivRemKernels.ReduceZeroSyncCorrectionFailed"/> and the four after it) in the
 /// second word when they
-/// cannot confirm their result within their step limit; that result is then wrong. The count only grows: nothing resets
+/// cannot confirm their result within their step limit (the n-word correction also when its input is negative); that
+/// result is then wrong. The count only grows: nothing resets
 /// it. The host marks the status pending (<see cref="MarkPending"/>) right after launching such a kernel or a graph.
 /// </para>
 /// <para>
@@ -296,6 +298,8 @@ internal sealed class GpuCorrectionStatus : IDisposable
         GpuBigIntDivRemKernels.ReciprocalCorrectionFailed => "GpuBigIntDivRem.Reciprocal (ReciprocalMega)",
         GpuBigIntDivRemKernels.InverseSqrtCorrectionFailed => "GpuBigIntDivRem.InverseSqrt (InverseSqrtMega)",
         GpuBigIntDivRemKernels.SqrtCorrectionFailed => "GpuBigIntDivRem.SqrtFloor (SqrtFloorCorrectionKernel)",
+        GpuBigIntDivRemKernels.NWordBarrettCorrectionFailed =>
+            "the n-word Barrett reduction (NWordBarrettCorrectionKernel)",
         _ => $"an unknown operation (status {code})"
     };
 

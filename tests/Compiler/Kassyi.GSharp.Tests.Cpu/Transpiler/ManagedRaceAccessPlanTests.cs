@@ -84,6 +84,11 @@ public class ManagedRaceAccessPlanTests
     [InlineData("InParameterMutate", "Read")]
     [InlineData("PropertyRead", "Read")]
     [InlineData("RefLocalPropertyRead", "Read")]
+    [InlineData("CastPropertyRead", "Read")]
+    [InlineData("RefConditionalPropertyRead", "Read")]
+    [InlineData("ConditionalAccessPropertyRead", "Read")]
+    [InlineData("InterfaceCastPropertyRead", "Read")]
+    [InlineData("ForgivingClassPropertyRead", "Read")]
     [InlineData("PropertyWrite", "Write")]
     [InlineData("PropertyCompound", "Update")]
     [InlineData("PropertyIncrement", "Update")]
@@ -225,7 +230,10 @@ public class ManagedRaceAccessPlanTests
     [InlineData("Reduce", "Atomic:Add/Value/unused")]
     [InlineData("Exchange", "Atomic:Exchange/Value/unused")]
     [InlineData("Minimum", "Atomic:Min/Value/unused")]
-    [InlineData("Maximum", "Atomic:Max/Value/unused")]
+    [InlineData("Maximum", "Atomic:MaxUnsigned/Value/unused")]
+    [InlineData("MinimumUnsigned", "Atomic:MinUnsigned/Value/unused")]
+    [InlineData("MinimumUnsignedLong", "Atomic:MinUnsigned/Value/unused")]
+    [InlineData("MaximumUnsignedLong", "Atomic:MaxUnsigned/Value/unused")]
     [InlineData("Increment", "Atomic:IncrementWrap/Value/unused")]
     [InlineData("Decrement", "Atomic:DecrementWrap/Value/unused")]
     [InlineData("And", "Atomic:And/Value/unused")]
@@ -324,6 +332,91 @@ public class ManagedRaceAccessPlanTests
     [Scenario(TestScenario.SadPath)]
     public void Plan_AtomicOfAnotherType_ReportsNothing() => Assert.Equal("", Describe("OtherAtomic"));
 
+    // The use the detector must not check: a property of a struct reads or writes its receiver as a whole, which it
+    // cannot tell from a race on a field that the accessor does not touch
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("PropertyRead", "AccessorReceiver")]
+    [InlineData("PropertyWrite", "AccessorReceiver")]
+    [InlineData("PropertyCompound", "AccessorReceiver")]
+    [InlineData("PropertyIncrement", "AccessorReceiver")]
+    [InlineData("ForgivingPropertyRead", "AccessorReceiver")]
+    [InlineData("ParenthesizedPropertyRead", "AccessorReceiver")]
+    // The ref conditional itself is the location (a variable, so its property read is marked); the elements inside it only name it
+    [InlineData("RefConditionalPropertyRead", "AccessorReceiver")]
+    [InlineData("VolatileFieldRead", "Volatile")]
+    [InlineData("VolatileFieldWrite", "Volatile")]
+    public void Plan_UseThatIsNotChecked_HasItsMark(string name, string expected) =>
+        Assert.Equal(expected, DescribeChecks(name));
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("ArrayRead")]
+    [InlineData("ArrayWrite")]
+    [InlineData("FieldOfElementRead")]
+    [InlineData("PlainFieldOfVolatileHolder")]
+    [InlineData("ForgivingClassPropertyRead")]
+    // A cast and ?. make a value: the getter reads a copy of the element, which the whole read describes
+    [InlineData("CastPropertyRead")]
+    [InlineData("InterfaceCastPropertyRead")]
+    [InlineData("ConditionalAccessPropertyRead")]
+    public void Plan_PlainAccess_IsChecked(string name) => Assert.Equal("", DescribeChecks(name));
+
+    // A type that holds an anonymous type cannot be written as the type argument of the assignment helper
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("var x = new { A = 1 };", true)]
+    [InlineData("var x = new[] { new { A = 1 } };", true)]
+    [InlineData("var x = (1, new { A = 1 });", true)]
+    [InlineData("var x = new System.Collections.Generic.List<(int, int)[]>();", false)]
+    [InlineData("var x = new int[2];", false)]
+    public void ContainsAnonymousType_AtAnyDepth_IsFound(string declaration, bool expected)
+    {
+        var tree = CSharpSyntaxTree.ParseText("class C { void M() { " + declaration + " } }");
+        var compilation = CSharpCompilation.Create("AnonymousProbe", [tree], RoslynTestUtility.BaseReferences);
+        var model = compilation.GetSemanticModel(tree);
+        var variable = tree.GetRoot().DescendantNodes().OfType<VariableDeclaratorSyntax>().Single();
+        var local = Assert.IsAssignableFrom<ILocalSymbol>(model.GetDeclaredSymbol(variable));
+
+        Assert.Equal(expected, ManagedRaceAccess.ContainsAnonymousType(local.Type));
+    }
+
+    // The indexer and the methods of a struct are device code that reports the fields they touch: the use of the element
+    // names the location only, so nothing is reported for the receiver as a whole and nothing needs a mark
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("IndexerRead")]
+    [InlineData("IndexerWrite")]
+    [InlineData("StructMethodCall")]
+    public void Plan_IndexerAndMethodOfAStruct_ReportsAndMarksNothingForTheReceiver(string name)
+    {
+        Assert.Equal("", Describe(name));
+        Assert.Equal("", DescribeChecks(name));
+    }
+
+    // Nullable<T>: its fields are private, so safe C# writes only the whole element and a whole-element read cannot be a
+    // false report; the read stays checked (the member is not marked as an accessor receiver). Changed on purpose: the
+    // members used to be marked
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("NullableValue")]
+    [InlineData("NullableHasValue")]
+    [InlineData("NullableStructValue")]
+    public void Plan_MemberOfANullableElement_IsReadAsAWholeAndChecked(string name)
+    {
+        Assert.Equal("Read", DescribePlans("ManagedRaceAccessCases.Accesses", name)[0]);
+        Assert.Equal("", DescribeChecks(name));
+    }
+
+    // An extension property gets its receiver by value (a copy: the whole read is the exact access) or by reference
+    // (the accessor reports the fields it reads, so the whole read is not checked)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("ExtensionByValueRead", "")]
+    [InlineData("ExtensionByReferenceRead", "AccessorReceiver")]
+    public void Plan_ExtensionPropertyOfAnElement_IsMarkedOnlyForAReferenceReceiver(string name, string expected) =>
+        Assert.Equal(expected, DescribeChecks(name));
+
     // The numbers of the families are those of the enum of Kassyi.GSharp.Core, which the generated code passes
     [Fact]
     [Scenario(TestScenario.Boundary)]
@@ -347,7 +440,40 @@ public class ManagedRaceAccessPlanTests
 
     private static string Describe(string name) => DescribeMember("ManagedRaceAccessCases.Accesses", name);
 
-    private static string DescribeMember(string typeName, string name)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void SiteCheck_EveryMember_HasTheValueOfTheCoreEnum()
+    {
+        var core = Enum.GetValues<ManagedRaceSiteCheck>().ToDictionary(static f => f.ToString(), static f => (int)f);
+        var compiler = Enum.GetValues<RaceSiteCheck>().ToDictionary(static f => f.ToString(), static f => (int)f);
+
+        Assert.Equal(core.OrderBy(static p => p.Value), compiler.OrderBy(static p => p.Value));
+    }
+
+    // The marks of the plans that the detector does not check, in source order
+    private static string DescribeChecks(string name)
+    {
+        var type = s_compilation.GetTypeByMetadataName("ManagedRaceAccessCases.Accesses") ??
+                   throw new InvalidOperationException("Type 'ManagedRaceAccessCases.Accesses' not found.");
+        var method = type.GetMembers(name).OfType<IMethodSymbol>().First();
+        var declaration = (MethodDeclarationSyntax)method.DeclaringSyntaxReferences[0].GetSyntax();
+        var model = s_compilation.GetSemanticModel(declaration.SyntaxTree);
+        var marks = new List<string>();
+        foreach (var node in (declaration.Body ?? (SyntaxNode?)declaration.ExpressionBody)?.DescendantNodesAndSelf() ?? [])
+        {
+            if (ManagedRaceAccess.PlanLocation(node, model) is { Check: not RaceSiteCheck.Checked } location)
+            {
+                marks.Add(location.Check.ToString());
+            }
+        }
+
+        return string.Join(' ', marks);
+    }
+
+    private static string DescribeMember(string typeName, string name) =>
+        string.Join(' ', DescribePlans(typeName, name));
+
+    private static List<string> DescribePlans(string typeName, string name)
     {
         var type = s_compilation.GetTypeByMetadataName(typeName) ??
                    throw new InvalidOperationException($"Type '{typeName}' not found.");
@@ -379,6 +505,6 @@ public class ManagedRaceAccessPlanTests
             }
         }
 
-        return string.Join(' ', plans);
+        return plans;
     }
 }

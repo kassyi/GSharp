@@ -1,3 +1,4 @@
+using Kassyi.GSharp.Compiler.Backends.Cpp;
 using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
@@ -61,7 +62,17 @@ internal static class RefSyntaxHelper
         AppendTempAddressTypeArgument(ref context, expression, semanticModel);
         using (context.Emitter.Writer.Parentheses())
         {
-            if (forceValueCopy)
+            if (forceValueCopy && IsDeducedDelegate(expression, semanticModel, ref context))
+            {
+                // A closure has no type to name, so the helper copies it by deduction; the callee reads the delegate that
+                // the argument held, not the variable that a later write of the call changes
+                context.Emitter.Writer.Append(GSharpInternalNames.Prelude.DelegateCopy);
+                using (context.Emitter.Writer.Parentheses())
+                {
+                    context.Visitor.Visit(expression);
+                }
+            }
+            else if (forceValueCopy)
             {
                 context.Emitter.Writer.Append("static_cast");
                 AppendTempAddressTypeArgument(ref context, expression, semanticModel);
@@ -117,12 +128,26 @@ internal static class RefSyntaxHelper
             ? originalModel.GetTypeInfo(original)
             : default;
 
+    // static_cast needs the type that a delegate spelled 'auto' lacks
+    private static bool IsDeducedDelegate(ExpressionSyntax expression, SemanticModel semanticModel, ref TranspileContext context)
+    {
+        var typeInfo = GetSafeTypeInfo(expression, semanticModel);
+        return (typeInfo.ConvertedType ?? typeInfo.Type) is { TypeKind: TypeKind.Delegate } type &&
+               CppTypeWriter.IsSpelledAsAuto(context.Emitter.Dialect, type);
+    }
+
     private static void AppendTempAddressTypeArgument(ref TranspileContext context, ExpressionSyntax expression,
         SemanticModel semanticModel)
     {
         var typeInfo = GetSafeTypeInfo(expression, semanticModel);
         var targetType = typeInfo.ConvertedType ?? typeInfo.Type;
         if (targetType is null or IErrorTypeSymbol { TypeKind: TypeKind.Error })
+        {
+            return;
+        }
+
+        // A delegate that the dialect spells 'auto' (a closure on the device) has no name to write: the argument deduces it
+        if (targetType.TypeKind == TypeKind.Delegate && CppTypeWriter.IsSpelledAsAuto(context.Emitter.Dialect, targetType))
         {
             return;
         }
@@ -165,6 +190,9 @@ internal static class RefSyntaxHelper
             IdentifierNameSyntax identifier when model.GetSymbol(identifier) is null &&
                                                  LoweringTempNames.IsConditionTemp(identifier.Identifier.ValueText) =>
                 CppLocation.Storage,
+            // [WHY] A reference temporary declared by lowering has no symbol either; its name is the pointed-to
+            // location, so passing it by reference takes the address of that location, not of a copy.
+            IdentifierNameSyntax identifier when RefLocals.IsCompilerMade(identifier) => CppLocation.Storage,
             IdentifierNameSyntax identifier => ClassifySymbol(model.GetSymbol(identifier) ?? model.GetDeclaredSymbol<ISymbol>(identifier)),
             MemberAccessExpressionSyntax access => ClassifyMemberAccess(access, model),
             ElementAccessExpressionSyntax element => ClassifyElementAccess(element, model),

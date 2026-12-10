@@ -1,5 +1,6 @@
 using Kassyi.GSharp.Compiler.Backends;
 using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.GSharp.Compiler.Backends.Managed;
 using Kassyi.GSharp.Compiler.Ir.Bodies;
 
 namespace Kassyi.GSharp.Compiler.Transpiler;
@@ -22,12 +23,13 @@ internal readonly struct MethodEmissionPlan
     // Shared by the copies of the plan like the lowering, so each route lowers the method to the IR once; null when
     // no IR route was asked for when the plan was made
     private readonly IrBodyCache? _irBodyCache;
+    private readonly IrManagedBodyCache? _managedBodyCache;
     private readonly IrRouteRequest _irRoutes;
 
     private MethodEmissionPlan(MethodDeclarationSyntax declaration, SemanticModel semanticModel, MethodEmissionKind kind,
         IMethodSymbol? symbol, DeferredLowering? lowering, bool isGpuKernelEntry, bool hasAutoResult,
         KernelTwoFormsPlan twoFormsPlan = default, IrBodyCache? irBodyCache = null,
-        IrRouteRequest irRoutes = IrRouteRequest.None)
+        IrRouteRequest irRoutes = IrRouteRequest.None, IrManagedBodyCache? managedBodyCache = null)
     {
         Declaration = declaration;
         SemanticModel = semanticModel;
@@ -38,6 +40,7 @@ internal readonly struct MethodEmissionPlan
         HasAutoResult = hasAutoResult;
         TwoFormsPlan = twoFormsPlan;
         _irBodyCache = irBodyCache;
+        _managedBodyCache = managedBodyCache;
         _irRoutes = irRoutes;
     }
 
@@ -130,11 +133,17 @@ internal readonly struct MethodEmissionPlan
     /// Whether the method is one the route of <paramref name="profile"/> may write from the IR: a device function that
     /// is written as its declaration holds it. The plain native route takes the device functions that do not suspend.
     /// The CUDA route takes the ones that suspend as well, which are ordinary functions there, but not a function that
-    /// reaches a dynamic <c>SharedMemory&lt;T&gt;</c>, whose signature takes the hidden table of regions. No route
-    /// takes a kernel yet.
+    /// reaches a dynamic <c>SharedMemory&lt;T&gt;</c>, whose signature takes the hidden table of regions. The stack
+    /// native route takes only the kernels that run on one stack per thread and whose only split is a block barrier
+    /// statement; no other route takes a kernel.
     /// </summary>
     public bool IsInIrPopulation(CppBodyProfile profile)
     {
+        if (profile.Route == IrBodyRoute.NativeStack)
+        {
+            return IsStackKernelInIrPopulation(profile);
+        }
+
         // The kind comes before the body: asking whether a suspending function of the plain native route is written
         // as declared would lower it to a state machine
         var kindIsInRoute = profile.Route switch
@@ -152,6 +161,14 @@ internal readonly struct MethodEmissionPlan
         return profile.Route != IrBodyRoute.Cuda ||
                !DynamicSharedMemoryEmitter.TakesTable(symbol, profile.Dialect, SemanticModel.Compilation);
     }
+
+    // A block-bodied kernel entry that the stack model runs with no obstacle and that has no by-address second form,
+    // written as its declaration holds it
+    private bool IsStackKernelInIrPopulation(CppBodyProfile profile) =>
+        Kind == MethodEmissionKind.Kernel && IsGpuKernelEntry && Symbol is { } symbol && Declaration.Body != null &&
+        !TwoFormsPlan.HasTwoForms &&
+        NativeStackEligibility.Classify(symbol, Declaration, SemanticModel) == NativeStackObstacle.None &&
+        WritesDeclaredBody(profile);
 
     /// <summary>
     /// The IR body that the route of <paramref name="profile"/> writes in place of the declaration, or
@@ -172,6 +189,32 @@ internal readonly struct MethodEmissionPlan
 
     /// <summary>Whether the route of <paramref name="profile"/> writes the method from the IR.</summary>
     public bool UsesIr(CppBodyProfile profile) => GetIrBodyFor(profile) != null;
+
+    /// <summary>
+    /// The method is one whose managed body the managed route may write from the IR: a device function that gets a
+    /// managed version (<see cref="HasManagedVersion"/>). The managed bodies of the other methods are the declarations
+    /// as they are, or the kernel launchers, which the syntax route writes.
+    /// </summary>
+    public bool IsInManagedIrPopulation => Kind == MethodEmissionKind.DeviceFunction && HasManagedVersion;
+
+    /// <summary>
+    /// The result of lowering the method for the managed route, or <see langword="null"/> when the managed route was
+    /// not asked for when the plan was made or the method is not in its population
+    /// (<see cref="IsInManagedIrPopulation"/>). Nothing is lowered then.
+    /// </summary>
+    internal IrManagedBodyResult? GetManagedIrResult(ManagedBodyProfile profile)
+    {
+        if (_irBodyCache is not { } cache || _managedBodyCache is not { } managedCache ||
+            !IrRouteSwitch.Includes(_irRoutes, IrBodyRoute.Managed) || !IsInManagedIrPopulation)
+        {
+            return null;
+        }
+
+        return managedCache.For(profile, cache.Front);
+    }
+
+    /// <summary>The IR body of the managed route, or <see langword="null"/> when it has none.</summary>
+    internal IrManagedBody? GetManagedIrBody(ManagedBodyProfile profile) => GetManagedIrResult(profile)?.Body;
 
     /// <summary>
     /// The by-value parameters that the state machine copies into its frame, as symbols of the method, in the order of
@@ -220,7 +263,7 @@ internal readonly struct MethodEmissionPlan
 
         return new MethodEmissionPlan(declaration, semanticModel, plan.Kind, symbol, plan._lowering,
             plan.IsGpuKernelEntry, plan.HasAutoResult, plan.TwoFormsPlan,
-            new IrBodyCache(symbol, semanticModel.Compilation), routes);
+            new IrBodyCache(symbol, semanticModel.Compilation), routes, new IrManagedBodyCache());
     }
 
     private static MethodEmissionPlan CreateWithoutIr(MethodDeclarationSyntax declaration,

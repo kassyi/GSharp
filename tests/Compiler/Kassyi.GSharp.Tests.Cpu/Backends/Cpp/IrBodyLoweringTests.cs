@@ -192,7 +192,7 @@ public class IrBodyLoweringTests
         Assert.Equal(IrBodyRoute.NativeStack, stack.Route);
         Assert.Equal(IrBodyRoute.Cuda, cuda.Route);
         Assert.Equal(IrSplitPolicy.ExcludeEverySplit, plain.Splits);
-        Assert.Equal(IrSplitPolicy.ExcludeEverySplit, stack.Splits);
+        Assert.Equal(IrSplitPolicy.BlockBarrierInPlace, stack.Splits);
         Assert.Equal(IrSplitPolicy.SpellAsCalls, cuda.Splits);
     }
 

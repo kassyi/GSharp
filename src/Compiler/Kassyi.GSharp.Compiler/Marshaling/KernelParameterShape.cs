@@ -299,8 +299,89 @@ internal readonly record struct KernelParameterShape
         _ => ValueExpression
     };
 
+    /// <summary>
+    /// How the managed launch hands the data of the argument to the race detector: the data of an array or a span of
+    /// unmanaged elements, the variable of a <c>ref</c>, <c>out</c> or <c>in</c> argument of an unmanaged scalar, or the
+    /// variable of a <c>ref</c>, <c>in</c> or <c>ref readonly</c> argument of an unmanaged user struct (an <c>out</c> struct
+    /// has none). Any other argument has no range (<see cref="RaceRangeKind.None"/>) and the detector does not see its data.
+    /// </summary>
+    public RaceRangeKind RaceRange { get; init; }
+
+    /// <summary>
+    /// The fields of a struct argument passed by value that hold an array of unmanaged elements and that the launcher can
+    /// name: each is a range of its own. Empty for any other argument.
+    /// </summary>
+    public EquatableArray<RaceArrayField> RaceFields { get; init; }
+
     /// <summary>Classifies <paramref name="parameter"/>.</summary>
-    public static KernelParameterShape Classify(IParameterSymbol parameter)
+    public static KernelParameterShape Classify(IParameterSymbol parameter) =>
+        PlanRaceRanges(ClassifyParameter(parameter), parameter);
+
+    // The ranges that the managed launch hands to the race detector: an array, a span or a reference that is no ref struct
+    // of its own and holds unmanaged elements, and the array fields of a struct passed by value. A variable the launcher
+    // cannot pin (an in reference that may take the copy of its alias group, an out array that is assigned later) has none
+    private static KernelParameterShape PlanRaceRanges(in KernelParameterShape shape, IParameterSymbol parameter)
+    {
+        var type = parameter.Type;
+        if (shape is { RefKind: RefKind.None or RefKind.Ref, Container: ArrayContainerKind.Array } &&
+            type is IArrayTypeSymbol { Rank: 1, ElementType.IsUnmanagedType: true })
+        {
+            return shape with { RaceRange = RaceRangeKind.Array };
+        }
+
+        if (shape is { RefKind: RefKind.None, Container: ArrayContainerKind.Span or ArrayContainerKind.ReadOnlySpan } &&
+            type is INamedTypeSymbol { TypeArguments: [{ IsUnmanagedType: true }] })
+        {
+            return shape with { RaceRange = RaceRangeKind.Span };
+        }
+
+        // A reference to a scalar, or a ref or in reference to a user struct (by value it has the ranges of its array fields
+        // only). An out scalar had its range before this; an out struct gets none, because an out scalar or struct parameter
+        // is to become a compile error and the kernels that assign an out struct from every thread would be rewritten for
+        // a form that goes away
+        if (shape is { Kind: KernelParameterKind.RefScalar, Container: ArrayContainerKind.None } or
+            {
+                Kind: KernelParameterKind.CustomStruct, IsNullableStruct: false, Container: ArrayContainerKind.None,
+                RefKind: RefKind.Ref or RefKind.In or RefKind.RefReadOnlyParameter
+            } &&
+            type is { IsUnmanagedType: true, IsRefLikeType: false })
+        {
+            return shape with { RaceRange = RaceRangeKind.Reference };
+        }
+
+        if (shape is { Kind: KernelParameterKind.CustomStruct, RefKind: RefKind.None, IsNullableStruct: false } &&
+            type is INamedTypeSymbol { IsValueType: true, IsRefLikeType: false })
+        {
+            return shape with { RaceFields = FindRaceFields(type, parameter.ContainingAssembly) };
+        }
+
+        return shape;
+    }
+
+    // The fields of the struct itself (not of the structs it holds) that are arrays of unmanaged elements that the launcher
+    // can write out
+    private static EquatableArray<RaceArrayField> FindRaceFields(ITypeSymbol type, IAssemblySymbol launcherAssembly)
+    {
+        var fields = ImmutableArray.CreateBuilder<RaceArrayField>();
+        foreach (var member in type.GetMembers())
+        {
+            if (member is IFieldSymbol
+                {
+                    IsStatic: false,
+                    IsConst: false,
+                    IsImplicitlyDeclared: false,
+                    Type: IArrayTypeSymbol { Rank: 1, ElementType.IsUnmanagedType: true } array
+                } field &&
+                HostFieldAccess.CanName(field, launcherAssembly))
+            {
+                fields.Add(new RaceArrayField(field.Name.ToCSharpIdentifier(), array.ElementType.GetFullyQualifiedCsharpName()));
+            }
+        }
+
+        return fields.ToImmutable().AsEquatableArray();
+    }
+
+    private static KernelParameterShape ClassifyParameter(IParameterSymbol parameter)
     {
         var kernelClass = parameter.ContainingSymbol?.ContainingType;
         var marshaledType = parameter.Type.UnwrapNullableArrayLike() ?? parameter.Type;

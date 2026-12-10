@@ -571,6 +571,364 @@ public static partial class MemoryUniformityKernels
 
         Gpu.SyncThreads();
     }
+
+    // A callee that writes one array of a struct argument and then waits at a block barrier: that array is the same
+    // within a block afterwards, and the other array, which the callee never writes, stays the same in the grid
+    [GpuDeviceFunction]
+    public static void FillFirstThenWait(MemoryPairSlots pair)
+    {
+        pair.First[ThreadIndex.X] = 1;
+        Gpu.SyncThreads();
+    }
+
+    [GpuKernel(Cooperative = true)]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void OtherFieldThroughCallKernel(MemoryPairSlots pair)
+    {
+        FillFirstThenWait(pair);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncGrid();
+        }
+
+        Gpu.SyncGrid();
+    }
+
+    [GpuKernel(Cooperative = true)]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void SameFieldThroughCallKernel(MemoryPairSlots pair)
+    {
+        FillFirstThenWait(pair);
+        if (pair.First[0] > 0)
+        {
+            Gpu.SyncGrid(); // Same field through call
+        }
+
+        Gpu.SyncGrid();
+    }
+
+    // The same through a generic callee, whose body names the field of the generic struct
+    [GpuDeviceFunction]
+    public static void FillGenericThenWait<T>(MemoryGenericSlots<T> slots, T value)
+    {
+        slots.Values[ThreadIndex.X] = value;
+        Gpu.SyncThreads();
+    }
+
+    [GpuKernel(Cooperative = true)]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void GenericFieldThroughCallKernel(MemoryGenericSlots<int> slots)
+    {
+        FillGenericThenWait(slots, 1);
+        if (slots.Values[0] > 0)
+        {
+            Gpu.SyncGrid(); // Generic field through call
+        }
+
+        Gpu.SyncGrid();
+    }
+
+    // A callee that writes through a ref local bound to a pointer may write any array, also one it does not name
+    [GpuDeviceFunction]
+    public static unsafe void FillFirstAndPointer(MemoryPairSlots pair, int* pointer)
+    {
+        pair.First[ThreadIndex.X] = 1;
+        ref int target = ref *pointer;
+        target = 1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void PointerFieldThroughCallKernel(MemoryPairSlots pair, int* pointer)
+    {
+        Gpu.SyncThreads();
+        FillFirstAndPointer(pair, pointer);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Pointer field through call
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // The same when the write through the pointer is in a callee of the callee
+    [GpuDeviceFunction]
+    public static unsafe void WriteThroughPointer(int* pointer)
+    {
+        ref int target = ref *pointer;
+        target = 1;
+    }
+
+    [GpuDeviceFunction]
+    public static unsafe void FillFirstAndCallPointerWriter(MemoryPairSlots pair, int* pointer)
+    {
+        pair.First[ThreadIndex.X] = 1;
+        WriteThroughPointer(pointer);
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void NestedPointerFieldThroughCallKernel(MemoryPairSlots pair, int* pointer)
+    {
+        Gpu.SyncThreads();
+        FillFirstAndCallPointerWriter(pair, pointer);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Nested pointer field through call
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // A callee that writes the array through a property that computes it, before a block barrier: the caller reaches
+    // the same array by the field behind the property
+    [GpuDeviceFunction]
+    public static void FillViewThenWait(MemoryViewSlots slots)
+    {
+        slots.View[ThreadIndex.X] = 1;
+        Gpu.SyncThreads();
+    }
+
+    [GpuKernel(Cooperative = true)]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void ComputedPropertyThroughCallKernel(MemoryViewSlots slots)
+    {
+        FillViewThenWait(slots);
+        if (slots.Values[0] > 0)
+        {
+            Gpu.SyncGrid(); // Computed property through call
+        }
+
+        Gpu.SyncGrid();
+    }
+
+    // A property with a backing field whose getter returns another field: the callee writes that field's array
+    [GpuDeviceFunction]
+    public static void FillMixed(MemoryMixedSlots slots)
+    {
+        slots.Mixed[ThreadIndex.X] = 1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void FieldBackedGetterThroughCallKernel(MemoryMixedSlots slots)
+    {
+        Gpu.SyncThreads();
+        FillMixed(slots);
+        if (slots.Other[0] > 0)
+        {
+            Gpu.SyncThreads(); // Field-backed getter through call
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // A property whose getter returns its own backing field: the callee writes that array only, not the other field
+    [GpuDeviceFunction]
+    public static void FillKept(MemoryMixedSlots slots)
+    {
+        slots.Kept[ThreadIndex.X] = 1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void FieldGetterOtherFieldKernel(MemoryMixedSlots slots)
+    {
+        Gpu.SyncThreads();
+        FillKept(slots);
+        if (slots.Other[0] > 0)
+        {
+            Gpu.SyncThreads(); // Not reported: the callee writes Kept only
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // A write through a pointer may reach an array that the method only reads, in the method or in a callee
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void PointerThenInputKernel(int[] values, int* pointer)
+    {
+        Gpu.SyncThreads();
+        ref int target = ref *pointer;
+        target = 1;
+        if (values[0] > 0)
+        {
+            Gpu.SyncThreads(); // Pointer then input
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void PointerCallThenInputKernel(int[] values, int* pointer)
+    {
+        Gpu.SyncThreads();
+        WriteThroughPointer(pointer);
+        if (values[0] > 0)
+        {
+            Gpu.SyncThreads(); // Pointer call then input
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // The callee waits at a block barrier after the write: other blocks may still write, so a grid barrier is reported,
+    // and not after a grid barrier
+    [GpuDeviceFunction]
+    public static unsafe void WritePointerThenWait(int* pointer)
+    {
+        ref int target = ref *pointer;
+        target = 1;
+        Gpu.SyncThreads();
+    }
+
+    [GpuKernel(Cooperative = true)]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void PointerBlockBarrierThenInputKernel(int[] values, int* pointer)
+    {
+        WritePointerThenWait(pointer);
+        if (values[0] > 0)
+        {
+            Gpu.SyncGrid(); // Pointer, block barrier, then input
+        }
+
+        Gpu.SyncGrid();
+    }
+
+    [GpuDeviceFunction]
+    public static unsafe void WritePointerThenWaitForGrid(int* pointer)
+    {
+        ref int target = ref *pointer;
+        target = 1;
+        Gpu.SyncGrid();
+    }
+
+    [GpuKernel(Cooperative = true)]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void PointerGridBarrierThenInputKernel(int[] values, int* pointer)
+    {
+        WritePointerThenWaitForGrid(pointer);
+        if (values[0] > 0)
+        {
+            Gpu.SyncGrid(); // Not reported: the grid barrier in the callee
+        }
+
+        Gpu.SyncGrid();
+    }
+
+    // A device function that returns a reference into a pointer: a write through it may reach any memory
+    [GpuDeviceFunction]
+    public static unsafe ref int PointerAt(int* pointer, int index) => ref pointer[index];
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void RefReturnOverPointerKernel(int[] values, int* pointer)
+    {
+        Gpu.SyncThreads();
+        PointerAt(pointer, ThreadIndex.X) = 1;
+        if (values[0] > 0)
+        {
+            Gpu.SyncThreads(); // Ref return over pointer
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    [GpuDeviceFunction]
+    public static unsafe void FillFirstAndPointerAt(MemoryPairSlots pair, int* pointer)
+    {
+        pair.First[ThreadIndex.X] = 1;
+        PointerAt(pointer, ThreadIndex.X) = 1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void RefReturnOverPointerFieldThroughCallKernel(MemoryPairSlots pair, int* pointer)
+    {
+        Gpu.SyncThreads();
+        FillFirstAndPointerAt(pair, pointer);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Ref return over pointer, field through call
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // A callee that assigns one field of its copy from another and then writes through it: the array it writes is the
+    // one the caller reaches by the other field
+    [GpuDeviceFunction]
+    public static void SwapThenFill(MemoryPairSlots pair)
+    {
+        pair.First = pair.Second;
+        pair.First[ThreadIndex.X] = 1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void ReassignedFieldThroughCallKernel(MemoryPairSlots pair)
+    {
+        Gpu.SyncThreads();
+        SwapThenFill(pair);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Reassigned field through call
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // The same through a local copy of the struct
+    [GpuDeviceFunction]
+    public static void AliasThenFill(MemoryPairSlots pair)
+    {
+        var copy = pair;
+        copy.First = pair.Second;
+        copy.First[ThreadIndex.X] = 1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void ReassignedCopyFieldThroughCallKernel(MemoryPairSlots pair)
+    {
+        Gpu.SyncThreads();
+        AliasThenFill(pair);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Reassigned copy field through call
+        }
+
+        Gpu.SyncThreads();
+    }
+}
+
+public struct MemoryMixedSlots
+{
+    public int[] Other;
+
+    public int[] Mixed { get => Other; set => field = value; }
+
+    public int[] Kept { get => field; set => field = value; }
+}
+
+public struct MemoryPairSlots
+{
+    public int[] First;
+    public int[] Second;
+}
+
+public struct MemoryGenericSlots<T>
+{
+    public T[] Values;
+}
+
+public struct MemoryViewSlots
+{
+    public int[] Values;
+
+    public int[] View => Values;
 }
 
 public struct MemoryPutSlots

@@ -14,6 +14,7 @@ public const string Source = @"#include <cmath>
 #endif
 #include <vector>
 #include <functional>
+#include <type_traits>
 #include <atomic>
 #include <chrono>
 #include <cstring>
@@ -443,12 +444,6 @@ for (int i = 0; i < N; i++) { storage[i] = T{}; }
 return GSharpArray<T>(storage, N);
 }
 
-template <typename R, typename... Args>
-using System_Func = std::function<R(Args...)>;
-
-template <typename... Args>
-using System_Action = std::function<void(Args...)>;
-
 template <typename T>
 struct Kassyi_GSharp_Core_SharedMemory {
 T* data;
@@ -694,7 +689,7 @@ return c + diff;
 
 // --- C# integer semantics (both dialects; IntegerSemantics.cs decides where the transpiler calls them) ---
 
-// int and long + - * and unary - wrap in two's complement (C# spec §12.10, unchecked context). C++ leaves signed overflow
+// int and long + - * and unary - wrap in two's complement (C# spec section 12.10, unchecked context). C++ leaves signed overflow
 // undefined, and nvcc folds on it (x + 1 < x becomes false). The operation is computed in the unsigned type, whose
 // arithmetic C++ defines modulo 2^n, and converted back (modulo 2^n in nvcc, MSVC, GCC and Clang, and by C++20). After
 // inlining they are the instructions of the signed operators without the no-overflow assumption.
@@ -713,7 +708,7 @@ return (long long)((unsigned long long)a * (unsigned long long)b);
 }
 __device__ __forceinline__ long long __gsharp_neg_i64(long long a) { return (long long)(0ull - (unsigned long long)a); }
 
-// A shift uses the low 5 (int, uint) or 6 (long, ulong) bits of its count (C# spec §12.11). C++ leaves a count of the
+// A shift uses the low 5 (int, uint) or 6 (long, ulong) bits of its count (C# spec section 12.11). C++ leaves a count of the
 // width or more undefined (PTX shl gives 0), and C++17 a left shift of a negative value or into the sign bit. The
 // signed left shift and >>> are computed in the unsigned type; the masked 32-bit shift is one SHF.L.W / SHF.R.W.
 __device__ __forceinline__ int __gsharp_shl_i32(int a, int n) { return (int)((unsigned int)a << (n & 31)); }
@@ -726,7 +721,7 @@ return (long long)((unsigned long long)a >> (n & 63));
 }
 
 // float and double to an integer type, as .NET 9 and later convert them: truncated toward zero, saturated at the ends of
-// the type, NaN to 0. The C# specification leaves the out-of-range result unspecified (§10.3.2) and C++ leaves it
+// the type, NaN to 0. The C# specification leaves the out-of-range result unspecified (section 10.3.2) and C++ leaves it
 // undefined. These helpers cover int, uint, long and ulong.
 //
 // A type narrower than int (sbyte, byte, short, ushort, char) has no helper of its own: the transpiler writes
@@ -899,6 +894,25 @@ block_yz = current_launch_slot->block_yz;
 site_id = siteId;
 CaptureCoordinates();
 }
+CopyMessage(msg);
+return true;
+}
+
+// Records the error with the given coordinates instead of those of the calling thread, when the slot has none yet. For
+// a report that the launcher makes about a block after the blocks ran: the calling thread then is whichever thread
+// ran last, and its coordinates would name another block than the message does
+inline bool ReportAt(GSharpErrorCode errCode, const char* msg, uint32_t tx, uint32_t ty, uint32_t tz,
+uint32_t bx, uint32_t by, uint32_t bz) noexcept {
+int32_t expected = 0;
+if (!code.compare_exchange_strong(expected, static_cast<int32_t>(errCode),
+std::memory_order_acq_rel,
+std::memory_order_relaxed)) {
+return false;
+}
+site_id = 0;
+thread_linear = (tx & 0x3FFu) | ((ty & 0x3FFu) << 10) | ((tz & 0x3FFu) << 20);
+block_x = bx;
+block_yz = (by & 0xFFFFu) | ((bz & 0xFFFFu) << 16);
 CopyMessage(msg);
 return true;
 }
@@ -1121,6 +1135,65 @@ __gsharp_trap_abort(GSharpErrorCode::NullReference, site);
 return static_cast<A&&>(array);
 }
 
+// The call of a delegate that may be null. C# throws NullReferenceException at the call, after the delegate and the
+// arguments are evaluated (callvirt Invoke), which an empty std::function does not: it throws std::bad_function_call,
+// which nothing catches. __gsharp_delegate_call(<delegate>)(<site>, <arguments>) tests the delegate in the call, so
+// the C++17 order is the C# order: the delegate (the postfix expression), then the arguments, then the check. The place
+// is as for __gsharp_array_ref. A std::function and a function pointer can be null; a closure cannot
+template <typename T>
+struct __gsharp_delegate_nullable : std::false_type {};
+template <typename Signature>
+struct __gsharp_delegate_nullable<std::function<Signature>> : std::true_type {};
+template <typename R, typename... P>
+struct __gsharp_delegate_nullable<R (*)(P...)> : std::true_type {};
+
+template <typename F>
+struct __gsharp_delegate_target
+{
+F&& delegate_value;
+
+template <typename S, typename... A>
+inline decltype(auto) operator()(S site, A&&... args) const
+{
+if constexpr (__gsharp_delegate_nullable<std::remove_cv_t<std::remove_reference_t<F>>>::value)
+{
+if (!delegate_value)
+{
+__gsharp_trap_abort(GSharpErrorCode::NullReference, site);
+}
+}
+return delegate_value(static_cast<A&&>(args)...);
+}
+};
+
+template <typename F>
+inline __gsharp_delegate_target<F> __gsharp_delegate_call(F&& delegate_value)
+{
+return __gsharp_delegate_target<F>{static_cast<F&&>(delegate_value)};
+}
+
+// A copy of a delegate whose type has no name to write (a closure on the device): the value that an argument held when it
+// was evaluated, not the variable that a later write changes (an in argument written as an assignment)
+template <typename F>
+inline std::decay_t<F> __gsharp_delegate_copy(const F& delegate_value)
+{
+return delegate_value;
+}
+
+// delegate == null and delegate is null
+template <typename F>
+inline bool __gsharp_delegate_is_null(const F& delegate_value)
+{
+if constexpr (__gsharp_delegate_nullable<std::remove_cv_t<F>>::value)
+{
+return !delegate_value;
+}
+else
+{
+return false;
+}
+}
+
 // The ArraySegment<T> that a foreach reads: a default one has no array, which C# reports as InvalidOperationException
 // (""The underlying array is null."") when the loop starts. The place is as for __gsharp_array_ref
 template <typename A, typename S>
@@ -1187,11 +1260,11 @@ inline ~__gsharp_sort_compare_scope() { __gsharp_sort_compare_depth--; }
 
 // --- C# integer division and remainder (both dialects; IntegerSemantics.cs decides where the transpiler calls them) ---
 
-// x / y and x % y of an integer type throw DivideByZeroException in C# when y is 0 (C# spec §12.10.3, §12.10.4). C++
+// x / y and x % y of an integer type throw DivideByZeroException in C# when y is 0 (C# spec section 12.10.3, section 12.10.4). C++
 // leaves it undefined: x86 div and idiv raise a hardware exception that ends the native process, and PTX gives an
-// unspecified value. Every build tests the divisor, the release CUDA build included (semantics charter §2, §4); the
+// unspecified value. Every build tests the divisor, the release CUDA build included (semantics charter sections 2 and 4); the
 // failing thread stops (the native step ends; a CUDA thread records the error and exits on sm_70 and later).
-// MinValue / -1 and MinValue % -1 are implementation-defined in an unchecked C# context (§12.10.3); G# follows the GPU,
+// MinValue / -1 and MinValue % -1 are implementation-defined in an unchecked C# context (section 12.10.3); G# follows the GPU,
 // which gives MinValue and 0 without an error. x86 idiv raises a hardware exception for them, and nvcc treats the
 // division as undefined behavior and folds a constant MinValue / -1 to 0, so every build tests -1 before it divides.
 // The transpiler calls these only where the divisor may be 0 (or -1, for a dividend that may be MinValue). The place is
@@ -1296,6 +1369,20 @@ threadIdx.x = tx; threadIdx.y = ty; threadIdx.z = tz;
 blockIdx.x = bx; blockIdx.y = by; blockIdx.z = bz;
 blockDim.x = dx; blockDim.y = dy; blockDim.z = dz;
 gridDim.x = gx; gridDim.y = gy; gridDim.z = gz;
+}
+
+// The block and grid values of a block: a launcher sets them once, before the threads of the block run
+extern ""C"" __declspec(dllexport) GSHARP_EXPORT_INLINE void __gsharp_set_block_idx(
+uint32_t bx, uint32_t by, uint32_t bz, uint32_t dx, uint32_t dy, uint32_t dz,
+uint32_t gx, uint32_t gy, uint32_t gz) {
+blockIdx.x = bx; blockIdx.y = by; blockIdx.z = bz;
+blockDim.x = dx; blockDim.y = dy; blockDim.z = dz;
+gridDim.x = gx; gridDim.y = gy; gridDim.z = gz;
+}
+// The thread index of the thread that runs next, on a block whose values __gsharp_set_block_idx set
+extern ""C"" __declspec(dllexport) GSHARP_EXPORT_INLINE void __gsharp_set_thread_only_idx(
+uint32_t tx, uint32_t ty, uint32_t tz) {
+threadIdx.x = tx; threadIdx.y = ty; threadIdx.z = tz;
 }
 
 // --- Gpu.GridStrideLoop ---
@@ -1554,6 +1641,12 @@ return arena.dynamic_buffer() + region->offset;
 // completes; the CPU paths report both.
 constexpr uint8_t __gsharp_block_at_grid_sync = 1;
 constexpr uint8_t __gsharp_block_finished = 2;
+// A block whose threads wait at Gpu.SyncThreads and at Gpu.SyncGrid at once (#2421): on the GPU the grid barrier waits at
+// __syncthreads inside, which the block barrier of the other threads would pair with, so the launch may never complete
+constexpr uint8_t __gsharp_block_barrier_split = 3;
+// A block whose thread 0 finished while its other threads wait at the grid sync: it is reported after the phase too, in
+// block order with the split blocks, so that the lowest block is named whatever the schedule
+constexpr uint8_t __gsharp_block_representative_finished = 4;
 
 // Reports thread 0 of a block that finished while the block's other threads wait at a grid sync
 inline void __gsharp_report_representative_finished(GSharpErrorSlot* error, int32_t bx, int32_t by, int32_t bz,
@@ -1562,7 +1655,7 @@ char text[512];
 std::snprintf(text, sizeof(text),
 ""G#: thread (0,0,0) of block (%d,%d,%d) of %s finished while other threads of its block wait at Gpu.SyncGrid; on the GPU the grid sync never completes"",
 bx, by, bz, kernel);
-error->Report(GSharpErrorCode::InvalidOperation, text);
+error->ReportAt(GSharpErrorCode::InvalidOperation, text, 0, 0, 0, (uint32_t)bx, (uint32_t)by, (uint32_t)bz);
 }
 
 // Ends a phase of the grid: true when every block waits at a grid sync, so that the next phase starts; false when every
@@ -1589,10 +1682,86 @@ char text[512];
 std::snprintf(text, sizeof(text),
 ""G#: block (%d,%d,%d) of %s finished while other blocks wait at Gpu.SyncGrid; on the GPU the grid sync never completes"",
 x, y, z, kernel);
-error->Report(GSharpErrorCode::InvalidOperation, text);
+error->ReportAt(GSharpErrorCode::InvalidOperation, text, 0, 0, 0, (uint32_t)x, (uint32_t)y, (uint32_t)z);
 return false;
 }
 return anyWaiting;
+}
+
+// Whether a thread of the block waits at Gpu.SyncThreads while another waits at Gpu.SyncGrid; the launcher asks it where no
+// thread of the block can run, before it releases the block barrier
+template <typename TContext>
+inline bool __gsharp_block_barrier_meets_grid_sync(const TContext* contexts, int32_t threads) {
+bool atBarrier = false;
+bool atGridSync = false;
+for (int32_t t = 0; t < threads; t++) {
+if (contexts[t].__gsharp_yielded_for_block_barrier) {
+atBarrier = true;
+} else if (contexts[t].__gsharp_yielded_for_grid_sync) {
+atGridSync = true;
+}
+}
+return atBarrier && atGridSync;
+}
+
+// Reports the lowest block of the phase that __gsharp_block_barrier_split or __gsharp_block_representative_finished
+// marks, unless the launch already failed: a split block names its lowest thread of each kind, a block whose thread 0
+// finished names that thread. The blocks run in parallel and the error slot keeps the report that came first in time, so
+// the report is made after the phase, in block order, as __gsharp_end_grid_phase does; the text of a split is the one of
+// ManagedGpuContext.BlockBarrierWhileGridSync
+template <typename TContext>
+inline void __gsharp_report_phase_blocks(GSharpErrorSlot* error, const uint8_t* status, int64_t totalBlocks,
+const TContext* gridContexts, int32_t threadsPerBlock,
+uint32_t gridDimX, uint32_t gridDimY, uint32_t blockDimX,
+uint32_t blockDimY, const char* kernel, const char* barrierPlaces,
+const char* gridSyncPlaces) {
+if (error->HasError()) {
+return;
+}
+for (int64_t block = 0; block < totalBlocks; block++) {
+if (status[block] != __gsharp_block_barrier_split && status[block] != __gsharp_block_representative_finished) {
+continue;
+}
+int32_t x = (int32_t)(block % gridDimX);
+int32_t y = (int32_t)((block / gridDimX) % gridDimY);
+int32_t z = (int32_t)(block / ((int64_t)gridDimX * gridDimY));
+if (status[block] == __gsharp_block_representative_finished) {
+__gsharp_report_representative_finished(error, x, y, z, kernel);
+return;
+}
+const TContext* contexts = gridContexts + (size_t)block * threadsPerBlock;
+int32_t barrierThread = -1;
+int32_t gridSyncThread = -1;
+for (int32_t t = 0; t < threadsPerBlock; t++) {
+if (contexts[t].__gsharp_yielded_for_block_barrier) {
+if (barrierThread < 0) {
+barrierThread = t;
+}
+} else if (contexts[t].__gsharp_yielded_for_grid_sync && gridSyncThread < 0) {
+gridSyncThread = t;
+}
+}
+uint32_t b = (uint32_t)barrierThread;
+uint32_t g = (uint32_t)gridSyncThread;
+// The error slot keeps 511 bytes of a message. The advice that ends the text is left out when the text does not
+// fit with it, as ManagedGpuContext.BlockBarrierWhileGridSync does, so that every path words the report alike
+constexpr size_t slotTextBytes = 511;
+const char advice[] = ""; every thread of a block must wait at the same barrier, or the GPU may never complete the launch. Move Gpu.SyncThreads out of the branch that depends on the thread; remove it only where Gpu.SyncGrid follows it directly"";
+char text[2048];
+int head = std::snprintf(text, sizeof(text),
+""G#: thread (%u,%u,%u) of block (%d,%d,%d) of %s waits at Gpu.SyncThreads at %s while thread (%u,%u,%u) of its block waits at Gpu.SyncGrid at %s"",
+b % blockDimX, b / blockDimX % blockDimY, b / (blockDimX * blockDimY), x, y, z, kernel,
+barrierPlaces, g % blockDimX, g / blockDimX % blockDimY, g / (blockDimX * blockDimY),
+gridSyncPlaces);
+if (head >= 0 && (size_t)head + sizeof(advice) - 1 <= slotTextBytes) {
+std::memcpy(text + head, advice, sizeof(advice));
+}
+// The coordinates of the slot are those of the block that the text names and of the thread that it names first:
+// the calling thread ran some other block last
+error->ReportAt(GSharpErrorCode::InvalidOperation, text, b % blockDimX, b / blockDimX % blockDimY,
+b / (blockDimX * blockDimY), (uint32_t)x, (uint32_t)y, (uint32_t)z);
+return;
+}
 }
 
 // Gpu.ThreadFence, ThreadFenceBlock and ThreadFenceSystem: the threads of a launch share host memory, so each is a full

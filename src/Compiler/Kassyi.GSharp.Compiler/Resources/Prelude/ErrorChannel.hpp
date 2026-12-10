@@ -72,6 +72,25 @@ struct GSharpErrorSlot {
         return true;
     }
 
+    // Records the error with the given coordinates instead of those of the calling thread, when the slot has none yet. For
+    // a report that the launcher makes about a block after the blocks ran: the calling thread then is whichever thread
+    // ran last, and its coordinates would name another block than the message does
+    inline bool ReportAt(GSharpErrorCode errCode, const char* msg, uint32_t tx, uint32_t ty, uint32_t tz,
+                         uint32_t bx, uint32_t by, uint32_t bz) noexcept {
+        int32_t expected = 0;
+        if (!code.compare_exchange_strong(expected, static_cast<int32_t>(errCode),
+                                          std::memory_order_acq_rel,
+                                          std::memory_order_relaxed)) {
+            return false;
+        }
+        site_id = 0;
+        thread_linear = (tx & 0x3FFu) | ((ty & 0x3FFu) << 10) | ((tz & 0x3FFu) << 20);
+        block_x = bx;
+        block_yz = (by & 0xFFFFu) | ((bz & 0xFFFFu) << 16);
+        CopyMessage(msg);
+        return true;
+    }
+
     // Replaces the error that the calling thread reported before: the failure of a Dispose that runs while an earlier
     // failure of the same thread leaves the using, as C# replaces the exception (__gsharp_using_enter)
     inline void Replace(GSharpErrorCode errCode, const char* msg, uint32_t siteId) noexcept {
@@ -288,6 +307,65 @@ inline A __gsharp_array_ref(A&& array, S site)
         __gsharp_trap_abort(GSharpErrorCode::NullReference, site);
     }
     return static_cast<A&&>(array);
+}
+
+// The call of a delegate that may be null. C# throws NullReferenceException at the call, after the delegate and the
+// arguments are evaluated (callvirt Invoke), which an empty std::function does not: it throws std::bad_function_call,
+// which nothing catches. __gsharp_delegate_call(<delegate>)(<site>, <arguments>) tests the delegate in the call, so
+// the C++17 order is the C# order: the delegate (the postfix expression), then the arguments, then the check. The place
+// is as for __gsharp_array_ref. A std::function and a function pointer can be null; a closure cannot
+template <typename T>
+struct __gsharp_delegate_nullable : std::false_type {};
+template <typename Signature>
+struct __gsharp_delegate_nullable<std::function<Signature>> : std::true_type {};
+template <typename R, typename... P>
+struct __gsharp_delegate_nullable<R (*)(P...)> : std::true_type {};
+
+template <typename F>
+struct __gsharp_delegate_target
+{
+    F&& delegate_value;
+
+    template <typename S, typename... A>
+    inline decltype(auto) operator()(S site, A&&... args) const
+    {
+        if constexpr (__gsharp_delegate_nullable<std::remove_cv_t<std::remove_reference_t<F>>>::value)
+        {
+            if (!delegate_value)
+            {
+                __gsharp_trap_abort(GSharpErrorCode::NullReference, site);
+            }
+        }
+        return delegate_value(static_cast<A&&>(args)...);
+    }
+};
+
+template <typename F>
+inline __gsharp_delegate_target<F> __gsharp_delegate_call(F&& delegate_value)
+{
+    return __gsharp_delegate_target<F>{static_cast<F&&>(delegate_value)};
+}
+
+// A copy of a delegate whose type has no name to write (a closure on the device): the value that an argument held when it
+// was evaluated, not the variable that a later write changes (an in argument written as an assignment)
+template <typename F>
+inline std::decay_t<F> __gsharp_delegate_copy(const F& delegate_value)
+{
+    return delegate_value;
+}
+
+// delegate == null and delegate is null
+template <typename F>
+inline bool __gsharp_delegate_is_null(const F& delegate_value)
+{
+    if constexpr (__gsharp_delegate_nullable<std::remove_cv_t<F>>::value)
+    {
+        return !delegate_value;
+    }
+    else
+    {
+        return false;
+    }
 }
 
 // The ArraySegment<T> that a foreach reads: a default one has no array, which C# reports as InvalidOperationException

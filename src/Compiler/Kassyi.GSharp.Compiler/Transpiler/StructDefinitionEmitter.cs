@@ -1,3 +1,5 @@
+using Kassyi.GSharp.Compiler.Backends.Cpp;
+
 namespace Kassyi.GSharp.Compiler.Transpiler;
 
 /// <summary>
@@ -210,12 +212,14 @@ internal static class StructDefinitionEmitter
         var csType = GlobalCppNames.GetTypePath(structSym).ToDisplayString();
         context.Emitter.Writer.Append("static_assert(sizeof(")
             .AppendFullyQualifiedCppName(structSym)
-            .Append($")=={layout.Device.Size},\"{csType}: size\");")
-            .AppendLine();
+            .Append($")=={layout.Device.Size},\"");
+        CppStringLiteral.AppendAsciiMessage(context.Emitter.Writer, csType);
+        context.Emitter.Writer.AppendLine(": size\");");
         context.Emitter.Writer.Append("static_assert(alignof(")
             .AppendFullyQualifiedCppName(structSym)
-            .Append($")=={layout.Device.Alignment},\"{csType}: alignment\");")
-            .AppendLine();
+            .Append($")=={layout.Device.Alignment},\"");
+        CppStringLiteral.AppendAsciiMessage(context.Emitter.Writer, csType);
+        context.Emitter.Writer.AppendLine(": alignment\");");
 
         if (isInlineArray)
         {
@@ -228,8 +232,9 @@ internal static class StructDefinitionEmitter
             var csMember = field.Member.Name;
             context.Emitter.Writer.Append("static_assert(offsetof(")
                 .AppendFullyQualifiedCppName(structSym)
-                .Append($",{cppMember})=={field.Offset},\"{csType}.{csMember}: offset\");")
-                .AppendLine();
+                .Append($",{cppMember})=={field.Offset},\"");
+            CppStringLiteral.AppendAsciiMessage(context.Emitter.Writer, csType + "." + csMember);
+            context.Emitter.Writer.AppendLine(": offset\");");
         }
     }
 

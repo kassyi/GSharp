@@ -57,7 +57,7 @@ template <class T> using __gsharp_type = T;
 
 // --- C# integer semantics (both dialects; IntegerSemantics.cs decides where the transpiler calls them) ---
 
-// int and long + - * and unary - wrap in two's complement (C# spec §12.10, unchecked context). C++ leaves signed overflow
+// int and long + - * and unary - wrap in two's complement (C# spec section 12.10, unchecked context). C++ leaves signed overflow
 // undefined, and nvcc folds on it (x + 1 < x becomes false). The operation is computed in the unsigned type, whose
 // arithmetic C++ defines modulo 2^n, and converted back (modulo 2^n in nvcc, MSVC, GCC and Clang, and by C++20). After
 // inlining they are the instructions of the signed operators without the no-overflow assumption.
@@ -76,7 +76,7 @@ return (long long)((unsigned long long)a * (unsigned long long)b);
 }
 __device__ __forceinline__ long long __gsharp_neg_i64(long long a) { return (long long)(0ull - (unsigned long long)a); }
 
-// A shift uses the low 5 (int, uint) or 6 (long, ulong) bits of its count (C# spec §12.11). C++ leaves a count of the
+// A shift uses the low 5 (int, uint) or 6 (long, ulong) bits of its count (C# spec section 12.11). C++ leaves a count of the
 // width or more undefined (PTX shl gives 0), and C++17 a left shift of a negative value or into the sign bit. The
 // signed left shift and >>> are computed in the unsigned type; the masked 32-bit shift is one SHF.L.W / SHF.R.W.
 __device__ __forceinline__ int __gsharp_shl_i32(int a, int n) { return (int)((unsigned int)a << (n & 31)); }
@@ -89,7 +89,7 @@ return (long long)((unsigned long long)a >> (n & 63));
 }
 
 // float and double to an integer type, as .NET 9 and later convert them: truncated toward zero, saturated at the ends of
-// the type, NaN to 0. The C# specification leaves the out-of-range result unspecified (§10.3.2) and C++ leaves it
+// the type, NaN to 0. The C# specification leaves the out-of-range result unspecified (section 10.3.2) and C++ leaves it
 // undefined. These helpers cover int, uint, long and ulong.
 //
 // A type narrower than int (sbyte, byte, short, ushort, char) has no helper of its own: the transpiler writes
@@ -1290,6 +1290,82 @@ __gsharp_inline_trap(GSharpErrorCode::NullReference, __gsharp_inline_site(site))
 }
 return static_cast<A&&>(array);
 }
+// The null of a delegate type on the device: a delegate is the closure or the function pointer it was made from, which
+// is never null, so only the literal null (and default) of a delegate type is this tag, whose call fails as C# throws
+// NullReferenceException (the delegate type is the result type R). __gsharp_delegate_call(<delegate>)(<site>, <arguments>)
+// calls the delegate; for the tag the call is the trap, so a delegate that is not null costs nothing: no compare and no
+// branch is added to it. The place is as for __gsharp_array_ref
+template <typename R>
+struct __gsharp_null_delegate {};
+
+template <typename T> T&& __gsharp_delegate_declval();
+
+template <typename F, typename... A>
+struct __gsharp_delegate_result
+{
+using type = decltype(__gsharp_delegate_declval<F&>()(__gsharp_delegate_declval<A>()...));
+};
+template <typename R, typename... A>
+struct __gsharp_delegate_result<__gsharp_null_delegate<R>, A...>
+{
+using type = R;
+};
+
+template <typename T> struct __gsharp_delegate_kind { static constexpr int value = 0; };
+template <typename T> struct __gsharp_delegate_kind<T*> { static constexpr int value = 1; };
+template <typename R> struct __gsharp_delegate_kind<__gsharp_null_delegate<R>> { static constexpr int value = 2; };
+
+template <typename F>
+struct __gsharp_delegate_target
+{
+F delegate_value;
+
+template <typename S, typename... A>
+__device__ __forceinline__ typename __gsharp_delegate_result<F, A...>::type operator()(S site, A&&... args) const
+{
+if constexpr (__gsharp_delegate_kind<F>::value == 2)
+{
+__gsharp_inline_trap(GSharpErrorCode::NullReference, __gsharp_inline_site(site));
+}
+else
+{
+return delegate_value(static_cast<A&&>(args)...);
+}
+}
+};
+
+template <typename F>
+__device__ __forceinline__ __gsharp_delegate_target<F> __gsharp_delegate_call(F delegate_value)
+{
+return __gsharp_delegate_target<F>{delegate_value};
+}
+
+// A copy of a delegate whose type has no name to write (a closure): the value that an argument held when it was
+// evaluated, not the variable that a later write changes (an in argument written as an assignment)
+template <typename F>
+__device__ __forceinline__ F __gsharp_delegate_copy(F delegate_value)
+{
+return delegate_value;
+}
+
+// delegate == null and delegate is null: a closure is never null, a function pointer is when it is nullptr, and the tag
+// is
+template <typename F>
+__device__ __forceinline__ bool __gsharp_delegate_is_null(F delegate_value)
+{
+if constexpr (__gsharp_delegate_kind<F>::value == 2)
+{
+return true;
+}
+else if constexpr (__gsharp_delegate_kind<F>::value == 1)
+{
+return delegate_value == nullptr;
+}
+else
+{
+return false;
+}
+}
 // The ArraySegment<T> that a foreach reads: a default one has no array, which C# reports as InvalidOperationException
 // (""The underlying array is null."") when the loop starts. The place is as for __gsharp_array_ref
 template <typename A, typename S>
@@ -1347,11 +1423,11 @@ return static_cast<T&&>(value);
 struct __gsharp_sort_compare_scope { };
 // --- C# integer division and remainder (both dialects; IntegerSemantics.cs decides where the transpiler calls them) ---
 
-// x / y and x % y of an integer type throw DivideByZeroException in C# when y is 0 (C# spec §12.10.3, §12.10.4). C++
+// x / y and x % y of an integer type throw DivideByZeroException in C# when y is 0 (C# spec section 12.10.3, section 12.10.4). C++
 // leaves it undefined: x86 div and idiv raise a hardware exception that ends the native process, and PTX gives an
-// unspecified value. Every build tests the divisor, the release CUDA build included (semantics charter §2, §4); the
+// unspecified value. Every build tests the divisor, the release CUDA build included (semantics charter sections 2 and 4); the
 // failing thread stops (the native step ends; a CUDA thread records the error and exits on sm_70 and later).
-// MinValue / -1 and MinValue % -1 are implementation-defined in an unchecked C# context (§12.10.3); G# follows the GPU,
+// MinValue / -1 and MinValue % -1 are implementation-defined in an unchecked C# context (section 12.10.3); G# follows the GPU,
 // which gives MinValue and 0 without an error. x86 idiv raises a hardware exception for them, and nvcc treats the
 // division as undefined behavior and folds a constant MinValue / -1 to 0, so every build tests -1 before it divides.
 // The transpiler calls these only where the divisor may be 0 (or -1, for a dividend that may be MinValue). The place is

@@ -44,6 +44,8 @@ public static partial class MarshalingTwoFormsDifferentialKernels
     {
         var tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
         allReads[tid] = first;
+        // The write below changes the variable that first views; the barrier orders it after the reads of block 0 only
+        Gpu.SyncThreads();
 
         if (BlockIndex.X == 0 && ThreadIndex.X == 0)
         {

@@ -132,6 +132,16 @@ internal readonly record struct KernelHostModel
     /// </summary>
     public int GridScratchSlotBytes { get; init; }
 
+    /// <summary>
+    /// How the report of a block whose threads wait at <c>Gpu.SyncThreads</c> and at <c>Gpu.SyncGrid</c> names the place
+    /// of the <c>Gpu.SyncThreads</c> that the kernel reaches (<see cref="BarrierSitePlaces.Describe"/>); empty for a
+    /// kernel that is not cooperative, which has no grid sync to split from.
+    /// </summary>
+    public string BlockBarrierPlaces { get; init; }
+
+    /// <summary>The same for the <c>Gpu.SyncGrid</c> that the kernel reaches.</summary>
+    public string GridSyncPlaces { get; init; }
+
     /// <summary>The parameter types of <c>Launch{Name}</c> as C# compares overloads (<see cref="LauncherSignatures"/>).</summary>
     public string ManagedParameterTypes { get; init; }
 
@@ -194,6 +204,10 @@ internal readonly record struct KernelHostModel
             : null;
         var hasLauncher = unavailableReason is null;
         var (managedMode, managedReason) = PlanManagedMode(kernel, model);
+        // The places that the report of a split block names; only a cooperative kernel has a grid sync to be split from
+        var (blockBarrierPlaces, gridSyncPlaces) = kernel.IsCooperativeKernel()
+            ? BarrierSitePlaces.DescribeKernel(kernel, model?.Compilation)
+            : (string.Empty, string.Empty);
 
         return new KernelHostModel
         {
@@ -226,6 +240,8 @@ internal readonly record struct KernelHostModel
                 .AsStackEnumerable()
                 .Any(static p => KernelHostNames.IsReservedLaunchParameterName(p.Name)),
             MessageName = KernelHostNames.GetMessageName(kernel),
+            BlockBarrierPlaces = blockBarrierPlaces,
+            GridSyncPlaces = gridSyncPlaces,
             CSharpExecutionObstacle = model != null
                 ? CSharpExecutionAnalysis.FindObstacle(kernel, model.Compilation)
                 : null,

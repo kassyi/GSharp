@@ -268,13 +268,95 @@ public static partial class ManagedGpuContext
     {
         var barrier = (uint)barrierThread;
         var gridSync = (uint)gridSyncThread;
-        return new InvalidOperationException(
+        var report =
             $"G#: thread ({barrier % blockDimX},{barrier / blockDimX % blockDimY},{barrier / (blockDimX * blockDimY)}) " +
             $"of block ({blockX},{blockY},{blockZ}) of {kernel} waits at Gpu.SyncThreads at {barrierPlace} while " +
             $"thread ({gridSync % blockDimX},{gridSync / blockDimX % blockDimY},{gridSync / (blockDimX * blockDimY)}) " +
-            $"of its block waits at Gpu.SyncGrid at {gridSyncPlace}; every thread of a block must wait at the same " +
-            "barrier, or the GPU may never complete the launch. Move Gpu.SyncThreads out of the branch that depends " +
-            "on the thread; remove it only where Gpu.SyncGrid follows it directly");
+            $"of its block waits at Gpu.SyncGrid at {gridSyncPlace}";
+        const string Advice = "; every thread of a block must wait at the same barrier, or the GPU may never complete " +
+            "the launch. Move Gpu.SyncThreads out of the branch that depends on the thread; remove it only where " +
+            "Gpu.SyncGrid follows it directly";
+
+        // [WHY] The native launcher keeps a message in a slot of 512 bytes (ErrorChannel.hpp), so a long kernel name or
+        // long places would cut the advice there. Every path drops the advice when the whole text does not fit, and
+        // cuts what still does not fit, so that all of them word the report alike
+        return new InvalidOperationException(FitErrorSlot(report, report + Advice));
+    }
+
+    // The bytes of the text that the error slot of a native launch keeps (its 512 bytes less the terminator)
+    private const int ErrorSlotTextBytes = 511;
+
+    // The text when it fits the error slot, else the fallback, cut before the character that does not fit when it too is
+    // longer (the slot cuts a message the same way)
+    private static string FitErrorSlot(string fallback, string text)
+    {
+        if (System.Text.Encoding.UTF8.GetByteCount(text) <= ErrorSlotTextBytes)
+        {
+            return text;
+        }
+
+        var end = 0;
+        var bytes = 0;
+        while (end < fallback.Length)
+        {
+            var length = char.IsHighSurrogate(fallback[end]) && end + 1 < fallback.Length ? 2 : 1;
+            var width = System.Text.Encoding.UTF8.GetByteCount(fallback.AsSpan(end, length));
+            if (bytes + width > ErrorSlotTextBytes)
+            {
+                break;
+            }
+
+            bytes += width;
+            end += length;
+        }
+
+        return fallback[..end];
+    }
+
+    /// <summary>
+    /// Throws <see cref="BlockBarrierWhileGridSync"/> when a thread of a block waits at <c>Gpu.SyncThreads</c> while
+    /// another thread of it waits at <c>Gpu.SyncGrid</c>. For generated code only: the managed launcher of a kernel with
+    /// a state machine calls it where no thread of the block can run, before it releases the block barrier.
+    /// </summary>
+    /// <param name="atBlockBarrier">Whether each thread of the launch waits at a block barrier.</param>
+    /// <param name="atGridSync">Whether each thread of the launch waits at the grid sync.</param>
+    /// <param name="blockStart">The index in the arrays of the block's first thread.</param>
+    /// <param name="threadsPerBlock">The number of threads of a block.</param>
+    /// <param name="kernel">The kernel, as <c>Type.Method</c>.</param>
+    /// <param name="blockX">The block's index in X.</param>
+    /// <param name="blockY">The block's index in Y.</param>
+    /// <param name="blockZ">The block's index in Z.</param>
+    /// <param name="blockDimX">The number of threads of a block in X.</param>
+    /// <param name="blockDimY">The number of threads of a block in Y.</param>
+    /// <param name="barrierPlaces">The place of the <c>Gpu.SyncThreads</c> that the kernel reaches, or the candidates.</param>
+    /// <param name="gridSyncPlaces">The place of the <c>Gpu.SyncGrid</c> that the kernel reaches, or the candidates.</param>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static void ThrowIfBlockBarrierWhileGridSync(bool[] atBlockBarrier, bool[] atGridSync, int blockStart,
+        int threadsPerBlock, string kernel, int blockX, int blockY, int blockZ, uint blockDimX, uint blockDimY,
+        string barrierPlaces, string gridSyncPlaces)
+    {
+        var barrierThread = -1;
+        var gridSyncThread = -1;
+        for (var t = 0; t < threadsPerBlock; t++)
+        {
+            if (atBlockBarrier[blockStart + t])
+            {
+                if (barrierThread < 0)
+                {
+                    barrierThread = t;
+                }
+            }
+            else if (atGridSync[blockStart + t] && gridSyncThread < 0)
+            {
+                gridSyncThread = t;
+            }
+        }
+
+        if (barrierThread >= 0 && gridSyncThread >= 0)
+        {
+            throw BlockBarrierWhileGridSync(kernel, blockX, blockY, blockZ, blockDimX, blockDimY, barrierThread,
+                barrierPlaces, gridSyncThread, gridSyncPlaces);
+        }
     }
 
     /// <summary>
