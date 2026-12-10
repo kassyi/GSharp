@@ -4805,6 +4805,32 @@
 - {file: "Runtime/ParallelAggregateKernels.cu.cs", method: "ParallelAggregateKernels.ULongSumKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/ParallelReductionExecutionKernels.cu.cs", method: "ParallelReductionExecutionKernels.IntParallelSum", kind: "Kernel", count: 1}
 - {file: "Runtime/PtxEngineExperimentKernels.cu.cs", method: "PtxEngineExperimentKernels.AddKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", kind: "DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", unsupported: "NativePlain:IrSequence/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", unsupported: "NativePlain:IrVariableReference/This", count: 2}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.AfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Deep", kind: "DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Deep", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Deep", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.DeepKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Even", kind: "DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Even", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Even", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Guarded", kind: "DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Guarded", reason: "OpaqueNode", detail: "UnsupportedOperation/UsingStatement", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.GuardedKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.LocalFunctionKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.LocalFunctionUsingAfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.LocalFunctionUsingKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.MutualKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Odd", kind: "DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Odd", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Odd", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.PrimaryConstructorKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.StructMemberKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/SharedMemberErrorSiteRuntimeKernels.cu.cs", method: "SharedMemberErrorSiteRuntimeKernels.FirstKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/SharedMemberErrorSiteRuntimeKernels.cu.cs", method: "SharedMemberErrorSiteRuntimeKernels.SecondKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/StackLinqFusionExecutionKernels.cu.cs", method: "StackLinqFusionExecutionKernels.HellPattern", kind: "Kernel", count: 1}
@@ -6982,6 +7008,61 @@
 - {file: "TestCases/Analysis/NonNullProofCases.cs", method: "Reads.KernelParameter", kind: "Kernel", count: 1}
 - {file: "TestCases/Analysis/NonNullProofCases.cs", method: "Reads.KernelStructField", kind: "Kernel", count: 1}
 - {file: "TestCases/Analysis/NonNullProofCases.cs", method: "Reads.KernelWrittenStruct", kind: "Kernel", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.CycleKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.DiamondKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.EntersCycle", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.EntersCycle", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.EntersCycle", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.FunctionWithLocalCycle", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.FunctionWithLocalCycle", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.FunctionWithPlainLocal", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.FunctionWithPlainLocal", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.Grow", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.Grow", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.Grow", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.GrowEntry", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.GrowEntry", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.GrowEntry", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.GrowKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.Leaf", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.Leaf", reason: "None", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.Left", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.Left", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.Left", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.PingA", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.PingA", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.PingA", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.PingB", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.PingB", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.PingB", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.Right", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.Right", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.Right", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.RingA", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.RingA", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.RingA", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.RingB", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.RingB", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.RingB", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.RingC", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.RingC", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.RingC", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.SelfLoop", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.SelfLoop", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.SelfLoop", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.StaticAbstractCycleKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.StaticAbstractStopKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.ThroughStructMember", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.ThroughStructMember", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.ThroughStructMember", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.ThroughStructMember", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.ThroughStructMember", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.ThroughStructMember", unsupported: "NativePlain:IrInitializedObject/-", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.ThroughStructMember", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.Top", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.Top", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Cycles.Top", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/RecursionCycleCases.cs", method: "Walker.Run", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/RecursiveCalleeCases.cs", method: "Recursion.A", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/RecursiveCalleeCases.cs", method: "Recursion.A", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analysis/RecursiveCalleeCases.cs", method: "Recursion.A", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
@@ -11948,6 +12029,33 @@
 - {file: "TestCases/Transpiler/Emission/PointerLaunchShapeKernels.cu.cs", method: "PointerLaunchShapeKernels.EveryKindKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/PointerLaunchShapeKernels.cu.cs", method: "PointerLaunchShapeKernels.FillKernel", kind: "Kernel", count: 2}
 - {file: "TestCases/Transpiler/Emission/PointerLaunchShapeKernels.cu.cs", method: "PointerLaunchShapeKernels.NativeFormsKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Once", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Once", reason: "UnsupportedForm", detail: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Once", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Once", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", unsupported: "NativePlain:IrSequence/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", unsupported: "NativePlain:IrVariableReference/This", count: 2}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Direct", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Direct", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Direct", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Entry", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Entry", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Entry", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Guarded", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Guarded", reason: "OpaqueNode", detail: "UnsupportedOperation/UsingStatement", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingA", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingA", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingA", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingB", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingB", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingB", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Plain", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Plain", reason: "None", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.ShapeKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/RecursiveIteratorKernels.cu.cs", method: "RecursiveIteratorKernels.MutualA", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Transpiler/Emission/RecursiveIteratorKernels.cu.cs", method: "RecursiveIteratorKernels.MutualA", reason: "OpaqueNode", detail: "UnsupportedOperation/ForEachStatement", count: 1}
 - {file: "TestCases/Transpiler/Emission/RecursiveIteratorKernels.cu.cs", method: "RecursiveIteratorKernels.MutualB", kind: "DeviceFunction", count: 1}
