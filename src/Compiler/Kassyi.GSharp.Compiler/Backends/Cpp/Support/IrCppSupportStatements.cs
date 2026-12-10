@@ -1,4 +1,5 @@
 using Kassyi.GSharp.Compiler.Ir;
+using Kassyi.GSharp.Compiler.Ir.Expressions;
 using Kassyi.GSharp.Compiler.Ir.Statements;
 
 namespace Kassyi.GSharp.Compiler.Backends.Cpp.Support;
@@ -19,7 +20,7 @@ internal static class IrCppSupportStatements
             IrWhile => IrSupport.Spelled("While"),
             IrExpressionStatement => IrSupport.Spelled("ExpressionStatement"),
             IrReturn => IrSupport.Spelled("Return"),
-            IrLocalDeclaration declaration => OfDeclaration(declaration, profile),
+            IrLocalDeclaration declaration => OfDeclaration(declaration, parent, profile),
             // The scan stops a body with an opaque node before the check
             IrOpaqueStatement => IrSupport.Unspelled("Opaque"),
             _ => null
@@ -28,10 +29,13 @@ internal static class IrCppSupportStatements
         return row.HasValue;
     }
 
-    private static IrSupport OfDeclaration(IrLocalDeclaration declaration, CppBodyProfile profile)
+    private static IrSupport OfDeclaration(IrLocalDeclaration declaration, IrNode? parent, CppBodyProfile profile)
     {
         var variable = declaration.Variable;
-        if (variable.RefKind != RefKind.None)
+
+        // A temporary of a sequence that refers to a location is written auto&&; a ref local is not spelled
+        var isSequenceTemporary = parent is IrSequence && variable.Kind == IrVariableKind.Temporary;
+        if (variable.RefKind != RefKind.None && !isSequenceTemporary)
         {
             return IrSupport.Unspelled("Ref");
         }
