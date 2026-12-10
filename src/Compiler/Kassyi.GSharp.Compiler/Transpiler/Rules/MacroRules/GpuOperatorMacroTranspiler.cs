@@ -407,11 +407,13 @@ internal static class GpuOperatorMacroTranspiler
     private static void AppendOperand(ExpressionSyntax operand, int temp, in MacroArgument argument,
         ref TranspileContext context)
     {
-        // The operand converts to the parameter's type in C++, through a member of the operand's struct that no C#
-        // conversion names; a ref struct of another assembly has that member from its record only
-        if (argument is { OperandType: { } operandType, ConversionType: { } conversionType })
+        // The operand (or the temporary of an operator macro among the operands) converts to the parameter's type in C++,
+        // through a member of its struct that no C# conversion names; a ref struct of another assembly has that member
+        // from its record only
+        if (argument.PassedType is { } passedType && !passedType.IsEqualTo(argument.Parameter.Type))
         {
-            var conversion = context.Query.SemanticModel.Compilation.ClassifyConversion(operandType, conversionType);
+            var conversion = context.Query.SemanticModel.Compilation.ClassifyConversion(passedType,
+                argument.Parameter.Type);
             if (conversion.IsUserDefined)
             {
                 _ = ImportedStructMembers.TryFailUnusableConversion(conversion.MethodSymbol, operand,

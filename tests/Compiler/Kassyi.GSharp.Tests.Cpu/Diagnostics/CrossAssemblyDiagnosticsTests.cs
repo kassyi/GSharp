@@ -679,6 +679,24 @@ public class CrossAssemblyDiagnosticsTests
             d.Message.Contains("'Scaled.op_Implicit' is declared in 'XasmLib'", StringComparison.Ordinal));
     }
 
+    // An operator macro among the operands passes its result, a ref struct, to a parameter of another type through the
+    // same C++ conversion member (line 14: (a + b) of (a + b) + b, besides a and b of the inner a + b and the last b)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryWithoutRecords_RefStructConversionThroughANestedMacro_ReportsGsh0088(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_refStructLibrary);
+
+        var diagnostics = await RunAsync(dialect,
+            RoslynTestUtility.ReadTestCase(Folder + "RefStructConversionNestedMacroConsumer.cs"), library);
+
+        Assert.Equal(
+            [(Analyzer, 14, 17, 14, 24), (Analyzer, 14, 18, 14, 19), (Analyzer, 14, 22, 14, 23), (Analyzer, 14, 27, 14, 28)],
+            diagnostics.Ranges(GSharpDiagnostics.DeviceFunctionNotExported.Id).Order());
+    }
+
     [Theory]
     [InlineData("Cpu", "RefStructConversionKernelConsumer.cs")]
     [InlineData("Cuda", "RefStructConversionKernelConsumer.cs")]
@@ -686,6 +704,8 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cuda", "RefStructConversionMemberConsumer.cs")]
     [InlineData("Cpu", "RefStructConversionMacroConsumer.cs")]
     [InlineData("Cuda", "RefStructConversionMacroConsumer.cs")]
+    [InlineData("Cpu", "RefStructConversionNestedMacroConsumer.cs")]
+    [InlineData("Cuda", "RefStructConversionNestedMacroConsumer.cs")]
     [Scenario(TestScenario.HappyPath)]
     public async Task LibraryWithRecords_RefStructConversion_ReportsNothing(string dialect, string consumer)
     {
