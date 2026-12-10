@@ -20,7 +20,8 @@ internal sealed class CallTargetRule :
     ISyntaxValidationRule<MemberAccessExpressionSyntax>,
     ISyntaxValidationRule<IdentifierNameSyntax>,
     ISyntaxValidationRule<CollectionExpressionSyntax>,
-    ISyntaxValidationRule<VariableDeclaratorSyntax>
+    ISyntaxValidationRule<VariableDeclaratorSyntax>,
+    ISyntaxValidationRule<ElementAccessExpressionSyntax>
 {
     public static readonly CallTargetRule Instance = new();
 
@@ -65,6 +66,16 @@ internal sealed class CallTargetRule :
             MethodGroupReference.Is(node, context.SemanticModel))
         {
             Report(node, called, ref context, reportsUnsupportedIntrinsic: false, isMethodGroup: true);
+        }
+    }
+
+    // v[i] on a vector has no C++ subscript
+    public void Analyze(ElementAccessExpressionSyntax node, ref ValidationContext context)
+    {
+        if (UnmappedVectorIndexer.Classify(node, context.SemanticModel, context.Dialect) is { } plan &&
+            !RemovedCalls.IsInRemovedCall(node, context.SemanticModel))
+        {
+            context.ReportDiagnostic(plan.Descriptor, node, plan.MessageArgs);
         }
     }
 

@@ -368,6 +368,14 @@ export interface QueuePlugin {
    */
   volatileEnv?(context: ClientContext): readonly string[] | undefined;
 
+  /**
+   * [first] Whether running the command compiles (it starts or grows a compiler server, as `dotnet build` does): true
+   * for a command that builds, false for one that is known not to (`dotnet test --no-build`), undefined for a command
+   * the plugin does not know. The scheduler counts the learned compile memory of a command that compiles in its memory
+   * headroom; for one no plugin answers, only a value learned for that command or a similar one is counted.
+   */
+  compiles?(command: string, shell: ShellName): boolean | undefined;
+
   /** [first] Returns the agent chat session id for the job. */
   session?(context: ClientContext): string | undefined;
 

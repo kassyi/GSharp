@@ -1,3 +1,5 @@
+using Kassyi.GSharp.Compiler.Backends.Cpp;
+
 namespace Kassyi.GSharp.Compiler.Transpiler;
 
 /// <summary>
@@ -144,8 +146,9 @@ internal static class RefLocals
     public static void AppendReturnType(IMethodSymbol? method, ref TranspileContext context)
     {
         var isReadOnly = method is { RefKind: RefKind.RefReadOnly };
-        context.Emitter.Writer.AppendIf(isReadOnly, "const ");
+        CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, isReadOnly, method?.ReturnType);
         context.Emitter.Dialect.AppendType(ref context, method?.ReturnType);
+        CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, isReadOnly, method?.ReturnType);
         context.Emitter.Writer.AppendIf(method is { RefKind: RefKind.Ref or RefKind.RefReadOnly }, "&");
     }
 
@@ -163,10 +166,13 @@ internal static class RefLocals
     private static void WriteCompilerMadeType(VariableDeclaratorSyntax declarator, RefTypeSyntax refType,
         ref TranspileContext context)
     {
-        context.Emitter.Writer.AppendIf(refType.ReadOnlyKeyword.IsKind(SyntaxKind.ReadOnlyKeyword), "const ");
-        if (context.Query.SemanticModel.GetTypeSymbol(declarator) is { } type)
+        var isReadOnly = refType.ReadOnlyKeyword.IsKind(SyntaxKind.ReadOnlyKeyword);
+        var type = context.Query.SemanticModel.GetTypeSymbol(declarator);
+        CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, isReadOnly, type);
+        if (type is not null)
         {
             context.Emitter.Dialect.AppendType(ref context, type);
+            CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, isReadOnly, type);
         }
         else
         {
@@ -181,10 +187,12 @@ internal static class RefLocals
     {
         // A SharedMemory<T> is the pointer to its memory: the ref local holds a T**, and a readonly one a T* const*
         // (the handle is readonly, the elements are not; #2406)
+        var isReadOnly = local.RefKind == RefKind.RefReadOnly;
         var isSharedMemory = local.Type.IsSharedMemoryType();
-        context.Emitter.Writer.AppendIf(local.RefKind == RefKind.RefReadOnly && !isSharedMemory, "const ");
+        CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, isReadOnly && !isSharedMemory, local.Type);
         SharedMemoryStorageType.Append(ref context, local.Type);
-        context.Emitter.Writer.AppendIf(local.RefKind == RefKind.RefReadOnly && isSharedMemory, " const");
+        context.Emitter.Writer.AppendIf(isReadOnly && isSharedMemory, " const");
+        CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, isReadOnly && !isSharedMemory, local.Type);
         context.Emitter.Writer.Append("* ");
     }
 }

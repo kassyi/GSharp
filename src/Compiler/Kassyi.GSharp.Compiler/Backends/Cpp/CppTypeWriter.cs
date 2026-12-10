@@ -303,12 +303,33 @@ internal static class CppTypeWriter
         return true;
     }
 
+    /// <summary>
+    /// Writes the <c>const</c> that comes before <paramref name="type"/> when the thing it names is read-only: the
+    /// referent of <c>ref readonly</c> and <c>in</c>. A pointer type takes it after the type
+    /// (<see cref="AppendReadOnlyAfter"/>), so that the pointer is const and not the value it points at.
+    /// </summary>
+    public static void AppendReadOnlyBefore(SourceWriter writer, bool isReadOnly, ITypeSymbol? type) =>
+        writer.AppendIf(isReadOnly && !IsPointerSpelled(type), "const ");
+
+    /// <summary>
+    /// Writes the <c>const</c> that follows a pointer <paramref name="type"/> when the thing it names is read-only:
+    /// <c>int* const</c> for <c>ref readonly int*</c>, where <c>const int*</c> would make the pointee const and cannot
+    /// bind to an <c>int*</c> lvalue.
+    /// </summary>
+    public static void AppendReadOnlyAfter(SourceWriter writer, bool isReadOnly, ITypeSymbol? type) =>
+        writer.AppendIf(isReadOnly && IsPointerSpelled(type), " const");
+
+    // A function pointer is written as void*
+    private static bool IsPointerSpelled(ITypeSymbol? type) => type is IPointerTypeSymbol or IFunctionPointerTypeSymbol;
+
     // The result of the Invoke method of a delegate type: a ref result is a reference
     private static void AppendDelegateResult<TServices>(in CppTypeContext<TServices> context, IMethodSymbol invoke)
         where TServices : struct, ICppTypeServices
     {
-        context.Writer.AppendIf(invoke.RefKind == RefKind.RefReadOnly, "const ");
+        var isReadOnly = invoke.RefKind == RefKind.RefReadOnly;
+        AppendReadOnlyBefore(context.Writer, isReadOnly, invoke.ReturnType);
         AppendType(in context, invoke.ReturnType);
+        AppendReadOnlyAfter(context.Writer, isReadOnly, invoke.ReturnType);
         context.Writer.AppendIf(invoke.RefKind is RefKind.Ref or RefKind.RefReadOnly, "&");
     }
 

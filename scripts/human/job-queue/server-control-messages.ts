@@ -187,8 +187,7 @@ function setPaused(server: JobServer, paused: boolean): ServerMessage {
   const scheduler = server.scheduler;
   const changed = scheduler.paused !== paused;
   if (changed) {
-    scheduler.paused = paused;
-    scheduler.pausedAt = paused ? Date.now() : 0;
+    scheduler.setPaused(paused);
     server.log(paused ? "pause: nothing new is granted" : "resume");
     if (paused) {
       // Each waiting client hears of it once; a client queued later is told in its "queued"

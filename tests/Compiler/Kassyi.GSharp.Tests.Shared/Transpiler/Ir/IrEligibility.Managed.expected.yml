@@ -2466,6 +2466,15 @@
 - {file: "Syntax/LocalFunctionAcrossStatesKernels.cu.cs", method: "LocalFunctionAcrossStatesKernels.SplitParity", unsupported: "Managed:IrExpressionStatement/-", count: 1}
 - {file: "Syntax/LocalFunctionAcrossStatesKernels.cu.cs", method: "LocalFunctionAcrossStatesKernels.SplitParity", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "Syntax/LocalFunctionAcrossStatesKernels.cu.cs", method: "LocalFunctionAcrossStatesKernels.SplitParity", unsupported: "Managed:IrVariableReference/-", count: 3}
+- {file: "Syntax/LocalJaggedArrayKernels.cu.cs", method: "LocalJaggedArrayKernels.RowsValue", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Syntax/LocalJaggedArrayKernels.cu.cs", method: "LocalJaggedArrayKernels.RowsValue", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "Syntax/LocalJaggedArrayKernels.cu.cs", method: "LocalJaggedArrayKernels.RowsValue", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Syntax/LocalJaggedArrayKernels.cu.cs", method: "LocalJaggedArrayKernels.RowsValue", unsupported: "Managed:IrConstant/-", count: 3}
+- {file: "Syntax/LocalJaggedArrayKernels.cu.cs", method: "LocalJaggedArrayKernels.RowsValue", unsupported: "Managed:IrElementReference/None", count: 2}
+- {file: "Syntax/LocalJaggedArrayKernels.cu.cs", method: "LocalJaggedArrayKernels.RowsValue", unsupported: "Managed:IrElementReference/NullChecked", count: 2}
+- {file: "Syntax/LocalJaggedArrayKernels.cu.cs", method: "LocalJaggedArrayKernels.RowsValue", unsupported: "Managed:IrPropertyReference/ArrayMember", count: 1}
+- {file: "Syntax/LocalJaggedArrayKernels.cu.cs", method: "LocalJaggedArrayKernels.RowsValue", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Syntax/LocalJaggedArrayKernels.cu.cs", method: "LocalJaggedArrayKernels.RowsValue", unsupported: "Managed:IrVariableReference/-", count: 5}
 - {file: "Syntax/ManagedMacroLoopKernels.cu.cs", method: "ManagedMacroLoopKernels.CountVisits", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "Syntax/ManagedMacroLoopKernels.cu.cs", method: "ManagedMacroLoopKernels.FillByStride", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "Syntax/ManagedMacroLoopKernels.cu.cs", method: "ManagedMacroLoopKernels.RunningSumByStride", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
@@ -3084,10 +3093,60 @@
 - {file: "Syntax/RefParameterAliasKernels.cu.cs", method: "RefParameterAliasKernels.ReadRefAfterSelfArrayWrite", unsupported: "Managed:IrExpressionStatement/-", count: 3}
 - {file: "Syntax/RefParameterAliasKernels.cu.cs", method: "RefParameterAliasKernels.ReadRefAfterSelfArrayWrite", unsupported: "Managed:IrLocalDeclaration/-", count: 2}
 - {file: "Syntax/RefParameterAliasKernels.cu.cs", method: "RefParameterAliasKernels.ReadRefAfterSelfArrayWrite", unsupported: "Managed:IrVariableReference/-", count: 11}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.AddOne", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.AddOne", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.AddOne", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.AddOne", unsupported: "Managed:IrConstant/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.AddOne", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.AddOne", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.AddOne", unsupported: "Managed:IrVariableReference/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.AddViaIn", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.AddViaIn", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.AddViaIn", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.AddViaIn", unsupported: "Managed:IrConstant/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.AddViaIn", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.AddViaIn", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.AddViaIn", unsupported: "Managed:IrVariableReference/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.ReadIn", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.ReadIn", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.ReadIn", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.ReadIn", unsupported: "Managed:IrConstant/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.ReadIn", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.ReadIn", unsupported: "Managed:IrVariableReference/-", count: 1}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.StepViaIn", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.StepViaIn", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.StepViaIn", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.StepViaIn", unsupported: "Managed:IrConstant/-", count: 1}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.StepViaIn", unsupported: "Managed:IrExpressionStatement/-", count: 2}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.StepViaIn", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.StepViaIn", unsupported: "Managed:IrPropertyReference/Getter", count: 3}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.StepViaIn", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.StepViaIn", unsupported: "Managed:IrVariableReference/-", count: 3}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.ViaIn", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.ViaIn", unsupported: "Managed:IrBinary/-", count: 4}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.ViaIn", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.ViaIn", unsupported: "Managed:IrCompoundAssignment/-", count: 3}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.ViaIn", unsupported: "Managed:IrConstant/-", count: 5}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.ViaIn", unsupported: "Managed:IrExpressionStatement/-", count: 2}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.ViaIn", unsupported: "Managed:IrLocalDeclaration/-", count: 3}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.ViaIn", unsupported: "Managed:IrPropertyReference/Getter", count: 3}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.ViaIn", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.ViaIn", unsupported: "Managed:IrVariableReference/-", count: 8}
 - {file: "Syntax/RefReadOnlyConstantKernels.cu.cs", method: "RefReadOnlyConstantKernels.ReadOnlyId", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "Syntax/RefReadOnlyConstantKernels.cu.cs", method: "RefReadOnlyConstantKernels.ReadOnlyId", unsupported: "Managed:IrBlock/-", count: 1}
 - {file: "Syntax/RefReadOnlyConstantKernels.cu.cs", method: "RefReadOnlyConstantKernels.ReadOnlyId", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "Syntax/RefReadOnlyConstantKernels.cu.cs", method: "RefReadOnlyConstantKernels.ReadOnlyId", unsupported: "Managed:IrVariableReference/-", count: 1}
+- {file: "Syntax/RefReturningStructPropertyKernels.cu.cs", method: "RefReturningStructPropertyKernels.Bump", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Syntax/RefReturningStructPropertyKernels.cu.cs", method: "RefReturningStructPropertyKernels.Bump", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Syntax/RefReturningStructPropertyKernels.cu.cs", method: "RefReturningStructPropertyKernels.Bump", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/RefReturningStructPropertyKernels.cu.cs", method: "RefReturningStructPropertyKernels.Bump", unsupported: "Managed:IrConstant/-", count: 1}
+- {file: "Syntax/RefReturningStructPropertyKernels.cu.cs", method: "RefReturningStructPropertyKernels.Bump", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "Syntax/RefReturningStructPropertyKernels.cu.cs", method: "RefReturningStructPropertyKernels.Bump", unsupported: "Managed:IrVariableReference/-", count: 1}
+- {file: "Syntax/RefReturningStructPropertyKernels.cu.cs", method: "RefReturningStructPropertyKernels.NextIndex", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Syntax/RefReturningStructPropertyKernels.cu.cs", method: "RefReturningStructPropertyKernels.NextIndex", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Syntax/RefReturningStructPropertyKernels.cu.cs", method: "RefReturningStructPropertyKernels.NextIndex", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Syntax/RefReturningStructPropertyKernels.cu.cs", method: "RefReturningStructPropertyKernels.NextIndex", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Syntax/RefReturningStructPropertyKernels.cu.cs", method: "RefReturningStructPropertyKernels.NextIndex", unsupported: "Managed:IrVariableReference/-", count: 1}
 - {file: "Syntax/RefStructConversionKernels.cu.cs", method: "RefStructConversionKernels.FromLong", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "Syntax/RefStructConversionKernels.cu.cs", method: "RefStructConversionKernels.FromLong", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Syntax/RefStructConversionKernels.cu.cs", method: "RefStructConversionKernels.FromLong", unsupported: "Managed:IrBlock/-", count: 1}
@@ -4178,6 +4237,24 @@
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "CSharp8And9Forms.IndexValue", unsupported: "Managed:IrVariableReference/-", count: 6}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "CSharp8And9Forms.NullPointerPatterns", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "CSharp8And9Forms.RangeOnArray", reason: "OpaqueNode", detail: "UnsupportedOperation/RangeExpression", count: 1}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.Make", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.Make", unsupported: "Managed:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.Make", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.Make", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.Make", unsupported: "Managed:IrConstant/-", count: 2}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.Make", unsupported: "Managed:IrElementReference/None", count: 1}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.Make", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.Make", unsupported: "Managed:IrLocalDeclaration/-", count: 1}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.Make", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.Make", unsupported: "Managed:IrVariableReference/-", count: 3}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.MakeOut", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.MakeOut", unsupported: "Managed:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.MakeOut", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.MakeOut", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.MakeOut", unsupported: "Managed:IrConstant/-", count: 2}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.MakeOut", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.MakeOut", unsupported: "Managed:IrExpressionStatement/-", count: 2}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.MakeOut", unsupported: "Managed:IrVariableReference/-", count: 3}
 - {file: "TestCases/Diagnostics/MacroLoopBodyRestrictions.cu.cs", method: "MacroLoopBodyRestrictionKernels.Bump", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Diagnostics/MacroLoopBodyRestrictions.cu.cs", method: "MacroLoopBodyRestrictionKernels.Bump", unsupported: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Diagnostics/MacroLoopBodyRestrictions.cu.cs", method: "MacroLoopBodyRestrictionKernels.Bump", unsupported: "Managed:IrExpressionStatement/-", count: 1}
@@ -4606,6 +4683,16 @@
 - {file: "TestCases/Generators/ManagedRaceVersionCases.cs", method: "HitCounter.TwiceHit", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
 - {file: "TestCases/Generators/ManagedRaceVersionCases.cs", method: "HitCounter.TwiceHit", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "TestCases/Generators/ManagedRaceVersionCases.cs", method: "HitCounter.TwiceHit", unsupported: "Managed:IrVariableReference/-", count: 1}
+- {file: "TestCases/Generators/UnscopedRefInReceiver.cs", method: "UnscopedRefInReceiverCases.ViaIn", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Generators/UnscopedRefInReceiver.cs", method: "UnscopedRefInReceiverCases.ViaIn", unsupported: "Managed:IrBinary/-", count: 4}
+- {file: "TestCases/Generators/UnscopedRefInReceiver.cs", method: "UnscopedRefInReceiverCases.ViaIn", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Generators/UnscopedRefInReceiver.cs", method: "UnscopedRefInReceiverCases.ViaIn", unsupported: "Managed:IrCompoundAssignment/-", count: 3}
+- {file: "TestCases/Generators/UnscopedRefInReceiver.cs", method: "UnscopedRefInReceiverCases.ViaIn", unsupported: "Managed:IrConstant/-", count: 5}
+- {file: "TestCases/Generators/UnscopedRefInReceiver.cs", method: "UnscopedRefInReceiverCases.ViaIn", unsupported: "Managed:IrExpressionStatement/-", count: 2}
+- {file: "TestCases/Generators/UnscopedRefInReceiver.cs", method: "UnscopedRefInReceiverCases.ViaIn", unsupported: "Managed:IrLocalDeclaration/-", count: 3}
+- {file: "TestCases/Generators/UnscopedRefInReceiver.cs", method: "UnscopedRefInReceiverCases.ViaIn", unsupported: "Managed:IrPropertyReference/Getter", count: 3}
+- {file: "TestCases/Generators/UnscopedRefInReceiver.cs", method: "UnscopedRefInReceiverCases.ViaIn", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Generators/UnscopedRefInReceiver.cs", method: "UnscopedRefInReceiverCases.ViaIn", unsupported: "Managed:IrVariableReference/-", count: 8}
 - {file: "TestCases/Ir/IrCppDeviceFunctions.cs", method: "IrCppDeviceFunctions.Division", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Ir/IrCppDeviceFunctions.cs", method: "IrCppDeviceFunctions.Division", unsupported: "Managed:IrBinary/-", count: 8}
 - {file: "TestCases/Ir/IrCppDeviceFunctions.cs", method: "IrCppDeviceFunctions.Division", unsupported: "Managed:IrBlock/-", count: 1}
