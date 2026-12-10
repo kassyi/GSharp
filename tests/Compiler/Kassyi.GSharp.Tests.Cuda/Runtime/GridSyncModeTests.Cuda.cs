@@ -62,4 +62,46 @@ public partial class GridSyncModeTests
             Assert.True(result[i] == Untouched || result[i] == i, $"result[{i}] = {result[i]}");
         }
     }
+
+    // [WHY] A launch of one block does not poll in Fast mode either: its add completes the barrier by itself. The
+    // leader still reads the abort word after the add, so thread 5 failing before the barrier makes the whole block
+    // leave, and no thread writes its result.
+    // mutant: Prelude.cu:__gsharp_grid_barrier skip the leave store when arriveFirst && alone
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task FastMode_OneBlockOneThreadFails_NoThreadPassesBarrier()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        var keys = new int[BlockSize];
+        keys[5] = GridSyncModeKernels.FailKey;
+        int[] result = Filled(keys.Length);
+
+        var launch = Task.Run(() => Assert.Throws<SwitchExpressionException>(() =>
+            GridSyncModeKernels.LaunchFailBeforeFastGridSyncKernel(keys, result, gridDimX: 1u,
+                blockDimX: BlockSize)));
+        var ex = await launch.WaitAsync(TimeSpan.FromSeconds(30));
+
+        Assert.Equal("(5,0,0)", ex.Data["GSharp.ThreadIndex"]);
+        Assert.Equal("(0,0,0)", ex.Data["GSharp.BlockIndex"]);
+        Assert.All(result, static value => Assert.Equal(Untouched, value));
+    }
+
+    // One block in Fast mode orders the writes of its threads at every barrier: thread 1 writes round + 1, and every
+    // thread reads it back after the barrier (the next block of the only block is itself)
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void FastMode_OneBlockRounds_ReadsEveryRoundBack()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        const int Rounds = 100;
+        var keys = new int[BlockSize];
+        int[] blockValues = new int[1];
+        int[] result = Filled(keys.Length);
+
+        GridSyncModeKernels.LaunchFastSyncAfterFailKernel(keys, Rounds, blockValues, result, gridDimX: 1u,
+            blockDimX: BlockSize);
+
+        // Each round adds round + 1, so the sum is 1 + 2 + ... + Rounds
+        Assert.All(result, static value => Assert.Equal(Rounds * (Rounds + 1) / 2, value));
+    }
 }

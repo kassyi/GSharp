@@ -75,6 +75,23 @@ public static partial class GridBarrierKernels
         }
     }
 
+    // The rounds of GridSyncRoundsKernel with the thread one warp further on as the neighbor, so that a launch of one
+    // block, where the grid barrier waits with block barriers, still reads values that other warps wrote
+    [GpuKernel(Cooperative = true)]
+    public static void NextWarpRoundsKernel(int[] buffer, int rounds)
+    {
+        int threads = GridDimension.X * BlockDimension.X;
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        int neighbor = (tid + 32) % threads;
+        for (int round = 0; round < rounds; round++)
+        {
+            int from = (round & 1) * threads;
+            int to = threads - from;
+            buffer[to + tid] = buffer[from + neighbor] + 1;
+            Gpu.SyncGrid();
+        }
+    }
+
     // Every thread writes its value before the barrier and reads the value of the same thread of the next block after it
     [GpuKernel(Cooperative = true)]
     public static void CrossBlockVisibilityKernel(int[] values, int[] result)
