@@ -265,7 +265,7 @@ Scratch of at least `operand.NumWords + 1` words.
 
 ## ExecuteModPowNttMegaKernel(GpuWorkspace, GpuBigUInt, GpuBigUInt, GpuBigUInt, GpuBigUInt, GpuBigUInt, Int32, Int32, UInt32, UInt32)
 
-Executes `GpuBigIntDivRemKernels.ModPowNttMegaKernel` in 8-word (256-bit) exponent chunks with per-chunk stream synchronization to prevent OS Timeout Detection and Recovery (TDR) watchdog resets during long modular exponentiations. The block size and the transform length are checked first, before any wait for the stream. Then the exponent is read back once (one wait for the stream), and only the words up to its top set bit are walked, so zero words above the exponent cost nothing.
+Executes `GpuBigIntDivRemKernels.ModPowNttMegaKernel` in 8-word (256-bit) exponent chunks with per-chunk stream synchronization to prevent OS Timeout Detection and Recovery (TDR) watchdog resets during long modular exponentiations. The block size and the transform length are checked first, before any wait for the stream. Then the bit length of the exponent is computed on the device and read back (one wait for the stream; no word of the exponent is copied to the host), and only the words up to its top set bit are walked, so zero words above the exponent cost nothing.
 
 `GpuBigIntDivRem.ModPow` does not go through this method: its host controller takes the bit length of the modulus and of the exponent in one wait for the stream, and starts the launches from them.
 

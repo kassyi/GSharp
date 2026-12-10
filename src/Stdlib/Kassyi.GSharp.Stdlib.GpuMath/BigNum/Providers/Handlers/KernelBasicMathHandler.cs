@@ -209,7 +209,18 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
 
 
     /// <inheritdoc/>
-    public int GetBitLength(GpuWorkspace workspace, GpuBigUInt leftOperand)
+    public int GetBitLength(GpuWorkspace workspace, GpuBigUInt leftOperand) =>
+        (int)GetWideBitLength(workspace, leftOperand);
+
+    /// <summary>
+    /// The bit length of <paramref name="leftOperand"/> computed on the device, as an unsigned value in a
+    /// <see cref="long"/>: a buffer of 2^26 words or more has 2^31 bits or more, which a signed <see cref="int"/>
+    /// cannot hold. Nothing of the operand is copied to the host except the length.
+    /// </summary>
+    /// <param name="workspace">The workspace whose stream the kernel runs on.</param>
+    /// <param name="leftOperand">The operand.</param>
+    /// <returns>The bit length; 0 when the operand is zero.</returns>
+    internal long GetWideBitLength(GpuWorkspace workspace, GpuBigUInt leftOperand)
     {
         var dims = KernelGraphHandler.CalculateGridDim(leftOperand.NumWords);
         var res = EvaluateKernelResult<uint>(workspace, 1, resultPtr =>
@@ -218,7 +229,7 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
                 leftOperand.ToProxy(), resultPtr, leftOperand.NumWords,
                 gridDimX: dims.GridSize, blockDimX: dims.BlockSize, hStream: workspace.Stream);
         });
-        return (int)res;
+        return res;
     }
 
     /// <summary>

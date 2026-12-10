@@ -655,7 +655,7 @@ public class CorrectionStatusTests : IDisposable
         Assert.Contains("Reciprocal", exception.Message);
     }
 
-    // The exponent read-back of ExecuteModPowNttMegaKernel waits for the stream and so reports a failure recorded
+    // The bit length read of ExecuteModPowNttMegaKernel waits for the stream and so reports a failure recorded
     // before the call, before any launch: the result buffer keeps the power of the warm-up call (base^3), where a
     // launch with the second exponent (5) would have replaced it with base^5 before its chunk wait reported the
     // failure.
@@ -688,9 +688,9 @@ public class CorrectionStatusTests : IDisposable
             workspace.Stream);
         status.MarkPending();
 
-        // mutant: KernelAdvancedMathHandler.cs:ReadModPowExponentPlan
-        //         `workspace.Provider.CopyDeviceToHost(` -> `new KernelMemoryHandler().CopyDeviceToHost(` (a copy that
-        //         does not check the status; the chunk wait reports the failure after the launch)
+        // mutant: KernelBasicMathHandler.cs:EvaluateKernelResult
+        //         `status?.EndRead();` -> removed (the bit length read does not report the status; the chunk wait
+        //         reports the failure after the launch)
         // input: this test
         var exception = Assert.Throws<InvalidOperationException>(() =>
             handler.ExecuteModPowNttMegaKernel(workspace, gpuBase, gpuResult, gpuMod, gpuRecip, gpuExpFive, NumWords,
@@ -726,7 +726,8 @@ public class CorrectionStatusTests : IDisposable
 
         // mutant: KernelAdvancedMathHandler.cs:ExecuteModPowNttMegaKernel
         //         `ThrowIfModPowShapeInvalid(workspace, n, targetBits, blockDim);` moved after
-        //         `var plan = ReadModPowExponentPlan(workspace, exponent);` (the read-back reports the failure first)
+        //         `var plan = ReadModPowExponentPlan(workspace, exponent);` (the bit length read reports the failure
+        //         first)
         // input: this test (blockDim 260 is not a multiple of 32)
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             new KernelAdvancedMathHandler().ExecuteModPowNttMegaKernel(

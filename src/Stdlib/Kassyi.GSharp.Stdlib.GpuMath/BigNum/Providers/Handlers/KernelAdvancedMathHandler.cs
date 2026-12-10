@@ -353,23 +353,13 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
     }
 
     /// <summary>
-    /// Reads the exponent back once (a copy that waits for the stream, ordered after the work that wrote the
-    /// exponent) and plans the walk over its set bits.
+    /// Reads the bit length of the exponent (a device kernel and a copy of one word that waits for the stream,
+    /// ordered after the work that wrote the exponent) and plans the walk over its set bits. The words of the
+    /// exponent, which can be a secret, never reach a host buffer.
     /// </summary>
-    internal static ModPowExponentPlan ReadModPowExponentPlan(GpuWorkspace workspace, GpuBigUInt exponent)
-    {
-        var expWords = exponent.NumWords;
-        var hostExp = ArrayPool<uint>.Shared.Rent(expWords);
-        try
-        {
-            workspace.Provider.CopyDeviceToHost(hostExp, exponent.DevicePointer, expWords, workspace.Stream);
-            return ModPowExponentPlan.Create(hostExp.AsSpan(0, expWords));
-        }
-        finally
-        {
-            ArrayPool<uint>.Shared.Return(hostExp);
-        }
-    }
+    internal static ModPowExponentPlan ReadModPowExponentPlan(GpuWorkspace workspace, GpuBigUInt exponent) =>
+        ModPowExponentPlan.FromBitLength(
+            GSharpKernelProvider.Instance.KernelBasicMath.GetWideBitLength(workspace, exponent));
 
     private static GpuBigIntDivRemKernels.AotContexts.ModPowNtt BuildModPowContext(
         GpuBigUInt targetOperand, GpuBigUInt resultBuffer, GpuBigUInt constant,

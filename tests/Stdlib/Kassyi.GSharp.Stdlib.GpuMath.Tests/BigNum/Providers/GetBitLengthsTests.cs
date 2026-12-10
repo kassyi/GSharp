@@ -49,6 +49,37 @@ public class GetBitLengthsTests
         Assert.Equal(secondBits, actualSecond);
     }
 
+    // The plan of the walk over an exponent on the device comes from its bit length alone: no word of the exponent
+    // is copied to the host. It equals the plan of the same words.
+    // mutant: KernelAdvancedMathHandler.cs:ReadModPowExponentPlan `GetWideBitLength(workspace, exponent))` ->
+    //         `GetWideBitLength(workspace, exponent) + 1)` (every row plans one bit more)
+    [SkippableTheory]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0, 1)]
+    [InlineData(1, 1)]
+    [InlineData(1, 16)]
+    [InlineData(32, 1)]
+    [InlineData(33, 2)]
+    [InlineData(225, 8)]
+    [InlineData(257, 16)]
+    [InlineData(512, 16)]
+    public void ReadModPowExponentPlan_ExponentOnTheDevice_EqualsThePlanOfItsWords(int bitLength, int words)
+    {
+        CudaCapability.EnsureGpuAvailable();
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        var exponentWords = ToWords(Value(bitLength, 3), words);
+        using var exponent = new GpuBigUInt(workspace, exponentWords);
+
+        var plan = KernelAdvancedMathHandler.ReadModPowExponentPlan(workspace, exponent);
+
+        var expected = ModPowExponentPlan.Create(exponentWords);
+        Assert.Equal(
+            (expected.TopWord, expected.TopBit, expected.EffectiveWords, expected.LaunchCount),
+            (plan.TopWord, plan.TopBit, plan.EffectiveWords, plan.LaunchCount));
+    }
+
     // The second length is unsigned: a bit length of 2^31 (a buffer of 2^26 words whose last word is 0x80000000) or
     // more is not negative, and a negative length would plan the walk of the exponent 0.
     // mutant: KernelBasicMathHandler.cs UnpackBitLengths `secondBitLength = (long)(uint)(packed >> 32)` ->
