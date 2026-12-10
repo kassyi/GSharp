@@ -58,6 +58,56 @@ public class CSharpFormsDiagnosticsTests
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, WriteMessage));
     }
 
+    private const string MemberAddressTestCase = "Diagnostics/FixedStringMemberAddressUnsupported.cu.cs";
+
+    // The address of a member of an element (&((T*)p)[0].A, &(*(T*)p).B) is a pointer into the string, so the store
+    // through it is reported at the store; the kernel that only reads it reports nothing (lines 38 to the end)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Fixed_StoreThroughTheAddressOfAnElementMember_ReportsGsh0003AtTheStore(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(MemberAddressTestCase, dialect);
+
+        Assert.Equal(
+            [(Analyzer, 22, 13, 22, 19), (Analyzer, 34, 13, 34, 19)],
+            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, WriteMessage));
+        Assert.DoesNotContain(diagnostics, static d => d.StartLine >= 38);
+    }
+
+    // The generator reads the same members while it writes the managed state machine: a member read of an element must
+    // not end the build with an internal compiler error (the read kernel is FixedStringReadMemberKernel of the other case)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.HappyPath)]
+    public async Task Fixed_MemberOfAnElement_DoesNotEndTheBuildWithAnInternalError(string dialect)
+    {
+        foreach (var testCase in new[] { TestCase, MemberAddressTestCase })
+        {
+            var diagnostics = await KernelDiagnostics.RunTestCaseAsync(testCase, dialect);
+
+            Assert.DoesNotContain(diagnostics, static d => d.Id == "GSH0048");
+        }
+    }
+
+    // fixed (char* p = text + text): a string that the device cannot make is GSH0002 at the expression, from the analyzer
+    // (the transpiler's own failure is dropped because the rule reports it); a string parameter is read as it is
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Fixed_OverAStringTheDeviceCannotMake_ReportsGsh0002AtTheExpression(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Diagnostics/FixedStringConcatUnsupported.cu.cs", dialect);
+
+        Assert.Equal(
+            [(Analyzer, 13, 26, 13, 37)],
+            diagnostics.Ranges(GSharpDiagnostics.StringNotSupported.Id));
+        Assert.DoesNotContain(diagnostics, static d => d.StartLine >= 19);
+    }
+
     // A pointer given to a callee that stores through it (FillFirst, a callee that walks the pointer, a generic callee),
     // the value of an assignment given to one, and the pointer made into a Span or an integer
     [Theory]

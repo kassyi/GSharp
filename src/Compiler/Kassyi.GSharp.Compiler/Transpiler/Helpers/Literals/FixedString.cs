@@ -167,14 +167,24 @@ internal static class FixedString
         };
     }
 
-    // p of p[i] and of *p
-    private static ExpressionSyntax? ElementPointer(ExpressionSyntax element) => element switch
+    // p of p[i], of *p and of a member chain over them (p[i].A, (*p).B, p[i].Inner.A): the address of a member is a
+    // pointer into the element
+    private static ExpressionSyntax? ElementPointer(ExpressionSyntax element)
     {
-        ElementAccessExpressionSyntax access => access.Expression,
-        PrefixUnaryExpressionSyntax indirection when indirection.IsKind(SyntaxKind.PointerIndirectionExpression) =>
-            indirection.Operand,
-        _ => null
-    };
+        while (element is MemberAccessExpressionSyntax member &&
+               member.IsKind(SyntaxKind.SimpleMemberAccessExpression))
+        {
+            element = member.Expression.UnwrapParentheses();
+        }
+
+        return element switch
+        {
+            ElementAccessExpressionSyntax access => access.Expression,
+            PrefixUnaryExpressionSyntax indirection when indirection.IsKind(SyntaxKind.PointerIndirectionExpression) =>
+                indirection.Operand,
+            _ => null
+        };
+    }
 
     // Whether the use of a tracked local, written as the expression, is one of the reads that the device can do
     private static FixedStringMisuse? CheckUse(ExpressionSyntax use, HashSet<ISymbol> tracked,
@@ -336,7 +346,7 @@ internal static class FixedString
             ? invocation
             : null;
         var write = new FixedStringMisuse(call ?? (SyntaxNode)member, GpuCodeConstraints.FixedStringWrite);
-        return model.GetSymbolInfo(member).Symbol switch
+        return model.GetSymbol(member) switch
         {
             IFieldSymbol when call is null => CheckElement(member, tracked, model, visiting),
             IPropertySymbol property when call is null =>
