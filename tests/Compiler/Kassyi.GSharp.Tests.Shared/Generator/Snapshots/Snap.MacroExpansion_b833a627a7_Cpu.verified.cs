@@ -68,7 +68,7 @@ bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_data;
 int __gsharp_id_1_length;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_TestSpace__MacroExpansionKernel__TestMacroKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_data, int __gsharp_in___gsharp_id_1_length, __gsharp_context_TestSpace__MacroExpansionKernel__TestMacroKernel* __gsharp_ctx){
+extern ""C"" __declspec(dllexport) void __gsharp_k_TestSpace__MacroExpansionKernel__TestMacroKernel(const GSharpArray<int>& __gsharp_in___gsharp_id_0_data, int __gsharp_in___gsharp_id_1_length, __gsharp_context_TestSpace__MacroExpansionKernel__TestMacroKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
 #define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier

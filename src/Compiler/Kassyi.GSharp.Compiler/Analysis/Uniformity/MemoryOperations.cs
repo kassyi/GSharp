@@ -1,3 +1,4 @@
+using Microsoft.CodeAnalysis.FlowAnalysis;
 using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.GSharp.Compiler.Analysis;
@@ -9,8 +10,8 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 internal static class MemoryOperations
 {
     // Whether target is a location that may be memory: an element, a ref local, a ref or out parameter, the result of
-    // a call that returns by reference (a ref conditional reaches here as a flow capture, which Bind takes as any
-    // memory)
+    // a call that returns by reference, or a location reached through a pointer (IsPointerLocation; a ref conditional
+    // reaches here as a flow capture, which Bind takes as any memory)
     public static bool IsLocation(IOperation target) => target switch
     {
         IArrayElementReferenceOperation => true,
@@ -19,8 +20,29 @@ internal static class MemoryOperations
         IParameterReferenceOperation { Parameter: { RefKind: RefKind.Ref or RefKind.Out } parameter } =>
             !IsMemoryType(parameter.Type),
         IInvocationOperation { TargetMethod.ReturnsByRef: true } => true,
-        _ => false
+        _ => IsPointerLocation(target)
     };
+
+    // *p, p[i] and the p of p->X (C# 23.6): a location the analysis does not follow, so any memory. Roslyn represents
+    // them by an operation of kind None, recognized here by the pointer it reads through
+    public static bool IsPointerLocation(IOperation target)
+    {
+        if (target.Kind != OperationKind.None)
+        {
+            return false;
+        }
+
+        foreach (var child in target.ChildOperations)
+        {
+            // The child itself first: a conversion to a pointer (((int*)address)[i]) unwraps to the integer
+            if (child.Type is IPointerTypeSymbol || Unwrap(child).Type is IPointerTypeSymbol)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     // The variable through which reference reaches memory the threads share, or null; a pointer is not followed
     public static ISymbol? GetName(IOperation reference)
@@ -88,6 +110,19 @@ internal static class MemoryOperations
         property.ContainingType.GetMembers()
             .AsStackEnumerable()
             .Any(property, static (member, p) => member is IFieldSymbol field && field.AssociatedSymbol.IsEqualTo(p));
+
+    // An argument passed by ref, in or ref readonly whose value is a location (an element, a field of one, or a flow
+    // capture of a conditional reference to one): a call that returns memory may return a span over it
+    // (new Span<T>(ref a[0]), MemoryMarshal.CreateSpan(ref c ? ref a[0] : ref b[0], n))
+    public static bool IsReferenceToLocation(IOperation operand) =>
+        operand is IArgumentOperation { Parameter.RefKind: not RefKind.None, Value: var value } &&
+        ContainingFieldLocation(value) is var location &&
+        (IsLocation(location) || location is IFlowCaptureReferenceOperation);
+
+    // A call or construction that returns an array, span or SharedMemory<T>: it refers to the memory of its arguments
+    // and receiver (MemoryResolver)
+    public static bool IsMemoryCall(IOperation value) =>
+        Unwrap(value) is IInvocationOperation or IObjectCreationOperation && IsMemoryType(Unwrap(value).Type);
 
     public static IOperation Unwrap(IOperation operation)
     {
