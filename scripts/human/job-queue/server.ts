@@ -364,7 +364,7 @@ export class JobServer {
       // counts, and the log shows how low it gets while builds overlap
       const available = `available ${Math.round(process.availableMemory() / 1048576)} MB`;
       // And what the compiler server of its worktree holds, once it is known (builds only grow it; nothing counts it yet)
-      const held = job.remote === undefined ? this.memory.tracker.heldMb(job.worktree) : null;
+      const held = job.remote === undefined ? this.memory.tracker.heldMbFor(job) : null;
       const server = held !== null ? ` compiler-server ${Math.round(held)} MB` : "";
       this.log(
         `grant ${formatJobId(job.id)} weight ${job.weight}${flags} pid ${job.pid} ${available}${server}: ${job.command}`,

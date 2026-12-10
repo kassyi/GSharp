@@ -157,6 +157,8 @@ export function checkHistoryWithoutCompileMemory(assert: AssertModule): void {
 const job = (extra: Partial<TrackedJob> = {}): TrackedJob => ({
   id: 1,
   worktree: "wa",
+  command: "node x.js",
+  cwd: "X:\\__dummy__\\wa",
   pid: 100,
   commandPid: 200,
   spawnedAt: 2000,
@@ -415,6 +417,243 @@ export function checkMemoryTracker(assert: AssertModule): void {
   }
 }
 
+/** pid -> [parent, created] of a client under which a shell, dotnet, an MSBuild node and a server (`server`) run. */
+const chainFor = (client: number, server: number): Map<number, ProcessRow> =>
+  new Map([
+    [client, { ppid: 1, created: 1000 }],
+    [client + 100, { ppid: client, created: 2000 }],
+    [client + 200, { ppid: client + 100, created: 3000 }],
+    [server, { ppid: client + 200, created: 4000 }],
+    [1, { ppid: 0, created: 10 }],
+  ]);
+
+/** The jobs of two worktrees at once: wa is run by client 100, wb by client 101. */
+const twoJobs = (): TrackedJob[] => [
+  job(),
+  job({ id: 2, worktree: "wb", pid: 101, commandPid: 201, command: "node y.js" }),
+];
+
+/** A server that two worktrees started is nobody's; one restarted under its own worktree stays; buildRoot corrects the owner. */
+export function checkMemoryWorktreeMapping(assert: AssertModule): void {
+  const ambiguity = (line: string): boolean => line.includes("was started from") && line.includes("not attributed");
+  {
+    // The same key claimed for two worktrees: not attributed to either, one line, whatever grew meanwhile
+    const { tracker: t, lines } = tracker();
+    const jobs = twoJobs();
+    t.observe(jobs);
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chainFor(100, 500)), jobs);
+    t.ingest(reading([proc(500, 5000, 300)]), jobs);
+    assert.strictEqual(t.heldMb("wa"), 300, "while it is known for one worktree only, it is that worktree's");
+    assert.strictEqual(t.growthMb(1), 200);
+    t.ingest(reading([]), jobs); // the server ends
+    t.ingest(reading([proc(600, 6000, 50)], { 600: "srv:k1" }, chainFor(101, 600)), jobs);
+    assert.strictEqual(lines.filter(ambiguity).length, 1, "one line");
+    assert.ok(
+      lines.some((line) => line.includes("srv:k1") && line.includes("pid 600") && line.includes("wa and wb")),
+      "it names the key, the process and both worktrees",
+    );
+    t.ingest(reading([proc(600, 6000, 900)]), jobs);
+    t.ingest(reading([proc(600, 6000, 950)]), jobs);
+    assert.strictEqual(t.heldMb("wa"), null, "the first worktree no longer holds it");
+    assert.strictEqual(t.heldMb("wb"), null, "nor the second");
+    assert.strictEqual(t.growthMb(1), null, "what it grew before it turned ambiguous is not job 1's");
+    assert.strictEqual(t.growthMb(2), null, "and what it grows now is nobody's");
+    // Another start under either worktree: still ambiguous, and no second line
+    t.ingest(reading([]), jobs);
+    t.ingest(reading([proc(700, 7000, 60)], { 700: "srv:k1" }, chainFor(100, 700)), jobs);
+    t.ingest(reading([proc(700, 7000, 80)]), jobs);
+    assert.strictEqual(t.heldMb("wa"), null, "the key stays ambiguous for the scheduler's lifetime");
+    assert.strictEqual(lines.filter(ambiguity).length, 1, "the line is written once per key");
+    assert.ok(
+      lines.some((line) => line.includes("pid 700") && line.includes("is ambiguous; not attributed")),
+      "a claim that lands on an ambiguous key says so, not that it belongs to a worktree",
+    );
+    assert.ok(
+      !lines.some((line) => line.includes("pid 700") && line.includes("belongs to")),
+      "and does not say it belongs to one",
+    );
+    const lone = new Map<number, ProcessRow>([[950, { ppid: 9, created: 9000 }]]);
+    t.ingest(reading([]), jobs);
+    t.ingest(reading([proc(950, 9500, 60)], { 950: "srv:k1" }, lone), jobs);
+    assert.ok(
+      lines.some((line) => line.includes("pid 950") && line.includes("is ambiguous; not attributed")),
+      "also when no running job started it, not that it stays with its worktree",
+    );
+    assert.ok(!lines.some((line) => line.includes("pid 950") && line.includes("stays with its worktree")));
+    // Started again for the worktree that differs from the first one: the key is told once, not at every start
+    t.ingest(reading([]), jobs);
+    t.ingest(reading([proc(900, 9000, 60)], { 900: "srv:k1" }, chainFor(101, 900)), jobs);
+    assert.strictEqual(lines.filter(ambiguity).length, 1, "and not again for the second worktree");
+    assert.strictEqual(t.heldMb("wb"), null, "the second worktree does not get it either");
+    // Another key is not touched
+    t.ingest(reading([proc(800, 8000, 40)], { 800: "srv:k2" }, chainFor(100, 800)), jobs);
+    t.ingest(reading([proc(800, 8000, 70)]), jobs);
+    assert.strictEqual(t.heldMb("wa"), 70, "another key of the same worktree is attributed");
+  }
+  {
+    // The same key restarted under the same worktree (another job of it, another process) is no conflict
+    const { tracker: t, lines } = tracker();
+    const first = [job()];
+    t.observe(first);
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chainFor(100, 500)), first);
+    t.ingest(reading([]), first);
+    const second = [job({ id: 2, pid: 102, commandPid: 202 })];
+    t.observe(second);
+    t.ingest(reading([proc(600, 6000, 70)], { 600: "srv:k1" }, chainFor(102, 600)), second);
+    t.ingest(reading([proc(600, 6000, 170)]), second);
+    assert.strictEqual(lines.filter(ambiguity).length, 0, "no line");
+    assert.strictEqual(t.heldMb("wa"), 170, "still attributed");
+    assert.strictEqual(t.growthMb(2), 100, "and the job is blamed for its growth");
+  }
+  {
+    // buildRoot: a job of wa that builds a project of wb starts wb's server; the next job of wb is no conflict
+    const lines: string[] = [];
+    const t = new MemoryTracker((text) => lines.push(text));
+    t.setHolders([{ ...Stand, buildRoot: (command) => (command.startsWith("build:") ? command.slice(6) : undefined) }]);
+    const builder = job({ command: "build:wb" });
+    t.observe([builder]);
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chainFor(100, 500)), [builder]);
+    assert.ok(
+      lines.some((line) => line.includes("belongs to wb") && line.includes("(built from wa)")),
+      "the log names the corrected worktree and where it was built from",
+    );
+    t.ingest(reading([proc(500, 5000, 300)]), [builder]);
+    assert.strictEqual(t.heldMb("wa"), null, "not the building job's worktree");
+    assert.strictEqual(t.heldMb("wb"), 300, "the built one's");
+    assert.strictEqual(t.growthMb(1), 200, "the building job is blamed for the growth of what it built, in wb");
+    assert.strictEqual(t.finish(1)?.shared, false, "wb has no other job");
+    t.ingest(reading([]), []);
+    const owner = [job({ id: 2, worktree: "wb", pid: 101, commandPid: 201, command: "node y.js" })];
+    t.observe(owner);
+    t.ingest(reading([proc(600, 6000, 90)], { 600: "srv:k1" }, chainFor(101, 600)), owner);
+    t.ingest(reading([proc(600, 6000, 190)]), owner);
+    assert.strictEqual(lines.filter(ambiguity).length, 0, "the corrected key agrees with the next job of wb");
+    assert.strictEqual(t.growthMb(2), 100, "and wb's own job is blamed for its growth");
+    // An answer of undefined takes the job's worktree
+    const plain = [job({ id: 3, pid: 102, commandPid: 202, command: "node z.js" })];
+    t.observe(plain);
+    t.ingest(reading([proc(700, 7000, 20)], { 700: "srv:k3" }, chainFor(102, 700)), plain);
+    t.ingest(reading([proc(700, 7000, 25)]), plain);
+    assert.strictEqual(t.heldMb("wa"), 25, "no answer: the worktree of the job that started it");
+  }
+  const stand = (calls?: string[]): ExternalMemoryHolder => ({
+    ...Stand,
+    buildRoot: (command) => {
+      calls?.push(command);
+      return command.startsWith("build:") ? command.slice(6) : undefined;
+    },
+  });
+  /** A job of `worktree` that runs `command` under client `client` (its shell is client + 100). */
+  const jobOf = (id: number, worktree: string, client: number, command: string): TrackedJob =>
+    job({ id, worktree, pid: client, commandPid: client + 100, command });
+  {
+    // A worktree read from a command outranks the one of the job that started the holder, in either order
+    const lines: string[] = [];
+    const t = new MemoryTracker((text) => lines.push(text));
+    t.setHolders([stand()]);
+    const jobs = [jobOf(1, "wa", 100, "node x.js"), jobOf(2, "wc", 101, "build:wb"), jobOf(3, "wd", 102, "node q.js")];
+    t.observe(jobs);
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chainFor(100, 500)), jobs);
+    assert.strictEqual(t.heldMb("wa"), 100, "first it is the job's worktree");
+    t.ingest(reading([]), jobs);
+    t.ingest(reading([proc(600, 6000, 70)], { 600: "srv:k1" }, chainFor(101, 600)), jobs);
+    assert.strictEqual(t.heldMb("wb"), 70, "a build root read from a command replaces it");
+    assert.strictEqual(t.heldMb("wa"), null, "and it is no longer the job's");
+    assert.strictEqual(lines.filter(ambiguity).length, 0, "no ambiguity");
+    // A claim from the job's worktree does not undo it
+    t.ingest(reading([]), jobs);
+    t.ingest(reading([proc(700, 7000, 80)], { 700: "srv:k1" }, chainFor(100, 700)), jobs);
+    assert.strictEqual(t.heldMb("wb"), 80, "a later claim taken from a job's worktree is ignored");
+    assert.strictEqual(t.heldMb("wa"), null);
+    assert.strictEqual(lines.filter(ambiguity).length, 0, "and is no ambiguity");
+    assert.ok(
+      lines.some((line) => line.includes("pid 700") && line.includes("ignored in favor of the build root wb")),
+      "the line says why",
+    );
+    // Two claims of the same kind for two worktrees are ambiguous; a build root read later settles one made of job claims
+    const other = [jobOf(1, "wa", 100, "node x.js"), jobOf(3, "wd", 102, "node q.js"), jobOf(2, "wc", 101, "build:wb")];
+    const u = new MemoryTracker((text) => lines.push(text));
+    u.setHolders([stand()]);
+    u.observe(other);
+    u.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k9" }, chainFor(100, 500)), other);
+    u.ingest(reading([]), other);
+    u.ingest(reading([proc(550, 5500, 100)], { 550: "srv:k9" }, chainFor(102, 550)), other);
+    assert.strictEqual(u.heldMb("wa"), null, "two job worktrees: ambiguous");
+    assert.strictEqual(u.heldMb("wd"), null);
+    u.ingest(reading([]), other);
+    u.ingest(reading([proc(600, 6000, 70)], { 600: "srv:k9" }, chainFor(101, 600)), other);
+    assert.strictEqual(u.heldMb("wb"), 70, "a build root read from a command clears an ambiguity made of job claims");
+    u.ingest(reading([]), other);
+    u.ingest(reading([proc(650, 6500, 71)], { 650: "srv:k9" }, chainFor(100, 650)), other);
+    assert.strictEqual(u.heldMb("wb"), 71, "and it stays settled");
+    // Two build roots for two worktrees are ambiguous for good
+    const v = new MemoryTracker((text) => lines.push(text));
+    v.setHolders([stand()]);
+    const roots = [jobOf(1, "wa", 100, "build:wx"), jobOf(2, "wc", 101, "build:wy"), jobOf(3, "wd", 102, "node q.js")];
+    v.observe(roots);
+    v.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k8" }, chainFor(100, 500)), roots);
+    v.ingest(reading([]), roots);
+    v.ingest(reading([proc(600, 6000, 70)], { 600: "srv:k8" }, chainFor(101, 600)), roots);
+    v.ingest(reading([]), roots);
+    v.ingest(reading([proc(700, 7000, 70)], { 700: "srv:k8" }, chainFor(100, 700)), roots);
+    assert.strictEqual(v.heldMb("wx"), null);
+    assert.strictEqual(v.heldMb("wy"), null);
+    assert.ok(
+      lines.some((line) => line.includes("srv:k8") && line.includes("wx and wy")),
+      "told once",
+    );
+  }
+  {
+    // A job that builds another worktree's project, beside a job of that worktree: one growth, so neither is learned from
+    const calls: string[] = [];
+    const t = new MemoryTracker(() => {});
+    t.setHolders([stand(calls)]);
+    const jobs = [jobOf(1, "wa", 100, "build:wb"), jobOf(2, "wb", 101, "node y.js")];
+    t.observe(jobs);
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chainFor(100, 500)), jobs);
+    t.ingest(reading([proc(500, 5000, 300)]), jobs);
+    t.ingest(reading([proc(500, 5000, 320)]), jobs);
+    t.observe(jobs);
+    assert.strictEqual(t.heldMbFor(jobs[0] as TrackedJob), 320, "the grant line counts the server of what it builds");
+    assert.strictEqual(t.heldMbFor(jobs[1] as TrackedJob), 320);
+    assert.strictEqual(t.heldMb("wa"), null);
+    assert.strictEqual(
+      calls.filter((command) => command === "build:wb").length,
+      2,
+      "read at the grant and at the claim",
+    );
+    assert.deepStrictEqual(t.finish(1), { growthMb: 220, shared: true }, "shared: it cannot be told apart");
+    assert.deepStrictEqual(t.finish(2), { growthMb: 220, shared: true }, "for either job");
+    // The same job alone is learned from, with the growth of what it built
+    const lone = new MemoryTracker(() => {});
+    lone.setHolders([stand()]);
+    const alone = [jobOf(1, "wa", 100, "build:wb")];
+    lone.observe(alone);
+    lone.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chainFor(100, 500)), alone);
+    lone.ingest(reading([proc(500, 5000, 300)]), alone);
+    assert.deepStrictEqual(lone.finish(1), { growthMb: 200, shared: false });
+  }
+  {
+    // A buildRoot that throws counts as "no answer", with one line
+    const lines: string[] = [];
+    const t = new MemoryTracker((text) => lines.push(text));
+    t.setHolders([
+      {
+        ...Stand,
+        buildRoot: () => {
+          throw new Error("kaboom");
+        },
+      },
+    ]);
+    const jobs = [job()];
+    t.observe(jobs);
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chainFor(100, 500)), jobs);
+    t.ingest(reading([proc(500, 5000, 100), proc(501, 5000, 100)], { 501: "srv:k2" }, chainFor(100, 501)), jobs);
+    assert.strictEqual(lines.filter((line) => line.includes("kaboom")).length, 1, "reported once");
+    assert.strictEqual(t.heldMb("wa"), 200, "both servers stay with the job's worktree");
+  }
+}
+
 /** What a plugin must give to be a holder. */
 export function checkHolderValidation(assert: AssertModule): void {
   assert.strictEqual(typeof validateHolder(null), "string");
@@ -428,6 +667,12 @@ export function checkHolderValidation(assert: AssertModule): void {
   );
   assert.strictEqual(typeof validateHolder({ ...Stand, processNames: ["*"] }), "string", "no wildcard");
   assert.strictEqual(typeof validateHolder({ ...Stand, identify: "no" }), "string");
+  assert.strictEqual(
+    typeof validateHolder({ ...Stand, buildRoot: "no" }),
+    "string",
+    "buildRoot is a function if given",
+  );
+  assert.notStrictEqual(typeof validateHolder({ ...Stand, buildRoot: () => undefined }), "string");
   assert.strictEqual(validateHolder(Stand), Stand, "a good holder is taken as it is");
 }
 
@@ -685,10 +930,10 @@ export async function checkCompileMemoryInServer(assert: AssertModule): Promise<
       [process.pid, { ppid: 1, created: -1 }],
       [9001, { ppid: process.pid, created: -1 }],
     ]);
-  const run = async (samples: MemorySample[], exitCode = 0) => {
+  const run = async (samples: MemorySample[], exitCode = 0, text = command) => {
     const c = await connectRaw(port);
     clients.push(c);
-    c.send({ ...registration(command, 1, process.pid), cwd: directory });
+    c.send({ ...registration(text, 1, process.pid), cwd: directory });
     const granted = await c.until("granted");
     assert.ok(granted !== null);
     const record = server.find(Number(granted.id)) as NonNullable<ReturnType<JobServer["find"]>>;
@@ -754,6 +999,25 @@ export async function checkCompileMemoryInServer(assert: AssertModule): Promise<
     b.send({ type: "done", completed: true, exitCode: 0 });
     await b.until("done-ok");
     assert.strictEqual(server.history.commands[key]?.compileMb, 400, "two jobs of one worktree: not learned from");
+    // A job that builds another worktree's project: its grant line counts the server of that worktree
+    const elsewhere = "x:\\__dummy__\\elsewhere";
+    server.memory.tracker.setHolders([
+      { ...Stand, buildRoot: (text) => (text.includes("builds elsewhere") ? elsewhere : undefined) },
+    ]);
+    const elsewhereTable = new Map<number, ProcessRow>([
+      [process.pid, { ppid: 1, created: -1 }],
+      [9002, { ppid: process.pid, created: -1 }],
+    ]);
+    const building = "node -e 1 # builds elsewhere";
+    await run([reading([proc(9002, 5000, 200)], { 9002: "srv:k5" }, elsewhereTable)], 0, building);
+    await run([reading([proc(9002, 5000, 210)])], 0, building);
+    assert.ok(
+      lines.some(
+        (line) =>
+          line.startsWith("grant ") && line.includes("builds elsewhere") && line.includes("compiler-server 200 MB"),
+      ),
+      "the grant line of a job that builds in another worktree counts the server of that worktree",
+    );
   } finally {
     server.stopping = true;
     for (const c of clients) {
@@ -836,6 +1100,7 @@ export const MemoryChecks: Record<string, (assert: AssertModule) => void | Promi
   checkHistoryWithoutCompileMemory,
   checkOwnerWalk,
   checkMemoryTracker,
+  checkMemoryWorktreeMapping,
   checkHolderValidation,
   checkSampleLines,
   checkMemorySamplerChild,

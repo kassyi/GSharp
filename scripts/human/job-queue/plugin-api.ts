@@ -310,6 +310,16 @@ export interface ExternalMemoryHolder {
   readonly processNames: readonly string[];
   /** What the command line of a sampled process says about its holder; undefined when it is not one of this plugin's. */
   identify(commandLine: string): ExternalMemoryIdentity | undefined;
+  /**
+   * The worktree a job's command builds for, when that is not the job's own: a holder's key may follow where the built
+   * project lies (the build server's pipe follows the folder of the project's Directory.Build.targets), and a job can
+   * build a project of another worktree (`cd <other> && dotnet build`, a file path into another checkout). Called with
+   * the queued command text and the job's directory, once when a job is granted and once when a new attributable holder
+   * is claimed (never per sample), so it may read the file system. Returns the root in the form of `TrackedJob.worktree` (worktreeKey), or undefined
+   * when the command does not say (a script, no project found, projects of several roots): the job's worktree is then
+   * taken.
+   */
+  buildRoot?(command: string, cwd: string): string | undefined;
 }
 
 export interface QueuePlugin {

@@ -17,6 +17,7 @@ import { shortCommand } from "../../view.ts";
 import { loadHolders } from "../../memory-watch.ts";
 import { checkCharacterization, checkDotnetEstimateAndPlaces } from "./characterization-checks.ts";
 import { compilerServerIdentity } from "./memory-holder.ts";
+import { checkDotnetBuildRoot } from "./memory-holder-checks.ts";
 import dotnetPlugin, { isDotnetTest, selectsCategory } from "./plugin.ts";
 import { checkDotnetRemoteOffload } from "./remote-checks.ts";
 
@@ -508,6 +509,7 @@ export async function checks(assert: AssertModule): Promise<void> {
   await quietly(() => checkQueuedRunKeysAndEscape(assert, host));
   checkClassifyShortNameAndApi(assert);
   await checkCompilerServerHolder(assert, loaded.config, loaded.configRoot);
+  checkDotnetBuildRoot(assert);
   const dotnetOnlyHost = new PluginHost([dotnetPlugin], [{}], loaded.configRoot, () => {});
   await checkDotnetRemoteOffload(assert, dotnetOnlyHost);
 }

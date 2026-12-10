@@ -253,9 +253,21 @@ sequenceDiagram
     not (the `largest` or `default` guess), only for a job with a positive test `memoryMb`; a remote job and a GPU turn
     never show them. A local job also shows the running `compileGrowthMb` once a sample has measured it. The `grant` line
     names the worktree's server in MB.
-    The mapping has two known limits. The pipe is decided by where the project's `Directory.Build.targets` is, but the
-    owner comes from the client's directory, so a build of another worktree's project run from the main checkout maps
-    that worktree's pipe to the main checkout. A server that was alive when the scheduler started stays unmapped until it
+    The pipe is decided by the `Directory.Build.targets` that defines `_GSharpCompilerServerKey` above the built project,
+    not by the directory of the job that started the server, so the tracker asks the holder first: `buildRoot(command,
+    cwd)` (optional on `ExternalMemoryHolder`) of the dotnet plugin reads the queued command (`cd` before a step, the
+    project paths of `dotnet build|test|run|msbuild|pack|publish`: a positional path, `--project`, a `.cs` file; after
+    `run` only a project or source file or `--project` counts, a folder is the app's argument) and returns the folder of
+    that targets file with links and junctions resolved, in the form of a job's worktree (`worktreeKey`). No dotnet step,
+    no such file above a project, projects of several roots, a `cd` with no target, to `-` or to `~`, or a variable give no
+    answer, and the job's own worktree is taken (a script that builds another worktree's project is not seen). A job's
+    answer is read once, at its grant, and is the worktree its growth, its `shared` flag (two jobs building the same
+    worktree are shared) and the `grant` line's server size are counted for. A key is tied to the build root read from a
+    command when there is one, else to the job's worktree, and the first outranks the second whatever the order. When one
+    key is claimed for two different worktrees by claims of the same kind, it is marked ambiguous for the life of the
+    scheduler: no job's growth and no worktree's held MB counts it, and one line says so (`was started from <A> and <B>;
+    not attributed`; later claims say `is ambiguous`). A build root read from a command settles an ambiguity made of
+    job claims. A server that was alive when the scheduler started stays unmapped until it
     exits (the scheduler never saw its parents' jobs), so a busy worktree may go long without learning.
 -   **A slot follows the command**: when a client dies while its command runs on, the scheduler keeps the slot and polls
     the processes until the command has exited.

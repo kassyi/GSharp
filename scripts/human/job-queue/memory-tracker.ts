@@ -47,6 +47,9 @@ export interface MemorySample {
 export interface TrackedJob {
   id: number;
   worktree: string;
+  /** The queued command text and the directory it runs in: what a holder's `buildRoot` reads. */
+  command: string;
+  cwd: string;
   /** The client process. */
   pid: number;
   /** The shell of the command; 0 while unknown. */
@@ -76,13 +79,24 @@ interface Held {
 }
 
 interface Growth {
+  /** The holder's key: growth of a key that turned ambiguous is no job's. */
+  key: string;
   start: number;
   peak: number;
   /** How many samples taken during the job showed this process: the first is the start, which alone tells no growth. */
   samples: number;
 }
 
+/** Where a key's worktree came from: the command's own build root (`buildRoot`), or the job that started the holder. */
+type MappingSource = "build-root" | "job";
+
+interface Mapping {
+  worktree: string;
+  source: MappingSource;
+}
+
 interface JobTrack {
+  /** The worktree the job builds for (the holder's `buildRoot` of its command, else its own), found once at its grant. */
   worktree: string;
   shared: boolean;
   /** By process (`pid:startMs`): the private MB in the first sample taken during the job, the largest since, and the count. */
@@ -146,11 +160,18 @@ export class MemoryTracker {
   /** The processes of the sampled names that no holder claims, by `pid:startMs` (not asked again). */
   private readonly unclaimed = new Set<string>();
   /**
-   * The worktree each attributable holder key belongs to, remembered while the scheduler runs. Known limit: the key (the
-   * pipe) follows where the project's Directory.Build.targets is, but the worktree is the one of the client that
-   * started the build, so a build of another worktree's project run from here maps its pipe to here.
+   * The worktree each attributable holder key belongs to, remembered while the scheduler runs. The key (the pipe)
+   * follows where the project's Directory.Build.targets is, so the worktree is the one the command builds for when the
+   * holder can read it from the command (`buildRoot`), else the one of the job that started the holder. A worktree read
+   * from a command outranks one taken from the job.
    */
-  private readonly worktreeOf = new Map<string, string>();
+  private readonly worktreeOf = new Map<string, Mapping>();
+  /**
+   * The keys that were started for two worktrees by claims of the same kind: the same holder serves both, so no job is
+   * blamed for it. A key made ambiguous by claims from the jobs' worktrees is settled by the first build root read from
+   * a command (it replaces the job's mapping).
+   */
+  private readonly ambiguous = new Set<string>();
   private readonly tracks = new Map<number, JobTrack>();
   private readonly failed = new Set<string>();
   /** True once a sample has been read: the scheduler then knows what its grant log line can say about the holders. */
@@ -236,10 +257,9 @@ export class MemoryTracker {
       // A holder started again under a known key walks again: the job that started it may be another one
       const owner = table === undefined ? undefined : ownerJob(item.pid, table, measured(running));
       if (owner !== undefined) {
-        this.worktreeOf.set(key, owner.worktree);
-        this.log(
-          `memory: ${key} (pid ${item.pid}) belongs to ${owner.worktree} (started under ${formatJobId(owner.id)})`,
-        );
+        this.tie(key, item.pid, holder, owner);
+      } else if (this.ambiguous.has(key)) {
+        this.log(`memory: ${key} (pid ${item.pid}) started again under no running job; is ambiguous; not attributed`);
       } else if (this.worktreeOf.has(key)) {
         this.log(`memory: ${key} (pid ${item.pid}) started again under no running job; stays with its worktree`);
       } else {
@@ -248,6 +268,50 @@ export class MemoryTracker {
       return held;
     }
     return undefined;
+  }
+
+  /**
+   * Ties a key to the worktree of the job that started its holder: the one its command builds for when the holder can
+   * read it, else the job's own. A worktree read from a command outranks one taken from the job (the job's may only be
+   * where it ran, not what it built); two claims of the same kind for different worktrees make the key ambiguous.
+   */
+  private tie(key: string, pid: number, holder: ExternalMemoryHolder, owner: TrackedJob): void {
+    const root = this.buildRootOf(holder, owner);
+    const claim: Mapping = { worktree: root ?? owner.worktree, source: root !== undefined ? "build-root" : "job" };
+    const from = claim.worktree === owner.worktree ? "" : ` (built from ${owner.worktree})`;
+    const under = `(started under ${formatJobId(owner.id)})`;
+    const known = this.worktreeOf.get(key);
+    if (known === undefined || (claim.source === "build-root" && known.source === "job")) {
+      this.worktreeOf.set(key, claim);
+      this.ambiguous.delete(key);
+      this.log(`memory: ${key} (pid ${pid}) belongs to ${claim.worktree}${from} ${under}`);
+    } else if (this.ambiguous.has(key)) {
+      this.log(`memory: ${key} (pid ${pid}) is ambiguous; not attributed`);
+    } else if (known.worktree === claim.worktree) {
+      this.log(`memory: ${key} (pid ${pid}) belongs to ${claim.worktree}${from} ${under}`);
+    } else if (claim.source === "job" && known.source === "build-root") {
+      this.log(
+        `memory: ${key} (pid ${pid}) started from ${claim.worktree}; ignored in favor of the build root ${known.worktree} read from a command`,
+      );
+    } else {
+      this.ambiguous.add(key);
+      this.log(
+        `memory: ${key} (pid ${pid}) was started from ${known.worktree} and ${claim.worktree}${from}; not attributed`,
+      );
+    }
+  }
+
+  /** The worktree the job's command builds for, as the holder reads it; a throw is logged once per holder (identify's). */
+  private buildRootOf(holder: ExternalMemoryHolder, owner: TrackedJob): string | undefined {
+    try {
+      return holder.buildRoot?.(owner.command, owner.cwd);
+    } catch (error) {
+      if (!this.failed.has(`${holder.name}.buildRoot`)) {
+        this.failed.add(`${holder.name}.buildRoot`);
+        this.log(`memory: ${holder.name}.buildRoot failed: ${errorMessage(error)}; continuing without it`);
+      }
+      return undefined;
+    }
   }
 
   /** The holder's answer; a throw is logged once per holder and counts as "not mine". */
@@ -283,10 +347,10 @@ export class MemoryTracker {
     for (const job of jobs) {
       let track = this.tracks.get(job.id);
       if (track === undefined) {
-        track = { worktree: job.worktree, shared: false, holders: new Map() };
+        track = { worktree: this.buildWorktreeOf(job), shared: false, holders: new Map() };
         this.tracks.set(job.id, track);
       }
-      perWorktree.set(job.worktree, [...(perWorktree.get(job.worktree) ?? []), track]);
+      perWorktree.set(track.worktree, [...(perWorktree.get(track.worktree) ?? []), track]);
     }
     for (const tracks of perWorktree.values()) {
       if (tracks.length > 1) {
@@ -302,12 +366,12 @@ export class MemoryTracker {
         continue;
       }
       for (const [id, held] of this.live) {
-        if (!held.attributable || this.worktreeOf.get(held.key) !== track.worktree) {
+        if (!this.attributedTo(held, track.worktree)) {
           continue;
         }
         const growth = track.holders.get(id);
         if (growth === undefined) {
-          track.holders.set(id, { start: held.privateMb, peak: held.privateMb, samples: 1 });
+          track.holders.set(id, { key: held.key, start: held.privateMb, peak: held.privateMb, samples: 1 });
         } else {
           growth.peak = Math.max(growth.peak, held.privateMb);
           growth.samples++;
@@ -324,8 +388,8 @@ export class MemoryTracker {
     }
     // A process seen once in the run has only its start: a sample that lands mid-compile would read 0 growth
     let growth: number | null = null;
-    for (const { start, peak, samples } of track.holders.values()) {
-      if (samples >= 2) {
+    for (const { key, start, peak, samples } of track.holders.values()) {
+      if (samples >= 2 && !this.ambiguous.has(key)) {
         growth = (growth ?? 0) + Math.max(0, peak - start);
       }
     }
@@ -343,12 +407,33 @@ export class MemoryTracker {
     return memory;
   }
 
+  /** True when the holder is tied to `worktree`: attributable, mapped to it, and not started for two worktrees. */
+  private attributedTo(held: Held, worktree: string): boolean {
+    return held.attributable && !this.ambiguous.has(held.key) && this.worktreeOf.get(held.key)?.worktree === worktree;
+  }
+
+  /** The worktree a job builds for: the first holder's `buildRoot` that answers for its command, else its own worktree. */
+  private buildWorktreeOf(job: TrackedJob): string {
+    for (const holder of this.holders) {
+      const root = this.buildRootOf(holder, job);
+      if (root !== undefined) {
+        return root;
+      }
+    }
+    return job.worktree;
+  }
+
+  /** The private memory the holders of the worktree a running job builds for hold now (heldMb of the job's track). */
+  heldMbFor(job: TrackedJob): number | null {
+    return this.heldMb(this.tracks.get(job.id)?.worktree ?? job.worktree);
+  }
+
   /** The private memory the holders tied to `worktree` hold now, in MB; null when none is alive. */
   heldMb(worktree: string): number | null {
     let total = 0;
     let found = false;
     for (const held of this.live.values()) {
-      if (held.attributable && this.worktreeOf.get(held.key) === worktree) {
+      if (this.attributedTo(held, worktree)) {
         total += held.privateMb;
         found = true;
       }
