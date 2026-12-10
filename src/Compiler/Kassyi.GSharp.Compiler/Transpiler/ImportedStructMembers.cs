@@ -36,23 +36,20 @@ internal static class ImportedStructMembers
         DeviceExportTable.IsOutside(conversion, compilation);
 
     /// <summary>
-    /// Whether an assembly that <paramref name="compilation"/> references declares a <c>ref struct</c> with a
-    /// user-defined conversion that <see cref="IsImportedRefStructConversion"/> may hold, whether or not the assembly
-    /// exported device code for it, or references Kassyi.GSharp.Core at all. Read once per assembly.
+    /// Whether a G# assembly that <paramref name="compilation"/> references (one that references Kassyi.GSharp.Core)
+    /// declares a <c>ref struct</c> with a user-defined conversion, whether or not it exported device code for it. Read
+    /// once per assembly.
     /// </summary>
     /// <remarks>
-    /// [WHY] A library that exported nothing (<c>GSharpExportDeviceCode=false</c>, a version before the records, or a
-    /// library built without G#) leaves no record to find, and the use still has to fail with GSH0088 instead of a C++
-    /// build error. The answer opens <see cref="StructConversionEmitter.HasEmittedStructConversions"/>, so it may say
-    /// yes for a conversion that no use reaches, never no for one that a use reaches.
+    /// [WHY] A library that exported nothing (<c>GSharpExportDeviceCode=false</c>, or a version before the records)
+    /// leaves no record to find, and the use still has to fail with GSH0088 instead of a C++ build error.
     /// </remarks>
     public static bool HasImportedRefStructConversions(Compilation compilation)
     {
         foreach (var reference in compilation.References)
         {
             if (compilation.GetAssemblyOrModuleSymbol(reference) is IAssemblySymbol assembly &&
-                s_hasConversionsByAssembly.GetValue(assembly,
-                    static a => new StrongBox<bool>(ContainsRefStructConversion(a.GlobalNamespace))).Value)
+                s_hasConversionsByAssembly.GetValue(assembly, static a => new StrongBox<bool>(DeclaresConversions(a))).Value)
             {
                 return true;
             }
@@ -61,34 +58,41 @@ internal static class ImportedStructMembers
         return false;
     }
 
-    // [WHY] Namespaces and types only: the members of a type are read for a ref struct alone, so that the scan does not
-    // read every method of every referenced assembly (the framework included)
-    private static bool ContainsRefStructConversion(INamespaceSymbol @namespace)
+    private static bool DeclaresConversions(IAssemblySymbol assembly)
     {
-        // The nested namespaces are a lazy sequence, which StackLinq does not start from
-        foreach (var nested in @namespace.GetNamespaceMembers())
+        // A module's referenced assemblies are an ImmutableArray; the modules themselves are a lazy sequence, which
+        // StackLinq does not start from
+        foreach (var module in assembly.Modules)
         {
-            if (ContainsRefStructConversion(nested))
+            if (module.ReferencedAssemblies
+                .AsStackEnumerable()
+                .Any(static identity => string.Equals(identity.Name, TypeConstants.CoreNamespace, StringComparison.Ordinal)))
             {
-                return true;
+                return ContainsRefStructConversion(assembly.GlobalNamespace);
             }
         }
 
-        return @namespace.GetTypeMembers()
-            .AsStackEnumerable()
-            .Any(DeclaresRefStructConversion);
+        return false;
     }
 
-    // The type, or a type nested in it, is a ref struct that IsImportedRefStructConversion may take a conversion of
-    private static bool DeclaresRefStructConversion(INamedTypeSymbol type) =>
-        (type is { TypeKind: TypeKind.Struct, IsRefLikeType: true } &&
-         EmittedUserTypes.IsEmittedUserType(type) &&
-         !type.ContainingNamespace.IsCoreNamespace() &&
-         (type.GetMembers(WellKnownMemberNames.ImplicitConversionName).Length > 0 ||
-          type.GetMembers(WellKnownMemberNames.ExplicitConversionName).Length > 0)) ||
-        type.GetTypeMembers()
-            .AsStackEnumerable()
-            .Any(DeclaresRefStructConversion);
+    private static bool ContainsRefStructConversion(INamespaceOrTypeSymbol container)
+    {
+        foreach (var member in container.GetMembers())
+        {
+            switch (member)
+            {
+                case INamespaceSymbol @namespace when ContainsRefStructConversion(@namespace):
+                case INamedTypeSymbol type when ContainsRefStructConversion(type):
+                    return true;
+                case INamedTypeSymbol { IsRefLikeType: true } refStruct when
+                    refStruct.GetMembers(WellKnownMemberNames.ImplicitConversionName).Length > 0 ||
+                    refStruct.GetMembers(WellKnownMemberNames.ExplicitConversionName).Length > 0:
+                    return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>
     /// Fails the transpilation at <paramref name="node"/> when <paramref name="conversion"/> is an

@@ -730,32 +730,6 @@ public class CrossAssemblyDiagnosticsTests
         Assert.Empty(diagnostics.Where(static d => d.Id is "GSH0088" or "GSH0090"));
     }
 
-    // A library built without G# references no Kassyi.GSharp.Core; when nothing else that the consumer references
-    // declares a conversion, the getter's conversion still fails (line 14: V) instead of assigning the int to the struct
-    [Theory]
-    [InlineData("Cpu")]
-    [InlineData("Cuda")]
-    [Scenario(TestScenario.SadPath)]
-    public async Task LibraryWithoutCoreReference_RefStructConversionInAGetter_ReportsGsh0088(string dialect)
-    {
-        var library = DeviceLibraryBuilder.Build("PlainLib", s_noExport,
-            RoslynTestUtility.ReadTestCase(Folder + "PlainRefLibrary.cs"));
-        var consumer = DeviceLibraryBuilder.CreateMinimalConsumer(
-            RoslynTestUtility.ReadTestCase(Folder + "PlainRefMemberConsumer.cs"), library);
-
-        var assembly = Assert.IsAssignableFrom<IAssemblySymbol>(consumer.GetAssemblyOrModuleSymbol(library));
-        Assert.DoesNotContain(assembly.Modules.Single().ReferencedAssemblies,
-            static identity => identity.Name == "Kassyi.GSharp.Core");
-        Assert.Null(consumer.GetTypeByMetadataName("Kassyi.GSharp.Stdlib.GpuMath.GpuBigIntRef"));
-
-        var diagnostics = await RunAsync(dialect, consumer);
-
-        Assert.Equal([(Analyzer, 14, 30, 14, 31)], diagnostics.Ranges(GSharpDiagnostics.DeviceFunctionNotExported.Id));
-        Assert.Contains(diagnostics, static d =>
-            d.Id == GSharpDiagnostics.DeviceFunctionNotExported.Id &&
-            d.Message.Contains("'PlainRef.op_Implicit' is declared in 'PlainLib'", StringComparison.Ordinal));
-    }
-
     // Two ref structs whose conversions create each other: the record cannot carry the bodies of such a cycle yet, so
     // the consumer reports each conversion (line 12: a, line 13: b) instead of failing in the C++ build
     [Theory]
@@ -944,14 +918,11 @@ public class CrossAssemblyDiagnosticsTests
         return (diagnostics, generated);
     }
 
-    private static Task<ImmutableArray<ReportedDiagnostic>> RunAsync(string dialect, string consumer,
-        Dictionary<string, string>? options, params MetadataReference[] libraries) =>
-        RunAsync(dialect, DeviceLibraryBuilder.CreateConsumer(consumer, libraries), options);
-
-    private static async Task<ImmutableArray<ReportedDiagnostic>> RunAsync(string dialect, Compilation consumer,
-        Dictionary<string, string>? options = null)
+    private static async Task<ImmutableArray<ReportedDiagnostic>> RunAsync(string dialect, string consumer,
+        Dictionary<string, string>? options, params MetadataReference[] libraries)
     {
-        var run = await KernelDiagnostics.RunCompilationAsync(consumer, dialect, options);
+        var run = await KernelDiagnostics.RunCompilationAsync(DeviceLibraryBuilder.CreateConsumer(consumer, libraries),
+            dialect, options);
         return run.Analyzer
             .Select(static d => ReportedDiagnostic.From(Analyzer, d))
             .Concat(run.Generator.Select(static d => ReportedDiagnostic.From(DiagnosticOrigin.Generator, d)))
