@@ -111,6 +111,23 @@ If `Dispose` fails while guards unwind on CUDA, it does not replace the first fa
 
 A `using` can make a kernel larger. Kernels without a `using` are generated as before. A kernel with a `using` and a failing check grows in code size, because each guard's `Dispose` is copied into every failing check, and it may use more registers.
 
+### Members of Unaligned Structs
+
+A member called on a struct that lies at an offset its alignment does not divide (a struct field of a `[StructLayout(Pack = n)]` struct) runs on an aligned copy when nothing else can tell the copy from the struct. All of these must hold:
+
+- The member does not return by reference, does not return a pointer or a ref-like value, and does not pass one out through an `out` or `ref` parameter.
+- The member takes no address: `&`, `fixed`, `Unsafe`, `Gpu.CopyAsync*`, `Gpu.ConvertToSharedMemory`, `Gpu.LoadCachedGlobal`, `Gpu.StoreCachedGlobal`, or the `Gpu.MBarrier*` operations.
+- The member calls no delegate, no function pointer and no device function of another assembly (whose body is not seen here).
+- The struct has no volatile field.
+- If the member writes memory, no argument or field of the struct may reach the struct's memory.
+- If the member writes memory and the struct lies in memory other threads can see (anything but a local of the calling thread), the member does not exchange data with other threads through it: an atomic (`Gpu.ReductionAdd` included), a fence, a barrier, a warp operation, `Volatile` or `Thread.MemoryBarrier`.
+
+A call that C# itself makes on a copy (a member that is not `readonly` called on a readonly variable) needs only the first four. The operations of the last condition count as writes themselves. For a property, the address condition looks only at the accessors the access calls: the getter of an assignment counts only in a compound assignment or a `++` / `--`. The exchange condition looks at both accessors in every access.
+
+A call that fails these conditions is made on the struct itself, which faults on CUDA. On native C++ it runs on the misaligned struct too, which C++ leaves undefined.
+
+The bytes the member changed are stored back when it returns, except on a copy that C# makes itself (a member that is not `readonly` called on a readonly variable), whose changes C# discards as well. When a check fails inside the member, the native CPU build and the managed path keep the changes it made before the check, as C# does, while the CUDA build does not store them back yet, as with the `Dispose` of a `using` around such a call.
+
 ## 6.4 The cost of following C#
 
 Some C# definitions cost time on the GPU: bounds checks and division-by-zero checks add a test to each access or division. By default, G# follows C# and emits the check. The compiler removes the check where it can prove the access is in range, as the .NET JIT does for loop indices.

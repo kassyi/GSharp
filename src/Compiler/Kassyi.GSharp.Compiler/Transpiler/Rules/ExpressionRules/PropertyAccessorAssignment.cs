@@ -58,7 +58,8 @@ internal static class PropertyAccessorAssignment
         CompoundOperator Operator,
         ExpressionSyntax? Value,
         bool IsValueUsed,
-        IPropertySymbol? StoredProperty
+        IPropertySymbol? StoredProperty,
+        UnalignedReceiver? Unaligned
     );
 
     /// <summary>
@@ -120,8 +121,14 @@ internal static class PropertyAccessorAssignment
                        !ExpressionEffects.OfLocation(expression, model).IsEmpty
             ? expression
             : null;
-        return new Plan(form, target, receiver, model.GetTypeSymbol(target), compoundOperator, value,
-            IntegerSemanticsEmitter.IsValueUsed(node, model), storedProperty);
+        // A receiver at an unaligned offset of a packed struct: each accessor is called on a copy of it
+        UnalignedReceiver? unaligned = storedProperty is null &&
+                                       UnalignedReceiverEmitter.TryPlanSetter(target, form != Form.Assignment, ref context,
+                                           out var plan)
+            ? plan
+            : null;
+        return new Plan(form, target, unaligned is null ? receiver : null, model.GetTypeSymbol(target),
+            compoundOperator, value, IntegerSemanticsEmitter.IsValueUsed(node, model), storedProperty, unaligned);
     }
 
     private static void Emit(in Plan plan, ref TranspileContext context)
@@ -134,14 +141,19 @@ internal static class PropertyAccessorAssignment
             spilled[receiver] = EvaluationOrder.DeclareTemp(ref context, receiver, reference: true);
         }
 
+        var location = plan.Unaligned is { } unalignedReceiver
+            ? UnalignedReceiverEmitter.Bind(ref context, in unalignedReceiver)
+            : default;
         try
         {
             var current = -1;
             if (plan.Form != Form.Assignment)
             {
+                var copy = BeginAccessorCall(in plan, in location, ref context);
                 current = EvaluationOrder.BeginDeclaration(ref context);
                 AppendGetterCall(plan, ref context);
                 writer.AppendLine(";");
+                EndAccessorCall(in plan, in copy, terminate: true, ref context);
             }
 
             // The value of an assignment is converted to the type of the property when it is evaluated (§12.21.2)
@@ -162,11 +174,17 @@ internal static class PropertyAccessorAssignment
                 writer.AppendLine(";");
             }
 
+            var storeCopy = BeginAccessorCall(in plan, in location, ref context);
             AppendStore(plan, updated, ref context);
+            if (plan.Unaligned is not null)
+            {
+                writer.AppendLine(";");
+                EndAccessorCall(in plan, in storeCopy, terminate: plan.IsValueUsed, ref context);
+            }
 
             if (plan.IsValueUsed)
             {
-                writer.AppendLine(";");
+                writer.AppendLineIf(plan.Unaligned is null, ";");
                 sequence.Return();
                 EvaluationOrder.AppendTempName(writer, plan.Form == Form.PostfixStep ? current : updated);
             }
@@ -177,6 +195,25 @@ internal static class PropertyAccessorAssignment
             {
                 spilled.Remove(bound);
             }
+        }
+    }
+
+    // The copy of an unaligned receiver that an accessor call is made on (UnalignedReceiverEmitter.BeginCall); nothing
+    // otherwise
+    private static UnalignedReceiverEmitter.CallCopy BeginAccessorCall(in Plan plan,
+        in EvaluationOrder.LocationTemp location, ref TranspileContext context) =>
+        plan.Unaligned is { } unaligned
+            ? UnalignedReceiverEmitter.BeginCall(ref context, in unaligned, in location)
+            : default;
+
+    // The store back of the bytes the accessor changed: a getter stores before the value is evaluated, and stores
+    // nothing when it changed nothing
+    private static void EndAccessorCall(in Plan plan, in UnalignedReceiverEmitter.CallCopy copy, bool terminate,
+        ref TranspileContext context)
+    {
+        if (plan.Unaligned is { } unaligned)
+        {
+            UnalignedReceiverEmitter.EndCall(ref context, in unaligned, in copy, terminate);
         }
     }
 

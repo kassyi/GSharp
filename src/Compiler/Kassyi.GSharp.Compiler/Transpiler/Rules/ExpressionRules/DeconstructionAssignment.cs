@@ -328,6 +328,15 @@ internal static class DeconstructionAssignment
             return location.Temp;
         }
 
+        // A receiver at an unaligned offset of a packed struct: the aligned struct around it is bound, and the store
+        // calls the setter on a copy
+        if (UnalignedReceiverEmitter.TryPlanSetter(target, readsFirst: false, ref context, out var unaligned))
+        {
+            var location = UnalignedReceiverEmitter.Bind(ref context, in unaligned);
+            path = location.Path;
+            return location.Temp;
+        }
+
         if (target.UnwrapParentheses() is MemberAccessExpressionSyntax { Expression: var receiver })
         {
             context.Emitter.SpilledExpressions[receiver] =
@@ -350,6 +359,21 @@ internal static class DeconstructionAssignment
         if (target is ExpressionSyntax expression &&
             PropertyAccessorCallEmitter.CallsSetter(expression, ref context))
         {
+            // On a copy of a receiver at an unaligned offset of a packed struct, bound here when the value could not
+            // change where it is
+            var isUnaligned = UnalignedReceiverEmitter.TryPlanSetter(expression, readsFirst: false, ref context, out var unaligned);
+            if (isUnaligned && bound >= 0 && path is null)
+            {
+                throw new InvalidOperationException(
+                    "G#: internal error: an unaligned setter receiver was bound without its path (please report this G# bug).");
+            }
+
+            var location = !isUnaligned ? default
+                : bound >= 0 ? new EvaluationOrder.LocationTemp(bound, path)
+                : UnalignedReceiverEmitter.Bind(ref context, in unaligned);
+            var copy = isUnaligned
+                ? UnalignedReceiverEmitter.BeginCall(ref context, in unaligned, in location)
+                : default;
             context.Visitor.Visit(expression);
             using (writer.Parentheses())
             {
@@ -357,6 +381,11 @@ internal static class DeconstructionAssignment
             }
 
             writer.AppendLine(";");
+            if (isUnaligned)
+            {
+                UnalignedReceiverEmitter.EndCall(ref context, in unaligned, in copy);
+            }
+
             return;
         }
 

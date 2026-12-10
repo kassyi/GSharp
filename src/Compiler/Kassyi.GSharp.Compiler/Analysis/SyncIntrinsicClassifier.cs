@@ -54,6 +54,14 @@ internal static class SyncIntrinsicClassifier
         };
     }
 
+    /// <summary>
+    /// Whether <paramref name="method"/> is a member of <see cref="System.Threading.Interlocked"/>,
+    /// <see cref="System.Threading.Volatile"/> or <see cref="System.Threading.Thread"/> (<c>Thread.MemoryBarrier</c>).
+    /// </summary>
+    public static bool IsThreadingMember(IMethodSymbol method) =>
+        method.ContainingType is { Name: TypeConstants.InterlockedType or "Volatile" or "Thread", ContainingType: null } type &&
+        type.ContainingNamespace.IsSystemThreading();
+
     /// <summary>Whether <paramref name="method"/> is <c>Warp.ActiveMask()</c> of <c>Kassyi.GSharp.Core</c>.</summary>
     public static bool IsWarpActiveMask(IMethodSymbol method) =>
         method is { Name: TypeConstants.ActiveMaskMethod, ContainingType: { Name: TypeConstants.WarpType, ContainingType: null } type } &&
