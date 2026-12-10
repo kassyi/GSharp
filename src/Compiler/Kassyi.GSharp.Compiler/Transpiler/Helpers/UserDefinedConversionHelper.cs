@@ -13,43 +13,16 @@ internal static class UserDefinedConversionHelper
     /// </summary>
     public static bool TryAppendImplicitConversion(ExpressionSyntax expression, ref TranspileContext context)
     {
-        if (expression is ParenthesizedExpressionSyntax ||
-            context.Emitter.SuppressImplicitConversionNode == expression ||
-            !StructConversionEmitter.HasEmittedStructConversions(context.Query.SemanticModel.Compilation))
+        if (FindImplicitConversion(expression, ref context) is not { } conversionMethod)
         {
             return false;
         }
-
-        var model = context.Query.SemanticModel;
-        if (model.GetSafeConversion(expression) is not
-            {
-                IsImplicit: true,
-                IsUserDefined: true,
-                MethodSymbol: { } conversionMethod
-            })
-        {
-            return false;
-        }
-
-        // For a CastExpressionSyntax, GetConversion returns the cast's own conversion unless an outer implicit
-        // conversion sits above the cast; CastExpressionTranspilerRule handles the cast's own conversion.
-        if (expression is CastExpressionSyntax cast &&
-            model.GetSymbol(cast) is IMethodSymbol castMethod &&
-            conversionMethod.IsEqualTo(castMethod))
-        {
-            return false;
-        }
-
-        conversionMethod = SubstituteStructConversion(conversionMethod, ref context);
 
         // A ref struct conversion of another assembly is a C++ member of the struct that its record defines
+        var model = context.Query.SemanticModel;
         if (ImportedStructMembers.TryFailUnusableConversion(conversionMethod, expression, viaMacroArgument: false,
-                ref context))
-        {
-            return false;
-        }
-
-        if (!StructConversionEmitter.IsEmittedStructConversion(conversionMethod, model.Compilation))
+                ref context) ||
+            !StructConversionEmitter.IsEmittedStructConversion(conversionMethod, model.Compilation))
         {
             return false;
         }
@@ -69,6 +42,48 @@ internal static class UserDefinedConversionHelper
         {
             context.Emitter.SuppressImplicitConversionNode = previousSuppressed;
         }
+    }
+
+    /// <summary>
+    /// Whether <see cref="TryAppendImplicitConversion"/> would write <paramref name="expression"/> as a call of a
+    /// user-defined implicit conversion. It writes nothing.
+    /// </summary>
+    public static bool HasImplicitConversion(ExpressionSyntax expression, ref TranspileContext context) =>
+        FindImplicitConversion(expression, ref context) is { } conversion &&
+        StructConversionEmitter.IsEmittedStructConversion(conversion, context.Query.SemanticModel.Compilation);
+
+    // The implicit user-defined conversion operator of <expression> after struct substitution, or null when there is
+    // none to write; whether the operator can be written is decided by the callers
+    private static IMethodSymbol? FindImplicitConversion(ExpressionSyntax expression, ref TranspileContext context)
+    {
+        if (expression is ParenthesizedExpressionSyntax ||
+            context.Emitter.SuppressImplicitConversionNode == expression ||
+            !StructConversionEmitter.HasEmittedStructConversions(context.Query.SemanticModel.Compilation))
+        {
+            return null;
+        }
+
+        var model = context.Query.SemanticModel;
+        if (model.GetSafeConversion(expression) is not
+            {
+                IsImplicit: true,
+                IsUserDefined: true,
+                MethodSymbol: { } conversionMethod
+            })
+        {
+            return null;
+        }
+
+        // For a CastExpressionSyntax, GetConversion returns the cast's own conversion unless an outer implicit
+        // conversion sits above the cast; CastExpressionTranspilerRule handles the cast's own conversion.
+        if (expression is CastExpressionSyntax cast &&
+            model.GetSymbol(cast) is IMethodSymbol castMethod &&
+            conversionMethod.IsEqualTo(castMethod))
+        {
+            return null;
+        }
+
+        return SubstituteStructConversion(conversionMethod, ref context);
     }
 
     /// <summary>
