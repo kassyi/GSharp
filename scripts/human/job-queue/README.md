@@ -183,13 +183,14 @@ sequenceDiagram
 -   **Pause**: `Scheduler.paused` is read in one place, `grant()`, right after the order is set: a paused scheduler grants
     only what is granted at once (GPU holders and `start <id>`: a turn started by hand is granted when its resource has
     room, `turnVerdict`, and `order()` puts it before every other turn of that resource, so its place, the result of a
-    `move` and the grant agree; it keeps the mark while it runs, so that a downgrade queues it as started again, and
+    `move` and the grant agree (several started turns keep their waiting order, so a later start is not next); it keeps the mark while it runs, so that a downgrade queues it as started again, and
     `move --reset` takes the mark off), so no slot and no other GPU turn goes to a waiting job and backfilling does
     nothing; the places are still ordered and told. `pause` and `resume` set the flag and the settle that
     follows saves it (`paused` and `pausedAt` in `jobs-<port>.json`, restored by `JobStore.restore`), and a paused
     scheduler does not exit when idle. The forecast replays the grants as if the queue were resumed now, and `status`
     says that it is paused. Each waiting client is sent `paused` once (not the client of a started turn, which the
-    pause does not hold), and a client that queues later has `paused` in its `queued`; both print one line.
+    pause does not hold), and a client that queues later has `paused` in its `queued`; both print one line. For the same
+    reason `pause --until-idle` may return while a started turn still waits for its resource, which then starts later.
 -   **Dependencies grant on evidence**: a job `--after` another is granted only when that job has a recorded outcome
     that lets it run (`succeeded`, or any outcome with `--keep-if-failed`), never because the other job is gone.
 -   **Order**: response ratio (`hrrn`, the default), then two fairness rules (`fairOrder`): a job that has waited longer
