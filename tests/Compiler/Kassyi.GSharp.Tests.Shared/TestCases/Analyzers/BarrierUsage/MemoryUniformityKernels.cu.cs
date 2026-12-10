@@ -817,6 +817,45 @@ public static partial class MemoryUniformityKernels
 
         Gpu.SyncGrid();
     }
+
+    // A device function that returns a reference into a pointer: a write through it may reach any memory
+    [GpuDeviceFunction]
+    public static unsafe ref int PointerAt(int* pointer, int index) => ref pointer[index];
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void RefReturnOverPointerKernel(int[] values, int* pointer)
+    {
+        Gpu.SyncThreads();
+        PointerAt(pointer, ThreadIndex.X) = 1;
+        if (values[0] > 0)
+        {
+            Gpu.SyncThreads(); // Ref return over pointer
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    [GpuDeviceFunction]
+    public static unsafe void FillFirstAndPointerAt(MemoryPairSlots pair, int* pointer)
+    {
+        pair.First[ThreadIndex.X] = 1;
+        PointerAt(pointer, ThreadIndex.X) = 1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void RefReturnOverPointerFieldThroughCallKernel(MemoryPairSlots pair, int* pointer)
+    {
+        Gpu.SyncThreads();
+        FillFirstAndPointerAt(pair, pointer);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Ref return over pointer, field through call
+        }
+
+        Gpu.SyncThreads();
+    }
 }
 
 public struct MemoryMixedSlots

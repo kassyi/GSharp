@@ -41,7 +41,8 @@ public class MemoryUniformityAnalyzerTests : TranspilerTestBase
         // that the callee writes through a property that computes it, read by the field behind the property. 720: the
         // same through a property with a backing field whose getter returns another field. 757 / 771 / 794: an input
         // that is only read, after a write through a pointer (in the method, in a callee, and in a callee that then
-        // waits at a block barrier, before a grid barrier).
+        // waits at a block barrier, before a grid barrier). 833 / 854: a write through a device function that returns
+        // a reference into a pointer (in the method, and in a callee that also writes another field).
         // Write, barrier, read (WriteBarrierReadKernel), an input never written (InputKernel), a read after a grid
         // barrier (GridBarrierKernel), a read after a callee that writes and then waits at a barrier
         // (CallThatSyncsKernel), after a reduction that starts with a barrier (ReduceKernel), after a helper that only
@@ -87,7 +88,9 @@ public class MemoryUniformityAnalyzerTests : TranspilerTestBase
                 (warning, 720, 13, 720, 30),
                 (warning, 757, 13, 757, 30),
                 (warning, 771, 13, 771, 30),
-                (warning, 794, 13, 794, 27)
+                (warning, 794, 13, 794, 27),
+                (warning, 833, 13, 833, 30),
+                (warning, 854, 13, 854, 30)
             ],
             actual);
     }

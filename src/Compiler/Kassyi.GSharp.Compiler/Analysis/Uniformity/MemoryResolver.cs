@@ -80,6 +80,15 @@ internal static class MemoryResolver
                     {
                         CollectLocation(values, references, value, memories, visited, ref all);
                     }
+                    else if (value.Type is IPointerTypeSymbol ||
+                             (argument.Parameter is { RefKind: RefKind.Ref } && value is not (ILocalReferenceOperation
+                                 or IParameterReferenceOperation or IFieldReferenceOperation
+                                 or IInstanceReferenceOperation)))
+                    {
+                        // A pointer, or a ref argument the analysis does not follow (ref *pointer), that the call may
+                        // return a reference into: any memory, as for a ref local bound to it (MemoryRecording.Bind)
+                        all = true;
+                    }
                     else
                     {
                         CollectReference(values, references, value, memories, visited, ref all);
