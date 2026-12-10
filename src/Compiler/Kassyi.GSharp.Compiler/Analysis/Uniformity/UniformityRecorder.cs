@@ -187,8 +187,11 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
         }
     }
 
-    public void OnObjectCreation(IObjectCreationOperation creation, int node) =>
+    public void OnObjectCreation(IObjectCreationOperation creation, int node)
+    {
         RecordNode(NodesOf, creation.Syntax, node);
+        Memory.AddObjectCreation(creation);
+    }
 
     public void OnCall(IInvocationOperation invocation, int node)
     {

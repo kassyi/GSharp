@@ -18,9 +18,9 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
     // The value indices of SharedMemory<T> memories, which are never the same across blocks
     private readonly HashSet<int> _sharedMemory = [];
 
-    // The fields and properties of array, span or SharedMemory<T> type that the method assigns (pair.First =
-    // pair.Second): after it, the memory the method writes by that field may be the one of another field
-    private readonly HashSet<ISymbol> _reassigned = new(SymbolEqualityComparer.Default);
+    // Whether a field may refer to the memory of another field (RepointFields): the method, or a function it calls,
+    // assigns a field of array, span or SharedMemory<T> type, or hands such memory to a struct it builds
+    private bool _repointsFields;
 
     private ImmutableArray<int> _allMemory;
 
@@ -62,10 +62,14 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
     }
 
     /// <summary>
-    /// <paramref name="member"/>, a field or property that refers to memory, is assigned: what the method writes by it
-    /// is also left in every other field (Summarize).
+    /// A field may now refer to the memory of another field (<c>pair.First = pair.Second</c>, a struct built from a
+    /// field's array, a callee that does either to a struct it shares with the method): what the method writes by any
+    /// field is left in every field (Summarize).
     /// </summary>
-    public void Reassign(ISymbol member) => _reassigned.Add(member);
+    public void RepointFields() => _repointsFields = true;
+
+    /// <summary>Whether a field may refer to the memory of another field (<see cref="RepointFields"/>).</summary>
+    public bool RepointsFields => _repointsFields;
 
     /// <summary>The value index of the memory that a write the analysis does not follow reaches, or -1.</summary>
     public int Unfollowed => _unfollowed;
@@ -140,12 +144,13 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
     /// it returns, and the barrier that every path to its return passes, from the state <paramref name="exit"/> at its
     /// exit. Each field is listed by the field a caller's struct argument reaches it by (the property of a backing
     /// field). A field it does not name gets what a write the analysis does not follow left (Unfollowed, which may
-    /// reach any memory: DefineUnfollowed), the memory of a property without a backing field, which a caller reaches by
-    /// the field behind it, and the memory of a field the method assigns (Reassign), which may be another field's.
+    /// reach any memory: DefineUnfollowed) and the memory of a property without a backing field, which a caller reaches
+    /// by the field behind it. When a field may refer to the memory of another (RepointFields), every field gets the
+    /// memory of all of them.
     /// </summary>
     public (ImmutableArray<ThreadVariance> Parameters, ImmutableArray<FieldVariance> Fields, ThreadVariance OtherFields,
-        ThreadVariance Unfollowed, ThreadVariance BarrierOnEveryPath) Summarize(IMethodSymbol method,
-        ThreadVariance[] exit)
+        ThreadVariance Unfollowed, bool RepointsFields, ThreadVariance BarrierOnEveryPath) Summarize(
+        IMethodSymbol method, ThreadVariance[] exit)
     {
         var parameters = ImmutableArray.CreateBuilder<ThreadVariance>(method.Parameters.Length);
         foreach (var parameter in method.Parameters)
@@ -170,7 +175,7 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
                 fields.Add(new FieldVariance(key, exit[pair.Value]));
             }
 
-            if (key is null || _reassigned.Contains(pair.Key))
+            if (key is null || _repointsFields)
             {
                 otherFields |= exit[pair.Value];
             }
@@ -178,14 +183,17 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
 
         var barrier = _barrierOnEveryPath >= 0 ? exit[_barrierOnEveryPath] : ThreadVariance.Block;
         return (parameters.MoveToImmutable(), fields?.ToImmutable() ?? ImmutableArray<FieldVariance>.Empty,
-            otherFields, unfollowed, barrier);
+            otherFields, unfollowed, _repointsFields, barrier);
     }
 
-    // The key a caller's struct argument reaches the memory of member by (MemoryRecording.AddFieldTarget): the field as
-    // declared, or the property of a backing field whose getter returns that field (an auto-property, or get => field).
-    // A property whose getter computes the array (int[] View => Values, or get => Other with set => field = value) has
-    // no key: the field behind it is what callers reach
-    private static bool TryGetFieldKey(ISymbol member, [NotNullWhen(true)] out ISymbol? key)
+    /// <summary>
+    /// The key a caller's struct argument reaches the memory of <paramref name="member"/> by
+    /// (<see cref="MemoryCallTarget.Field"/>): the field as declared, or the property of a backing field whose getter
+    /// returns that field (an auto-property, or <c>get =&gt; field</c>). A property whose getter computes the array
+    /// (<c>int[] View =&gt; Values</c>, or <c>get =&gt; Other</c> with <c>set =&gt; field = value</c>) has no key: it may
+    /// reach the memory of any field.
+    /// </summary>
+    public static bool TryGetFieldKey(ISymbol member, [NotNullWhen(true)] out ISymbol? key)
     {
         switch (member)
         {

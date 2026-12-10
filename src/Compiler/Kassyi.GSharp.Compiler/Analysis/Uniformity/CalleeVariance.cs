@@ -18,12 +18,21 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 /// </param>
 /// <param name="OtherFieldMemoryAtExit">
 /// The same for every other field: what a write the analysis does not follow left (a <c>ref</c> local bound to a
-/// location it does not follow, also in a callee), and the memory of a property without a backing field (a caller
-/// reaches that array by the field behind it); <see cref="ThreadVariance.Uniform"/> when there is neither.
+/// location it does not follow, a write through a pointer, also in a callee), the memory of a property without a
+/// backing field or whose getter returns another field (a caller reaches that array by the field behind it), and, when
+/// a field may refer to the memory of another (<paramref name="RepointsFields"/>), the memory of every field;
+/// <see cref="ThreadVariance.Uniform"/> when there is none of these.
 /// </param>
 /// <param name="UnfollowedMemoryAtExit">
 /// What a write the analysis does not follow left where it returns, in it or in a callee: such a write may reach any
 /// memory of the caller; <see cref="ThreadVariance.Uniform"/> when there is none.
+/// </param>
+/// <param name="RepointsFields">
+/// Whether it, or a function it calls, may make a field refer to the memory of another field: it assigns a field of
+/// array, span or <c>SharedMemory&lt;T&gt;</c> type (<c>pair.First = pair.Second</c>, also through a <c>ref</c>
+/// parameter, a deconstruction or a member of the struct), builds a struct from such memory, or passes such a field by
+/// reference. A caller that shares a struct with it (by reference, as the receiver, or as the struct it returns) may
+/// then reach one array by two fields.
 /// </param>
 /// <param name="BarrierOnEveryPath">
 /// The barrier that every path to its return passes: <see cref="ThreadVariance.Uniform"/> a grid barrier,
@@ -41,5 +50,6 @@ internal readonly record struct CalleeVariance(
     ImmutableArray<FieldVariance> FieldMemoryAtExit,
     ThreadVariance OtherFieldMemoryAtExit,
     ThreadVariance UnfollowedMemoryAtExit,
+    bool RepointsFields,
     ThreadVariance BarrierOnEveryPath,
     ThreadVariance This = ThreadVariance.Uniform);

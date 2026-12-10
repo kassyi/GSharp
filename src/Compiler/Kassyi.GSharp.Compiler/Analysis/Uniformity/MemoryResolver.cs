@@ -72,21 +72,30 @@ internal static class MemoryResolver
             case IFlowCaptureReferenceOperation capture:
                 CollectCaptureSources(values, references, capture, memories, visited, ref all);
                 break;
+            case var pointed when IsPointerLocation(pointed):
+                all = true;
+                break;
             case IInvocationOperation invocation:
                 foreach (var argument in invocation.Arguments)
                 {
                     var value = Unwrap(argument.Value);
-                    if (IsLocation(value))
+                    if (value.Type is IPointerTypeSymbol && argument.Parameter is null or { RefKind: RefKind.None })
+                    {
+                        // A pointer passed by value (also one read from a ref parameter or ref local), that the call
+                        // may return a reference into: any memory, as for a ref local bound to it (MemoryRecording.Bind)
+                        all = true;
+                    }
+                    else if (IsLocation(value))
                     {
                         CollectLocation(values, references, value, memories, visited, ref all);
                     }
-                    else if (value.Type is IPointerTypeSymbol ||
+                    else if (IsPointerLocation(ContainingFieldLocation(value)) ||
                              (argument.Parameter is { RefKind: RefKind.Ref } && value is not (ILocalReferenceOperation
                                  or IParameterReferenceOperation or IFieldReferenceOperation
                                  or IInstanceReferenceOperation)))
                     {
-                        // A pointer, or a ref argument the analysis does not follow (ref *pointer), that the call may
-                        // return a reference into: any memory, as for a ref local bound to it (MemoryRecording.Bind)
+                        // A field of a location reached through a pointer (ref cell->X), or a ref argument the analysis
+                        // does not follow: any memory
                         all = true;
                     }
                     else

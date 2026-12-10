@@ -87,18 +87,15 @@ internal static class MemoryCallEffects
     }
 
     // What the callee leaves in the memory of a field: what its summary lists for the field (each construction of a
-    // generic struct by its declaration), or, for a field it does not name, what it leaves in any other field
+    // generic struct by its declaration), or, for a field it does not name, what it leaves in any other field. A field
+    // without a key (the backing field of a property whose getter returns another field) may be read as any field, so
+    // it gets what the callee leaves in all of them
     private static ThreadVariance FieldAtExit(CalleeVariance summary, ISymbol? field)
     {
-        if (field == null)
-        {
-            return ThreadVariance.Block;
-        }
-
         var variance = summary.OtherFieldMemoryAtExit;
         foreach (var entry in summary.FieldMemoryAtExit)
         {
-            if (SymbolEqualityComparer.Default.Equals(entry.Field, field))
+            if (field == null || SymbolEqualityComparer.Default.Equals(entry.Field, field))
             {
                 variance |= entry.Variance;
             }

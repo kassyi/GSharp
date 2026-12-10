@@ -146,6 +146,9 @@ internal static class MemoryRecording
             case IInvocationOperation invocation:
                 AllocateArguments(values, invocation);
                 break;
+            case var pointed when IsPointerLocation(pointed):
+                values.DefineUnfollowed();
+                break;
         }
     }
 
@@ -200,7 +203,8 @@ internal static class MemoryRecording
     }
 
     // A field that holds memory is a target (an auto-property is named by the property, as its readers name it); a
-    // struct field is followed into its own fields
+    // struct field is followed into its own fields. The property of a backing field whose getter returns another field
+    // has no key of the callee's summary (MemoryValues.TryGetFieldKey): its readers may reach any field
     private static void AddFieldTarget(MemoryValues values, IFieldSymbol field,
         ImmutableArray<MemoryCallTarget>.Builder targets, HashSet<ITypeSymbol> visited)
     {
@@ -210,7 +214,7 @@ internal static class MemoryRecording
                 ? property
                 : (ISymbol)field;
             targets.Add(new MemoryCallTarget(MemoryCallTargetKind.Field, null, values.MemoryOf(name),
-                Field: name.OriginalDefinition));
+                Field: MemoryValues.TryGetFieldKey(name, out var key) ? key : null));
         }
         else if (field.Type is INamedTypeSymbol { IsValueType: true, IsRefLikeType: false } nested)
         {

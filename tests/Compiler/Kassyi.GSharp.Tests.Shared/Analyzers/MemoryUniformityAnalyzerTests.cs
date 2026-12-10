@@ -98,6 +98,34 @@ public class MemoryUniformityAnalyzerTests : TranspilerTestBase
             actual);
     }
 
+    // A callee whose fields may refer to the memory of another field leaves every field written. 70: a ref parameter
+    // repointed by the callee. 92 / 191 / 216: a struct built from a field's array by a constructor, passed straight to
+    // a writer, or built by a factory. 114: the struct rebuilt whole. 142 / 164 / 244: a callee of the callee (a ref
+    // parameter, a member of the struct, a deconstruction through ref) repoints a field. 272: a field passed by ref to a
+    // callee that assigns it. 294 / 319 / 344: a write through a pointer element, through a field of a pointed-to struct
+    // returned by reference, and through a pointer read from a ref parameter. 365: the caller reads a property whose
+    // getter returns the field the callee writes. A member of the struct that writes one field only
+    // (MemberWritesOneFieldKernel) is not reported
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task FieldsThatMayAlias_CalleeWritesThroughOneField_EveryFieldIsWritten()
+    {
+        var diagnostics = await GeneratorTestRunner
+            .TestAnalyzer("Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", s_analyzer)
+            .GetDiagnosticsAsync();
+
+        var actual = diagnostics
+            .Select(static d => ReportedDiagnostic.From(DiagnosticOrigin.Analyzer, d))
+            .Select(static d => (d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn))
+            .OrderBy(static d => d.StartLine)
+            .ThenBy(static d => d.StartColumn)
+            .ToList();
+
+        var warning = GSharpDiagnostics.LaunchDependentDivergentBarrier.Id;
+        int[] lines = [70, 92, 114, 142, 164, 191, 216, 244, 272, 294, 319, 344, 365];
+        Assert.Equal(lines.Select(line => (warning, line, 13, line, 30)).ToList(), actual);
+    }
+
     // The line of the barrier GSH0083 is reported at in each kernel, 0 when nothing is reported
     [Theory]
     [Scenario(TestScenario.SadPath)]

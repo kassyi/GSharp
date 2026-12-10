@@ -9,8 +9,8 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 internal static class MemoryOperations
 {
     // Whether target is a location that may be memory: an element, a ref local, a ref or out parameter, the result of
-    // a call that returns by reference (a ref conditional reaches here as a flow capture, which Bind takes as any
-    // memory)
+    // a call that returns by reference, or a location reached through a pointer (IsPointerLocation; a ref conditional
+    // reaches here as a flow capture, which Bind takes as any memory)
     public static bool IsLocation(IOperation target) => target switch
     {
         IArrayElementReferenceOperation => true,
@@ -19,8 +19,55 @@ internal static class MemoryOperations
         IParameterReferenceOperation { Parameter: { RefKind: RefKind.Ref or RefKind.Out } parameter } =>
             !IsMemoryType(parameter.Type),
         IInvocationOperation { TargetMethod.ReturnsByRef: true } => true,
-        _ => false
+        _ => IsPointerLocation(target)
     };
+
+    // *p, p[i] and the p of p->X (C# 23.6): a location the analysis does not follow, so any memory. Roslyn represents
+    // them by an operation of kind None, recognized here by the pointer it reads through
+    public static bool IsPointerLocation(IOperation target)
+    {
+        if (target.Kind != OperationKind.None)
+        {
+            return false;
+        }
+
+        foreach (var child in target.ChildOperations)
+        {
+            if (Unwrap(child).Type is IPointerTypeSymbol)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Whether a value of type holds memory in a field (of a struct it holds, too), which a caller's struct argument
+    // reaches by that field (MemoryRecording.AddFieldTargets)
+    public static bool HoldsFieldMemory(ITypeSymbol? type) =>
+        type is INamedTypeSymbol { IsValueType: true, IsRefLikeType: false } structType &&
+        HoldsFieldMemory(structType, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default));
+
+    private static bool HoldsFieldMemory(INamedTypeSymbol type, HashSet<ITypeSymbol> visited)
+    {
+        if (GrowingGenericStructs.IsLargerConstruction(type, visited) || !visited.Add(type))
+        {
+            return false;
+        }
+
+        foreach (var member in type.GetMembers())
+        {
+            if (member is IFieldSymbol { IsStatic: false } field &&
+                (IsMemoryType(field.Type) ||
+                 (field.Type is INamedTypeSymbol { IsValueType: true, IsRefLikeType: false } nested &&
+                  HoldsFieldMemory(nested, visited))))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     // The variable through which reference reaches memory the threads share, or null; a pointer is not followed
     public static ISymbol? GetName(IOperation reference)

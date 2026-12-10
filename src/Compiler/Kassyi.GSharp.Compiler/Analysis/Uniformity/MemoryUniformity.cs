@@ -27,6 +27,10 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     // What each call may write, read on first use
     private readonly Dictionary<IInvocationOperation, MemoryCallEffect> _callEffects = new();
 
+    // The calls that share a struct holding memory with their callee (by reference, as the receiver of a member that
+    // may write it, or as the struct it returns): a callee that may repoint a field repoints the method's
+    private readonly HashSet<IInvocationOperation> _structSharingCalls = new();
+
     /// <summary>The number of values the memory takes.</summary>
     public int Count => _values.Count;
 
@@ -75,10 +79,11 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     /// </summary>
     public void AddWrite(IOperation target, int node)
     {
-        // pair.First = pair.Second: the field now refers to memory that a caller reaches by another field
-        if (GetName(target) is (IFieldSymbol or IPropertySymbol) and var member)
+        // pair.First = pair.Second, or a ref local or ref parameter bound to a field: a field may now refer to memory
+        // that a caller reaches by another field
+        if (IsRepointed(target))
         {
-            _values.Reassign(member);
+            _values.RepointFields();
         }
 
         target = ContainingLocation(target);
@@ -95,6 +100,15 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
             AddEvent(node, new UniformityEvent(UniformityEventKind.MemoryWrite, target, null, null,
                 Variance: ThreadVariance.Block));
         }
+    }
+
+    // A variable of array, span or SharedMemory<T> type assigned, other than a local or a by-value parameter of the
+    // method (which Hold follows, or which no caller sees)
+    private static bool IsRepointed(IOperation target)
+    {
+        target = Unwrap(target);
+        return IsMemoryType(target.Type) && target is not (ILocalReferenceOperation { Local.IsRef: false } or
+            IParameterReferenceOperation { Parameter.RefKind: RefKind.None });
     }
 
     // (a[i], b[j]) = ...: each element of the deconstruction
@@ -120,7 +134,65 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
 
         _callTargets[invocation] = MemoryRecording.CollectCallTargets(_values, invocation);
         _values.DefineUnfollowed();
+        AddFieldSharing(invocation);
         AddEvent(node, new UniformityEvent(UniformityEventKind.MemoryCall, invocation, null, null));
+    }
+
+    // Replace(ref pair.First, pair.Second): an array, span or SharedMemory<T> passed by reference may be repointed by
+    // any callee. A struct holding memory that the callee shares with the method may have a field repointed when the
+    // callee repoints fields (ApplyCall)
+    private void AddFieldSharing(IInvocationOperation invocation)
+    {
+        var method = invocation.TargetMethod;
+        var shares = HoldsFieldMemory(method.ReturnType);
+        if (invocation.Instance is { Type: var receiverType } &&
+            method is { IsStatic: false, IsReadOnly: false, ContainingType: { IsValueType: true, IsReadOnly: false } })
+        {
+            shares |= HoldsFieldMemory(receiverType);
+        }
+
+        foreach (var argument in invocation.Arguments)
+        {
+            if (argument.Parameter is not { RefKind: RefKind.Ref or RefKind.Out })
+            {
+                continue;
+            }
+
+            var type = Unwrap(argument.Value).Type;
+            if (IsMemoryType(type))
+            {
+                _values.RepointFields();
+            }
+
+            shares |= HoldsFieldMemory(type);
+        }
+
+        if (shares)
+        {
+            _structSharingCalls.Add(invocation);
+        }
+    }
+
+    /// <summary>
+    /// A struct built from memory (<c>new View(pair.Second)</c>): its constructor may store that memory in a field, so
+    /// a field may now refer to memory that a caller reaches by another field.
+    /// </summary>
+    public void AddObjectCreation(IObjectCreationOperation creation)
+    {
+        if (!HoldsFieldMemory(creation.Type))
+        {
+            return;
+        }
+
+        foreach (var argument in creation.Arguments)
+        {
+            var type = Unwrap(argument.Value).Type;
+            if (IsMemoryType(type) || HoldsFieldMemory(type))
+            {
+                _values.RepointFields();
+                return;
+            }
+        }
     }
 
     /// <summary>
@@ -151,10 +223,20 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     private void ApplyWrite(IOperation target, ThreadVariance variance, ThreadVariance[] current) =>
         MemoryCallEffects.Write(MemoryResolver.Resolve(_values, _references, target), variance, current);
 
+    // A callee that is not analyzed, or that may repoint a field, repoints the fields of a struct it shares with the
+    // method
     private void ApplyCall(IInvocationOperation invocation, ThreadVariance[] current, UniformityValueReader reader,
-        Compilation compilation) =>
-        MemoryCallEffects.Apply(_values, _references, _callTargets[invocation],
-            GetCallEffect(invocation, reader, compilation), current);
+        Compilation compilation)
+    {
+        var effect = GetCallEffect(invocation, reader, compilation);
+        if (_structSharingCalls.Contains(invocation) &&
+            (effect.Summary.MemoryAtExit.IsDefault || effect.Summary.RepointsFields))
+        {
+            _values.RepointFields();
+        }
+
+        MemoryCallEffects.Apply(_values, _references, _callTargets[invocation], effect, current);
+    }
 
     /// <summary>
     /// A read of a location (an element, a ref local, the result of a device function that returns by reference): how
@@ -180,8 +262,8 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     /// exit (<see cref="MemoryValues.Summarize"/>).
     /// </summary>
     public (ImmutableArray<ThreadVariance> Parameters, ImmutableArray<FieldVariance> Fields, ThreadVariance OtherFields,
-        ThreadVariance Unfollowed, ThreadVariance BarrierOnEveryPath) Summarize(IMethodSymbol method,
-        ThreadVariance[] exit) =>
+        ThreadVariance Unfollowed, bool RepointsFields, ThreadVariance BarrierOnEveryPath) Summarize(
+        IMethodSymbol method, ThreadVariance[] exit) =>
         _values.Summarize(method, exit);
 
     private MemoryCallEffect GetCallEffect(IInvocationOperation invocation,
