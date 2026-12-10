@@ -41,6 +41,9 @@ export function validateHolder(value: unknown): ExternalMemoryHolder | string {
   if (typeof identify !== "function") {
     return "identify must be a function";
   }
+  if (value["buildRoot"] !== undefined && typeof value["buildRoot"] !== "function") {
+    return "buildRoot must be a function when given";
+  }
   return value as unknown as ExternalMemoryHolder;
 }
 
