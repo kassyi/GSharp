@@ -128,7 +128,11 @@ __gsharp_switch_1_state_2:
 {
 auto __gsharp_warp_temp_1 = __gsharp_warp_shuffle_read_down_sync(__gsharp_root,__gsharp_ctx,0,0xFFFFFFFFu,__gsharp_ctx->__gsharp_arg_temp_0,1,32,""WarpCollectiveDifferentialKernels.cs(167,28)"");
 int __gsharp_id_4_shuffled = __gsharp_warp_temp_1;
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_1_output, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_rem_i32(__gsharp_ctx->__gsharp_unroll_0,__gsharp_ctx->__gsharp_id_2_totalThreads,""Attempted to divide by zero. at WarpCollectiveDifferentialKernels.cs(168,21)""),2),__gsharp_div_i32(__gsharp_ctx->__gsharp_unroll_0,__gsharp_ctx->__gsharp_id_2_totalThreads,""Attempted to divide by zero. at WarpCollectiveDifferentialKernels.cs(168,45)"")), ""G#: a null array is read at WarpCollectiveDifferentialKernels.cs(168,13)"")=__gsharp_id_4_shuffled;
+__gsharp_array_at(__gsharp_ctx->__gsharp_id_1_output, ([&]() {
+auto __gsharp_seq_0 = __gsharp_mul_i32(__gsharp_rem_i32(__gsharp_ctx->__gsharp_unroll_0,__gsharp_ctx->__gsharp_id_2_totalThreads,""Attempted to divide by zero. at WarpCollectiveDifferentialKernels.cs(168,21)""),2);
+auto __gsharp_seq_1 = __gsharp_div_i32(__gsharp_ctx->__gsharp_unroll_0,__gsharp_ctx->__gsharp_id_2_totalThreads,""Attempted to divide by zero. at WarpCollectiveDifferentialKernels.cs(168,45)"");
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}()), ""G#: a null array is read at WarpCollectiveDifferentialKernels.cs(168,13)"")=__gsharp_id_4_shuffled;
 goto __gsharp_switch_1_state_3;
 }
 case 3:
@@ -2032,7 +2036,11 @@ case 2:
 __gsharp_switch_1_state_2:
 {
 auto __gsharp_warp_temp_1 = __gsharp_warp_ballot_read_sync(__gsharp_root,__gsharp_ctx,0,0xFFFFFFFFu,__gsharp_ctx->__gsharp_arg_temp_0,""WarpCollectiveDifferentialKernels.cs(139,65)"");
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_1_output, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_rem_i32(__gsharp_ctx->__gsharp_unroll_0,__gsharp_ctx->__gsharp_id_2_totalThreads,298267088u),2),__gsharp_div_i32(__gsharp_ctx->__gsharp_unroll_0,__gsharp_ctx->__gsharp_id_2_totalThreads,752069543u)), 1551173893u)=__gsharp_warp_temp_1;
+__gsharp_array_at(__gsharp_ctx->__gsharp_id_1_output, ([&]() {
+auto __gsharp_seq_0 = __gsharp_mul_i32(__gsharp_rem_i32(__gsharp_ctx->__gsharp_unroll_0,__gsharp_ctx->__gsharp_id_2_totalThreads,298267088u),2);
+auto __gsharp_seq_1 = __gsharp_div_i32(__gsharp_ctx->__gsharp_unroll_0,__gsharp_ctx->__gsharp_id_2_totalThreads,752069543u);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}()), 1551173893u)=__gsharp_warp_temp_1;
 goto __gsharp_switch_1_state_3;
 }
 case 3:

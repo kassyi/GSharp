@@ -105,7 +105,13 @@ public static partial class AotContexts
 public const string UsingStaticMathKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__UsingStaticMathKernels__UsingStaticMathKernel(GSharpArray<double> __gsharp_id_0_inputs, GSharpArray<double> __gsharp_id_1_results, GSharpArray<int> __gsharp_id_2_intInputs, GSharpArray<int> __gsharp_id_3_intResults, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_4_tid = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_4_tid, 579365112u)=sqrt(fabs(__gsharp_array_at(__gsharp_id_0_inputs, __gsharp_id_4_tid, 1101480764u)))+__gsharp_max_f64(__gsharp_array_at(__gsharp_id_0_inputs, __gsharp_id_4_tid, 917195796u),1.0)+__gsharp_min_f64(__gsharp_array_at(__gsharp_id_0_inputs, __gsharp_id_4_tid, 624236865u),(-1.0))+3.141592653589793;
+__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_4_tid, 579365112u)=([&]() {
+auto __gsharp_seq_0 = sqrt(fabs(__gsharp_array_at(__gsharp_id_0_inputs, __gsharp_id_4_tid, 1101480764u)));
+auto __gsharp_seq_1 = __gsharp_max_f64(__gsharp_array_at(__gsharp_id_0_inputs, __gsharp_id_4_tid, 917195796u),1.0);
+auto __gsharp_seq_2 = __gsharp_seq_0+__gsharp_seq_1;
+auto __gsharp_seq_3 = __gsharp_min_f64(__gsharp_array_at(__gsharp_id_0_inputs, __gsharp_id_4_tid, 624236865u),(-1.0));
+return __gsharp_seq_2+__gsharp_seq_3;
+}())+3.141592653589793;
 __gsharp_array_at(__gsharp_id_3_intResults, __gsharp_id_4_tid, 122712959u)=__gsharp_clamp(__gsharp_array_at(__gsharp_id_2_intInputs, __gsharp_id_4_tid, 36771886u),(-5),5);
 }
 ";

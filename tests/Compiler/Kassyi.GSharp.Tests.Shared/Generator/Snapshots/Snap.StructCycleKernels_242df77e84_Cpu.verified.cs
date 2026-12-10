@@ -154,8 +154,16 @@ __gsharp_switch_1_state_0:
 {
 int __gsharp_id_1_tid = (int)threadIdx.x;
 auto __gsharp_id_2_holder = __gsharp_type<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__CycleHolder>();
-__gsharp_id_2_holder.__gsharp_mb_Items[1]=__gsharp_id_2_holder.__gsharp_mb_Make();
-__gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 151247294u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_2_holder.__gsharp_mb_Items[1].__gsharp_mb_V,__gsharp_id_2_holder.__gsharp_mb_Items[0].__gsharp_mb_V),__gsharp_id_1_tid);
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_id_2_holder.__gsharp_mb_Items[1];
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__CycleBack __gsharp_seq_1 = __gsharp_id_2_holder.__gsharp_mb_Make();
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
+__gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 151247294u)=__gsharp_add_i32(([&]() {
+auto __gsharp_seq_2 = __gsharp_id_2_holder.__gsharp_mb_Items[1].__gsharp_mb_V;
+auto __gsharp_seq_3 = __gsharp_id_2_holder.__gsharp_mb_Items[0].__gsharp_mb_V;
+return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
+}()),__gsharp_id_1_tid);
 __gsharp_state=-1;
 return;
 }

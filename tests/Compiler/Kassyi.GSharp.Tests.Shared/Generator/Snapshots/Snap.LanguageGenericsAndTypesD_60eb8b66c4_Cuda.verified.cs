@@ -244,7 +244,11 @@ return __gsharp_self;
 }
 #endif
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__ReadTagPlusTenOnIn(const __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBox_g1_bSystem__Int32_e* __gsharp_id_0_box){
-return __gsharp_add_i32((*__gsharp_id_0_box).__gsharp_mb_TagPlusTen(),((*__gsharp_id_0_box).__gsharp_mb_IsPositiveTag()?5:0));
+return ([&]() {
+auto __gsharp_seq_0 = (*__gsharp_id_0_box).__gsharp_mb_TagPlusTen();
+auto __gsharp_seq_1 = (((*__gsharp_id_0_box).__gsharp_mb_IsPositiveTag()?5:0));
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__CombineStaticForDelegate(int __gsharp_id_0_a, int __gsharp_id_1_b){
@@ -3157,7 +3161,11 @@ auto __gsharp_tuple_1 = __gsharp_add_i32(__gsharp_id_5_y,20);
 __gsharp_seq_0 = __gsharp_tuple_0;
 __gsharp_seq_1 = __gsharp_tuple_1;
 }());
-__gsharp_array_at(__gsharp_id_2_r, __gsharp_id_3_tid, 272508403u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_6_scratch[0],3),__gsharp_id_6_scratch[1]),__gsharp_mul_i32(__gsharp_id_7_idx,100));
+__gsharp_array_at(__gsharp_id_2_r, __gsharp_id_3_tid, 272508403u)=__gsharp_add_i32(([&]() {
+auto __gsharp_seq_2 = (__gsharp_mul_i32(__gsharp_id_6_scratch[0],3));
+auto __gsharp_seq_3 = __gsharp_id_6_scratch[1];
+return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
+}()),__gsharp_mul_i32(__gsharp_id_7_idx,100));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

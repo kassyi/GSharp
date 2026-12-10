@@ -241,7 +241,11 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_2_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1432143856u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 1856601272u).__gsharp_mb_Values, 1, 55779729u),__gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 79748302u).__gsharp_mb_Offset);
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1432143856u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 1856601272u).__gsharp_mb_Values, 1, 55779729u);
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 79748302u).__gsharp_mb_Offset;
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 __gsharp_state=-1;
 return;
 }
@@ -579,7 +583,11 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_2_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1094410212u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_holders[__gsharp_id_2_t].__gsharp_mb_Values, 1, 350564793u),__gsharp_id_0_holders[__gsharp_id_2_t].__gsharp_mb_Offset);
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1094410212u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_holders[__gsharp_id_2_t].__gsharp_mb_Values, 1, 350564793u);
+auto __gsharp_seq_1 = __gsharp_id_0_holders[__gsharp_id_2_t].__gsharp_mb_Offset;
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 __gsharp_state=-1;
 return;
 }
@@ -1030,7 +1038,11 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_2_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1648056940u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 574869876u).__gsharp_mb_Values, 1, 1407016541u),__gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 2060235150u).__gsharp_mb_Offset);
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1648056940u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 574869876u).__gsharp_mb_Values, 1, 1407016541u);
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 2060235150u).__gsharp_mb_Offset;
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 __gsharp_state=-1;
 return;
 }

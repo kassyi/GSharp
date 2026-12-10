@@ -1059,14 +1059,18 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_2_tid = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_output, __gsharp_id_2_tid, 371844987u)=__gsharp_add_i32(([&]() {
+__gsharp_array_at(__gsharp_id_1_output, __gsharp_id_2_tid, 371844987u)=([&]() {
+auto __gsharp_seq_0 = ([&]() {
 switch(__gsharp_array_at(__gsharp_id_0_input, __gsharp_id_2_tid, 31910235u))
 {
 case 0: return 10;
 case 1: return 20;
 }
 __gsharp_trap_abort(GSharpErrorCode::SwitchExpression, 904882063u);
-}()),__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__SwitchExpressionKernels__NoDiscardArm(__gsharp_array_at(__gsharp_id_0_input, __gsharp_id_2_tid, 691338794u)));
+}());
+auto __gsharp_seq_1 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__SwitchExpressionKernels__NoDiscardArm(__gsharp_array_at(__gsharp_id_0_input, __gsharp_id_2_tid, 691338794u));
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 __gsharp_state=-1;
 return;
 }

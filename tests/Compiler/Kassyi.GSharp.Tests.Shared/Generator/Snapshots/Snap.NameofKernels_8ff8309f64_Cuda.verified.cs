@@ -60,7 +60,11 @@ internal static class GSharpSharedCudaDeviceCode
 public const string Source = @"inline __device__ void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__AddNameLength(int __gsharp_id_0_t, GSharpArray<int> __gsharp_id_1_inputs, GSharpArray<int> __gsharp_id_2_r);
 
 inline __device__ void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__AddNameLength(int __gsharp_id_0_t, GSharpArray<int> __gsharp_id_1_inputs, GSharpArray<int> __gsharp_id_2_r){
-__gsharp_array_at(__gsharp_id_2_r, __gsharp_id_0_t, ""G#: a null array is read at NameofKernels.cs(17,9)"")=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_1_inputs, __gsharp_id_0_t, ""G#: a null array is read at NameofKernels.cs(17,16)""),13);
+__gsharp_array_at(__gsharp_id_2_r, __gsharp_id_0_t, ""G#: a null array is read at NameofKernels.cs(17,9)"")=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_1_inputs, __gsharp_id_0_t, ""G#: a null array is read at NameofKernels.cs(17,16)"");
+auto __gsharp_seq_1 = 13;
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 
 ";
@@ -431,7 +435,11 @@ __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
 __gsharp_array_at(__gsharp_id_0_r, __gsharp_id_1_t, 2035449692u)=__gsharp_id_1_t;
 __syncthreads();
-__gsharp_array_at(__gsharp_id_0_r, __gsharp_id_1_t, 985232370u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_r, __gsharp_id_1_t, 985232370u),22);
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_r, __gsharp_id_1_t, 985232370u);
+auto __gsharp_seq_1 = 22;
+return __gsharp_seq_0 = (int)__gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

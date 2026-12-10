@@ -98,7 +98,11 @@ for(unsigned int __gsharp_gsl_0 = __gsharp_grid_stride_start(); __gsharp_gsl_0 <
 {
 int __gsharp_id_2_i = (int)__gsharp_gsl_0;
 {
-__gsharp_array_at((*__gsharp_id_0_ctx).__gsharp_mb_Operands.__gsharp_mb_ResultBuffer, __gsharp_id_2_i, ""G#: a null array is read at GpuBigIntKernels.cu.cs(474,13)"")=__gsharp_array_not_null((*__gsharp_id_0_ctx).__gsharp_mb_Operands.__gsharp_mb_LeftOperand, ""G#: Gpu.NotNull was given a null array at GpuBigIntKernels.cu.cs(474,48)"")[__gsharp_id_2_i]&__gsharp_array_not_null((*__gsharp_id_0_ctx).__gsharp_mb_Operands.__gsharp_mb_RightOperand, ""G#: Gpu.NotNull was given a null array at GpuBigIntKernels.cu.cs(475,48)"")[__gsharp_id_2_i];
+__gsharp_array_at((*__gsharp_id_0_ctx).__gsharp_mb_Operands.__gsharp_mb_ResultBuffer, __gsharp_id_2_i, ""G#: a null array is read at GpuBigIntKernels.cu.cs(474,13)"")=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_not_null((*__gsharp_id_0_ctx).__gsharp_mb_Operands.__gsharp_mb_LeftOperand, ""G#: Gpu.NotNull was given a null array at GpuBigIntKernels.cu.cs(474,48)"")[__gsharp_id_2_i];
+auto __gsharp_seq_1 = __gsharp_array_not_null((*__gsharp_id_0_ctx).__gsharp_mb_Operands.__gsharp_mb_RightOperand, ""G#: Gpu.NotNull was given a null array at GpuBigIntKernels.cu.cs(475,48)"")[__gsharp_id_2_i];
+return __gsharp_seq_0&__gsharp_seq_1;
+}());
 }
 }
 }
@@ -126,7 +130,11 @@ for(unsigned int __gsharp_gsl_0 = __gsharp_grid_stride_start(); __gsharp_gsl_0 <
 {
 int __gsharp_id_2_i = (int)__gsharp_gsl_0;
 {
-__gsharp_array_at((*__gsharp_id_0_ctx).__gsharp_mb_Operands.__gsharp_mb_ResultBuffer, __gsharp_id_2_i, ""G#: a null array is read at GpuBigIntKernels.cu.cs(484,13)"")=__gsharp_array_not_null((*__gsharp_id_0_ctx).__gsharp_mb_Operands.__gsharp_mb_LeftOperand, ""G#: Gpu.NotNull was given a null array at GpuBigIntKernels.cu.cs(484,48)"")[__gsharp_id_2_i]|__gsharp_array_not_null((*__gsharp_id_0_ctx).__gsharp_mb_Operands.__gsharp_mb_RightOperand, ""G#: Gpu.NotNull was given a null array at GpuBigIntKernels.cu.cs(485,48)"")[__gsharp_id_2_i];
+__gsharp_array_at((*__gsharp_id_0_ctx).__gsharp_mb_Operands.__gsharp_mb_ResultBuffer, __gsharp_id_2_i, ""G#: a null array is read at GpuBigIntKernels.cu.cs(484,13)"")=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_not_null((*__gsharp_id_0_ctx).__gsharp_mb_Operands.__gsharp_mb_LeftOperand, ""G#: Gpu.NotNull was given a null array at GpuBigIntKernels.cu.cs(484,48)"")[__gsharp_id_2_i];
+auto __gsharp_seq_1 = __gsharp_array_not_null((*__gsharp_id_0_ctx).__gsharp_mb_Operands.__gsharp_mb_RightOperand, ""G#: Gpu.NotNull was given a null array at GpuBigIntKernels.cu.cs(485,48)"")[__gsharp_id_2_i];
+return __gsharp_seq_0|__gsharp_seq_1;
+}());
 }
 }
 }
@@ -140,7 +148,11 @@ for(unsigned int __gsharp_gsl_0 = __gsharp_grid_stride_start(); __gsharp_gsl_0 <
 {
 int __gsharp_id_2_i = (int)__gsharp_gsl_0;
 {
-__gsharp_array_at((*__gsharp_id_0_ctx).__gsharp_mb_Operands.__gsharp_mb_ResultBuffer, __gsharp_id_2_i, ""G#: a null array is read at GpuBigIntKernels.cu.cs(494,13)"")=__gsharp_array_not_null((*__gsharp_id_0_ctx).__gsharp_mb_Operands.__gsharp_mb_LeftOperand, ""G#: Gpu.NotNull was given a null array at GpuBigIntKernels.cu.cs(494,48)"")[__gsharp_id_2_i]^__gsharp_array_not_null((*__gsharp_id_0_ctx).__gsharp_mb_Operands.__gsharp_mb_RightOperand, ""G#: Gpu.NotNull was given a null array at GpuBigIntKernels.cu.cs(495,48)"")[__gsharp_id_2_i];
+__gsharp_array_at((*__gsharp_id_0_ctx).__gsharp_mb_Operands.__gsharp_mb_ResultBuffer, __gsharp_id_2_i, ""G#: a null array is read at GpuBigIntKernels.cu.cs(494,13)"")=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_not_null((*__gsharp_id_0_ctx).__gsharp_mb_Operands.__gsharp_mb_LeftOperand, ""G#: Gpu.NotNull was given a null array at GpuBigIntKernels.cu.cs(494,48)"")[__gsharp_id_2_i];
+auto __gsharp_seq_1 = __gsharp_array_not_null((*__gsharp_id_0_ctx).__gsharp_mb_Operands.__gsharp_mb_RightOperand, ""G#: Gpu.NotNull was given a null array at GpuBigIntKernels.cu.cs(495,48)"")[__gsharp_id_2_i];
+return __gsharp_seq_0^__gsharp_seq_1;
+}());
 }
 }
 }

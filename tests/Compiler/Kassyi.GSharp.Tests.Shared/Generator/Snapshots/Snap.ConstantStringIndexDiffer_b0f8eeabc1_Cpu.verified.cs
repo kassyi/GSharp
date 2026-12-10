@@ -97,7 +97,11 @@ __gsharp_array_at(__gsharp_id_1_dst, 1, 866392888u)=55357;
 __gsharp_array_at(__gsharp_id_1_dst, 2, 810299210u)=56832;
 __gsharp_array_at(__gsharp_id_1_dst, 3, 1143243208u)=__gsharp_string_char(u""a\x00e9\xd83d\xde00\x0000\x0022\x005c\x003f\x00e9"" u""f9"",__gsharp_array_at(__gsharp_id_0_index, 0, 1259854069u));
 __gsharp_array_at(__gsharp_id_1_dst, 4, 1738060238u)=__gsharp_string_char(u""x\x00e9"" u""1"",__gsharp_array_at(__gsharp_id_0_index, 1, 1804741370u));
-__gsharp_array_at(__gsharp_id_1_dst, 5, 931631632u)=83+__gsharp_string_char(u""StringIndexKernel"",__gsharp_array_at(__gsharp_id_0_index, 1, 485665556u));
+__gsharp_array_at(__gsharp_id_1_dst, 5, 931631632u)=([&]() {
+auto __gsharp_seq_0 = 83;
+auto __gsharp_seq_1 = __gsharp_string_char(u""StringIndexKernel"",__gsharp_array_at(__gsharp_id_0_index, 1, 485665556u));
+return __gsharp_seq_0+__gsharp_seq_1;
+}());
 __gsharp_state=-1;
 return;
 }

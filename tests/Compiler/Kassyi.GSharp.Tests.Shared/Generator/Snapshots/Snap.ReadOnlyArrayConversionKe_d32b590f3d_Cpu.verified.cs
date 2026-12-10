@@ -243,7 +243,11 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 GSharpArray<unsigned int> __gsharp_id_2_x = __gsharp_id_0_h.__gsharp_mb_Fixed;
-__gsharp_array_at(__gsharp_id_1_o, 0, 945172679u)=__gsharp_array_at(__gsharp_id_2_x, 0, 2078921622u)+(unsigned int)__gsharp_array_ref(__gsharp_id_2_x, 88529011u).length;
+__gsharp_array_at(__gsharp_id_1_o, 0, 945172679u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_2_x, 0, 2078921622u);
+auto __gsharp_seq_1 = (unsigned int)__gsharp_array_ref(__gsharp_id_2_x, 88529011u).length;
+return __gsharp_seq_0+__gsharp_seq_1;
+}());
 __gsharp_state=-1;
 return;
 }
@@ -1228,7 +1232,13 @@ switch(__gsharp_state)
 case 0:
 __gsharp_switch_1_state_0:
 {
-__gsharp_array_at(__gsharp_id_2_o, 0, 779717625u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArrayConversionKernels__Sum(__gsharp_array_ref(__gsharp_id_0_h.__gsharp_mb_Fixed, 1288761115u))+__gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArrayConversionKernels__First(__gsharp_id_1_r)+__gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArrayConversionKernels__First(__gsharp_id_0_h.__gsharp_mb_Fixed);
+__gsharp_array_at(__gsharp_id_2_o, 0, 779717625u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArrayConversionKernels__Sum(__gsharp_array_ref(__gsharp_id_0_h.__gsharp_mb_Fixed, 1288761115u));
+auto __gsharp_seq_1 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArrayConversionKernels__First(__gsharp_id_1_r);
+auto __gsharp_seq_2 = __gsharp_seq_0+__gsharp_seq_1;
+auto __gsharp_seq_3 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArrayConversionKernels__First(__gsharp_id_0_h.__gsharp_mb_Fixed);
+return __gsharp_seq_2+__gsharp_seq_3;
+}());
 __gsharp_state=-1;
 return;
 }
@@ -1560,7 +1570,11 @@ __gsharp_switch_1_state_0:
 {
 GSharpArray<unsigned int> __gsharp_id_2_readOnlySpan = __gsharp_id_0_h.__gsharp_mb_Fixed;
 GSharpArray<unsigned int> __gsharp_id_3_span = __gsharp_id_0_h.__gsharp_mb_Fixed;
-__gsharp_array_at(__gsharp_id_1_o, 0, 862868015u)=__gsharp_id_2_readOnlySpan[0]+__gsharp_id_3_span[1];
+__gsharp_array_at(__gsharp_id_1_o, 0, 862868015u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_id_2_readOnlySpan[0];
+auto __gsharp_seq_1 = __gsharp_id_3_span[1];
+return __gsharp_seq_0+__gsharp_seq_1;
+}());
 __gsharp_state=-1;
 return;
 }
@@ -1878,7 +1892,11 @@ __gsharp_switch_1_state_0:
 {
 GSharpArray<unsigned int> __gsharp_id_2_implicitSpan = __gsharp_id_0_r;
 GSharpArray<unsigned int> __gsharp_id_3_castSpan = (GSharpArray<unsigned int>)__gsharp_id_0_r;
-__gsharp_array_at(__gsharp_id_1_o, 0, 1316897805u)=__gsharp_id_2_implicitSpan[0]+__gsharp_id_3_castSpan[1]+(unsigned int)__gsharp_id_3_castSpan.length;
+__gsharp_array_at(__gsharp_id_1_o, 0, 1316897805u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_id_2_implicitSpan[0];
+auto __gsharp_seq_1 = __gsharp_id_3_castSpan[1];
+return __gsharp_seq_0+__gsharp_seq_1;
+}())+(unsigned int)__gsharp_id_3_castSpan.length;
 __gsharp_state=-1;
 return;
 }

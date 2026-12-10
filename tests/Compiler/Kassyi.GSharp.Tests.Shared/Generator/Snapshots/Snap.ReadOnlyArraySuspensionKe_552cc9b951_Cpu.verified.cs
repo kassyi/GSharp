@@ -993,7 +993,11 @@ return;
 case 1:
 __gsharp_switch_1_state_1:
 {
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_1_output, __gsharp_ctx->__gsharp_id_4_tid, 221066151u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_ctx->__gsharp_id_3_second, __gsharp_ctx->__gsharp_id_4_tid, 1880359994u),__gsharp_array_at(__gsharp_ctx->__gsharp_id_2_first, __gsharp_ctx->__gsharp_id_4_tid, 1503470684u));
+__gsharp_array_at(__gsharp_ctx->__gsharp_id_1_output, __gsharp_ctx->__gsharp_id_4_tid, 221066151u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_ctx->__gsharp_id_3_second, __gsharp_ctx->__gsharp_id_4_tid, 1880359994u);
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_ctx->__gsharp_id_2_first, __gsharp_ctx->__gsharp_id_4_tid, 1503470684u);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 __gsharp_state=-1;
 return;
 }

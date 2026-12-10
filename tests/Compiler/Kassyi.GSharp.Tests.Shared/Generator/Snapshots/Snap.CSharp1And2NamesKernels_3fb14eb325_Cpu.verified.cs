@@ -608,7 +608,11 @@ inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1A
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__NsVec3 __gsharp_id_2_w = ([&]() {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__NsVec3 __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_X = 2; return __gsharp_tmp; }
 ());
-int __gsharp_id_3_r = __gsharp_add_i32(__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_2_w.__gsharp_mb_X,10),max(__gsharp_id_0_t,3)),min(__gsharp_id_0_t,9));
+int __gsharp_id_3_r = ([&]() {
+auto __gsharp_seq_0 = __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_2_w.__gsharp_mb_X,10),max(__gsharp_id_0_t,3));
+auto __gsharp_seq_1 = min(__gsharp_id_0_t,9);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 return __gsharp_id_3_r;
 }
 
@@ -652,7 +656,11 @@ return false;
 case 1:
 __gsharp_switch_1_state_1:
 {
-int __gsharp_id_3_r = __gsharp_add_i32(__gsharp_add_i32(__gsharp_mul_i32(__gsharp_ctx->__gsharp_id_2_w.__gsharp_mb_X,10),max(__gsharp_ctx->__gsharp_id_0_t,3)),min(__gsharp_ctx->__gsharp_id_0_t,9));
+int __gsharp_id_3_r = ([&]() {
+auto __gsharp_seq_0 = __gsharp_add_i32(__gsharp_mul_i32(__gsharp_ctx->__gsharp_id_2_w.__gsharp_mb_X,10),max(__gsharp_ctx->__gsharp_id_0_t,3));
+auto __gsharp_seq_1 = min(__gsharp_ctx->__gsharp_id_0_t,9);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 *__gsharp_result = __gsharp_id_3_r;
 __gsharp_state = 0;return true;
 __gsharp_state = 0;return true;
@@ -4935,7 +4943,11 @@ int __gsharp_id_2_t = (int)threadIdx.x;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__NsVec3 __gsharp_id_3_w = ([&]() {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__NsVec3 __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_X = 2; return __gsharp_tmp; }
 ());
-int __gsharp_id_4_r = __gsharp_add_i32(__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_3_w.__gsharp_mb_X,10),max(__gsharp_id_2_t,3)),min(__gsharp_id_2_t,9));
+int __gsharp_id_4_r = ([&]() {
+auto __gsharp_seq_0 = __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_3_w.__gsharp_mb_X,10),max(__gsharp_id_2_t,3));
+auto __gsharp_seq_1 = min(__gsharp_id_2_t,9);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 __gsharp_array_at(__gsharp_id_0_o, __gsharp_id_2_t, 564700910u)=__gsharp_id_4_r;
 __gsharp_state=-1;
 return;

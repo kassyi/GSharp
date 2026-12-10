@@ -455,7 +455,11 @@ return;
 case 3:
 __gsharp_switch_1_state_3:
 {
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_3_o, __gsharp_ctx->__gsharp_id_4_i, 1540555408u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_ctx->__gsharp_id_3_o, __gsharp_ctx->__gsharp_id_4_i, 1540555408u),__gsharp_mul_i32(100,__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_data, __gsharp_ctx->__gsharp_id_4_i, 561847978u)));
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_ctx->__gsharp_id_3_o, __gsharp_ctx->__gsharp_id_4_i, 1540555408u);
+auto __gsharp_seq_1 = __gsharp_mul_i32(100,__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_data, __gsharp_ctx->__gsharp_id_4_i, 561847978u));
+return __gsharp_seq_0 = (int)__gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 __gsharp_state=-1;
 return;
 }
