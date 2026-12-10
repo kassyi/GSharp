@@ -107,7 +107,7 @@ return __gsharp_mul_i32(__gsharp_id_0_x,__gsharp_id_0_x);
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompare(int __gsharp_id_0_t, GSharpArray<int> __gsharp_id_1_a){
 auto __gsharp_id_2_f = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__Sq;
 int __gsharp_id_3_r = ([&]() {
-auto __gsharp_seq_0 = __gsharp_add_i32((__gsharp_id_2_f!=nullptr?1:0),(__gsharp_id_2_f==nullptr?10:0));
+auto __gsharp_seq_0 = __gsharp_add_i32(((!__gsharp_delegate_is_null(__gsharp_id_2_f))?1:0),((__gsharp_delegate_is_null(__gsharp_id_2_f))?10:0));
 auto __gsharp_seq_1 = __gsharp_id_2_f(__gsharp_id_0_t);
 return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
 }());
@@ -2440,7 +2440,7 @@ __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_t = (int)threadIdx.x;
 auto __gsharp_id_3_f = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__Sq;
 int __gsharp_id_4_r = ([&]() {
-auto __gsharp_seq_0 = __gsharp_add_i32((__gsharp_id_3_f!=nullptr?1:0),(__gsharp_id_3_f==nullptr?10:0));
+auto __gsharp_seq_0 = __gsharp_add_i32(((!__gsharp_delegate_is_null(__gsharp_id_3_f))?1:0),((__gsharp_delegate_is_null(__gsharp_id_3_f))?10:0));
 auto __gsharp_seq_1 = __gsharp_id_3_f(__gsharp_id_2_t);
 return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
 }());
