@@ -10,7 +10,7 @@ using Kassyi.GSharp.Runtime.Interop;
 /// kept to explain the fault of a thread that ran out of stack.
 /// </summary>
 /// <remarks>
-/// A CUDA thread has a stack of the size <c>CU_LIMIT_STACK_SIZE</c> of its context (1 KiB unless the program raised it).
+/// A CUDA thread has a stack of the size <c>CU_LIMIT_STACK_SIZE</c> of its context, which the driver raises for a launch that needs more and does not lower again.
 /// A recursion that needs more writes below it and faults with <c>CUDA_ERROR_ILLEGAL_ADDRESS</c>, which comes with no
 /// error record of G# and ends every launch of the context. The release build has no instruction for the check (the
 /// CPU paths and the checked build report the place of the function), so the exception of that fault names the kernel
@@ -44,7 +44,7 @@ public static class RecursiveLaunchNote
 
         return $"{fallbackMessage ?? $"CUDA Error: {result}"}. The last kernel launched that reaches recursion is " +
                $"'{note.Kernel}' ({note.Recursion}). A thread whose recursion needs more stack than the stack limit of " +
-               "the context (CU_LIMIT_STACK_SIZE, 1 KiB unless the program raised it with cuCtxSetLimit) faults " +
+               "the context (CU_LIMIT_STACK_SIZE, which the driver may have raised for an earlier launch) faults " +
                "with this error, which may be the cause here. The context cannot be used after this error.";
     }
 
