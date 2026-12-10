@@ -14,34 +14,35 @@
 #   nativeOnly:   the methods that take the IR route of NativePlain and not of Cuda, and why not (what Cuda
 #                 does with them): the reason, or NotInPopulation and the emission kind
 kinds:
-  Kernel: 5329
-  DeviceFunction: 1932
+  Kernel: 5384
+  DeviceFunction: 1958
   SuspendingDeviceFunction: 666
   Iterator: 126
 reasons:
-  None: 494
+  None: 495
   IrNotBuilt: 0
   StrykerMutant: 2
   SplitCall: 0
-  OpaqueNode: 378
+  OpaqueNode: 393
   RemovedCall: 3
   Macro: 13
   SharedMemoryLocal: 24
-  UnsupportedForm: 1596
+  UnsupportedForm: 1602
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 50}
+  - {key: "UnsupportedOperation/ElementAccessExpression", count: 27}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 27}
-  - {key: "UnsupportedOperation/ElementAccessExpression", count: 21}
   - {key: "UnsupportedOperation/IdentifierName", count: 21}
   - {key: "UnsupportedOperation/ForEachStatement", count: 20}
   - {key: "UnsupportedShape/InvocationExpression", count: 19}
   - {key: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 17}
   - {key: "UnsupportedOperation/SwitchStatement", count: 17}
   - {key: "UnsupportedOperation/SwitchExpression", count: 14}
+  - {key: "UnsupportedOperation/FixedStatement", count: 13}
   - {key: "UnsupportedOperation/LocalDeclarationStatement", count: 13}
   - {key: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 13}
   - {key: "UnsupportedOperation/CoalesceAssignmentExpression", count: 11}
-  - {key: "UnsupportedOperation/PointerIndirectionExpression", count: 10}
+  - {key: "UnsupportedOperation/PointerIndirectionExpression", count: 11}
   - {key: "UnsupportedOperation/ThrowStatement", count: 10}
   - {key: "UnsupportedOperation/AnonymousMethodExpression", count: 9}
   - {key: "UnsupportedOperation/SimpleAssignmentExpression", count: 9}
@@ -51,7 +52,6 @@ opaque:
   - {key: "UnsupportedOperation/WithExpression", count: 6}
   - {key: "Invalid/InvocationExpression", count: 5}
   - {key: "UnsupportedOperation/ConditionalAccessExpression", count: 5}
-  - {key: "UnsupportedOperation/FixedStatement", count: 5}
   - {key: "UnsupportedOperation/LocalFunctionStatement", count: 5}
   - {key: "UnsupportedShape/IsPatternExpression", count: 5}
   - {key: "UnsupportedShape/ObjectCreationExpression", count: 5}
@@ -80,14 +80,14 @@ opaque:
   - {key: "UnsupportedShape/ArrayCreationExpression", count: 1}
 split:
 firstHit:
-  - {key: "Cuda:IrAssignment/-", count: 375}
+  - {key: "Cuda:IrAssignment/-", count: 378}
   - {key: "Cuda:IrCall/DialectIntrinsic", count: 261}
   - {key: "Cuda:IrCall/DeviceFunction", count: 197}
   - {key: "Cuda:IrCompoundAssignment/-", count: 148}
   - {key: "Cuda:IrStructCreation/-", count: 130}
-  - {key: "Cuda:IrFieldReference/-", count: 76}
+  - {key: "Cuda:IrFieldReference/-", count: 77}
   - {key: "Cuda:IrSequence/-", count: 72}
-  - {key: "Cuda:IrIncrement/-", count: 54}
+  - {key: "Cuda:IrIncrement/-", count: 56}
   - {key: "Cuda:IrCall/TargetNull", count: 44}
   - {key: "Cuda:IrPropertyReference/Other", count: 43}
   - {key: "Cuda:IrPropertyReference/DialectIntrinsic", count: 40}
@@ -113,13 +113,13 @@ firstHit:
   - {key: "Cuda:IrLocalDeclaration/Type:Delegate", count: 1}
   - {key: "Cuda:IrVariableReference/Type:Pointer", count: 1}
 occurrences:
-  - {key: "Cuda:IrFieldReference/-", count: 1151}
-  - {key: "Cuda:IrAssignment/-", count: 1005}
+  - {key: "Cuda:IrFieldReference/-", count: 1153}
+  - {key: "Cuda:IrAssignment/-", count: 1008}
   - {key: "Cuda:IrElementReference/NullChecked", count: 548}
   - {key: "Cuda:IrCall/DialectIntrinsic", count: 539}
   - {key: "Cuda:IrCall/DeviceFunction", count: 483}
   - {key: "Cuda:IrCompoundAssignment/-", count: 419}
-  - {key: "Cuda:IrIncrement/-", count: 385}
+  - {key: "Cuda:IrIncrement/-", count: 387}
   - {key: "Cuda:IrPropertyReference/Other", count: 299}
   - {key: "Cuda:IrStructCreation/-", count: 244}
   - {key: "Cuda:IrElementReference/None", count: 183}
@@ -128,7 +128,7 @@ occurrences:
   - {key: "Cuda:IrInitializedObject/-", count: 136}
   - {key: "Cuda:IrSequence/-", count: 131}
   - {key: "Cuda:IrConstant/Unwritten", count: 121}
-  - {key: "Cuda:IrVariableReference/This", count: 100}
+  - {key: "Cuda:IrVariableReference/This", count: 102}
   - {key: "Cuda:IrPropertyReference/Getter", count: 67}
   - {key: "Cuda:IrConstant/NonDeviceValue", count: 59}
   - {key: "Cuda:IrConversion/Unsupported", count: 47}
@@ -157,7 +157,7 @@ occurrences:
   - {key: "Cuda:IrVariableReference/Type:Pointer", count: 2}
   - {key: "Cuda:IrBinary/FloatDivisionByZero", count: 1}
   - {key: "Cuda:IrConditional/ArrayConditional", count: 1}
-eligible: 494
+eligible: 495
 nativeOnly: 1
 nativeOnlyReasons:
   - {key: "UnsupportedForm Cuda:IrLocalDeclaration/Type:Delegate", count: 1}
