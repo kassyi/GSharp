@@ -17,7 +17,15 @@
 // plan, and the command runs as before: a test that names no project, a test of an assembly (.dll), an unknown
 // option, a build after a test.
 
-import { bare, rawWords, segmentParts, segmentsOf, variablePrefix, type ShellName } from "../../plugin-api.ts";
+import {
+  bare,
+  rawWords,
+  readCommandLine,
+  segmentParts,
+  segmentsOf,
+  variablePrefix,
+  type ShellName,
+} from "../../plugin-api.ts";
 
 export interface BuildStep {
   /** The builds, joined by &&: the explicit builds before the first test, then one build per test that builds. */
@@ -160,6 +168,81 @@ function testBuild(words: string[]): { build: string } | "keep" | null {
     return null; // no project to build (the one in the directory is left to the test), or a test of an assembly
   }
   return { build: [words[0], "build", project, ...build].join(" ") };
+}
+
+// The dotnet verbs that build before they do their own work, unless --no-build says the build was done
+const BuildingVerbs = new Set(["build", "test", "run", "msbuild", "pack", "publish"]);
+
+/** True when `--no-build` stands among the arguments before a `--` (what follows is the program's own). */
+function hasNoBuild(args: string[]): boolean {
+  for (const word of args) {
+    const name = bare(word).toLowerCase();
+    if (name === "--") {
+      return false;
+    }
+    if (name === "--no-build") {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * True when a `dotnet test` names an assembly (a .dll or .exe) as its target: it runs what was built, and builds
+ * nothing. The target is the first positional word before a `--`, read as testBuild reads the words: the value of an
+ * option (`--logger "trx;LogFileName=r.exe"`) is not one, and an option it does not know leaves the question open,
+ * which counts as a build.
+ */
+function testsAssembly(args: string[]): boolean {
+  for (let i = 0; i < args.length; i++) {
+    const name = bare(args[i] ?? "").toLowerCase();
+    if (name === "--") {
+      return false;
+    }
+    if (!/^[-/]/.test(name) || (name.startsWith("/") && !/^\/\w+:/.test(name))) {
+      return /\.(dll|exe)$/i.test(name);
+    }
+    if (/^(?:--?|\/)([\w-]+)[:=]/.test(name) || name === "--no-build" || BuildFlags.has(name) || TestFlags.has(name)) {
+      continue;
+    }
+    if ((BuildValueOptions.has(name) || TestValueOptions.has(name)) && i + 1 < args.length) {
+      i++;
+      continue;
+    }
+    return false; // an option that is not known: whether a value follows it is not known either
+  }
+  return false;
+}
+
+/**
+ * Whether `command` compiles: true when a dotnet build, test, run, msbuild, pack or publish step lacks --no-build
+ * (and does not test an assembly), false only when every step is such a step with --no-build or an assembly, and
+ * undefined otherwise: any other step (a script, a restore, `just build`, a tool) may compile, or may not, and a
+ * command that cannot be read is not known either, nor is a line with a pipe (the stage after it is not among the
+ * steps, and may build). The steps are those of readCommand (the reader of the estimate keys), and --no-build is read
+ * as testBuild reads it: by name, before a `--`.
+ */
+export function compilesCommand(command: string): boolean | undefined {
+  const line = readCommandLine(command);
+  if (line === null) {
+    return undefined;
+  }
+  const steps = line.steps;
+  let onlyBuilt = steps.length > 0;
+  for (const { words } of steps) {
+    const program = (words[0] ?? "").split(/[\\/]/).pop()?.toLowerCase();
+    const verb = words[1]?.toLowerCase() ?? "";
+    if ((program !== "dotnet" && program !== "dotnet.exe") || !BuildingVerbs.has(verb)) {
+      onlyBuilt = false;
+      continue;
+    }
+    const args = words.slice(2);
+    if (!hasNoBuild(args) && !(verb === "test" && testsAssembly(args))) {
+      return true;
+    }
+  }
+  // The stage after a pipe is not among the steps: it may be a build, so the line is not called a non-build
+  return onlyBuilt && !line.piped ? false : undefined;
 }
 
 /**

@@ -11,7 +11,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { parseArgs } from "./cli.ts";
 import { SchedulerLauncher } from "./client-connect.ts";
-import { MemoryWatchVariable, StateDirectoryVariable } from "./constants.ts";
+import { MemoryHeadroomVariable, MemoryWatchVariable, StateDirectoryVariable } from "./constants.ts";
 import type { KeyContext } from "./estimate-key.ts";
 import { learnCompileMb, RunHistory } from "./history.ts";
 import { MemorySampler, parseSampleLine, samplerScript, spawnPowerShell, type SpawnSampler } from "./memory-sampler.ts";
@@ -1167,6 +1167,62 @@ export function checkMemoryWatchSwitch(assert: AssertModule): void {
   }
 }
 
+/**
+ * The same for `--no-memory-headroom`: a client that has GSHARP_JOB_QUEUE_MEMORY_HEADROOM=0 puts it on the command line
+ * of both starts, so that the scheduler it starts does not count the machine's free memory in its grants.
+ */
+export function checkMemoryHeadroomSwitch(assert: AssertModule): void {
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-headroom-switch-"));
+  const saved = { state: process.env[StateDirectoryVariable], headroom: process.env[MemoryHeadroomVariable] };
+  const restore = (name: string, value: string | undefined): void => {
+    if (value === undefined) {
+      delete process.env[name];
+    } else {
+      process.env[name] = value;
+    }
+  };
+  const endpoint = { port: 47118, slots: 2, memoryMb: 1024, policy: "hrrn" as const };
+  const argumentsOf = (platform: NodeJS.Platform): string[] => {
+    let seen: string[] = [];
+    const launcher = new SchedulerLauncher(endpoint, {
+      platform,
+      startThroughWmi: (args) => {
+        seen = args;
+        return true;
+      },
+      openLog: () => 42,
+      closeLog: () => {},
+      spawnChild: ((_file: string, args: string[]) => {
+        seen = args;
+        return { unref: () => {} };
+      }) as unknown as typeof SpawnFunction,
+    });
+    launcher.start();
+    return seen;
+  };
+  try {
+    process.env[StateDirectoryVariable] = stateDir;
+    for (const platform of ["win32", "linux"] as const) {
+      process.env[MemoryHeadroomVariable] = "0";
+      assert.ok(
+        argumentsOf(platform).includes("--no-memory-headroom"),
+        `${platform}: the switch goes on the command line`,
+      );
+      delete process.env[MemoryHeadroomVariable];
+      assert.ok(
+        !argumentsOf(platform).includes("--no-memory-headroom"),
+        `${platform}: and only when the client has it set`,
+      );
+      process.env[MemoryHeadroomVariable] = "1";
+      assert.ok(!argumentsOf(platform).includes("--no-memory-headroom"), `${platform}: any value but 0 leaves it on`);
+    }
+  } finally {
+    restore(StateDirectoryVariable, saved.state);
+    restore(MemoryHeadroomVariable, saved.headroom);
+    removeDirectory(stateDir);
+  }
+}
+
 export const MemoryChecks: Record<string, (assert: AssertModule) => void | Promise<void>> = {
   checkCompileMemoryLearning,
   checkCompileMemoryFallback,
@@ -1180,4 +1236,5 @@ export const MemoryChecks: Record<string, (assert: AssertModule) => void | Promi
   checkMemorySamplerPowerShell,
   checkCompileMemoryInServer,
   checkMemoryWatchSwitch,
+  checkMemoryHeadroomSwitch,
 };

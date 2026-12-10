@@ -28,6 +28,7 @@ import {
   checkHostCheckOffload,
   checkHostClassify,
   checkHostExceptions,
+  checkHostCompiles,
   checkHostSequential,
   checkHostValidation,
 } from "./plugin-host-checks.ts";
@@ -658,6 +659,7 @@ export async function checkPlugins(assert: AssertModule): Promise<void> {
   await checkHostCheckOffload(assert);
   checkHostExceptions(assert);
   checkHostSequential(assert);
+  checkHostCompiles(assert);
   checkHostValidation(assert);
   await checkServerMemoryMb(assert);
   await checkLegacyClientsMemoryMb(assert);
