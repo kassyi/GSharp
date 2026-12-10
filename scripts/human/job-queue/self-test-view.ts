@@ -496,7 +496,7 @@ export function checkSharedView(): void {
   );
 }
 
-/** s asks before it starts a waiting job, and says at once why a GPU turn, a blocked or a running job cannot start. */
+/** s asks before it starts a waiting job (a GPU turn too), and says at once why a blocked or a running job cannot. */
 function checkStartKey(): void {
   const reply = sampleReply();
   const at = (id: number): ViewState => ({ ...initialViewState(), selectedId: id });
@@ -506,12 +506,20 @@ function checkStartKey(): void {
   assert.strictEqual(reduceKey(asked, "n", reply, Now).action, undefined);
   const lines = renderScreen(reply, asked, { columns: 90, rows: 13, now: Now }, false);
   assert.match(lines[12] ?? "", /start j0820 now, over the pool \(it waits: in line\)\? y\/n/);
-  assert.match(reduceKey(at(821), "s", reply, Now).state.message?.text ?? "", /j0821 waits for the GPU/);
+  assert.deepStrictEqual(
+    reduceKey(at(821), "s", reply, Now).state.prompt,
+    { kind: "start", id: 821 },
+    "a GPU turn too",
+  );
   assert.match(reduceKey(at(822), "s", reply, Now).state.message?.text ?? "", /j0822 waits for j0821 to end/);
   assert.match(reduceKey(at(812), "s", reply, Now).state.message?.text ?? "", /j0812 already runs; .* can start/);
   assert.strictEqual(
     describeResult({ type: "start", id: 820 }, { type: "start-result", id: 820 }).text,
     "j0820 started over the pool",
+  );
+  assert.strictEqual(
+    describeResult({ type: "start", id: 821 }, { type: "start-result", id: 821, waitsFor: "gpu" }).text,
+    "j0821 starts as soon as gpu has room (the pause does not hold it)",
   );
 }
 

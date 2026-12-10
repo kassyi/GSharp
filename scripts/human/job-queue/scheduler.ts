@@ -77,7 +77,8 @@ export interface SchedulerJob {
   memoryMb?: number;
   /**
    * start <id>: granted at once, over the slots and the memory pool, like a GPU holder, for a job a person wants to run
-   * beside the running ones. It still waits for its predecessor (--after); a GPU turn never takes it.
+   * beside the running ones. It still waits for its predecessor (--after). On a GPU turn it makes the turn the next one
+   * of its resource, granted as soon as the resource has room (turnVerdict), also while paused.
    */
   startNow?: boolean;
   backfilled?: boolean;
@@ -395,12 +396,19 @@ export class Scheduler<J extends SchedulerJob> {
     this.stateOf(name).probe = result;
   }
 
-  /** The grantable first waiting turn of each resource that has one, in the order of the waiting jobs. */
+  /**
+   * The grantable first waiting turn of each resource that has one, in the order of the waiting jobs; a turn started by
+   * hand (start <id>) goes before every other turn of its resource, the started ones in waiting order.
+   */
   private headTurns(): Map<string, J> {
     const heads = new Map<string, J>();
-    for (const job of this.waiting) {
+    const turns = this.waiting.filter((job) => job.gpuTurn === true && !this.isBlocked(job));
+    for (const job of [
+      ...turns.filter((turn) => turn.startNow === true),
+      ...turns.filter((turn) => turn.startNow !== true),
+    ]) {
       const name = resourceOf(job);
-      if (job.gpuTurn === true && !this.isBlocked(job) && !heads.has(name)) {
+      if (!heads.has(name)) {
         heads.set(name, job);
       }
     }
@@ -408,16 +416,33 @@ export class Scheduler<J extends SchedulerJob> {
   }
 
   /**
+   * The resource a waiting turn waits for even though it was started by hand (start <id>), by the rule of the next
+   * grant: it is not the first turn of its resource, or turnVerdict does not say "grant". Undefined for a job that is
+   * no turn and for a turn the next grant takes.
+   */
+  turnWaitsFor(job: J, now = Date.now()): string | undefined {
+    if (job.gpuTurn !== true) {
+      return undefined;
+    }
+    const name = resourceOf(job);
+    const head = this.headTurns().get(name);
+    return head === job && turnVerdict(job, usageOf(this.running, name), this.stateOf(name), now) === "grant"
+      ? undefined
+      : name;
+  }
+
+  /**
    * The resources whose first waiting turn waits for a probe (turnVerdict "probe") while every shared turn that runs
    * has used the resource for settleMs (sharedTurnsSettled): the server measures them. Nothing while paused or before
-   * holdUntil, when nothing is granted.
+   * holdUntil, when nothing is granted, except for a resource whose first turn was started by hand (start <id>): that
+   * one is granted during a pause, so it gets its probe.
    */
   probeWanted(now: number): string[] {
-    if (this.paused || now < this.holdUntil) {
-      return [];
-    }
     const wanted: string[] = [];
     for (const [name, head] of this.headTurns()) {
+      if ((this.paused || now < this.holdUntil) && head.startNow !== true) {
+        continue;
+      }
       const state = this.stateOf(name);
       const usage = usageOf(this.running, name);
       const settleMs = state.spec.probe?.settleMs ?? 0;
@@ -693,7 +718,9 @@ export class Scheduler<J extends SchedulerJob> {
     if (job.startNow === true && job.offload === "force" && !job.gpuTurn && this.pickFreeRemoteForStart(job, now)) {
       return undefined;
     }
-    if (this.paused) {
+    // A turn started by hand waits for its resource only, never for the pause
+    const started = job.gpuTurn === true && job.startNow === true;
+    if (this.paused && !started) {
       return "paused";
     }
     if (job.gpuTurn === true) {
@@ -702,6 +729,9 @@ export class Scheduler<J extends SchedulerJob> {
       const verdict = head === job ? turnVerdict(job, usageOf(this.running, name), this.stateOf(name), now) : "behind";
       if (verdict !== "grant") {
         return verdict === "probe" ? "gpu-memory" : "gpu";
+      }
+      if (started) {
+        return undefined; // over the pools: neither the machine's free memory nor the drain holds it
       }
       // A turn that compiles waits for the machine's free memory as a job of slots does
       return this.fitsHeadroom(job, this.headroomReading()?.budgetMb ?? Infinity) && !this.drainHolds(job, now)
@@ -941,9 +971,10 @@ export class Scheduler<J extends SchedulerJob> {
   }
 
   /**
-   * Grants GPU holders and the jobs started by hand at once (also while paused: nothing else is), then the turns (per
-   * resource, the first waiting turn in order while turnVerdict says so: a turn behind it is never granted first), then
-   * the first grantable waiting job while it fits, then backfills (unless fifo).
+   * Grants GPU holders and the jobs started by hand at once, and the turns started by hand when their resource has room
+   * (turnVerdict), all of them also while paused: nothing else is. Then the turns (per resource, the first waiting turn
+   * in order while turnVerdict says so: a turn behind it is never granted first), then the first grantable waiting job
+   * while it fits, then backfills (unless fifo).
    */
   grant(now = Date.now()): J[] {
     const granted: J[] = [];
@@ -954,6 +985,9 @@ export class Scheduler<J extends SchedulerJob> {
     const take = (job: J): void => {
       this.waiting.splice(this.waiting.indexOf(job), 1);
       job.grantedAt = now;
+      if (job.gpuTurn === true) {
+        job.startNow = undefined; // a turn started by hand has had its grant
+      }
       this.start(job);
       granted.push(job);
     };
@@ -977,6 +1011,23 @@ export class Scheduler<J extends SchedulerJob> {
       }
     }
     this.order(now);
+    // The turns started by hand (start <id>), over the pools and the headroom, also while paused: each resource goes to
+    // its first started turn while turnVerdict says so (a shared turn joins a shared one)
+    for (const name of this.headTurns().keys()) {
+      const state = this.stateOf(name);
+      for (;;) {
+        const head = this.headTurns().get(name);
+        if (head === undefined || head.startNow !== true) {
+          break;
+        }
+        if (turnVerdict(head, usageOf(this.running, name), state, now) !== "grant") {
+          break;
+        }
+        take(head);
+        this.serve(head);
+        state.generation++;
+      }
+    }
     if (this.paused) {
       return granted; // the places are told (order), but no waiting job starts
     }

@@ -53,7 +53,8 @@ undone by pressing it again). The key flashes a big mark for a second over the m
 so that every terminal draws it the same: two bars for a pause, a triangle pointing right for a play (not on the help,
 and not on a screen too small for it). While the queue is paused (also by `pause`), the header keeps `|| paused` and
 every waiting job waits for `paused`; `s` still starts a selected job, since `start <id>` is the one grant a pause does
-not hold back. The screen below is the second after Space:
+not hold back. On a GPU turn it makes the turn the next one of its resource: the turn is granted when the resource has
+room, also during a pause, and nothing else starts. The screen below is the second after Space:
 
 ![The paused queue, with the pause mark](images/paused.svg)
 
@@ -179,8 +180,9 @@ sequenceDiagram
     event, `settle()` cancels the jobs whose predecessor did not succeed (along chains), records predecessors that were
     lost, grants once and saves the state. Nothing is granted while an event is still changing the jobs.
 -   **Pause**: `Scheduler.paused` is read in one place, `grant()`, right after the order is set: a paused scheduler grants
-    only what is granted at once (GPU holders and `start <id>`), so no slot and no GPU turn goes to a waiting job and
-    backfilling does nothing; the places are still ordered and told. `pause` and `resume` set the flag and the settle that
+    only what is granted at once (GPU holders and `start <id>`: a turn started by hand is granted when its resource has
+    room, `turnVerdict`, and goes before every other turn of that resource), so no slot and no other GPU turn goes to a
+    waiting job and backfilling does nothing; the places are still ordered and told. `pause` and `resume` set the flag and the settle that
     follows saves it (`paused` and `pausedAt` in `jobs-<port>.json`, restored by `JobStore.restore`), and a paused
     scheduler does not exit when idle. The forecast replays the grants as if the queue were resumed now, and `status`
     says that it is paused. Each waiting client is sent `paused` once, and a client that queues later has `paused` in its
