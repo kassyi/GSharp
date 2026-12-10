@@ -11,8 +11,8 @@
 #   occurrences:  every node the managed writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 5268
-  DeviceFunction: 1883
+  Kernel: 5277
+  DeviceFunction: 1911
   SuspendingDeviceFunction: 666
   Iterator: 126
 reasons:
@@ -20,11 +20,11 @@ reasons:
   IrNotBuilt: 0
   StrykerMutant: 1
   SplitCall: 0
-  OpaqueNode: 92
+  OpaqueNode: 93
   RemovedCall: 1
   Macro: 4
   SharedMemoryLocal: 23
-  UnsupportedForm: 569
+  UnsupportedForm: 572
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 19}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 12}
@@ -46,20 +46,21 @@ opaque:
   - {key: "UnsupportedOperation/LocalFunctionStatement", count: 1}
   - {key: "UnsupportedOperation/RangeExpression", count: 1}
   - {key: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+  - {key: "UnsupportedOperation/SwitchExpression", count: 1}
   - {key: "UnsupportedOperation/ThrowStatement", count: 1}
   - {key: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
 split:
 firstHit:
-  - {key: "Managed:IrBlock/-", count: 569}
+  - {key: "Managed:IrBlock/-", count: 572}
 occurrences:
-  - {key: "Managed:IrVariableReference/-", count: 2550}
-  - {key: "Managed:IrConstant/-", count: 1045}
+  - {key: "Managed:IrVariableReference/-", count: 2555}
+  - {key: "Managed:IrConstant/-", count: 1046}
   - {key: "Managed:IrBinary/-", count: 945}
-  - {key: "Managed:IrExpressionStatement/-", count: 697}
-  - {key: "Managed:IrBlock/-", count: 577}
+  - {key: "Managed:IrExpressionStatement/-", count: 700}
+  - {key: "Managed:IrBlock/-", count: 580}
   - {key: "Managed:IrAssignment/-", count: 502}
   - {key: "Managed:IrFieldReference/-", count: 465}
-  - {key: "Managed:IrReturn/-", count: 373}
+  - {key: "Managed:IrReturn/-", count: 376}
   - {key: "Managed:IrElementReference/NullChecked", count: 364}
   - {key: "Managed:IrConversion/Transparent", count: 313}
   - {key: "Managed:IrLocalDeclaration/-", count: 192}
@@ -68,7 +69,7 @@ occurrences:
   - {key: "Managed:IrCall/DeviceFunction", count: 100}
   - {key: "Managed:IrStructCreation/-", count: 74}
   - {key: "Managed:IrConditional/-", count: 70}
-  - {key: "Managed:IrIncrement/-", count: 63}
+  - {key: "Managed:IrIncrement/-", count: 66}
   - {key: "Managed:IrConversion/Cast", count: 56}
   - {key: "Managed:IrUnary/-", count: 38}
   - {key: "Managed:IrPropertyReference/Other", count: 33}
@@ -80,8 +81,8 @@ occurrences:
   - {key: "Managed:IrInitializedObject/-", count: 15}
   - {key: "Managed:IrArrayCreation/-", count: 11}
   - {key: "Managed:IrIf/-", count: 8}
+  - {key: "Managed:IrConversion/Unsupported", count: 6}
   - {key: "Managed:IrCall/DialectIntrinsic", count: 5}
-  - {key: "Managed:IrConversion/Unsupported", count: 5}
   - {key: "Managed:IrCall/BclIntrinsicMap", count: 4}
   - {key: "Managed:IrPropertyReference/ArrayMember", count: 4}
   - {key: "Managed:IrPropertyReference/StackArrayLength", count: 3}
