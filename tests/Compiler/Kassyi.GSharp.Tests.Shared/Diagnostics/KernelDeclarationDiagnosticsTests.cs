@@ -96,9 +96,81 @@ public class KernelDeclarationDiagnosticsTests
                 (43, 37, 43, 62, Gsh0112("bags", ParameterCases + "ArrayOfClass", "KernelParameterBag[]")),
                 (46, 43, 46, 61, Gsh0112("pair", ParameterCases + "TupleWithReference", "(string, int)")),
                 (49, 51, 49, 72,
-                    Gsh0112("texts", ParameterCases + "NullableMemoryOfReferences", "Memory<string>?"))
+                    Gsh0112("texts", ParameterCases + "NullableMemoryOfReferences", "Memory<string>?")),
+                (64, 36, 64, 48, Gsh0112("rows", ParameterCases + "JaggedArray", "int[][]")),
+                (67, 37, 67, 53, Gsh0112("rows", ParameterCases + "SpanOfArrays", "Span<int[]>")),
+                (70, 45, 70, 64, Gsh0112("pair", ParameterCases + "TupleWithJaggedArray", "(int[][], int)")),
+                (74, 39, 74, 131,
+                    Gsh0112("query", ParameterCases + "QueryParameter", "StackEnumerable<ArrayEnumerator<int>, int>")),
+                (80, 43, 80, 76,
+                    Gsh0112("holder", ParameterCases + "RefStructWithArray", "KernelParameterArrayHolder")),
+                (87, 47, 87, 66, Gsh0112("rows", ParameterCases + "ArrayOfTuplesWithArray", "(int[], int)[]")),
+                (90, 47, 90, 102,
+                    Gsh0112("rows", ParameterCases + "ImmutableArrayOfArrays", "ImmutableArray<int[]>")),
+                (93, 43, 93, 76,
+                    Gsh0112("holder", ParameterCases + "RefStructWithTuple", "KernelParameterTupleHolder")),
+                (97, 42, 97, 57, Gsh0112("rows", ParameterCases + "StringJaggedArray", "string[][]")),
+                (108, 46, 108, 82,
+                    Gsh0112("holder", ParameterCases + "RefStructWithRefField", "KernelParameterRefFieldHolder")),
+                (111, 52, 111, 87,
+                    Gsh0112("holder", ParameterCases + "RefStructWithPointer", "KernelParameterPointerHolder")),
+                (114, 43, 114, 76,
+                    Gsh0112("holder", ParameterCases + "RefStructWithClass", "KernelParameterClassHolder")),
+                (117, 48, 117, 80,
+                    Gsh0112("holder", ParameterCases + "RefStructWithDeepStruct", "KernelParameterDeepHolder")),
+                (121, 43, 121, 62, Gsh0112("rows", ParameterCases + "ArrayOfTupleArrays", "(int, int)[][]")),
+                (124, 42, 124, 72, Gsh0112("rows", ParameterCases + "SpanOfTupleArrays", "Span<(int, int)[]>")),
+                (127, 54, 127, 96,
+                    Gsh0112(
+                        "holders", ParameterCases + "ArrayOfStructsWithJaggedField", "KernelParameterJaggedFieldHolder[]")),
+                (143, 56, 143, 134,
+                    Gsh0112(
+                        "holders", ParameterCases + "InArrayOfStructsWithJaggedField",
+                        "KernelParameterJaggedFieldHolder[]")),
+                (146, 58, 146, 138,
+                    Gsh0112(
+                        "holders", ParameterCases + "InArrayOfStructsWithRowsOfStructs",
+                        "KernelParameterRowsOfStructsHolder[]")),
+                (157, 58, 157, 99,
+                    Gsh0112(
+                        "holder", ParameterCases + "RefStructWithNestedPointer", "KernelParameterNestedPointerHolder"))
             ],
             RangesAndMessages(diagnostics, GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id));
+    }
+
+    // dynamic is GSH0003 wherever it is: as an array, and as the row of an array of arrays (not GSH0112 for the rows)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task KernelParameter_DynamicElements_ReportsGsh0003AndNotGsh0112(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Analyzers/KernelParameterType_SadPath.cs", dialect);
+
+        Assert.Equal(
+            [
+                (100, 43, 100, 50, "The syntax 'dynamic' is not supported in GSharp GPU kernels"),
+                (103, 37, 103, 44, "The syntax 'dynamic' is not supported in GSharp GPU kernels")
+            ],
+            RangesAndMessages(diagnostics, GSharpDiagnostics.UnsupportedSyntax.Id)
+                .Where(static r => r.Item5.Contains("dynamic", StringComparison.Ordinal)));
+    }
+
+    // A generic kernel is not launched, so a type argument such as int[] never reaches a launcher
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task KernelParameter_GenericArray_ReportsTheTypeParameterAtTheParameter(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Analyzers/KernelParameterType_SadPath.cs", dialect);
+
+        var reported = RangesAndMessages(diagnostics, GSharpDiagnostics.UnsupportedSyntax.Id)
+            .Where(static r => r.Item1 == 135)
+            .ToList();
+        var single = Assert.Single(reported);
+        Assert.Equal((135, 37, 135, 38), (single.Item1, single.Item2, single.Item3, single.Item4));
+        Assert.Contains("unsubstituted type parameter", single.Item5, StringComparison.Ordinal);
     }
 
     // Only the kernels that the rules accept get a launcher; the generated C# of both files compiles
@@ -109,11 +181,20 @@ public class KernelDeclarationDiagnosticsTests
         new string[0])]
     [InlineData("Analyzers/KernelParameterType_SadPath.cs",
         new[] { "KernelParameterTypeCases" },
-        new[] { "LaunchDeviceParameters(", "LaunchValueTupleParameter(" },
+        new[] { "LaunchDeviceParameters(", "LaunchValueTupleParameter(", "LaunchRefStructOfValues(",
+            "LaunchRefStructWithTwoLevels(", "LaunchRefStructWithDeepValues(",
+            "LaunchRefStructWithFixedBuffer(", "LaunchRefStructWithNestedFixedBuffer(" },
         new[]
         {
             "LaunchClassParameter(", "LaunchStringParameter(", "LaunchArrayOfClass(", "LaunchExtensionReceiver(",
-            "LaunchTupleWithReference(", "LaunchNullableMemoryOfReferences("
+            "LaunchTupleWithReference(", "LaunchNullableMemoryOfReferences(", "LaunchJaggedArray(",
+            "LaunchSpanOfArrays(", "LaunchTupleWithJaggedArray(", "LaunchQueryParameter(",
+            "LaunchRefStructWithArray(", "LaunchArrayOfTuplesWithArray(", "LaunchImmutableArrayOfArrays(",
+            "LaunchRefStructWithTuple(", "LaunchStringJaggedArray(", "LaunchDynamicJaggedArray(", "LaunchDynamicArray(",
+            "LaunchRefStructWithRefField(", "LaunchRefStructWithPointer(", "LaunchRefStructWithClass(",
+            "LaunchRefStructWithNestedPointer(", "LaunchRefStructWithDeepStruct(", "LaunchArrayOfTupleArrays(", "LaunchSpanOfTupleArrays(",
+            "LaunchArrayOfStructsWithJaggedField(", "LaunchGenericArray(", "LaunchInArrayOfStructsWithJaggedField(",
+            "LaunchInArrayOfStructsWithRowsOfStructs("
         })]
     [Scenario(TestScenario.SadPath)]
     public async Task Generator_RejectedKernels_EmitsNothingForThem(
