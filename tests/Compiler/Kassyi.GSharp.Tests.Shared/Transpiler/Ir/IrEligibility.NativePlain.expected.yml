@@ -10,8 +10,8 @@
 #   occurrences:  every node the C++ writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 5268
-  DeviceFunction: 1883
+  Kernel: 5286
+  DeviceFunction: 1884
   SuspendingDeviceFunction: 666
   Iterator: 126
 reasons:
@@ -19,7 +19,7 @@ reasons:
   IrNotBuilt: 0
   StrykerMutant: 1
   SplitCall: 13
-  OpaqueNode: 276
+  OpaqueNode: 277
   RemovedCall: 3
   Macro: 6
   SharedMemoryLocal: 27
@@ -43,11 +43,11 @@ opaque:
   - {key: "Invalid/InvocationExpression", count: 5}
   - {key: "UnsupportedOperation/ConditionalAccessExpression", count: 5}
   - {key: "UnsupportedOperation/WithExpression", count: 5}
+  - {key: "UnsupportedShape/InvocationExpression", count: 5}
   - {key: "UnsupportedShape/IsPatternExpression", count: 5}
   - {key: "UnsupportedOperation/AnonymousMethodExpression", count: 4}
   - {key: "UnsupportedOperation/CollectionExpression", count: 4}
   - {key: "UnsupportedOperation/LocalFunctionStatement", count: 4}
-  - {key: "UnsupportedShape/InvocationExpression", count: 4}
   - {key: "UnsupportedShape/ObjectCreationExpression", count: 4}
   - {key: "UnsupportedOperation/FixedStatement", count: 3}
   - {key: "UnsupportedOperation/UsingStatement", count: 3}
