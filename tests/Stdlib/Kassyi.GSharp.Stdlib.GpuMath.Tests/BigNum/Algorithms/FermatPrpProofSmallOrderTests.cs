@@ -65,9 +65,12 @@ public class FermatPrpProofSmallOrderTests
             },
         };
 
+    // E = 27 is here because L(27) has the prime factor 237815803, between 2^26 and 2^28: only a verifier that divides up to the
+    // public bound 2^28 reaches the squarings and the refusal text expected below.
     public static TheoryData<int, uint, int> HonestCompositeCases =>
         new()
         {
+            { 27, 3u, 3 },
             { 29, 3u, 2 },
             { 41, 3u, 3 },
             { 63, 3u, 3 },
@@ -287,6 +290,10 @@ public class FermatPrpProofSmallOrderTests
         // The final checks passed; the order rule is what refuses.
         Assert.Contains("order", verification.FailureReason);
         Assert.DoesNotContain("Final Pietrzak check", verification.FailureReason);
+
+        // The public path divides up to 2^28.
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:Verify `HalfOrderSmoothPart.PrimeBound` -> `HalfOrderSmoothPart.PrimeBound >> 2`
+        Assert.Contains("primes up to 268435456", verification.FailureReason);
     }
 
     // Squarings of a verification: 2 * r_0 + 1 + 3 * d + 756 + 1134 * (k - 1), and 2 * (bitLength(L) - 1) more for a composite verdict.
