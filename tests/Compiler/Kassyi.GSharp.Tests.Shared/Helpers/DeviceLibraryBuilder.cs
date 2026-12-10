@@ -53,6 +53,25 @@ public static class DeviceLibraryBuilder
             : throw new InvalidOperationException($"The library has {marked} records of '{recordId}', not one.");
     }
 
+    /// <summary>
+    /// A consumer compilation of <paramref name="source"/> that references the shared framework, Kassyi.GSharp.Core and
+    /// <paramref name="libraries"/> only: no other G# library (Kassyi.GSharp.Stdlib.GpuMath, the test assemblies)
+    /// whose declarations would change what the compiler looks for.
+    /// </summary>
+    public static CSharpCompilation CreateMinimalConsumer(string source, params MetadataReference[] libraries)
+    {
+        var compilation = CreateConsumer(source);
+        var frameworkDirectory = Path.GetDirectoryName(typeof(object).Assembly.Location);
+        var corePath = typeof(Kassyi.GSharp.Core.Gpu).Assembly.Location;
+        return compilation
+            .WithReferences(compilation.References
+                .Where(reference => reference is PortableExecutableReference { FilePath: { } path } &&
+                                    (string.Equals(Path.GetDirectoryName(path), frameworkDirectory,
+                                         StringComparison.OrdinalIgnoreCase) ||
+                                     string.Equals(path, corePath, StringComparison.OrdinalIgnoreCase)))
+                .Concat(libraries));
+    }
+
     private static MetadataReference BuildFiles(string assemblyName, Dictionary<string, string>? options,
         MetadataReference[] references, (string Path, string Source)[] files) =>
         BuildFiles(assemblyName, options, references, files, static output => output);
