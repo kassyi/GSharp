@@ -9639,7 +9639,7 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 __gsharp_ctx->__gsharp_id_1_t=(int)threadIdx.x;
-__gsharp_ctx->__gsharp_id_2_twice=[&](auto __gsharp_id_3_v) {
+__gsharp_ctx->__gsharp_id_2_twice=[&](int __gsharp_id_3_v) {
 int __gsharp_id_4_y = __gsharp_mul_i32(__gsharp_id_3_v,2);
 return __gsharp_id_4_y;
 }
@@ -10009,7 +10009,7 @@ if(__gsharp_ctx->__gsharp_warp_temp_0==0u)
 __gsharp_state = -1;return;
 }
 __gsharp_ctx->__gsharp_id_1_t=(int)threadIdx.x;
-__gsharp_ctx->__gsharp_id_2_twice=[&](auto __gsharp_id_3_v) {
+__gsharp_ctx->__gsharp_id_2_twice=[&](int __gsharp_id_3_v) {
 int __gsharp_id_4_y = __gsharp_mul_i32(__gsharp_id_3_v,2);
 return __gsharp_id_4_y;
 }
@@ -10423,7 +10423,7 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 __gsharp_ctx->__gsharp_id_1_t=(int)threadIdx.x;
-__gsharp_ctx->__gsharp_id_2_twice=[&](auto __gsharp_id_3_v) {
+__gsharp_ctx->__gsharp_id_2_twice=[&](int __gsharp_id_3_v) {
 int __gsharp_id_4_y = __gsharp_mul_i32(__gsharp_id_3_v,2);
 return __gsharp_id_4_y;
 }
@@ -10809,7 +10809,7 @@ if(__gsharp_ctx->__gsharp_warp_temp_0==0u)
 __gsharp_state = -1;return;
 }
 __gsharp_ctx->__gsharp_id_1_t=(int)threadIdx.x;
-__gsharp_ctx->__gsharp_id_2_twice=[&](auto __gsharp_id_3_v) {
+__gsharp_ctx->__gsharp_id_2_twice=[&](int __gsharp_id_3_v) {
 int __gsharp_id_4_y = __gsharp_mul_i32(__gsharp_id_3_v,2);
 return __gsharp_id_4_y;
 }

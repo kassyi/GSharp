@@ -4240,7 +4240,7 @@ finally
 public const string OutDeclarationNameShadowedByALambdaLocalKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationNameShadowedByALambdaLocalKernel(GSharpArray<int> __gsharp_id_0_result, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-auto __gsharp_id_2_twice = [&](auto __gsharp_id_3_v) {
+auto __gsharp_id_2_twice = [&](int __gsharp_id_3_v) {
 int __gsharp_id_4_y = __gsharp_mul_i32(__gsharp_id_3_v,2);
 return __gsharp_id_4_y;
 }
@@ -4369,7 +4369,7 @@ if(__activemask()==0u)
 return;
 }
 int __gsharp_id_1_t = (int)threadIdx.x;
-auto __gsharp_id_2_twice = [&](auto __gsharp_id_3_v) {
+auto __gsharp_id_2_twice = [&](int __gsharp_id_3_v) {
 int __gsharp_id_4_y = __gsharp_mul_i32(__gsharp_id_3_v,2);
 return __gsharp_id_4_y;
 }
@@ -4494,7 +4494,7 @@ finally
 public const string OutDeclarationInABranchWithoutBracesKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationInABranchWithoutBracesKernel(GSharpArray<int> __gsharp_id_0_result, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-auto __gsharp_id_2_twice = [&](auto __gsharp_id_3_v) {
+auto __gsharp_id_2_twice = [&](int __gsharp_id_3_v) {
 int __gsharp_id_4_y = __gsharp_mul_i32(__gsharp_id_3_v,2);
 return __gsharp_id_4_y;
 }
@@ -4626,7 +4626,7 @@ if(__activemask()==0u)
 return;
 }
 int __gsharp_id_1_t = (int)threadIdx.x;
-auto __gsharp_id_2_twice = [&](auto __gsharp_id_3_v) {
+auto __gsharp_id_2_twice = [&](int __gsharp_id_3_v) {
 int __gsharp_id_4_y = __gsharp_mul_i32(__gsharp_id_3_v,2);
 return __gsharp_id_4_y;
 }

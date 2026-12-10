@@ -732,7 +732,7 @@ return true;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__Try = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("LambdaCaptureKernels.cs", 393, 13, "Try", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LambdaCaptureKernels.cs", 394, 13, "Try", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__Try = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__Try);
 
@@ -757,7 +757,7 @@ return global::Kassyi.GSharp.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.App
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__StackArrayLambdaPassedAsArgument = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("LambdaCaptureKernels.cs", 523, 32, "StackArrayLambdaPassedAsArgument", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LambdaCaptureKernels.cs", 525, 32, "StackArrayLambdaPassedAsArgument", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__StackArrayLambdaPassedAsArgument = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__StackArrayLambdaPassedAsArgument);
 
@@ -789,26 +789,26 @@ internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1386142468u, "LambdaCaptureKernels.cs", 59, 13, "ForeachVariableKeptPastIterationKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1061019412u, "LambdaCaptureKernels.cs", 82, 13, "LoopBodyLocalKeptPastIterationKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1971521350u, "LambdaCaptureKernels.cs", 103, 13, "BlockLocalKeptPastBlockKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(437797842u, "LambdaCaptureKernels.cs", 127, 13, "LocalFunctionConvertedKeptPastIterationKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(130903828u, "LambdaCaptureKernels.cs", 151, 13, "ForeachStructVariableReadonlyCallKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1039931578u, "LambdaCaptureKernels.cs", 176, 13, "TwoCapturedLocalsKeptPastIterationKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(418517190u, "LambdaCaptureKernels.cs", 200, 13, "DelegateCapturingDelegateKeptPastIterationKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(335244172u, "LambdaCaptureKernels.cs", 227, 13, "NestedLambdaKeptPastIterationKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1929311790u, "LambdaCaptureKernels.cs", 253, 13, "AccumulatorFrozenBeforeLambdaKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1408124980u, "LambdaCaptureKernels.cs", 281, 13, "IfElseAssignedBeforeLambdaKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(945767108u, "LambdaCaptureKernels.cs", 311, 13, "WhileConditionOutVariableKeptPastIterationKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1073948724u, "LambdaCaptureKernels.cs", 339, 13, "ForConditionOutVariableKeptPastIterationKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2043165370u, "LambdaCaptureKernels.cs", 363, 13, "LocalFunctionCalledFromKeptLambdaNoCaptureKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(306548264u, "LambdaCaptureKernels.cs", 386, 13, "LambdaInLoopHolderInsideScopeKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1926350612u, "LambdaCaptureKernels.cs", 414, 13, "IfConditionOutVariableWrittenAfterIfKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(556542470u, "LambdaCaptureKernels.cs", 444, 13, "BlockReenteredByGotoKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(404146474u, "LambdaCaptureKernels.cs", 468, 13, "CapturedHolderOfLambdaKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1014072148u, "LambdaCaptureKernels.cs", 496, 13, "HolderCapturedAtMethodScopeKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(851159204u, "LambdaCaptureKernels.cs", 515, 13, "HolderReferenceTakenAtMethodScopeKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(437820750u, "LambdaCaptureKernels.cs", 530, 13, "StackArrayLambdaPassedAsArgumentKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1821903176u, "LambdaCaptureKernels.cs", 60, 13, "ForeachVariableKeptPastIterationKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2006402888u, "LambdaCaptureKernels.cs", 83, 13, "LoopBodyLocalKeptPastIterationKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1982848712u, "LambdaCaptureKernels.cs", 104, 13, "BlockLocalKeptPastBlockKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1803582196u, "LambdaCaptureKernels.cs", 128, 13, "LocalFunctionConvertedKeptPastIterationKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(664405986u, "LambdaCaptureKernels.cs", 152, 13, "ForeachStructVariableReadonlyCallKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(646443476u, "LambdaCaptureKernels.cs", 177, 13, "TwoCapturedLocalsKeptPastIterationKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(329849428u, "LambdaCaptureKernels.cs", 201, 13, "DelegateCapturingDelegateKeptPastIterationKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1878813474u, "LambdaCaptureKernels.cs", 228, 13, "NestedLambdaKeptPastIterationKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2051050652u, "LambdaCaptureKernels.cs", 254, 13, "AccumulatorFrozenBeforeLambdaKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(119386862u, "LambdaCaptureKernels.cs", 282, 13, "IfElseAssignedBeforeLambdaKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1336244710u, "LambdaCaptureKernels.cs", 312, 13, "WhileConditionOutVariableKeptPastIterationKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1255415052u, "LambdaCaptureKernels.cs", 340, 13, "ForConditionOutVariableKeptPastIterationKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1594267592u, "LambdaCaptureKernels.cs", 364, 13, "LocalFunctionCalledFromKeptLambdaNoCaptureKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1452755950u, "LambdaCaptureKernels.cs", 387, 13, "LambdaInLoopHolderInsideScopeKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1976555590u, "LambdaCaptureKernels.cs", 415, 13, "IfConditionOutVariableWrittenAfterIfKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(181189320u, "LambdaCaptureKernels.cs", 445, 13, "BlockReenteredByGotoKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(816147460u, "LambdaCaptureKernels.cs", 470, 13, "CapturedHolderOfLambdaKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(531440204u, "LambdaCaptureKernels.cs", 498, 13, "HolderCapturedAtMethodScopeKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1898663924u, "LambdaCaptureKernels.cs", 517, 13, "HolderReferenceTakenAtMethodScopeKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1136766898u, "LambdaCaptureKernels.cs", 532, 13, "StackArrayLambdaPassedAsArgumentKernel", "G#: a null array is read"),
 };
 }
 internal static partial class __gsharp_functions
@@ -843,7 +843,7 @@ public static partial class AotContexts
 public const string ForeachVariableKeptPastIterationKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__ForeachVariableKeptPastIterationKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1386142468u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__ForeachVariableKeptPastIteration(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1821903176u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__ForeachVariableKeptPastIteration(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -959,7 +959,7 @@ finally
 public const string LoopBodyLocalKeptPastIterationKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LoopBodyLocalKeptPastIterationKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1061019412u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LoopBodyLocalKeptPastIteration(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 2006402888u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LoopBodyLocalKeptPastIteration(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1075,7 +1075,7 @@ finally
 public const string BlockLocalKeptPastBlockKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__BlockLocalKeptPastBlockKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1971521350u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__BlockLocalKeptPastBlock(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1982848712u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__BlockLocalKeptPastBlock(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1191,7 +1191,7 @@ finally
 public const string LocalFunctionConvertedKeptPastIterationKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LocalFunctionConvertedKeptPastIterationKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 437797842u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LocalFunctionConvertedKeptPastIteration(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1803582196u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LocalFunctionConvertedKeptPastIteration(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1307,7 +1307,7 @@ finally
 public const string ForeachStructVariableReadonlyCallKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__ForeachStructVariableReadonlyCallKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 130903828u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__ForeachStructVariableReadonlyCall(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 664405986u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__ForeachStructVariableReadonlyCall(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1423,7 +1423,7 @@ finally
 public const string TwoCapturedLocalsKeptPastIterationKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__TwoCapturedLocalsKeptPastIterationKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1039931578u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__TwoCapturedLocalsKeptPastIteration(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 646443476u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__TwoCapturedLocalsKeptPastIteration(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1539,7 +1539,7 @@ finally
 public const string DelegateCapturingDelegateKeptPastIterationKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__DelegateCapturingDelegateKeptPastIterationKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 418517190u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__DelegateCapturingDelegateKeptPastIteration(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 329849428u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__DelegateCapturingDelegateKeptPastIteration(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1655,7 +1655,7 @@ finally
 public const string NestedLambdaKeptPastIterationKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__NestedLambdaKeptPastIterationKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 335244172u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__NestedLambdaKeptPastIteration(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1878813474u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__NestedLambdaKeptPastIteration(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1771,7 +1771,7 @@ finally
 public const string AccumulatorFrozenBeforeLambdaKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__AccumulatorFrozenBeforeLambdaKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1929311790u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__AccumulatorFrozenBeforeLambda(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 2051050652u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__AccumulatorFrozenBeforeLambda(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1887,7 +1887,7 @@ finally
 public const string IfElseAssignedBeforeLambdaKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__IfElseAssignedBeforeLambdaKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1408124980u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__IfElseAssignedBeforeLambda(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 119386862u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__IfElseAssignedBeforeLambda(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2003,7 +2003,7 @@ finally
 public const string WhileConditionOutVariableKeptPastIterationKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__WhileConditionOutVariableKeptPastIterationKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 945767108u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__WhileConditionOutVariableKeptPastIteration(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1336244710u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__WhileConditionOutVariableKeptPastIteration(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2119,7 +2119,7 @@ finally
 public const string ForConditionOutVariableKeptPastIterationKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__ForConditionOutVariableKeptPastIterationKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1073948724u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__ForConditionOutVariableKeptPastIteration(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1255415052u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__ForConditionOutVariableKeptPastIteration(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2235,7 +2235,7 @@ finally
 public const string LocalFunctionCalledFromKeptLambdaNoCaptureKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LocalFunctionCalledFromKeptLambdaNoCaptureKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 2043165370u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LocalFunctionCalledFromKeptLambdaNoCapture(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1594267592u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LocalFunctionCalledFromKeptLambdaNoCapture(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2351,7 +2351,7 @@ finally
 public const string LambdaInLoopHolderInsideScopeKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LambdaInLoopHolderInsideScopeKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 306548264u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LambdaInLoopHolderInsideScope(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1452755950u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LambdaInLoopHolderInsideScope(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2467,7 +2467,7 @@ finally
 public const string IfConditionOutVariableWrittenAfterIfKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__IfConditionOutVariableWrittenAfterIfKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1926350612u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__IfConditionOutVariableWrittenAfterIf(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1976555590u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__IfConditionOutVariableWrittenAfterIf(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2583,7 +2583,7 @@ finally
 public const string BlockReenteredByGotoKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__BlockReenteredByGotoKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 556542470u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__BlockReenteredByGoto(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 181189320u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__BlockReenteredByGoto(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2699,7 +2699,7 @@ finally
 public const string CapturedHolderOfLambdaKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__CapturedHolderOfLambdaKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 404146474u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__CapturedHolderOfLambda(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 816147460u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__CapturedHolderOfLambda(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2815,7 +2815,7 @@ finally
 public const string HolderCapturedAtMethodScopeKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__HolderCapturedAtMethodScopeKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1014072148u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__HolderCapturedAtMethodScope(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 531440204u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__HolderCapturedAtMethodScope(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2931,7 +2931,7 @@ finally
 public const string HolderReferenceTakenAtMethodScopeKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__HolderReferenceTakenAtMethodScopeKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 851159204u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__HolderReferenceTakenAtMethodScope(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1898663924u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__HolderReferenceTakenAtMethodScope(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -3047,7 +3047,7 @@ finally
 public const string StackArrayLambdaPassedAsArgumentKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__StackArrayLambdaPassedAsArgumentKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 437820750u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__StackArrayLambdaPassedAsArgument(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1136766898u)=__gsharp_fn_Kassyi__GSharp__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__StackArrayLambdaPassedAsArgument(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

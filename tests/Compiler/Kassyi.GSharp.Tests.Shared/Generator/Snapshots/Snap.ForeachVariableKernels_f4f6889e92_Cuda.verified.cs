@@ -275,7 +275,7 @@ public partial struct ForeachCounter
 public void __gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachCounter__Add(int n) => global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref X, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachCounter__Add) += n;
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachCounter__Add = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("ForeachVariableKernels.cs", 12, 35, "Add", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ForeachVariableKernels.cs", 13, 35, "Add", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachCounter__Add = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachCounter__Add);
 
@@ -318,7 +318,7 @@ return sum * 1000 + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_l
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallStructArray = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("ForeachVariableKernels.cs", 48, 33, "MutatingCallStructArray", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ForeachVariableKernels.cs", 50, 33, "MutatingCallStructArray", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallStructArray = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallStructArray);
 
@@ -389,7 +389,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallBarrierInBody = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("ForeachVariableKernels.cs", 71, 33, "MutatingCallBarrierInBody", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ForeachVariableKernels.cs", 73, 33, "MutatingCallBarrierInBody", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallBarrierInBody = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallBarrierInBody);
 
@@ -417,7 +417,7 @@ return sum * 1000 + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_l
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallSpan = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("ForeachVariableKernels.cs", 93, 33, "MutatingCallSpan", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ForeachVariableKernels.cs", 95, 33, "MutatingCallSpan", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallSpan = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallSpan);
 
@@ -445,8 +445,8 @@ return sum * 1000 + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_l
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallRefSpan = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("ForeachVariableKernels.cs", 113, 24, "MutatingCallRefSpan", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("ForeachVariableKernels.cs", 116, 33, "MutatingCallRefSpan", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ForeachVariableKernels.cs", 115, 24, "MutatingCallRefSpan", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ForeachVariableKernels.cs", 118, 33, "MutatingCallRefSpan", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallRefSpan = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallRefSpan);
 
@@ -468,7 +468,7 @@ int sum = 0;
 foreach (global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.ForeachCounter c in items)
 {
 c.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachCounter__Add(5);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("ForeachVariableKernels.cs(67,17)");
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("ForeachVariableKernels.cs(69,17)");
 sum += c.X;
 }
 
@@ -476,7 +476,7 @@ return sum * 1000 + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_l
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallBarrierInBody = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("ForeachVariableKernels.cs", 71, 33, "MutatingCallBarrierInBody", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ForeachVariableKernels.cs", 73, 33, "MutatingCallBarrierInBody", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallBarrierInBody = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallBarrierInBody);
 
@@ -508,12 +508,12 @@ internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(910014393u, "ForeachVariableKernels.cs", 55, 13, "MutatingCallStructArrayKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1247688569u, "ForeachVariableKernels.cs", 78, 13, "MutatingCallBarrierInBodyKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1788203327u, "ForeachVariableKernels.cs", 78, 46, "MutatingCallBarrierInBodyKernel", "G#: a null array is passed to the non-nullable parameter 'items' of MutatingCallBarrierInBody. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.ForeachCounter[]?) to keep the C# behavior."),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(520863401u, "ForeachVariableKernels.cs", 100, 13, "MutatingCallSpanKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(699638359u, "ForeachVariableKernels.cs", 123, 13, "MutatingCallRefSpanKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1492292279u, "ForeachVariableKernels.cs", 138, 13, "MutatingCallUsingVariableKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(750358273u, "ForeachVariableKernels.cs", 57, 13, "MutatingCallStructArrayKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1982007285u, "ForeachVariableKernels.cs", 80, 13, "MutatingCallBarrierInBodyKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(698502411u, "ForeachVariableKernels.cs", 80, 46, "MutatingCallBarrierInBodyKernel", "G#: a null array is passed to the non-nullable parameter 'items' of MutatingCallBarrierInBody. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.ForeachCounter[]?) to keep the C# behavior."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(510898033u, "ForeachVariableKernels.cs", 102, 13, "MutatingCallSpanKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(935362331u, "ForeachVariableKernels.cs", 125, 13, "MutatingCallRefSpanKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(125208409u, "ForeachVariableKernels.cs", 140, 13, "MutatingCallUsingVariableKernel", "G#: a null array is read"),
 };
 }
 internal static partial class __gsharp_functions
@@ -533,7 +533,7 @@ public static partial class AotContexts
 public const string MutatingCallStructArrayKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallStructArrayKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 910014393u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallStructArray(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 750358273u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallStructArray(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -660,7 +660,7 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatur
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallBarrierInBodyKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachCounter> __gsharp_id_0_items, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1247688569u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallBarrierInBody(__gsharp_array_ref(__gsharp_id_0_items, 1788203327u));
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1982007285u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallBarrierInBody(__gsharp_array_ref(__gsharp_id_0_items, 698502411u));
 }
 ";
 private static bool __gsharp_layout_checked_MutatingCallBarrierInBodyKernel;
@@ -822,7 +822,7 @@ finally
 public const string MutatingCallSpanKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallSpanKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 520863401u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallSpan(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 510898033u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallSpan(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -938,7 +938,7 @@ finally
 public const string MutatingCallRefSpanKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallRefSpanKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 699638359u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallRefSpan(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 935362331u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallRefSpan(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1054,7 +1054,7 @@ finally
 public const string MutatingCallUsingVariableKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallUsingVariableKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1492292279u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallUsingVariable(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 125208409u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ForeachVariableKernels__MutatingCallUsingVariable(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1187,7 +1187,7 @@ public partial struct UsingCounter
 public void __gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__UsingCounter__Add(int n) => global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref X, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__UsingCounter__Add) += n;
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__UsingCounter__Add = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("ForeachVariableKernels.cs", 21, 35, "Add", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ForeachVariableKernels.cs", 23, 35, "Add", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__UsingCounter__Add = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__UsingCounter__Add);
 
