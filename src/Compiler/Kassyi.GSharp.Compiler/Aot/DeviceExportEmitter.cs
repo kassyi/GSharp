@@ -520,6 +520,8 @@ internal static class DeviceExportEmitter
             AppendBoolProperty(writer, AttributeNames.Traits.ReachesGridBarrier, traits.ReachesGridBarrier);
             AppendBoolProperty(writer, AttributeNames.Traits.ManagedStackForm, traits.ManagedStackForm);
             AppendBoolProperty(writer, AttributeNames.Traits.StackOnly, traits.StackOnly);
+            // [WHY] true is the attribute's default (a record of an older G# has no key), so only false is written
+            writer.AppendIf(!traits.MayThrow, $", {AttributeNames.Traits.MayThrow} = false");
         }
 
         writer.AppendLine("]");

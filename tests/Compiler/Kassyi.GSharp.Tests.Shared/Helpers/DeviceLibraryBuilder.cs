@@ -72,6 +72,15 @@ public static class DeviceLibraryBuilder
                 .Concat(libraries));
     }
 
+    /// <summary>
+    /// The library as <see cref="Build"/> makes it, with the <c>MayThrow</c> trait left out of its records: a library
+    /// that an older G# built.
+    /// </summary>
+    public static MetadataReference BuildWithoutMayThrowTrait(string assemblyName, Dictionary<string, string>? options,
+        params string[] sources) =>
+        BuildFiles(assemblyName, options, [], sources.Select((source, i) => ($"{assemblyName}_{i}.cs", source)).ToArray(),
+            WithoutMayThrowTrait);
+
     private static MetadataReference BuildFiles(string assemblyName, Dictionary<string, string>? options,
         MetadataReference[] references, (string Path, string Source)[] files) =>
         BuildFiles(assemblyName, options, references, files, static output => output);
@@ -133,6 +142,29 @@ public static class DeviceLibraryBuilder
         }
 
         return output;
+    }
+
+    // Removes the named argument MayThrow from the attributes that the generator wrote, as the syntax tree holds it
+    private static Compilation WithoutMayThrowTrait(Compilation compilation)
+    {
+        foreach (var tree in compilation.SyntaxTrees.ToArray())
+        {
+            var root = tree.GetRoot();
+            var traits = root.DescendantNodes()
+                .OfType<AttributeArgumentSyntax>()
+                .Where(static argument => argument.NameEquals?.Name.Identifier.ValueText == Kassyi.GSharp.Compiler.Models.DeviceExportAttributeNames.Traits.MayThrow)
+                .ToArray();
+            if (traits.Length > 0)
+            {
+                compilation = compilation.ReplaceSyntaxTree(tree,
+                    tree.WithRootAndOptions(
+                        root.RemoveNodes(traits, SyntaxRemoveOptions.KeepNoTrivia) ??
+                        throw new InvalidOperationException("The trait removal left no tree."),
+                        tree.Options));
+            }
+        }
+
+        return compilation;
     }
 
     /// <summary>A consumer compilation of <paramref name="source"/> that references <paramref name="libraries"/>.</summary>

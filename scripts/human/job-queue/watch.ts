@@ -7,6 +7,7 @@ import { request } from "./client-connect.ts";
 import { usageError } from "./client.ts";
 import type { PluginHost } from "./plugin-host.ts";
 import type { ViewPanel } from "./plugin-api.ts";
+import { describeStart } from "./client-commands.ts";
 import { numberField, type ClientMessage, type Incoming, type StatusReply } from "./protocol.ts";
 import { CommandShell } from "./shell.ts";
 import { resolveWorktree } from "./system.ts";
@@ -150,9 +151,8 @@ export function reduceKey(state: ViewState, key: string, reply: StatusReply | nu
     }
     if (key === "s" && selected.state === "waiting") {
       // what start refuses, said before asking
-      const refusal = selected.gpuTurn
-        ? `${formatJobId(selected.id)} waits for the GPU, one job at a time; m f puts it next`
-        : selected.blockedBy != null
+      const refusal =
+        selected.blockedBy != null
           ? `${formatJobId(selected.id)} waits for ${formatJobId(selected.blockedBy)} to end`
           : null;
       return refusal === null
@@ -189,7 +189,7 @@ export function describeResult(message: ClientMessage, reply: Incoming | null): 
         };
   }
   if (reply.type === "start-result") {
-    return { text: `${formatJobId(numberField(reply, "id"))} started over the pool`, style: "run" };
+    return { text: describeStart(reply), style: "run" };
   }
   if (reply.type === "pause-result") {
     const paused = reply.paused === true;

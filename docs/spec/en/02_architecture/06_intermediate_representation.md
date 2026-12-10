@@ -78,7 +78,7 @@ The check is `IrInvariants.Verify`, which covers positions, value categories, ar
 
 Folder: `Ir/Classifying/`. Open `IrClassifier.Classify`.
 
-The classifier takes the built tree and returns the same tree, where every `IrCall` carries an `IrCallClassification`. The classification says whether the call is a split point of the CPU paths: a barrier, a warp operation or a suspending device function (`IrSplitClassifier`). It also says what the call may write (`DeviceFunctionEffects`). Opaque nodes record whether their syntax holds a split (`IrOpaqueSplit`).
+The classifier takes the built tree and returns the same tree, where every `IrCall` carries an `IrCallClassification`. The classification says whether the call is a split point of the CPU paths: a barrier, a warp operation or a suspending device function (`IrSplitClassifier`). It also says what the call may write (`DeviceFunctionEffects`) and whether it may throw (`DeviceFunctionTraps`). Opaque nodes record whether their syntax holds a split (`IrOpaqueSplit`).
 
 Later passes read the classification from the node and never ask the symbol again. A call that reaches a later pass unclassified is an internal error.
 
