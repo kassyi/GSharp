@@ -1474,6 +1474,8 @@ function checkCompiles(assert: AssertModule, host: PluginHost): void {
     ["just test -- --no-build", true],
     ["just test-checked --no-build", true], // --no-build is the filter parameter there, not an argument
     ["just test-sanitized --no-build", true],
+    ['just test-stability 1 false true "" --filter test --no-build', true], // "test" is an argument, not the recipe
+    ["node scripts/human/test-memory.js Kassyi.GSharp.Tests.Cpu --no-build", true], // a script's options are not read
     ["just mutate gpumath --no-build", true],
     ["node scripts/human/test-stability.js --count 3 --no-build", true],
     ["just test --no-build && just test", true],

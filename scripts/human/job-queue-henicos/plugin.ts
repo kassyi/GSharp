@@ -106,7 +106,7 @@ function compilesHenicosTest(command: string): boolean | undefined {
   // passes the argument on, is not known
   const unsure = (words: readonly string[]): boolean =>
     programOf(words[0] ?? "") === "just" &&
-    !ForwardingRecipes.has(words[1] ?? "") &&
+    /^-|=/.test(words[1] ?? "") && // an option or a variable of just before the recipe; arguments after it change nothing
     words.some((word) => ForwardingRecipes.has(word)) &&
     beforeDashes(words).includes("--no-build");
   const builds = (step: ReadStep): boolean =>

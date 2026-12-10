@@ -316,7 +316,7 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     estimate keys), and false only when every step is such a step with `--no-build` or a test of an assembly
     (`dotnet test A.dll`); any other step (`just build`, a tool, a script) leaves the answer open. A line with a pipe leaves the answer open (the stage
     after the pipe is not read). The Henicos plugin answers true for the `just` test recipes and the scripts behind
-    them, and false only when every step is a bare recipe that passes its arguments on to `dotnet test` (`just test`,
+    them (a script says true even with `--no-build`: its options are not read, so such a job may wait for headroom), and false only when every step is a bare recipe that passes its arguments on to `dotnet test` (`just test`,
     `just test-differential-cpu`, `just test-checked`, ... with `VAR=value` in front at most) with `--no-build` among them:
     no option of `just` (a `-f` or `-d` reads another justfile, and `-f justfile` is not read), no `cd`, assignment,
     `echo`, `$` step or other program, no pipe. Any other line gives no answer, unless it has a test
