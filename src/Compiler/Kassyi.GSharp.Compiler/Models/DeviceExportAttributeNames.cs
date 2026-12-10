@@ -79,6 +79,7 @@ internal static class DeviceExportAttributeNames
         public const string ReachesGridBarrier = "ReachesGridBarrier";
         public const string ManagedStackForm = "ManagedStackForm";
         public const string StackOnly = "StackOnly";
+        public const string MayThrow = "MayThrow";
     }
 
     /// <summary>The names of one dialect's <see cref="DeviceExportRecord.DialectText"/>.</summary>

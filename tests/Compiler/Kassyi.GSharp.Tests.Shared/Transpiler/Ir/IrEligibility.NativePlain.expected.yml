@@ -6881,6 +6881,116 @@
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.WriteStatic", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.WriteStatic", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.WriteStatic", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.AbsOfInteger", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.AbsOfInteger", reason: "UnsupportedForm", detail: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.AbsOfInteger", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Atomic", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Atomic", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Atomic", unsupported: "NativePlain:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Barrier", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Branches", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Branches", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsCallsThrower", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsCallsThrower", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsCallsThrower", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsQuiet", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsQuiet", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsQuiet", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsQuietTwice", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsQuietTwice", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsQuietTwice", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsThrower", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsThrower", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsThrower", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Clamped", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Clamped", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Clamped", unsupported: "NativePlain:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ClampedFloat", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ClampedFloat", reason: "UnsupportedForm", detail: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ClampedFloat", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CoalescesThroughTheOperator", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CoalescesThroughTheOperator", reason: "UnsupportedForm", detail: "NativePlain:IrCoalesce/-", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CoalescesThroughTheOperator", unsupported: "NativePlain:IrCoalesce/-", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsAtTheRoot", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsAtTheRoot", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsAtTheRoot", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsInAReturn", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsInAReturn", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsInAReturn", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.DivideByConstant", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.DivideByConstant", reason: "None", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.DivideByVariable", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.DivideByVariable", reason: "None", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.IgnoresArray", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.IgnoresArray", reason: "None", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LambdaNotCalled", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LambdaNotCalled", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LambdaThrows", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LambdaThrows", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LocalFunction", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LocalFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LocalFunctionThrows", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LocalFunctionThrows", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LocalsOnly", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LocalsOnly", reason: "OpaqueNode", detail: "UnsupportedOperation/ForStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.NarrowsEachElement", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.NarrowsEachElement", reason: "OpaqueNode", detail: "UnsupportedShape/CheckedStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Ping", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Ping", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Ping", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Pong", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Pong", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Pong", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsBadStatic", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsBadStatic", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsBadStatic", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsConstantStatic", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsConstantStatic", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsConstantStatic", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsElement", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsElement", reason: "UnsupportedForm", detail: "NativePlain:IrElementReference/None", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsElement", unsupported: "NativePlain:IrElementReference/None", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsLiteralLength", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsLiteralLength", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsLiteralLength", unsupported: "NativePlain:IrConstant/NonDeviceValue", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsLiteralLength", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsNullableValue", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsNullableValue", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsNullableValue", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsOptionalStringLength", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsOptionalStringLength", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsOptionalStringLength", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsOptionalStringLength", unsupported: "NativePlain:IrVariableReference/Type:String", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsStringLength", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsStringLength", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsStringLength", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsStringLength", unsupported: "NativePlain:IrVariableReference/Type:String", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Root", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Root", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Root", unsupported: "NativePlain:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Square", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Square", reason: "None", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Sum", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Sum", reason: "OpaqueNode", detail: "UnsupportedOperation/ForEachStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.SumOfNullable", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.SumOfNullable", reason: "OpaqueNode", detail: "UnsupportedOperation/ForEachStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.SwitchWithDiscard", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.SwitchWithDiscard", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchExpression", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.SwitchWithoutDiscard", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.SwitchWithoutDiscard", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchExpression", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ThrowExpression", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ThrowExpression", reason: "OpaqueNode", detail: "UnsupportedOperation/ThrowExpression", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Throws", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Throws", reason: "OpaqueNode", detail: "UnsupportedOperation/ThrowStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.UnwrapsNullable", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.UnwrapsNullable", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.UnwrapsNullable", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.WidensEachElement", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.WidensEachElement", reason: "OpaqueNode", detail: "UnsupportedOperation/ForEachStatement", count: 1}
+- {file: "TestCases/Analysis/ExpressionTrapCases.cs", method: "Traps.Divide", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ExpressionTrapCases.cs", method: "Traps.Divide", reason: "None", count: 1}
+- {file: "TestCases/Analysis/ExpressionTrapCases.cs", method: "Traps.Quiet", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ExpressionTrapCases.cs", method: "Traps.Quiet", reason: "None", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.ActiveMaskDeviceWait", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.ActiveMaskWithUsing", kind: "Kernel", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.ActiveMaskWithUsingHelper", kind: "SuspendingDeviceFunction", count: 1}
@@ -11887,6 +11997,12 @@
 - {file: "TestCases/Ir/IrSplitLoweringCases.cs", method: "Cases.TakeLong", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Ir/IrSplitLoweringCases.cs", method: "Cases.TakeLong", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrSplitLoweringCases.cs", method: "Cases.TwoSplitStatements", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrTrapCases.cs", method: "Traps.Divide", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrTrapCases.cs", method: "Traps.Divide", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrTrapCases.cs", method: "Traps.IgnoresArray", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrTrapCases.cs", method: "Traps.IgnoresArray", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrTrapCases.cs", method: "Traps.Quiet", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrTrapCases.cs", method: "Traps.Quiet", reason: "None", count: 1}
 - {file: "TestCases/LabeledJumps/LabeledJumpPlanCases.cs", method: "LabeledJumpPlanCases.CountTwo", kind: "Iterator", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/ArrayGrowthGeneric.cu.cs", method: "ArrayGrowthGeneric.GrowthKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/ArrayTree3.cu.cs", method: "ArrayTree3.ArrayTreeKernel", kind: "Kernel", count: 1}

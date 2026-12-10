@@ -53,15 +53,17 @@ internal static class IrTraps
 
     private static bool IsTrapFree(IrExpression expression) => expression switch
     {
-        IrConstant or IrVariableReference or IrFieldReference or IrDefaultValue or IrConditional or
-            IrDiscard or IrInitializedObject => true,
+        IrConstant or IrVariableReference or IrDefaultValue or IrConditional or IrDiscard or
+            IrInitializedObject => true,
+        IrFieldReference f => !MayRaiseOnNullReceiver(f.Receiver),
         IrAssignment => true,
         IrLogical => true,
         IrNullTest => true,
         IrSequence => true,
         IrPropertyReference p =>
             ExpressionTraps.IsTrapFreeProperty(p.Property) &&
-            p.Property.ContainingType.SpecialType != SpecialType.System_Array,
+            p.Property.ContainingType.SpecialType != SpecialType.System_Array &&
+            !MayRaiseOnNullReceiver(p.Receiver),
         IrBinary b =>
             b.Operator is { Method: null, IsChecked: false } &&
             (!ExpressionTraps.IsIntegerDivision(b.Operator.Kind, b.Type) || !MayFailDivision(b)),
@@ -76,9 +78,19 @@ internal static class IrTraps
         IrConversion c =>
             c.Conversion.Method is null && (!c.Conversion.IsChecked || IsImplicitNumeric(c)) &&
             !ExpressionTraps.UnwrapsNullable(c.Operand.Type, c.Type),
-        IrCall call => ExpressionTraps.IsFloatingPointMath(call.Method),
+        // A call is a check unless its callee cannot throw (DeviceFunctionTraps), which the classify pass decided; a
+        // call it has not seen keeps the rule of math alone
+        IrCall call => !MayRaiseOnNullReceiver(call.Receiver) &&
+                       (ExpressionTraps.IsFloatingPointMath(call.Method) ||
+                        call.Classification is { IsClassified: true, MayThrow: false }),
         _ => false
     };
+
+    // A member read through a receiver of a reference type raises NullReferenceException when it is null, as
+    // ExpressionTraps.MayRaiseOnNullReceiver says of the operation; this and the object of an initializer hold a value
+    private static bool MayRaiseOnNullReceiver(IrExpression? receiver) =>
+        receiver is not (null or IrInitializedObject or IrVariableReference { Variable.Kind: IrVariableKind.This }) &&
+        ExpressionTraps.MayHoldNullReference(receiver.Type, receiver.ConstantValue);
 
     // A numeric conversion of a kind C# makes implicitly, whether the source writes a cast or not
     private static bool IsImplicitNumeric(IrConversion conversion) =>

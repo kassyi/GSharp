@@ -383,7 +383,15 @@ export async function startNow(port: number, id: number): Promise<void> {
     printReplyError(reply);
     return;
   }
-  process.stdout.write(`${formatJobId(numberField(reply, "id"))} started over the pool\n`);
+  process.stdout.write(`${describeStart(reply)}\n`);
+}
+
+/** What start did: the job runs over the pool, or its turn is granted as soon as its resource has room. */
+export function describeStart(reply: Incoming): string {
+  const id = formatJobId(numberField(reply, "id"));
+  return typeof reply.waitsFor === "string"
+    ? `${id} starts as soon as ${reply.waitsFor} has room (the pause does not hold it)`
+    : `${id} started over the pool`;
 }
 
 /** The scheduler's refusal of a message it does not know, with the hint to stop the older scheduler. */

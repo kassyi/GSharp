@@ -1732,9 +1732,9 @@ int o = tid * 3;
 var pAdd = new global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.NestedPayload(x, y, global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.NestedMode.Add);
 var pXor = new global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.NestedPayload(x, y, global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.NestedMode.Xor);
 var pScale = new global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.NestedPayload(x, y, global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.NestedMode.Scale);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 0, global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.InnerHelper.EvaluatePayload(pAdd), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__NestedTypesInNamespaceAndClassKernel + 2);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 1, global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.InnerHelper.EvaluatePayload(pXor), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__NestedTypesInNamespaceAndClassKernel + 3);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 2, global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.InnerHelper.EvaluatePayload(pScale), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__NestedTypesInNamespaceAndClassKernel + 4);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__NestedTypesInNamespaceAndClassKernel + 2) = global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.InnerHelper.EvaluatePayload(pAdd);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__NestedTypesInNamespaceAndClassKernel + 3) = global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.InnerHelper.EvaluatePayload(pXor);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__NestedTypesInNamespaceAndClassKernel + 4) = global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.InnerHelper.EvaluatePayload(pScale);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -2439,7 +2439,7 @@ return;
 }
 
 var box = new global::Kassyi.GSharp.Tests.Shared.Differential.DiffGenBox<int>(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in xs[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__InReceiverExtensionMethodKernel), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ys[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__InReceiverExtensionMethodKernel + 1));
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, tid, global::Kassyi.GSharp.Tests.Shared.Differential.DiffGenBoxExtensions.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__ReadInWeighted(in box, 11), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__InReceiverExtensionMethodKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__InReceiverExtensionMethodKernel + 2) = global::Kassyi.GSharp.Tests.Shared.Differential.DiffGenBoxExtensions.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__ReadInWeighted(in box, 11);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
