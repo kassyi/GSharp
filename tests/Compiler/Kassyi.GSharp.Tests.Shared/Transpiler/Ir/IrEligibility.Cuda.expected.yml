@@ -2683,6 +2683,10 @@
 - {file: "Syntax/LocalFunctionAcrossStatesKernels.cu.cs", method: "LocalFunctionAcrossStatesKernels.SplitParity", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/LocalFunctionAcrossStatesKernels.cu.cs", method: "LocalFunctionAcrossStatesKernels.SplitParity", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/LocalFunctionAcrossStatesKernels.cu.cs", method: "LocalFunctionAcrossStatesKernels.TopLevelAfterReturn", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
+- {file: "Syntax/LocalJaggedArrayKernels.cu.cs", method: "LocalJaggedArrayKernels.RowsValue", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/NullChecked", count: 1}
+- {file: "Syntax/LocalJaggedArrayKernels.cu.cs", method: "LocalJaggedArrayKernels.RowsValue", unsupported: "Cuda:IrElementReference/None", count: 2}
+- {file: "Syntax/LocalJaggedArrayKernels.cu.cs", method: "LocalJaggedArrayKernels.RowsValue", unsupported: "Cuda:IrElementReference/NullChecked", count: 2}
+- {file: "Syntax/LocalJaggedArrayKernels.cu.cs", method: "LocalJaggedArrayKernels.RowsValue", unsupported: "Cuda:IrPropertyReference/ArrayMember", count: 1}
 - {file: "Syntax/ManagedMacroLoopKernels.cu.cs", method: "ManagedMacroLoopKernels.CountVisits", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "Syntax/ManagedMacroLoopKernels.cu.cs", method: "ManagedMacroLoopKernels.FillByStride", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "Syntax/ManagedMacroLoopKernels.cu.cs", method: "ManagedMacroLoopKernels.RunningSumByStride", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
@@ -2992,11 +2996,42 @@
 - {file: "Syntax/RefParameterAliasKernels.cu.cs", method: "RefParameterAliasKernels.ReadSharedRefReadOnlyAcrossBarrierNeighborWrite", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 2}
 - {file: "Syntax/RefParameterAliasKernels.cu.cs", method: "RefParameterAliasKernels.ReadSharedRefReadOnlyAcrossBarrierNeighborWrite", unsupported: "Cuda:IrElementReference/NullChecked", count: 2}
 - {file: "Syntax/RefParameterAliasKernels.cu.cs", method: "RefParameterAliasKernels.ReadSharedRefReadOnlyAcrossBarrierNeighborWrite", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.AddOne", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.AddOne", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.AddOne", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.AddViaIn", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.AddViaIn", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.AddViaIn", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyFormsKernels.ReadIn", reason: "None", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyMixedHolder.Bump", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyMixedHolder.Bump", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyMixedHolder.Bump", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyMixedHolder.Bump", unsupported: "Cuda:IrPropertyReference/Getter", count: 2}
+- {file: "Syntax/RefPropertyFormsKernels.cu.cs", method: "RefPropertyMixedHolder.Bump", unsupported: "Cuda:IrVariableReference/This", count: 2}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.StepViaIn", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.StepViaIn", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.StepViaIn", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.StepViaIn", unsupported: "Cuda:IrPropertyReference/Getter", count: 3}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.ViaIn", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.ViaIn", unsupported: "Cuda:IrCompoundAssignment/-", count: 3}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.ViaIn", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 2}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.ViaIn", unsupported: "Cuda:IrPropertyReference/Getter", count: 3}
+- {file: "Syntax/RefPropertyReceiverKernels.cu.cs", method: "RefPropertyReceiverKernels.ViaIn", unsupported: "Cuda:IrVariableReference/RefLocal", count: 4}
 - {file: "Syntax/RefReadOnlyConstantKernels.cu.cs", method: "RefReadOnlyConstantKernels.ReadOnlyId", reason: "None", count: 1}
+- {file: "Syntax/RefReturningStructPropertyKernels.cu.cs", method: "RefReturningStructPropertyKernels.Bump", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/RefReturningStructPropertyKernels.cu.cs", method: "RefReturningStructPropertyKernels.Bump", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/RefReturningStructPropertyKernels.cu.cs", method: "RefReturningStructPropertyKernels.NextIndex", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
+- {file: "Syntax/RefReturningStructPropertyKernels.cu.cs", method: "RefReturningStructPropertyKernels.NextIndex", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Syntax/RefReturningStructPropertyKernels.cu.cs", method: "RefReturningStructPropertyKernels.Pick", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/None", count: 1}
+- {file: "Syntax/RefReturningStructPropertyKernels.cu.cs", method: "RefReturningStructPropertyKernels.Pick", unsupported: "Cuda:IrElementReference/None", count: 1}
+- {file: "Syntax/RefReturningStructPropertyKernels.cu.cs", method: "RefReturningStructPropertyKernels.ReadPointer", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
 - {file: "Syntax/RefStructConversionKernels.cu.cs", method: "RefStructConversionKernels.FromLong", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/RefStructConversionKernels.cu.cs", method: "RefStructConversionKernels.FromLong", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/RefStructConversionKernels.cu.cs", method: "RefStructConversionKernels.FromLong", unsupported: "Cuda:IrFieldReference/-", count: 1}
 - {file: "Syntax/SameNameHoistedLocalKernels.cu.cs", method: "SameNameHoistedLocalKernels.WarpPrefixAndTotal", reason: "OpaqueNode", detail: "UnsupportedOperation/ForStatement", count: 1}
+- {file: "Syntax/SizeOfConstantKernels.cu.cs", method: "SizeOfConstantKernels.SizeOfDouble", reason: "UnsupportedForm", detail: "Cuda:IrConstant/Unwritten", count: 1}
+- {file: "Syntax/SizeOfConstantKernels.cu.cs", method: "SizeOfConstantKernels.SizeOfDouble", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
+- {file: "Syntax/SizeOfConstantKernels.cu.cs", method: "SizeOfConstantKernels.Twice", reason: "None", count: 1}
 - {file: "Syntax/SmallConstantVarKernels.cu.cs", method: "SmallConstantVarKernels.NarrowConstantUses", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchStatement", count: 1}
 - {file: "Syntax/SmallConstantVarKernels.cu.cs", method: "SmallConstantVarKernels.TakeByte", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "Syntax/SmallConstantVarKernels.cu.cs", method: "SmallConstantVarKernels.TakeByte", unsupported: "Cuda:IrIncrement/-", count: 1}
@@ -4963,6 +4998,14 @@
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "SequenceExtensions.GetEnumerator", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "SequenceExtensions.GetEnumerator", unsupported: "Cuda:IrFieldReference/-", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "SequenceExtensions.GetEnumerator", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.Make", reason: "UnsupportedForm", detail: "Cuda:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.Make", unsupported: "Cuda:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.Make", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.Make", unsupported: "Cuda:IrElementReference/None", count: 1}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.MakeOut", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.MakeOut", unsupported: "Cuda:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.MakeOut", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.MakeOut", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "TestCases/Diagnostics/MacroLoopBodyRestrictions.cu.cs", method: "MacroLoopBodyRestrictionKernels.Bump", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/MacroLoopBodyRestrictions.cu.cs", method: "MacroLoopBodyRestrictionKernels.Bump", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/MacroLoopBodyRestrictions.cu.cs", method: "MacroLoopBodyRestrictionKernels.ReadIn", reason: "None", count: 1}
@@ -5630,6 +5673,11 @@
 - {file: "TestCases/Generators/StateMachineVisibility.cs", method: "Open.WaitClosed", unsupported: "Cuda:IrElementReference/NullChecked", count: 2}
 - {file: "TestCases/Generators/ThreeAssemblies_B.cs", method: "LibB.Borrow", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
 - {file: "TestCases/Generators/ThreeAssemblies_B.cs", method: "LibB.Len", reason: "OpaqueNode", detail: "Invalid/ObjectCreationExpression", count: 1}
+- {file: "TestCases/Generators/UnscopedRefInReceiver.cs", method: "UnscopedRefInReceiverCases.ViaIn", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Generators/UnscopedRefInReceiver.cs", method: "UnscopedRefInReceiverCases.ViaIn", unsupported: "Cuda:IrCompoundAssignment/-", count: 3}
+- {file: "TestCases/Generators/UnscopedRefInReceiver.cs", method: "UnscopedRefInReceiverCases.ViaIn", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 2}
+- {file: "TestCases/Generators/UnscopedRefInReceiver.cs", method: "UnscopedRefInReceiverCases.ViaIn", unsupported: "Cuda:IrPropertyReference/Getter", count: 3}
+- {file: "TestCases/Generators/UnscopedRefInReceiver.cs", method: "UnscopedRefInReceiverCases.ViaIn", unsupported: "Cuda:IrVariableReference/RefLocal", count: 4}
 - {file: "TestCases/Ir/IrBuilderCases.cs", method: "Extensions.Twice", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrBuilderCases.cs", method: "Ir.Choose", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrBuilderCases.cs", method: "Ir.MakeCell", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}

@@ -7,6 +7,7 @@ import * as path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { ReadStep } from "./command-reader.ts";
 import type { QueueConfig } from "./config.ts";
+import type { ShellName } from "./constants.ts";
 import {
   PluginApiVersion,
   type CheckResult,
@@ -487,6 +488,21 @@ export class PluginHost {
       const res = this.callHook(i, "stepKeys", (p) => p.stepKeys?.(step, context));
       if (isCommandKeys(res)) {
         return { normalized: res.normalized, shape: res.shape, kind: res.kind };
+      }
+    }
+    return undefined;
+  }
+
+  /** [first] The first boolean answer of a plugin's `compiles`; undefined when no plugin knows the command. */
+  compiles(command: string, shell: ShellName): boolean | undefined {
+    for (let i = 0; i < this.plugins.length; i++) {
+      const plugin = this.plugins[i] as QueuePlugin;
+      if (typeof plugin.compiles !== "function") {
+        continue;
+      }
+      const res = this.callHook(i, "compiles", (p) => p.compiles?.(command, shell));
+      if (typeof res === "boolean") {
+        return res;
       }
     }
     return undefined;

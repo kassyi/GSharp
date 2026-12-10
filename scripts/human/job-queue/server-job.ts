@@ -40,6 +40,8 @@ export interface ServerJob extends SchedulerJob, JobFacts {
   places?: Record<string, PathPlace>;
   /** Estimate fallback keys sent by the client (JobRequest.keys); absent when none came. */
   keys?: CommandKeys;
+  /** Whether its command compiles, as the plugins of its client said (JobRequest.compiles); absent when unknown. */
+  compiles?: boolean;
   /** The agent chat that queued it (JobRequest.session), kept for the chat panel; absent when none was sent. */
   session?: string;
   command: string;
@@ -83,6 +85,7 @@ export function describeJob(job: ServerJob): JobView {
     keepIfFailed: job.keepIfFailed,
     gpuTurn: job.gpuTurn === true,
     memoryMb: job.memoryMb ?? 0,
+    ...(job.compiles !== undefined ? { compiles: job.compiles } : {}),
     ...(job.resource !== undefined ? { resource: job.resource } : {}),
     ...(job.share === "shared" ? { share: "shared" as const } : {}),
     ...(job.gpuTurn === true && job.shareReason !== undefined ? { shareReason: job.shareReason } : {}),

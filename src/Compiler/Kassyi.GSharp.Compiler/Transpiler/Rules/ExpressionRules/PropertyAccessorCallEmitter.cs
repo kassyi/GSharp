@@ -28,7 +28,7 @@ internal static class PropertyAccessorCallEmitter
     /// </summary>
     public static bool IsAccessorPropertyTarget(ExpressionSyntax expression, ref TranspileContext context) =>
         PropertyAccessorCall.GetTargetSymbol(expression, context.Query.SemanticModel) is
-            IPropertySymbol { ContainingType: { } type } property &&
+            IPropertySymbol { ContainingType: { } type, ReturnsByRef: false } property &&
         EmittedUserTypes.IsEncodedUserType(type, context.Emitter.Dialect) &&
         StructAbiMembers.HasAccessorFunctions(property);
 
@@ -46,7 +46,8 @@ internal static class PropertyAccessorCallEmitter
     /// </summary>
     public static void AppendCallIfGetter(SyntaxNode node, ISymbol? symbol, ref TranspileContext context) =>
         context.Emitter.Writer.AppendIf(
-            !PropertyAccessorCall.IsAssignmentTarget(node) && PropertyAccessorCall.IsGetter(symbol, context.Emitter.Dialect),
+            (symbol is IPropertySymbol { ReturnsByRef: true } || !PropertyAccessorCall.IsAssignmentTarget(node)) &&
+            PropertyAccessorCall.IsGetter(symbol, context.Emitter.Dialect),
             "()");
 
     /// <summary>

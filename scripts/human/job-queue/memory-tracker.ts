@@ -437,6 +437,30 @@ export class MemoryTracker {
     return growth;
   }
 
+  /**
+   * The growth of the job's holders that the memory headroom may count as already taken (null: none known). The holders
+   * of a worktree are one set of processes however many jobs build for it, and every one of those jobs sees the same
+   * growth (growthMb); counted for each, it would be taken from the free memory once per job. So it is given to one job
+   * of the worktree: the earliest granted of those that have a growth to tell, and the others get 0.
+   */
+  creditedGrowthMb(jobId: number): number | null {
+    const track = this.tracks.get(jobId);
+    const growth = this.growthMb(jobId);
+    if (track === undefined || growth === null) {
+      return growth;
+    }
+    const grantedBefore = (first: TrackedJob, second: TrackedJob): boolean =>
+      first.grantedAt !== second.grantedAt ? first.grantedAt < second.grantedAt : first.id < second.id;
+    for (const [otherId, other] of this.tracks) {
+      if (otherId !== jobId && other.worktree === track.worktree && this.growthMb(otherId) !== null) {
+        if (grantedBefore(other.job, track.job)) {
+          return 0;
+        }
+      }
+    }
+    return growth;
+  }
+
   /** The job ended: its record is dropped and what it saw is returned (null when the tracker never saw it run). */
   finish(jobId: number): JobMemory | null {
     const track = this.tracks.get(jobId);

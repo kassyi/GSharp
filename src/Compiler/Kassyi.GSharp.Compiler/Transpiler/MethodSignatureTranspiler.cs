@@ -1,3 +1,5 @@
+using Kassyi.GSharp.Compiler.Backends.Cpp;
+
 namespace Kassyi.GSharp.Compiler.Transpiler;
 
 /// <summary>
@@ -381,10 +383,8 @@ internal static class MethodSignatureTranspiler
         if (returnType is { SpecialType: not SpecialType.System_Void })
         {
             // C# ref returns map onto C++ lvalue references; 'ref readonly' adds const.
-            if (methodSymbol is { RefKind: RefKind.RefReadOnly })
-            {
-                context.Emitter.Writer.Append("const ");
-            }
+            var isReadOnlyReturn = methodSymbol is { RefKind: RefKind.RefReadOnly };
+            CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, isReadOnlyReturn, returnType);
 
             // A SharedMemory<T> is the pointer to its memory, as it is for a parameter and a local
             if (returnType is INamedTypeSymbol { TypeArguments.Length: 1 } sharedMemory &&
@@ -396,6 +396,7 @@ internal static class MethodSignatureTranspiler
             else
             {
                 context.Emitter.Dialect.AppendType(ref context, returnType);
+                CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, isReadOnlyReturn, returnType);
             }
 
             if (methodSymbol is { RefKind: RefKind.Ref or RefKind.RefReadOnly })
