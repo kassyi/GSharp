@@ -31,6 +31,8 @@ public sealed class GSharpKernelProvider : IGpuExecutionProvider
 
     internal KernelAdvancedMathHandler KernelAdvancedMath => _advancedMath;
 
+    internal KernelBasicMathHandler KernelBasicMath => _basicMath;
+
     private IGpuMemoryProvider MemoryProvider =>
         GpuKernelLoader.IsCpuFallbackMode ? CSharpCpuBigIntProvider.Instance : _memory;
 
