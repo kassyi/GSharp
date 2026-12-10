@@ -15,6 +15,11 @@ CJS-only `holderWatch` plugin for `resources.gpu`. This directory has no `plugin
 Both `gpu-hold-log.tsv` and `gpu-pool-log.tsv` live next to seat 0 (`path.dirname(lockPath)`).
 Set `GSHARP_GPU_HOLD_WATCH=0` or `GSHARP_GPU_POOL_WATCH=0` to disable either watch.
 
+At release, `holds.js` prints the hold's figures to the job's output. An exclusive hold of a minute or more with the GPU
+busy in fewer than 10% of the samples gets one more line: how long the GPU was held, the busy share, and the fix (build
+outside the turn, queue only the GPU part). Nothing is refused, since a timing run of small kernels can be idle by
+nature.
+
 ## Configuration
 
 ### `holderWatch`
