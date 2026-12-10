@@ -4,6 +4,7 @@ internal static class DiagnosticRuleRegistry
 {
     public static readonly ImmutableArray<IValidationRule> Rules = ImmutableArray.Create<IValidationRule>(
         CallTargetRule.Instance,
+        CapturedVariableOutlivesScopeRule.Instance,
         CopyAsyncRule.Instance,
         CppReservedIdentifierRule.Instance,
         DeviceStringRule.Instance,

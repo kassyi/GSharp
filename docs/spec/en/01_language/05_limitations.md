@@ -31,7 +31,7 @@ GPUs have no garbage collector, no runtime type metadata, and no standard .NET h
 | **Recursion** | Restricted | Limited by small GPU thread stacks. Recursive functions reaching a barrier or warp collective report [GSH0061](../03_bcl_api/diagnostics/GSH0061.md) / [GSH0045](../03_bcl_api/diagnostics/GSH0045.md). |
 | **Reflection** | Prohibited | .NET reflection metadata is absent on the GPU. |
 | **Generics** | Partial | Closed generic structs are supported. Generic kernels ([GSH0111](../03_bcl_api/diagnostics/GSH0111.md)), generic device functions using type parameters ([GSH0123](../03_bcl_api/diagnostics/GSH0123.md)), and generic iterators ([GSH0070](../03_bcl_api/diagnostics/GSH0070.md)) are rejected. |
-| **Delegates & Lambdas** | Partial | Non-capturing and value-capturing lambdas and local functions are supported. Reference-type captures and several delegate patterns are unsupported (see [feature matrix](07_csharp_feature_support.md)). |
+| **Delegates & Lambdas** | Partial | Non-capturing and value-capturing lambdas and local functions are supported. Reference-type captures and several delegate patterns are unsupported (see [feature matrix](07_csharp_feature_support.md)). A kept lambda whose captured variable can change after it is made is [GSH0127](../03_bcl_api/diagnostics/GSH0127.md). |
 | **`switch` Expressions** | Partial | Constant and discard (`_`) arms are supported; `when` and other patterns report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md). `ref switch` is not supported by C#. |
 | **Expression Bodies, Defaults, `? :`, Braceless `if`** | Supported | Supported across kernels and device functions; non-literal default values have known limits (see [feature matrix](07_csharp_feature_support.md)). |
 

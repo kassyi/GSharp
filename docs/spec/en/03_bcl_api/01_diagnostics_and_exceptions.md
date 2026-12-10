@@ -26,7 +26,7 @@ During the build, the source generator of the `Kassyi.GSharp.Compiler` package (
 
 | Category | Representative Codes | Reference |
 | :--- | :--- | :--- |
-| Memory allocation, types & layouts | `GSH0001`, `GSH0002`, `GSH0004`, `GSH0064`, `GSH0078`–`GSH0081`, `GSH0091`, `GSH0112` | [Diagnostics Catalog](diagnostics/00_index.md) |
+| Memory allocation, types & layouts | `GSH0001`, `GSH0002`, `GSH0004`, `GSH0064`, `GSH0078`–`GSH0081`, `GSH0091`, `GSH0112`, `GSH0127` | [Diagnostics Catalog](diagnostics/00_index.md) |
 | Kernel syntax, iterators & generics | `GSH0003`, `GSH0007`–`GSH0009`, `GSH0034`, `GSH0038`, `GSH0046`–`GSH0047`, `GSH0070`–`GSH0073`, `GSH0123`, `GSH0126` | [Diagnostics Catalog](diagnostics/00_index.md) |
 | Barriers, warp collectives & sync | `GSH0030`, `GSH0037`, `GSH0039`–`GSH0045`, `GSH0061`–`GSH0062`, `GSH0083`–`GSH0084`, `GSH0095`, `GSH0120`–`GSH0121` | [Diagnostics Catalog](diagnostics/00_index.md) |
 | Shared memory, WMMA & async copy | `GSH0013`, `GSH0063`, `GSH0069`, `GSH0074`–`GSH0077`, `GSH0116`–`GSH0117` | [Diagnostics Catalog](diagnostics/00_index.md) |

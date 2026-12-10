@@ -12,6 +12,7 @@ namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
 public class StackArrayDiagnosticsTests
 {
     private const string Escapes = "Analyzers/StackArrays/StackArrayEscapes.cu.cs";
+    private const string LambdaCaptures = "Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs";
     private const string Shapes = "Analyzers/StackArrays/StackArrayShapes.cu.cs";
     private const string MultidimensionalParameters = "Analyzers/MultidimensionalArrayParameters.cu.cs";
     private const string MultiArgumentIndexerCase = "Analyzers/MultiArgumentIndexer.cu.cs";
@@ -97,6 +98,36 @@ public class StackArrayDiagnosticsTests
         Assert.Contains(
             diagnostics.Ranges(GSharpDiagnostics.StackArrayEscapes.Id, messagePart),
             range => range.StartLine == line);
+    }
+
+    // A lambda refers to the stack arrays it captures, so a delegate kept after their block is a use that outlives
+    // them; a delegate that is returned from a lambda or passed to a call is used while the array lives
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task StackArrayCapture_LambdaKeptPastBlock_ReportsGsh0091AtTheStoreOnly(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(LambdaCaptures, dialect);
+
+        // The store of the kept lambda (19), the lambda that the lambda of the array returns (49), the lambda that a
+        // lambda returns into a variable outside the block (62), and the same store in an accessor (82) and an operator
+        // (101). Nothing for the lambda that is returned from a lambda while the array lives, or passed to a call
+        (DiagnosticOrigin, int, int, int, int)[] expected =
+            [
+                (Analyzer, 19, 13, 19, 29),
+                (Analyzer, 49, 20, 49, 32),
+                (Analyzer, 62, 13, 62, 23),
+                (Analyzer, 82, 17, 82, 33),
+                (Analyzer, 101, 13, 101, 29)
+            ];
+        var actual = diagnostics.Ranges(GSharpDiagnostics.StackArrayEscapes.Id);
+
+        Assert.Equal("missing lines:",
+            "missing lines:" + string.Join(",", expected.Except(actual).Select(r => " " + r.Item2)));
+        Assert.Equal("extra lines:",
+            "extra lines:" + string.Join(",", actual.Except(expected).Select(r => " " + r.Item2)));
+        Assert.Equal(expected, actual);
     }
 
     // The launcher gives the caller the array a ref or out parameter holds after the kernel, whose C++ scope has ended
