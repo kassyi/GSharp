@@ -1987,7 +1987,7 @@ int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 
 if (false)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(data, tid, Captured(), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallBeforeCapturedDeclarationKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallBeforeCapturedDeclarationKernel) = Captured();
 }
 
 #pragma warning restore CS0162
@@ -2632,7 +2632,7 @@ int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 
 if (false)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(data, tid, Outer(), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallThroughAFunctionKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallThroughAFunctionKernel) = Outer();
 }
 
 #pragma warning restore CS0162
@@ -2969,7 +2969,7 @@ case 0:
 
 if (false)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(data, tid, Captured(), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallInSwitchSectionKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallInSwitchSectionKernel) = Captured();
 }
 
 #pragma warning restore CS0162
@@ -3300,7 +3300,7 @@ for (int i = 0; i < 3; i++)
 
 if (false)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(data, tid, Captured(), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallInLoopBodyKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallInLoopBodyKernel) = Captured();
 }
 
 #pragma warning restore CS0162

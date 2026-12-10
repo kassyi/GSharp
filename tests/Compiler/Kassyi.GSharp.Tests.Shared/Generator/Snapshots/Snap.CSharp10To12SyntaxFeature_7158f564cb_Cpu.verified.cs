@@ -3571,7 +3571,7 @@ switch (__gsharp_ctx->__gsharp_state)
 case 0:
 {
 int t = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, t, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp10To12SyntaxFeatureKernels.LineDirectives(t), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp10To12SyntaxFeatureKernels__LineDirectiveKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp10To12SyntaxFeatureKernels__LineDirectiveKernel) = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp10To12SyntaxFeatureKernels.LineDirectives(t);
 int r = t - 16;
 #line (1, 1) - (1, 20) 5 "MappedFile.cs"
 r = r * 2 + 1;
