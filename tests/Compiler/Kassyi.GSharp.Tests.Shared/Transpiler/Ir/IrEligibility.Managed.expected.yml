@@ -2123,6 +2123,15 @@
 - {file: "Runtime/IntegerDivisionCheckKernels.cu.cs", method: "IntegerDivisionCheckKernels.Remainder", unsupported: "Managed:IrBlock/-", count: 1}
 - {file: "Runtime/IntegerDivisionCheckKernels.cu.cs", method: "IntegerDivisionCheckKernels.Remainder", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "Runtime/IntegerDivisionCheckKernels.cu.cs", method: "IntegerDivisionCheckKernels.Remainder", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "Managed:IrElementReference/None", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "Managed:IrExpressionStatement/-", count: 2}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "Managed:IrVariableReference/-", count: 5}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.DivideThroughGroup", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleMemberAccessExpression", count: 1}
 - {file: "Runtime/StackLinqRangeKernels.cu.cs", method: "StackLinqRangeKernels.CountedThree", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "Runtime/StackLinqRangeKernels.cu.cs", method: "StackLinqRangeKernels.CountedThree", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Runtime/StackLinqRangeKernels.cu.cs", method: "StackLinqRangeKernels.CountedThree", unsupported: "Managed:IrBinary/-", count: 1}

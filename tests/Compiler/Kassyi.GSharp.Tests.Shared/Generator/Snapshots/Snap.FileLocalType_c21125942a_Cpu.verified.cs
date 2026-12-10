@@ -363,7 +363,7 @@ return;
 }
 if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("Run cannot run on the managed path of the CPU dialect: it needs a copy of 'FileLocalRepro.DivisionFunctions.Divide(int, int)' (its body holds an integer division or remainder (int.MinValue / -1 is int.MinValue on the GPU and throws in C#), which only the managed path rewrites), which names the file-local type 'FileLocalRepro.LocalValue' (GSH0119).");
+throw new global::System.NotSupportedException("Run cannot run on the managed path of the CPU dialect: it needs a copy of 'FileLocalRepro.DivisionFunctions.Divide(int, int)' (its body holds an integer division or remainder, or Math.DivRem (int.MinValue / -1 is int.MinValue on the GPU and throws in C#), which only the managed path rewrites), which names the file-local type 'FileLocalRepro.LocalValue' (GSH0119).");
 }
 __gsharp_delegate_Run __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_Run>("__gsharp_launch_FileLocalRepro__DivisionFunctions__Run", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.DivisionFunctions.__gsharp_host.__gsharp_sites.Table);
 fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
