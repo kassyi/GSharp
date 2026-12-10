@@ -1,4 +1,5 @@
 using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionInterceptors;
 using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
@@ -319,7 +320,8 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
     private static SequencedBinary? PlanOperand(ExpressionSyntax operand, ref TranspileContext context)
     {
         if (operand.UnwrapParenthesesAndNullForgiving() is not BinaryExpressionSyntax inner ||
-            inner.Kind() is SyntaxKind.IsExpression or SyntaxKind.AsExpression or SyntaxKind.CoalesceExpression)
+            inner.Kind() is SyntaxKind.IsExpression or SyntaxKind.AsExpression or SyntaxKind.CoalesceExpression ||
+            IsIntercepted(operand, ref context))
         {
             return null;
         }
@@ -343,6 +345,28 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         }
 
         return plan;
+    }
+
+    // Whether an expression interceptor would write the operand, or one of the parentheses and null-forgiving operators
+    // around the inner binary expression, instead of the rule of the expression: a flattened operand does not go
+    // through Visit, so such an operand is declared as it is
+    private static bool IsIntercepted(ExpressionSyntax operand, ref TranspileContext context)
+    {
+        for (var node = operand; ; node = node is ParenthesizedExpressionSyntax parenthesized
+                 ? parenthesized.Expression
+                 : ((PostfixUnaryExpressionSyntax)node).Operand)
+        {
+            if (UserDefinedConversionHelper.HasImplicitConversion(node, ref context) ||
+                SpilledExpressionInterceptor.TryGetSpilled(node, in context, out _))
+            {
+                return true;
+            }
+
+            if (node is not (ParenthesizedExpressionSyntax or PostfixUnaryExpressionSyntax))
+            {
+                return false;
+            }
+        }
     }
 
     // ([&]() { auto __gsharp_seq_0 = <left>; auto __gsharp_seq_1 = <right>; return __gsharp_seq_0 <op> __gsharp_seq_1; }())
@@ -379,9 +403,8 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
     // and the temporary of the operand takes the combination of the inner ones: the sequence does not nest one lambda
     // per operator. Any other operand is evaluated in the initializer of its temporary.
     // The flattened operand does not go through Visit, so the expression interceptors (ImplicitConversionInterceptor,
-    // SpilledExpressionInterceptor) do not run for it. That is safe: the operands of a built-in operator carry no
-    // user-defined implicit conversion (a user-defined operator is not planned, see PlanOperand), and an operand that
-    // is itself a sequenced binary expression is not spilled by another pass.
+    // SpilledExpressionInterceptor) do not run for it: PlanOperand plans no operand that one of them would act on
+    // (IsIntercepted).
     private static int DeclareOperand(ExpressionSyntax operand, SequencedBinary? plan, ITypeSymbol? type,
         ref TranspileContext context)
     {
