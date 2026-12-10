@@ -64,10 +64,17 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             return;
         }
 
+        // Operands that interfere are evaluated into temporaries in the C# order
+        if (PlanSequence(node, operation, ref context) is { } sequenced)
+        {
+            TranspileSequenced(node, sequenced, ref context);
+            return;
+        }
+
         // A floating-point remainder, which C++ has no operator for, is fmod of the operands converted to its type (#727)
         if (operation is { Type: { } remainderType } && FloatingPointRemainder.GetHelper(operation) is { } remainder)
         {
-            TranspileRemainder(node, operation, remainder, remainderType, ref context);
+            TranspileRemainder(operation, node, remainder, remainderType, ref context);
             return;
         }
 
@@ -77,12 +84,6 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         if (operation != null && IntegerSemantics.GetBinaryHelper(operation) is { } helper)
         {
             var site = DivisorCheckEmitter.PlanSite(helper, node, ref context);
-            if (OperandsInterfere(node, ref context))
-            {
-                TranspileSequencedCall(node, helper, site, ref context);
-                return;
-            }
-
             IntegerSemanticsEmitter.AppendCall(helper, node.Left, node.Right, site, ref context);
             return;
         }
@@ -105,14 +106,8 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         }
 
         // The operators that C++ leaves unsequenced are also the ones whose operands C# promotes together
-        var unsequenced = IsUnsequencedInCpp(node);
-        var promotion = unsequenced ? GetPromotion(operation) : null;
+        var promotion = IsUnsequencedInCpp(node) ? GetPromotion(operation) : null;
         var narrowEnumType = IntegerSemantics.TryGetNarrowEnumResultType(operation, out var narrowType) ? narrowType : null;
-        if (unsequenced && OperandsInterfere(node, ref context))
-        {
-            TranspileSequenced(node, promotion, narrowEnumType, ref context);
-            return;
-        }
 
         if (narrowEnumType != null)
         {
@@ -248,20 +243,165 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             [ExpressionEffects.Of(node.Left, model), ExpressionEffects.Of(node.Right, model)]) >= 0;
     }
 
+    // How a binary expression whose operands interfere is written once its operands are in temporaries
+    private enum SequencedForm
+    {
+        // <left> <op> <right>, with the promotion or the narrow enum conversion of the operator
+        Operator,
+
+        // <helper>(<left>,<right>[,<site>])
+        Call,
+
+        // fmod(<left>,<right>), each temporary declared as the type of the operation
+        Remainder
+    }
+
+    // The form of a binary expression whose operands interfere. <Type> is the type of the operation for a remainder
+    // and the type C# converts the operands to for a promoted operator. The error site is planned when the operands are
+    // declared, not here, so that the sites are numbered in the order the expressions are visited.
+    private sealed record SequencedBinary(
+        SequencedForm Form,
+        string? Function = null,
+        IBinaryOperation? Operation = null,
+        ITypeSymbol? Type = null,
+        ITypeSymbol? NarrowEnumType = null,
+        NullCheckSite? Site = null);
+
+    // The form node is written in when its operands interfere, or null when they are written in place. It follows the
+    // order of the decisions of Transpile that come after the operands are known to be written by this rule: a
+    // remainder, an integer helper, then an operator that C++ leaves unsequenced (a shift keeps the C# order, and >>>
+    // is written by Transpile)
+    private static SequencedBinary? PlanSequence(BinaryExpressionSyntax node, IBinaryOperation? operation,
+        ref TranspileContext context)
+    {
+        if (operation is { Type: { } remainderType } && FloatingPointRemainder.GetHelper(operation) is { } remainder)
+        {
+            return OperandsInterfere(node, ref context)
+                ? new SequencedBinary(SequencedForm.Remainder, remainder, operation, remainderType)
+                : null;
+        }
+
+        if (operation != null && IntegerSemantics.GetBinaryHelper(operation) is { } helper)
+        {
+            return OperandsInterfere(node, ref context) ? new SequencedBinary(SequencedForm.Call, helper) : null;
+        }
+
+        if (operation != null && IntegerSemantics.GetShiftMask(operation) is not 0 ||
+            node.IsKind(SyntaxKind.UnsignedRightShiftExpression) || !IsUnsequencedInCpp(node) ||
+            !OperandsInterfere(node, ref context))
+        {
+            return null;
+        }
+
+        var narrowEnumType = IntegerSemantics.TryGetNarrowEnumResultType(operation, out var narrowType) ? narrowType : null;
+        return GetPromotion(operation) is var (promoted, type)
+            ? new SequencedBinary(SequencedForm.Operator, null, promoted, type, narrowEnumType)
+            : new SequencedBinary(SequencedForm.Operator, NarrowEnumType: narrowEnumType);
+    }
+
+    // The plan of an operand that is itself a sequenced binary expression, or null when the operand is declared as it
+    // is. The conditions are those under which Transpile reaches PlanSequence without having written the node, and
+    // they are read without writing or reporting anything.
+    private static SequencedBinary? PlanOperand(ExpressionSyntax operand, ref TranspileContext context)
+    {
+        if (operand.UnwrapParentheses() is not BinaryExpressionSyntax inner ||
+            inner.Kind() is SyntaxKind.IsExpression or SyntaxKind.AsExpression or SyntaxKind.CoalesceExpression)
+        {
+            return null;
+        }
+
+        var model = context.Query.SemanticModel;
+        if (NullRepresentation.GetNullTestOperand(inner, model) != null ||
+            model.GetSafeConstantValue(inner).HasValue ||
+            GpuCodeConstraints.GetUserDefinedOperator(inner, model) != null ||
+            (inner.IsKind(SyntaxKind.EqualsExpression) || inner.IsKind(SyntaxKind.NotEqualsExpression)) &&
+            GpuCodeConstraints.IsString(model.GetConvertedTypeSymbol(inner.Left)) &&
+            GpuCodeConstraints.IsString(model.GetConvertedTypeSymbol(inner.Right)))
+        {
+            return null;
+        }
+
+        var operation = GetOperation(inner, ref context);
+        if (operation is { ConstantValue.HasValue: true } || IntegerSemantics.GetConstant(operation) != null ||
+            PlanSequence(inner, operation, ref context) is not { } plan)
+        {
+            return null;
+        }
+
+        return plan;
+    }
+
     // ([&]() { auto __gsharp_seq_0 = <left>; auto __gsharp_seq_1 = <right>; return __gsharp_seq_0 <op> __gsharp_seq_1; }())
     // auto keeps the C++ type of each operand, so the operator promotes them as it would in place. Where C# promotes
     // them to another type (#671), the temporaries are converted where they are used: (long long)__gsharp_seq_0
-    private static void TranspileSequenced(BinaryExpressionSyntax node,
-        (IBinaryOperation Operation, ITypeSymbol Type)? promotion, ITypeSymbol? narrowEnumType, ref TranspileContext context)
+    // The helper of an integer operation is called on the temporaries (__gsharp_div_i32(__gsharp_seq_0,__gsharp_seq_1,<site>)),
+    // and a floating-point remainder declares them as the type of the operation and calls fmod on them.
+    private static void TranspileSequenced(BinaryExpressionSyntax node, SequencedBinary plan, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
         using var sequence = EvaluationOrder.BeginSequence(writer);
-        var left = EvaluationOrder.DeclareTemp(ref context, node.Left, reference: false);
-        var right = EvaluationOrder.DeclareTemp(ref context, node.Right, reference: false);
+        plan = PlanSite(node, plan, ref context);
+        var (left, right) = DeclareOperands(node, plan, ref context);
         sequence.Return();
-        if (narrowEnumType != null)
+        AppendCombination(node, plan, left, right, ref context);
+    }
+
+    // The integer helper plans the site of its error check when the expression is visited
+    private static SequencedBinary PlanSite(BinaryExpressionSyntax node, SequencedBinary plan, ref TranspileContext context) =>
+        plan is { Form: SequencedForm.Call, Function: { } helper }
+            ? plan with { Site = DivisorCheckEmitter.PlanSite(helper, node, ref context) }
+            : plan;
+
+    private static (int Left, int Right) DeclareOperands(BinaryExpressionSyntax node, SequencedBinary plan,
+        ref TranspileContext context)
+    {
+        var type = plan.Form == SequencedForm.Remainder ? plan.Type : null;
+        var left = DeclareOperand(node.Left, type, ref context);
+        var right = DeclareOperand(node.Right, type, ref context);
+        return (left, right);
+    }
+
+    // An operand that is itself a sequenced binary expression has its temporaries declared here, in the same sequence,
+    // and the temporary of the operand takes the combination of the inner ones: the sequence does not nest one lambda
+    // per operator. Any other operand is evaluated in the initializer of its temporary.
+    private static int DeclareOperand(ExpressionSyntax operand, ITypeSymbol? type, ref TranspileContext context)
+    {
+        if (PlanOperand(operand, ref context) is not { } plan)
         {
-            ArithmeticConversionsEmitter.AppendConversion(narrowEnumType, ref context);
+            return EvaluationOrder.DeclareTemp(ref context, operand, reference: false, type);
+        }
+
+        var inner = (BinaryExpressionSyntax)operand.UnwrapParentheses();
+        plan = PlanSite(inner, plan, ref context);
+        var (left, right) = DeclareOperands(inner, plan, ref context);
+        var temp = EvaluationOrder.BeginDeclaration(ref context, type);
+        AppendCombination(inner, plan, left, right, ref context);
+        context.Emitter.Writer.AppendLine(";");
+        return temp;
+    }
+
+    // What follows return: the expression over the temporaries <left> and <right>
+    private static void AppendCombination(BinaryExpressionSyntax node, SequencedBinary plan, int left, int right,
+        ref TranspileContext context)
+    {
+        var writer = context.Emitter.Writer;
+        if (plan.Form != SequencedForm.Operator)
+        {
+            writer.Append(plan.Function);
+            using (writer.Parentheses())
+            {
+                EvaluationOrder.AppendTempName(writer, left);
+                writer.Append(',');
+                EvaluationOrder.AppendTempName(writer, right);
+                NullCheckSiteWriter.AppendSiteArgument(writer, plan.Site);
+            }
+
+            return;
+        }
+
+        if (plan.NarrowEnumType != null)
+        {
+            ArithmeticConversionsEmitter.AppendConversion(plan.NarrowEnumType, ref context);
             using (writer.Parentheses())
             {
                 EvaluationOrder.AppendTempName(writer, left);
@@ -272,11 +412,11 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             return;
         }
 
-        if (promotion is var (operation, type))
+        if (plan.Operation != null && plan.Type != null)
         {
-            AppendTemp(left, operation.LeftOperand, type, ref context);
+            AppendTemp(left, plan.Operation.LeftOperand, plan.Type, ref context);
             AppendOperator(node, right: null, ref context);
-            AppendTemp(right, operation.RightOperand, type, ref context);
+            AppendTemp(right, plan.Operation.RightOperand, plan.Type, ref context);
             return;
         }
 
@@ -285,51 +425,13 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         EvaluationOrder.AppendTempName(writer, right);
     }
 
-    // ([&]() { auto __gsharp_seq_0 = <left>; auto __gsharp_seq_1 = <right>;
-    //   return <helper>(__gsharp_seq_0,__gsharp_seq_1[,<site>]); }())
-    private static void TranspileSequencedCall(BinaryExpressionSyntax node, string helper, NullCheckSite? site,
-        ref TranspileContext context)
-    {
-        var writer = context.Emitter.Writer;
-        using var sequence = EvaluationOrder.BeginSequence(writer);
-        var left = EvaluationOrder.DeclareTemp(ref context, node.Left, reference: false);
-        var right = EvaluationOrder.DeclareTemp(ref context, node.Right, reference: false);
-        sequence.Return();
-        writer.Append(helper);
-        using (writer.Parentheses())
-        {
-            EvaluationOrder.AppendTempName(writer, left);
-            writer.Append(',');
-            EvaluationOrder.AppendTempName(writer, right);
-            NullCheckSiteWriter.AppendSiteArgument(writer, site);
-        }
-    }
-
     // fmodf(<left>,<right>) with each operand converted to the type of the operation, as C# converts it: fmod of CUDA
-    // and of the C++ library is a host-only template for operands of two types. Interfering operands are evaluated into
-    // temporaries of that type first:
-    // ([&]() { double __gsharp_seq_0 = <left>; double __gsharp_seq_1 = <right>; return fmod(__gsharp_seq_0,__gsharp_seq_1); }())
-    private static void TranspileRemainder(BinaryExpressionSyntax node, IBinaryOperation operation, string remainder,
+    // and of the C++ library is a host-only template for operands of two types. Operands that interfere are declared
+    // as temporaries of that type first (TranspileSequenced).
+    private static void TranspileRemainder(IBinaryOperation operation, BinaryExpressionSyntax node, string remainder,
         ITypeSymbol type, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
-        if (OperandsInterfere(node, ref context))
-        {
-            using var sequence = EvaluationOrder.BeginSequence(writer);
-            var left = EvaluationOrder.DeclareTemp(ref context, node.Left, reference: false, type);
-            var right = EvaluationOrder.DeclareTemp(ref context, node.Right, reference: false, type);
-            sequence.Return();
-            writer.Append(remainder);
-            using (writer.Parentheses())
-            {
-                EvaluationOrder.AppendTempName(writer, left);
-                writer.Append(',');
-                EvaluationOrder.AppendTempName(writer, right);
-            }
-
-            return;
-        }
-
         writer.Append(remainder);
         using (writer.Parentheses())
         {

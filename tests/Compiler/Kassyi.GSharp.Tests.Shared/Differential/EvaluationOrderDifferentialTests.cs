@@ -595,6 +595,62 @@ public class EvaluationOrderDifferentialTests
     public void ShortIncrement_AtTheMaximum_YieldsTheOldValueAndWraps() =>
         DifferentialRunner.Run(s_narrowIncrement);
 
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void IncrementChain_OneHundredThirtyTerms_SumsTheOperandsInOrder() =>
+        DifferentialRunner.Run(s_longIncrementChain);
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void IncrementSum_SequencedAdditionOnTheRight_SumsTheOperandsInOrder() =>
+        DifferentialRunner.Run(s_incrementOnTheRight);
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void RemainderChain_OperandsChangeTheVariable_UsesTheValuesInOrder() =>
+        DifferentialRunner.Run(s_remainderChain);
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void DivisionChain_OperandsChangeTheVariable_UsesTheValuesInOrder() =>
+        DifferentialRunner.Run(s_divisionChain);
+
+    // C#: x++ added 130 times is n + (n+1) + ... + (n+129) = 130n + 8385
+    internal static readonly DifferentialCase s_longIncrementChain = Create(
+        nameof(K.LongIncrementChainKernel),
+        seeds: [0, 1],
+        inputs: static seed => seed == 0
+            ? Scalars(8385, 0).InScalar("x", 0)
+            : Scalars(9295, 0).InScalar("x", 7),
+        launch: static (b, s) => K.LaunchLongIncrementChainKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: n + ((n+1) + (n+2)) = 3n + 3
+    internal static readonly DifferentialCase s_incrementOnTheRight = Create(
+        nameof(K.IncrementOnTheRightKernel),
+        seeds: [0, 1],
+        inputs: static seed => seed == 0
+            ? Scalars(3, 0).InScalar("x", 0)
+            : Scalars(24, 0).InScalar("x", 7),
+        launch: static (b, s) => K.LaunchIncrementOnTheRightKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#, d = 7: (d += 100) is 107, (d -= 90) is 17 and 107 % 17 is 5; d++ is 17 and 5 % 17 is 5
+    internal static readonly DifferentialCase s_remainderChain = Create(
+        nameof(K.RemainderChainKernel),
+        seeds: [0],
+        inputs: static _ => Scalars(5, 0).InScalar("d", 7.0),
+        launch: static (b, s) => K.LaunchRemainderChainKernel(
+            b.Get<int>("o"), b.GetScalar<double>("d"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#, x = 5: (x += 1000) is 1005, (x -= 990) is 15 and 1005 / 15 is 67; x-- is 15 and 67 / 15 is 4
+    internal static readonly DifferentialCase s_divisionChain = Create(
+        nameof(K.DivisionChainKernel),
+        seeds: [0],
+        inputs: static _ => Scalars(4, 0).InScalar("x", 5),
+        launch: static (b, s) => K.LaunchDivisionChainKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
     // A buffer o of the result and of what a ref parameter names, and the numbers C# gives for them
     private static DiffBuffers Scalars(int result, int second) => new DiffBuffers()
         .Out<int>("o", Cells, OutputPolicy.Exact)
