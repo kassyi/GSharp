@@ -3475,6 +3475,13 @@
     "IrUnary/Plain": {matched: 3}
     "IrVariableReference/Local": {matched: 101}
     "IrVariableReference/Parameter": {matched: 8}
+"Differential/CrossAssemblyDifferentialKernels.RefStruct.cu.cs":
+  "CrossAssemblyDifferentialKernels.CrossAssemblyRefStructConversionKernel":
+    "IrBinary/Helper": {matched: 4, unobservable: 2}
+    "IrBinary/Plain": {matched: 1, unobservable: 3}
+    "IrConstant/Literal": {matched: 7}
+    "IrVariableReference/Local": {matched: 14, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 7}
 "Differential/CrossAssemblyDifferentialKernels.cu.cs":
   "CrossAssemblyDifferentialKernels.CrossAssemblyBarrierExchangeKernel":
     "IrBinary/Helper": {unobservable: 3}
@@ -18903,6 +18910,9 @@
   "RefStructConversionKernels.ImplicitRefStructConversionKernel":
     "IrVariableReference/Local": {matched: 5, unobservable: 1}
     "IrVariableReference/Parameter": {matched: 3}
+  "RefStructConversionKernels.MixedRefMacroConversionKernel":
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
   "RefStructConversionKernels.MixedRefStructConversionKernel":
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 2}
@@ -25423,6 +25433,38 @@
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/CrossAssembly/ParameterlessDirectConsumer.cs":
   "ConsumerKernels.CountKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Diagnostics/CrossAssembly/PlainRefMemberConsumer.cs":
+  "ConsumerKernels.ConvertKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Diagnostics/CrossAssembly/RefStructConversionKernelConsumer.cs":
+  "ConsumerKernels.ConvertKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Diagnostics/CrossAssembly/RefStructConversionLibrary.cs":
+  "ScaledKernels.Add":
+    "IrBinary/Helper": {matched: 1}
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
+"TestCases/Diagnostics/CrossAssembly/RefStructConversionMacroConsumer.cs":
+  "ConsumerKernels.ConvertKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Diagnostics/CrossAssembly/RefStructConversionMemberConsumer.cs":
+  "ConsumerKernels.ConvertKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+"TestCases/Diagnostics/CrossAssembly/RefStructConversionNestedMacroConsumer.cs":
+  "ConsumerKernels.ConvertKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Diagnostics/CrossAssembly/RefStructCycleConsumer.cs":
+  "ConsumerKernels.ConvertKernel":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/CrossAssembly/SamePathConsumer.cs":
