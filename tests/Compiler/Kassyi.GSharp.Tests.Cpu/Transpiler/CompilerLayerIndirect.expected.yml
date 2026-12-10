@@ -13,6 +13,8 @@
 - "ImportedDeviceFunctionEffects (Analysis/ImportedDeviceFunctionEffects.cs) -> DeviceExportTable (Transpiler/DeviceExportTable.cs)"
 - "ImportedDeviceFunctionEffects (Analysis/ImportedDeviceFunctionEffects.cs) -> ImportedDeviceRecord (Transpiler/ImportedDeviceRecord.cs)"
 - "ImportedDeviceFunctionEffects (Analysis/ImportedDeviceFunctionEffects.cs) -> StructConstructorEmitter (Transpiler/StructConstructorEmitter.cs)"
+- "ImportedDeviceFunctionTraps (Analysis/ImportedDeviceFunctionTraps.cs) -> DeviceExportTable (Transpiler/DeviceExportTable.cs)"
+- "ImportedDeviceFunctionTraps (Analysis/ImportedDeviceFunctionTraps.cs) -> ImportedDeviceRecord (Transpiler/ImportedDeviceRecord.cs)"
 - "LivenessSplitPlacement (Analysis/Flow/LivenessSplitPlacement.cs) -> SpilledArguments (Lowering/SpilledArguments.cs)"
 - "ManagedVersionAnalysis (Analysis/ManagedVersionAnalysis.cs) -> DeviceExportTable (Transpiler/DeviceExportTable.cs)"
 - "ManagedVersionAnalysis (Analysis/ManagedVersionAnalysis.cs) -> FileLocalNames (Transpiler/Managed/FileLocalNames.cs)"

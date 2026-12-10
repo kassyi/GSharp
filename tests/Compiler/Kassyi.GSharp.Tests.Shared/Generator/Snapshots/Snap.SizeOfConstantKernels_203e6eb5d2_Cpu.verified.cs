@@ -215,7 +215,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 0, sizeof(int), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__SizeOfKernel);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 1, global::Kassyi.GSharp.Tests.Shared.Syntax.SizeOfConstantKernels.SizeOfDouble(), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__SizeOfKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__SizeOfKernel + 1) = global::Kassyi.GSharp.Tests.Shared.Syntax.SizeOfConstantKernels.SizeOfDouble();
 long wide = sizeof(long);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__SizeOfKernel + 2) = (int)wide;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 3, global::Kassyi.GSharp.Tests.Shared.Syntax.SizeOfConstantKernels.Twice(sizeof(short)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__SizeOfKernel + 3);

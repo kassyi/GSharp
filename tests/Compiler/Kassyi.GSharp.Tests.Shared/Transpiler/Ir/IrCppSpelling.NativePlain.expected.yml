@@ -21546,6 +21546,105 @@
     "IrVariableReference/RefParameter": {matched: 1}
   "Effects.WriteStatic":
     "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Analysis/DeviceFunctionTrapCases.cs":
+  "Traps.AbsOfInteger":
+    "IrVariableReference/Parameter": {matched: 1}
+  "Traps.Atomic":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "Traps.Barrier":
+    "IrVariableReference/Parameter": {matched: 1}
+  "Traps.CallsCallsThrower":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "Traps.CallsQuiet":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Traps.CallsQuietTwice":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Traps.CallsThrower":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Traps.Clamped":
+    "IrVariableReference/Parameter": {matched: 3}
+  "Traps.ClampedFloat":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Traps.CoalescesThroughTheOperator":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Traps.ConvertsAtTheRoot":
+    "IrVariableReference/Parameter": {unobservable: 1}
+  "Traps.ConvertsInAReturn":
+    "IrVariableReference/Parameter": {unobservable: 1}
+  "Traps.DivideByConstant":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Traps.DivideByVariable":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Traps.IgnoresArray":
+    "IrConstant/Literal": {matched: 1}
+  "Traps.LambdaNotCalled":
+    "IrVariableReference/Parameter": {matched: 1}
+  "Traps.LambdaThrows":
+    "IrVariableReference/Parameter": {matched: 1}
+  "Traps.LocalsOnly":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+  "Traps.NarrowsEachElement":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+  "Traps.Ping":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Traps.Pong":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Traps.ReadsElement":
+    "IrVariableReference/Parameter": {matched: 2}
+  "Traps.ReadsNullableValue":
+    "IrVariableReference/Parameter": {matched: 1}
+  "Traps.Root":
+    "IrVariableReference/Parameter": {matched: 1}
+  "Traps.Square":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Traps.Sum":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+  "Traps.SumOfNullable":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+  "Traps.ThrowExpression":
+    "IrVariableReference/Parameter": {matched: 1}
+  "Traps.Throws":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Traps.UnwrapsNullable":
+    "IrVariableReference/Parameter": {matched: 1}
+  "Traps.WidensEachElement":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+"TestCases/Analysis/ExpressionTrapCases.cs":
+  "Traps.Divide":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Traps.Quiet":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Analysis/ManagedStackEligibilityCases.cs":
   "EligibilityKernels.ActiveMaskDeviceWait":
     "IrBinary/Plain": {matched: 1}
@@ -32510,6 +32609,16 @@
     "IrConstant/Literal": {matched: 4}
     "IrSequence/Plain": {unobservable: 2}
     "IrVariableReference/Parameter": {matched: 4}
+"TestCases/Ir/IrTrapCases.cs":
+  "Traps.Divide":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Traps.IgnoresArray":
+    "IrConstant/Literal": {matched: 1}
+  "Traps.Quiet":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Layout/CyclicStructs/ArrayGrowthGeneric.cu.cs":
   "ArrayGrowthGeneric.GrowthKernel":
     "IrBinary/Helper": {unobservable: 1}

@@ -988,20 +988,20 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int i = 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 0, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.Sub(global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref i), global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref i)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__CallArgumentsKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__CallArgumentsKernel) = global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.Sub(global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref i), global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref i));
 int j = 0;
 var pair = new global::Kassyi.GSharp.Tests.Shared.Syntax.EoPair(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in buffer[j++], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__CallArgumentsKernel + 1), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in buffer[j++], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__CallArgumentsKernel + 2));
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__CallArgumentsKernel + 3) = pair.X;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__CallArgumentsKernel + 4) = pair.Y;
 // A local read before a call that writes it through ref
 int t = 7;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 3, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.Sub(t, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref t)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__CallArgumentsKernel + 5);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__CallArgumentsKernel + 5) = global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.Sub(t, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref t));
 // Memory read before a call that writes it
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref scratch[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__CallArgumentsKernel + 6) = 40;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 4, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.Sub(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in scratch[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__CallArgumentsKernel + 8), global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Store(scratch, 5)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__CallArgumentsKernel + 7);
 // The out argument is declared before the statement; the next two arguments interfere
 int k = 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 5, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__SplitOut(out int product, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref k), k), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__CallArgumentsKernel + 9);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[5], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__CallArgumentsKernel + 9) = global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__SplitOut(out int product, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref k), k);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[6], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__CallArgumentsKernel + 10) = product;
 // An in argument names the element of the index evaluated first
 int m = 0;
@@ -2344,7 +2344,7 @@ case 0:
 {
 // K19: ReadRef reads i while it is evaluated, before Next increments it
 int i = 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 0, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.Sub(global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__ReadRef(ref i), global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref i)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__ReadsAndAliasesKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__ReadsAndAliasesKernel) = global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.Sub(global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__ReadRef(ref i), global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref i));
 // K20: y has another name (a pointer), through which the later argument writes it. G# does not accept ref
 // locals (GSH0003), so the ref local alias is covered by the analysis tests only.
 int y = 5;
@@ -2352,10 +2352,10 @@ int* p = &y;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 1, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.Sub(y, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__SetThrough(p, 9)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__ReadsAndAliasesKernel + 1);
 // K21: a short passed to an in long is converted, so its value is read where the argument is evaluated
 short s = 1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 2, (int)global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__ReadInLong(s, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__BumpShort(ref s)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__ReadsAndAliasesKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__ReadsAndAliasesKernel + 2) = (int)global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__ReadInLong(s, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__BumpShort(ref s));
 // K26: a nested call inside the first argument is evaluated before the second argument
 int k = 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 3, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.Combine(global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.Pure(global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref k)), global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref k)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__ReadsAndAliasesKernel + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__ReadsAndAliasesKernel + 3) = global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.Combine(global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.Pure(global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref k)), global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref k));
 __gsharp_ctx->__gsharp_state = -1;
 return;
 }
@@ -3012,7 +3012,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int i = 1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(floats, i, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref i), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__ConversionsKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref floats[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__ConversionsKernel) = global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref i);
 int j = 0;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref bytes[global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref j)], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__ConversionsKernel + 1) += (byte)(global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref j) + 250);
 global::Kassyi.GSharp.Tests.Shared.Syntax.EoFlags flags = global::Kassyi.GSharp.Tests.Shared.Syntax.EoFlags.A;
@@ -4298,7 +4298,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int i = 1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(a, i, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref i), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__AssignmentKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref a[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__AssignmentKernel) = global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref i);
 int c = 0;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref b[c++], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__AssignmentKernel + 1) = c;
 int n = 0;
@@ -5278,17 +5278,17 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int i = 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 0, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref i) - global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref i), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__BinaryOperatorKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__BinaryOperatorKernel) = global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref i) - global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref i);
 int j = 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 1, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref j) * 10 + global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref j), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__BinaryOperatorKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__BinaryOperatorKernel + 1) = global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref j) * 10 + global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref j);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__BinaryOperatorKernel + 2) = 7;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 2, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__BinaryOperatorKernel + 4) + global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Bump(data), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__BinaryOperatorKernel + 3);
 // << evaluates its left operand first in C++17; | does not
 int k = 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 3, (global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref k) << 4) | global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref k), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__BinaryOperatorKernel + 5);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__BinaryOperatorKernel + 5) = (global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref k) << 4) | global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref k);
 // The condition of ?: is evaluated first in C++; < is not
 int m = 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 4, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref m) < global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref m) ? 1 : 0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__BinaryOperatorKernel + 6);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__BinaryOperatorKernel + 6) = global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref m) < global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__Next(ref m) ? 1 : 0;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -5639,7 +5639,7 @@ uint[] rotated = results.Rotated;
 int[] sums = results.Sums;
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 uint x = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in input[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__NoSpillBinaryKernel);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(rotated, tid, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.RotR(x, 2) ^ global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.RotR(x, 13), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__NoSpillBinaryKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref rotated[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__NoSpillBinaryKernel + 1) = global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.RotR(x, 2) ^ global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.RotR(x, 13);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(sums, tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__NoSpillBinaryKernel + 3) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__NoSpillBinaryKernel + 4), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__NoSpillBinaryKernel + 2);
 __gsharp_ctx.__gsharp_state = -1;
 return;
@@ -6033,7 +6033,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.EoCell cell = default;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 0, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.Sub(cell.X, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__BumpThroughExtension(ref cell)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__HiddenWritesKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__HiddenWritesKernel) = global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.Sub(cell.X, global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__BumpThroughExtension(ref cell));
 int BumpP()
 {
 p++;
