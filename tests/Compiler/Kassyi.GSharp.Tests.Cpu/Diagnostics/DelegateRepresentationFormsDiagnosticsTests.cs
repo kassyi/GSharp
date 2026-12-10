@@ -11,6 +11,79 @@ namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
 public class DelegateRepresentationFormsDiagnosticsTests
 {
     private const string FormsTestCase = "Diagnostics/DelegateRepresentationForms.cu.cs";
+    private const string NeighbourFormsTestCase = "Diagnostics/DelegateRepresentationNeighbourForms.cu.cs";
+
+    private static async Task<IReadOnlyList<(DiagnosticOrigin Origin, int StartLine, int StartColumn, int EndLine, int EndColumn)>>
+        NeighbourRangesAsync(string dialect, string message)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(NeighbourFormsTestCase, dialect);
+        return [.. diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, message).OrderBy(static r => r.StartLine)];
+    }
+
+    // Line 31 declares a delegate without an initial value in a for statement; the assignment on line 33 is not reported
+    // again, and line 38 (an initial value, a static method assigned) is not reported
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task DelegateLocal_OfAForStatementWithoutInitialValue_ReportsGsh0003(string dialect)
+    {
+        Assert.Equal(
+            [(Analyzer, 31, 29, 31, 30)],
+            await NeighbourRangesAsync(dialect, "delegate variable without an initial value"));
+        Assert.Empty(await NeighbourRangesAsync(dialect, "delegate variable that takes more than one"));
+    }
+
+    // Lines 23 and 26 take a Span and a ReadOnlySpan of delegates as a parameter
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task SpanOfDelegates_AsAParameter_ReportsGsh0003(string dialect)
+    {
+        Assert.Equal(
+            [
+                (Analyzer, 23, 30, 23, 50),
+                (Analyzer, 26, 38, 26, 66)
+            ],
+            await NeighbourRangesAsync(dialect, "array of delegates"));
+    }
+
+    // Line 47 returns the Invoke method group of a cast lambda and line 48 that of a local that holds a lambda; lines 50
+    // and 51 return a copy of a closure made outside the lambda (directly and through Invoke), which is not reported
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Lambda_ReturningTheInvokeGroupOfItsClosure_ReportsGsh0003ButNotACopyOfAnOuterOne(string dialect)
+    {
+        Assert.Equal(
+            [
+                (Analyzer, 47, 47, 47, 89),
+                (Analyzer, 48, 52, 48, 116)
+            ],
+            await NeighbourRangesAsync(dialect, "lambda that returns a lambda"));
+    }
+
+    // Line 58 casts to an alias of a delegate type with a class, line 59 to a delegate type of the user with a class and
+    // line 60 to the same type by a qualified name, line 61 takes default of the alias; line 62 declares a local of the
+    // alias, reported at its type once
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task DelegateType_NamedByAnAliasOrItsNameOutsideADeclaration_ReportsGsh0003(string dialect)
+    {
+        Assert.Equal(
+            [
+                (Analyzer, 58, 20, 58, 33),
+                (Analyzer, 59, 20, 59, 44),
+                (Analyzer, 60, 20, 60, 56),
+                (Analyzer, 61, 26, 61, 39),
+                (Analyzer, 62, 9, 62, 22)
+            ],
+            await NeighbourRangesAsync(dialect, "class type in a delegate type"));
+    }
 
     private static async Task<IReadOnlyList<(DiagnosticOrigin Origin, int StartLine, int StartColumn, int EndLine, int EndColumn)>>
         RangesAsync(string dialect, string message)
