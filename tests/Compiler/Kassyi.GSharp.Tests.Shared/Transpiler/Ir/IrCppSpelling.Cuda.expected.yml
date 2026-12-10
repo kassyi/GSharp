@@ -7406,6 +7406,25 @@
     "IrUnary/Folded": {matched: 1}
     "IrVariableReference/Local": {matched: 59}
     "IrVariableReference/Parameter": {matched: 11}
+"Differential/MathMagnitudeDifferentialKernels.cu.cs":
+  "MathMagnitudeDifferentialKernels.DoubleMagnitudeKernel":
+    "IrBinary/Helper": {matched: 3, unobservable: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 11}
+    "IrVariableReference/Parameter": {matched: 10}
+  "MathMagnitudeDifferentialKernels.ILogBKernel":
+    "IrBinary/Helper": {matched: 2, unobservable: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 5}
+  "MathMagnitudeDifferentialKernels.SingleMagnitudeKernel":
+    "IrBinary/Helper": {matched: 3, unobservable: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 11}
+    "IrVariableReference/Parameter": {matched: 10}
 "Differential/MethodGroupCastDifferentialKernels.cu.cs":
   "MethodGroupCastDifferentialKernels.Accumulate":
     "IrBinary/Helper": {matched: 2}
@@ -15345,6 +15364,126 @@
     "IrConstant/Literal": {matched: 9}
     "IrVariableReference/Local": {matched: 5}
     "IrVariableReference/Parameter": {matched: 9}
+"Runtime/MathBigMulKernels.cu.cs":
+  "MathBigMulKernels.BigMulInt32Kernel":
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 6}
+  "MathBigMulKernels.BigMulInt64Kernel":
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 4}
+  "MathBigMulKernels.BigMulNativeIntKernel":
+    "IrConversion/Cast": {unobservable: 2}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 4}
+  "MathBigMulKernels.BigMulNativeUIntKernel":
+    "IrConversion/Cast": {unobservable: 2}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 4}
+  "MathBigMulKernels.BigMulUInt32Kernel":
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 6}
+  "MathBigMulKernels.BigMulUInt64Kernel":
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 4}
+"Runtime/MathDivRemKernels.cu.cs":
+  "MathDivRemKernels.DivRemConstantDivisorKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MathDivRemKernels.DivRemEvaluationOrderKernel":
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 5}
+  "MathDivRemKernels.DivRemInt32Kernel":
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 4}
+  "MathDivRemKernels.DivRemInt64Kernel":
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 4}
+  "MathDivRemKernels.DivRemIntoElementKernel":
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 4}
+  "MathDivRemKernels.DivRemIntoOperandKernel":
+    "IrVariableReference/Local": {matched: 7}
+    "IrVariableReference/Parameter": {matched: 4}
+  "MathDivRemKernels.DivRemNamedDivisorKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MathDivRemKernels.DivRemNamedMinusOneKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrUnary/Folded": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MathDivRemKernels.Tick":
+    "IrVariableReference/Parameter": {matched: 3}
+    "IrVariableReference/RefParameter": {matched: 2}
+"Runtime/MathMethodGroupKernels.cu.cs":
+  "MathMethodGroupKernels.AlwaysMinusOne":
+    "IrConstant/Literal": {matched: 1}
+    "IrUnary/Folded": {matched: 1}
+  "MathMethodGroupKernels.DivRemGroupInDeviceFunctionKernel":
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 4}
+  "MathMethodGroupKernels.DivRemInt32GroupKernel":
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MathMethodGroupKernels.DivRemInt64GroupKernel":
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MathMethodGroupKernels.SignConditionalGroupsKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MathMethodGroupKernels.SignDoubleFuncKernel":
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MathMethodGroupKernels.SignDoubleGroupKernel":
+    "IrBinary/Helper": {matched: 3}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MathMethodGroupKernels.SignMixedGroupsKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MathMethodGroupKernels.SignReassignedGroupKernel":
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MathMethodGroupKernels.SignSingleGroupKernel":
+    "IrBinary/Helper": {matched: 5}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 3}
+  "MathMethodGroupKernels.SignStackLinqKernel":
+    "IrVariableReference/Parameter": {matched: 2}
+"Runtime/MathMethodGroupSimpleNameKernels.cu.cs":
+  "MathMethodGroupSimpleNameKernels.DivRemSimpleNameKernel":
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MathMethodGroupSimpleNameKernels.SignDoubleSimpleNameKernel":
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+"Runtime/MathSignFloatKernels.cu.cs":
+  "MathSignFloatKernels.SignDoubleKernel":
+    "IrBinary/Helper": {matched: 3}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 4}
+  "MathSignFloatKernels.SignInDeviceFunctionKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MathSignFloatKernels.SignOf":
+    "IrVariableReference/Parameter": {matched: 1}
+  "MathSignFloatKernels.SignSingleKernel":
+    "IrBinary/Helper": {matched: 5}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 6}
 "Runtime/NestedVectorAlignmentKernels.cu.cs":
   "NestedVectorAlignmentKernels.RoundtripKernel":
     "IrBinary/Helper": {unobservable: 2}
@@ -17819,6 +17958,27 @@
   "MathFloorCeilingKernels.RoundKernel":
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {matched: 4}
+"Syntax/MathMagnitudeKernels.cu.cs":
+  "MathMagnitudeKernels.DoubleILogBKernel":
+    "IrBinary/Helper": {matched: 3}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 4}
+  "MathMagnitudeKernels.DoubleMagnitudeKernel":
+    "IrBinary/Helper": {matched: 6}
+    "IrConstant/Literal": {matched: 6}
+    "IrVariableReference/Local": {matched: 19}
+    "IrVariableReference/Parameter": {matched: 18}
+  "MathMagnitudeKernels.SingleILogBKernel":
+    "IrBinary/Helper": {matched: 3}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 4}
+  "MathMagnitudeKernels.SingleMagnitudeKernel":
+    "IrBinary/Helper": {matched: 6}
+    "IrConstant/Literal": {matched: 6}
+    "IrVariableReference/Local": {matched: 19}
+    "IrVariableReference/Parameter": {matched: 18}
 "Syntax/MathMaxMinKernels.cu.cs":
   "MathMaxMinKernels.DoubleClampKernel":
     "IrVariableReference/Local": {matched: 4}
@@ -26669,6 +26829,31 @@
     "IrVariableReference/Parameter": {matched: 14}
   "MathClampInvertedBoundsKernels.InvertedInDevice":
     "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Diagnostics/MathMembers.cu.cs":
+  "MathMemberKernels.Int128BigMulKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 7}
+    "IrVariableReference/Parameter": {matched: 5}
+  "MathMemberKernels.MappedBigMulKernel":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrBinary/Plain": {matched: 1, unobservable: 1}
+    "IrConversion/Cast": {unobservable: 4}
+    "IrVariableReference/Local": {matched: 30}
+    "IrVariableReference/Parameter": {matched: 24}
+  "MathMemberKernels.MappedFloatingPointKernel":
+    "IrBinary/Helper": {unobservable: 3}
+    "IrBinary/Plain": {unobservable: 8}
+    "IrVariableReference/Local": {matched: 33}
+    "IrVariableReference/Parameter": {matched: 33}
+"TestCases/Diagnostics/MathMethodGroups.cu.cs":
+  "MathMethodGroupDiagnosticKernels.OtherGroupsKernel":
+    "IrBinary/Plain": {unobservable: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MathMethodGroupDiagnosticKernels.WritableGroupsKernel":
+    "IrBinary/Helper": {unobservable: 5}
+    "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/MultidimensionalParameterDiagnostics.cs":
   "MultidimensionalParameterDiagnostics.MatrixParamKernel":
