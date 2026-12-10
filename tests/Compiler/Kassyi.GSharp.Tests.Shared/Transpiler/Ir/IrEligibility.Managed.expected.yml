@@ -11,8 +11,8 @@
 #   occurrences:  every node the managed writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 5374
-  DeviceFunction: 1980
+  Kernel: 5380
+  DeviceFunction: 1982
   SuspendingDeviceFunction: 673
   Iterator: 126
 reasons:
@@ -24,7 +24,7 @@ reasons:
   RemovedCall: 1
   Macro: 4
   SharedMemoryLocal: 23
-  UnsupportedForm: 608
+  UnsupportedForm: 609
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 19}
   - {key: "UnsupportedOperation/ElementAccessExpression", count: 12}
@@ -52,16 +52,16 @@ opaque:
   - {key: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
 split:
 firstHit:
-  - {key: "Managed:IrBlock/-", count: 608}
+  - {key: "Managed:IrBlock/-", count: 609}
 occurrences:
-  - {key: "Managed:IrVariableReference/-", count: 2629}
-  - {key: "Managed:IrConstant/-", count: 1089}
+  - {key: "Managed:IrVariableReference/-", count: 2630}
+  - {key: "Managed:IrConstant/-", count: 1090}
   - {key: "Managed:IrBinary/-", count: 946}
-  - {key: "Managed:IrExpressionStatement/-", count: 754}
-  - {key: "Managed:IrBlock/-", count: 616}
-  - {key: "Managed:IrAssignment/-", count: 549}
+  - {key: "Managed:IrExpressionStatement/-", count: 755}
+  - {key: "Managed:IrBlock/-", count: 617}
+  - {key: "Managed:IrAssignment/-", count: 550}
   - {key: "Managed:IrFieldReference/-", count: 515}
-  - {key: "Managed:IrElementReference/NullChecked", count: 396}
+  - {key: "Managed:IrElementReference/NullChecked", count: 397}
   - {key: "Managed:IrReturn/-", count: 373}
   - {key: "Managed:IrConversion/Transparent", count: 313}
   - {key: "Managed:IrLocalDeclaration/-", count: 203}
@@ -71,12 +71,12 @@ occurrences:
   - {key: "Managed:IrStructCreation/-", count: 83}
   - {key: "Managed:IrConditional/-", count: 70}
   - {key: "Managed:IrIncrement/-", count: 63}
-  - {key: "Managed:IrPropertyReference/DialectIntrinsic", count: 60}
+  - {key: "Managed:IrPropertyReference/DialectIntrinsic", count: 61}
   - {key: "Managed:IrConversion/Cast", count: 56}
   - {key: "Managed:IrPropertyReference/Other", count: 40}
   - {key: "Managed:IrUnary/-", count: 38}
   - {key: "Managed:IrConversion/FloatToInteger", count: 24}
-  - {key: "Managed:IrPropertyReference/Getter", count: 23}
+  - {key: "Managed:IrPropertyReference/Getter", count: 24}
   - {key: "Managed:IrCall/TargetNull", count: 19}
   - {key: "Managed:IrDefaultValue/-", count: 16}
   - {key: "Managed:IrInitializedObject/-", count: 15}

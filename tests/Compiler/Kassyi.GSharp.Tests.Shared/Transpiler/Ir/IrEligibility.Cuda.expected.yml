@@ -14,8 +14,8 @@
 #   nativeOnly:   the methods that take the IR route of NativePlain and not of Cuda, and why not (what Cuda
 #                 does with them): the reason, or NotInPopulation and the emission kind
 kinds:
-  Kernel: 5374
-  DeviceFunction: 1980
+  Kernel: 5380
+  DeviceFunction: 1982
   SuspendingDeviceFunction: 673
   Iterator: 126
 reasons:
@@ -27,7 +27,7 @@ reasons:
   RemovedCall: 3
   Macro: 13
   SharedMemoryLocal: 24
-  UnsupportedForm: 1635
+  UnsupportedForm: 1637
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 50}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 27}
@@ -80,7 +80,7 @@ opaque:
   - {key: "UnsupportedShape/ArrayCreationExpression", count: 1}
 split:
 firstHit:
-  - {key: "Cuda:IrAssignment/-", count: 401}
+  - {key: "Cuda:IrAssignment/-", count: 403}
   - {key: "Cuda:IrCall/DialectIntrinsic", count: 263}
   - {key: "Cuda:IrCall/DeviceFunction", count: 206}
   - {key: "Cuda:IrCompoundAssignment/-", count: 148}
@@ -113,15 +113,15 @@ firstHit:
   - {key: "Cuda:IrLocalDeclaration/Type:Delegate", count: 1}
   - {key: "Cuda:IrVariableReference/Type:Pointer", count: 1}
 occurrences:
-  - {key: "Cuda:IrFieldReference/-", count: 1207}
-  - {key: "Cuda:IrAssignment/-", count: 1056}
-  - {key: "Cuda:IrElementReference/NullChecked", count: 584}
+  - {key: "Cuda:IrFieldReference/-", count: 1209}
+  - {key: "Cuda:IrAssignment/-", count: 1058}
+  - {key: "Cuda:IrElementReference/NullChecked", count: 585}
   - {key: "Cuda:IrCall/DialectIntrinsic", count: 547}
   - {key: "Cuda:IrCall/DeviceFunction", count: 499}
   - {key: "Cuda:IrCompoundAssignment/-", count: 413}
   - {key: "Cuda:IrPropertyReference/Other", count: 306}
   - {key: "Cuda:IrStructCreation/-", count: 254}
-  - {key: "Cuda:IrPropertyReference/DialectIntrinsic", count: 185}
+  - {key: "Cuda:IrPropertyReference/DialectIntrinsic", count: 186}
   - {key: "Cuda:IrElementReference/None", count: 183}
   - {key: "Cuda:IrCall/TargetNull", count: 167}
   - {key: "Cuda:IrInitializedObject/-", count: 137}
@@ -129,7 +129,7 @@ occurrences:
   - {key: "Cuda:IrConstant/Unwritten", count: 121}
   - {key: "Cuda:IrIncrement/-", count: 116}
   - {key: "Cuda:IrVariableReference/This", count: 100}
-  - {key: "Cuda:IrPropertyReference/Getter", count: 71}
+  - {key: "Cuda:IrPropertyReference/Getter", count: 72}
   - {key: "Cuda:IrConstant/NonDeviceValue", count: 59}
   - {key: "Cuda:IrConversion/Unsupported", count: 49}
   - {key: "Cuda:IrBinary/UserDefined", count: 45}
