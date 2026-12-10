@@ -53,6 +53,18 @@ public class CSharpFormsDifferentialTests
         CSharpFormsDifferentialKernels.LaunchScopedRefStatementKernel,
         CSharpFormsDifferentialKernels.ScopedRefStatementColumns);
 
+    internal static readonly DifferentialCase s_fixedStringMember = Case(
+        CSharpFormsFollowUpKernels.LaunchFixedStringMemberKernel,
+        CSharpFormsFollowUpKernels.FixedStringMemberColumns);
+
+    internal static readonly DifferentialCase s_refPointerLocal = Case(
+        CSharpFormsFollowUpKernels.LaunchRefPointerLocalKernel,
+        CSharpFormsFollowUpKernels.RefPointerLocalColumns);
+
+    internal static readonly DifferentialCase s_patternInitializer = Case(
+        CSharpFormsFollowUpKernels.LaunchPatternInitializerKernel,
+        CSharpFormsFollowUpKernels.PatternInitializerColumns);
+
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void Fixed_OverAString_ReadsTheUtf16CodeUnitsOnEveryPath() => DifferentialRunner.Run(s_fixedString);
@@ -85,6 +97,19 @@ public class CSharpFormsDifferentialTests
     [Scenario(TestScenario.HappyPath)]
     public void Statement_ScopedRefLocal_UpdatesTheReferentOnEveryPath() =>
         DifferentialRunner.Run(s_scopedRefStatement);
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Fixed_MemberOfAnElementOfAString_IsReadOnEveryPath() => DifferentialRunner.Run(s_fixedStringMember);
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void RefLocal_OfAPointerType_RefersToThePointerOnEveryPath() => DifferentialRunner.Run(s_refPointerLocal);
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void PatternVariable_InConstructorAndFieldInitializer_IsDeclaredOnEveryPath() =>
+        DifferentialRunner.Run(s_patternInitializer);
 
     // The oracle runs the same kernel as C#, so a wrong result on all paths would still pass; these are the values C#
     // gives: the characters of "abc" (a = 97, b = 98, c = 99) and the null and empty strings
@@ -119,5 +144,46 @@ public class CSharpFormsDifferentialTests
 
         // A = 3 / 2 + v, B = 5 / 2, C = 7 / 2; the chained constructor gives X = 10 / 2 and Y = 11 / 2 + X
         Assert.Equal([11, 2, 3, (5 * 1000) + 10], dst);
+    }
+
+    // The values C# gives: "abcd" holds the pairs (97, 98) and (99, 100); v = 5 and w = 7
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void FixedStringMemberKernel_KnownInputs_GivesTheCSharpValues()
+    {
+        int[] a = [0, 1];
+        int columns = CSharpFormsFollowUpKernels.FixedStringMemberColumns.Length;
+        var dst = new int[a.Length * columns];
+
+        CSharpFormsFollowUpKernels.LaunchFixedStringMemberKernel(a, dst, a.Length, blockDimX: (uint)a.Length);
+
+        // pair[0].A + (*pair).B; pair[1].A + (*pair).B; pair[t % 2].B
+        Assert.Equal([97 + 98, 99 + 98, 98], dst[..columns]);
+        Assert.Equal([97 + 98, 99 + 98, 100], dst[columns..]);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void RefPointerLocalKernel_KnownInput_GivesTheCSharpValues()
+    {
+        int[] a = [5];
+        var dst = new int[CSharpFormsFollowUpKernels.RefPointerLocalColumns.Length];
+
+        CSharpFormsFollowUpKernels.LaunchRefPointerLocalKernel(a, dst, a.Length, blockDimX: 1);
+
+        // r = q makes p point at w; *ro + 1 = 6; *x + *y * 1000 = 5 + 7000; *z + 2 = 7; *Pick() + 3 = 8
+        Assert.Equal([7, 6, 7005, 7, 8], dst);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void PatternInitializerKernel_KnownInput_GivesTheCSharpValues()
+    {
+        int[] a = [10];
+        var dst = new int[CSharpFormsFollowUpKernels.PatternInitializerColumns.Length];
+
+        CSharpFormsFollowUpKernels.LaunchPatternInitializerKernel(a, dst, a.Length, blockDimX: 1);
+
+        Assert.Equal([11, 5], dst);
     }
 }
