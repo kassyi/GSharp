@@ -67,7 +67,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | `const` fields and locals with folded expressions; `const string` field with `Length` and an index | 1 | Supported |
 | `default(T)` for built-in types, enums, structs, nullable and generic structs | 2 | Supported |
 | `sizeof` of a built-in type inside a larger constant expression (`sizeof(int) * 100 + t`), also in an `unsafe` class | 1 | Supported |
-| `sizeof(int)` as a lone operand | 1 | Broken: reported as GSH0003 although it is a C# constant (#2507) |
+| `sizeof(int)` as a lone operand, and `sizeof` of an enum (the size of its underlying type) | 1 | Supported |
 | `sizeof` of a struct | 1 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2526) |
 | `typeof(int)` and `typeof(T)` used as a value | 1, 2 | Not supported: [GSH0060](../03_bcl_api/diagnostics/GSH0060.md) - a `Type` is a reflection object |
 | `decimal` | 1 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2532) |
@@ -80,7 +80,11 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | Class instance: `new` of a class | 1 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - a class instance is a heap object |
 | Class instance as a kernel parameter | 1 | Not supported: [GSH0112](../03_bcl_api/diagnostics/GSH0112.md) - the parameter has no device layout |
 | `abstract` class with `virtual` / `override` dispatch | 1 | Not supported: [GSH0066](../03_bcl_api/diagnostics/GSH0066.md) - dynamic dispatch through a class instance |
-| Jagged array `int[][]` | 1 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - an array of arrays is a heap graph |
+| Jagged array `int[][]` as a kernel parameter | 1 | Not supported: [GSH0112](../03_bcl_api/diagnostics/GSH0112.md) - the rows are managed references (#1708 plans a launch form) |
+| Jagged array `int[][]` created in device code (`int[][] rows = new int[2][]`) with kernel arrays assigned to its elements, also passed to a device function | 1 | Supported |
+| Jagged array created in device code and returned from a device function (`return rows;`) | 1 | Not supported: [GSH0004](../03_bcl_api/diagnostics/GSH0004.md) for the return type, and [GSH0091](../03_bcl_api/diagnostics/GSH0091.md) for the stack array |
+| Jagged array created in device code with a length that is not a constant (`new int[n][]`) | 1 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) |
+| Row creation in device code (`rows[0] = new int[3]`) | 1 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - a new array is a heap object |
 | `List<int>` | 2 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - `List<T>` is a heap collection |
 | `KeyValuePair<int, int>` and other BCL generic structs | 2 | Not supported yet: [GSH0088](../03_bcl_api/diagnostics/GSH0088.md) (#2525) |
 | Enumerations with every underlying type: arithmetic, casts, comparison, `default` | 1 | Supported |
@@ -197,7 +201,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | Pointer to a local or a `stackalloc` buffer kept across a barrier | 1 | Not supported yet: [GSH0041](../03_bcl_api/diagnostics/GSH0041.md) (#923) |
 | `fixed` over an array, over `&array[i]`, over a field of an array element, with several declarators; pointer indexing, arithmetic, difference, comparison and casts | 1 | Supported |
 | `Gpu.SyncThreads()` inside a `fixed` block, or a pointer from a `fixed` kept across a barrier | 1 | Not supported yet: [GSH0043](../03_bcl_api/diagnostics/GSH0043.md) (#924) |
-| `fixed (char* p = "abc")` over a string literal | 1 | Broken: native and CUDA builds fail, no diagnostic (#2488) |
+| `fixed (char* p = "abc")` over a string literal | 1 | Supported (reads the UTF-16 code units and the terminating zero of a string literal, a constant, `null` or a string parameter of a device function (a string kernel parameter, which is the only string that could come from the host, is [GSH0002](../03_bcl_api/diagnostics/GSH0002.md), as is a string that the device cannot make, such as `s + s`); the pointer may only be read: a store through it (also through a copy, a moved pointer, a cast, or a member of an element), or a use that may store (a ref to an element, an argument of a callee that is not shown to only read it, a store into a field, a conversion to a non-pointer) is [GSH0003](../03_bcl_api/diagnostics/GSH0003.md)) |
 | `stackalloc` with a thread-dependent size | 1 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - a GPU thread stack cannot grow |
 
 ### Nullable values and generics (C# 2)
@@ -330,7 +334,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | `ref` local reassigned (`x = ref y`), also from a conditional `ref` | 7.3 | Supported |
 | `ref` local reassigned across a barrier | 7.3 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) on the CPU dialect (#921) |
 | `ref` local reassigned to elements of a stack array | 7.3 | Not supported yet: [GSH0091](../03_bcl_api/diagnostics/GSH0091.md) (#914) |
-| `for (ref int x = ref p; ...; x = ref q)` | 7.3 | Broken: native build fails, no diagnostic (#2494) |
+| `for (ref int x = ref p; ...; x = ref q)` | 7.3 | Supported |
 | `foreach (ref int x in span)` and `foreach (ref readonly int x in span)` | 7.3 | Supported |
 | `foreach (ref ...)` with a barrier in the body | 7.3 | Not supported yet: [GSH0039](../03_bcl_api/diagnostics/GSH0039.md) (#921) |
 | Throw expression (`?? throw`, `c ? a : throw`, `=> throw`) | 7.0 | Supported (an executed throw ends the launch with the exception) |
@@ -358,7 +362,8 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Generic struct with `where T : unmanaged`, `struct, Enum` or `Delegate` | 7.3 | Supported |
 | Generic device function with an `unmanaged` or `Enum` constraint | 7.3 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
 | Attribute on the backing field (`[field: ...]` on an automatic property) | 7.3 | Supported |
-| Expression variable in a constructor initializer or a struct field initializer | 7.3 | Broken: native build fails, no diagnostic (#2495) |
+| `out var` in a constructor initializer or a struct field initializer | 7.3 | Supported (the variable is declared before the call; two initializers or a constructor parameter may use the same name) |
+| Pattern variable (`x is int k`) over a value type in a constructor initializer or a struct field initializer | 7.3 | Supported (the variable is declared before the call, as an `out var` is; a reference-type operand is [GSH0003](../03_bcl_api/diagnostics/GSH0003.md), as in the rows above) |
 | Expression variable in a static field initializer read by device code | 7.3 | Not supported: [GSH0065](../03_bcl_api/diagnostics/GSH0065.md) - static fields live in host memory |
 | Expression variable in a query | 7.3 | Not supported: [GSH0008](../03_bcl_api/diagnostics/GSH0008.md) - a query needs `System.Linq` |
 | Improved overload candidates: overloads by `int`, `long`, `float` and struct, a method group converted to a delegate | 7.3 | Supported |
@@ -414,7 +419,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Function pointer type and indirect call (`delegate*<int, int> fp = ...; fp(v)`) | 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2534) |
 | Address of a device function (`&Twice`) | 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2534); the IR of the address also breaks an invariant (#2557) |
 | Attributes on local functions, their parameters and return value | 9 | Supported |
-| Extern local function (`[DllImport] static extern int F();`) | 9 | Broken: native and CUDA builds fail, no diagnostic (#2497) |
+| Extern local function (`[DllImport] static extern int F();`) | 9 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - an external call has no body to run on the device |
 | Target-typed `new()` as a local initializer, an argument, a return value, an array element, a conditional branch and a nested initializer | 9 | Supported |
 | Target-typed conditional with a nullable target (`int? n = c ? v : null`, `long? l = c ? null : 1`, `S? p = c ? null : new S { ... }`) | 9 | Supported |
 | `[MemberNotNull]` | 9 | Not probed: the attribute is ambiguous in the test projects, which reference the compiler assembly that declares it |
@@ -422,7 +427,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | `nint` and `nuint`: arithmetic, comparison, shifts, conversions, as a struct field, a stack array element, a parameter, a kernel parameter and a result | 9 | Supported (64-bit on every path) |
 | `Math.Abs`, `Math.Max`, `Math.Min`, `Math.Sign` on `nint` and `nuint` | 9 | Supported |
 | `nint.MaxValue`, `nint.MinValue`, `nuint.MaxValue`, `nint.Zero`, `nint.Size` | 9 | Not supported yet: [GSH0065](../03_bcl_api/diagnostics/GSH0065.md) (#2524) |
-| `sizeof(int)` or `sizeof(long)` as the whole expression | 1, 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2507) |
+| `sizeof(int)` or `sizeof(long)` as the whole expression | 1, 9 | Supported |
 | `sizeof(int)` and `sizeof(long)` inside a larger constant expression (`sizeof(int) * 10`) | 1, 9 | Supported |
 | `sizeof(nint)`, `sizeof(S)` and `sizeof` of a constructed unmanaged type | 8, 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2526) |
 | Extended partial methods (`public static partial int F(int)`, also `[GpuKernel]`) | 9 | Supported |

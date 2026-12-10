@@ -106,6 +106,8 @@ export function describeWaitFor(outlook: object): string {
       return "waits for CPU slots";
     case "memory":
       return "waits for the memory budget of the test runs";
+    case "headroom":
+      return "waits for free memory on the machine (compiler servers and test runs take it)";
     case "in-line":
       return "waits for the jobs that go first";
     default:

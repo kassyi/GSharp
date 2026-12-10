@@ -1,3 +1,5 @@
+using Kassyi.GSharp.Compiler.Backends.Cpp;
+
 namespace Kassyi.GSharp.Compiler.Transpiler;
 
 /// <summary>
@@ -261,7 +263,8 @@ internal static class MethodSignatureTranspiler
     }
 
     internal static void WriteParameterDeclaration(
-        ParameterSyntax p, ITypeSymbol? typeSymbol, IParameterSymbol? parameterSymbol, ref TranspileContext context)
+        ParameterSyntax p, ITypeSymbol? typeSymbol, IParameterSymbol? parameterSymbol, ref TranspileContext context,
+        bool byConstReference = false)
     {
         var isReadOnly = parameterSymbol != null && parameterSymbol.HasAttribute(KnownAttributes.GpuReadOnly);
         var isKernel = parameterSymbol?.ContainingSymbol is IMethodSymbol method &&
@@ -273,13 +276,29 @@ internal static class MethodSignatureTranspiler
                               p.Modifiers.Any(SyntaxKind.ReadOnlyKeyword)));
         var isArray = typeSymbol.IsArrayLikeType();
 
-        if ((isReadOnly && !isArray) || isReadOnlyRef)
+        if ((isReadOnly && !isArray) || isReadOnlyRef || byConstReference)
         {
             context.Emitter.Writer.Append("const ");
         }
 
         context.Emitter.Dialect.AppendParameter(ref context, p, typeSymbol, parameterSymbol);
+        context.Emitter.Writer.AppendIf(byConstReference, "&");
     }
+
+    // [WHY] The entry of a state machine kernel runs once per resume of every thread, and only its first entry reads the
+    // incoming array: it copies it into the frame (WriteCopiedParameterInitialization), which holds the parameter that the
+    // body assigns. Passing the 16-byte array view by value makes the native build (without /Og) copy it with rep movsb on
+    // every resume; a const reference reads the caller's value once, with the same C# meaning. A parameter that is not
+    // copied (no split point, ref, out, in, address taken) is the one the body reads and writes, so it stays by value.
+    private static bool PassesIncomingArrayByConstReference(
+        ITypeSymbol? typeSymbol, IParameterSymbol? parameterSymbol, bool isCopied, ref TranspileContext context) =>
+        isCopied &&
+        !context.Emitter.Dialect.IsCuda &&
+        typeSymbol.IsArrayLikeType() &&
+        parameterSymbol is { RefKind: RefKind.None, ContainingSymbol: IMethodSymbol owner } &&
+        // A suspending device function is declared ahead of its definition with the parameter by value
+        owner.HasAttribute(KnownAttributes.GpuKernel) &&
+        !context.Emitter.IsParameterPassedByAddress(parameterSymbol);
 
     /// <param name="parameters">The parameters to write.</param>
     /// <param name="isDevice">Whether the parameters belong to a device function.</param>
@@ -328,10 +347,12 @@ internal static class MethodSignatureTranspiler
 
         // No __restrict__ on a pointer parameter: C# lets two pointer arguments address the same memory, and the
         // kernel then reads through one what it wrote through the other (#979)
-        WriteParameterDeclaration(p, typeSymbol, paramSymbol, ref context);
+        var isCopied = copiedParameters != null && Contains(copiedParameters, p.Identifier.ValueText);
+        WriteParameterDeclaration(p, typeSymbol, paramSymbol, ref context,
+            PassesIncomingArrayByConstReference(typeSymbol, paramSymbol, isCopied, ref context));
 
         context.Emitter.Writer.Append(' ');
-        if (copiedParameters != null && Contains(copiedParameters, p.Identifier.ValueText))
+        if (isCopied)
         {
             context.Emitter.Writer.Append(GSharpInternalNames.StateMachine.CopiedParameterPrefix);
         }
@@ -362,10 +383,8 @@ internal static class MethodSignatureTranspiler
         if (returnType is { SpecialType: not SpecialType.System_Void })
         {
             // C# ref returns map onto C++ lvalue references; 'ref readonly' adds const.
-            if (methodSymbol is { RefKind: RefKind.RefReadOnly })
-            {
-                context.Emitter.Writer.Append("const ");
-            }
+            var isReadOnlyReturn = methodSymbol is { RefKind: RefKind.RefReadOnly };
+            CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, isReadOnlyReturn, returnType);
 
             // A SharedMemory<T> is the pointer to its memory, as it is for a parameter and a local
             if (returnType is INamedTypeSymbol { TypeArguments.Length: 1 } sharedMemory &&
@@ -377,6 +396,7 @@ internal static class MethodSignatureTranspiler
             else
             {
                 context.Emitter.Dialect.AppendType(ref context, returnType);
+                CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, isReadOnlyReturn, returnType);
             }
 
             if (methodSymbol is { RefKind: RefKind.Ref or RefKind.RefReadOnly })

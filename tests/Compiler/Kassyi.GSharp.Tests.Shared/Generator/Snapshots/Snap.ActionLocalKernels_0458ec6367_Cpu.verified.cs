@@ -979,7 +979,7 @@ GSharpArray<int> __gsharp_id_0_dst;
 int __gsharp_id_1_t;
 std::function<void()> __gsharp_id_2_f;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ActionLocalKernels__ActionAcrossBarrierKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_dst, __gsharp_context_Kassyi__GSharp__Tests__Shared__Syntax__ActionLocalKernels__ActionAcrossBarrierKernel* __gsharp_ctx){
+extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ActionLocalKernels__ActionAcrossBarrierKernel(const GSharpArray<int>& __gsharp_in___gsharp_id_0_dst, __gsharp_context_Kassyi__GSharp__Tests__Shared__Syntax__ActionLocalKernels__ActionAcrossBarrierKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
 #define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier

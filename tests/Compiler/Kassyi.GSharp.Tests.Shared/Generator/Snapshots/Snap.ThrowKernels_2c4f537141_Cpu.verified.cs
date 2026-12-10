@@ -6559,7 +6559,7 @@ int __gsharp_id_1_fail;
 int __gsharp_call_temp_0;
 __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__ThrowKernels__Suspending __gsharp_call_frame_0;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__ThrowKernels__SuspendingKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_outs, int __gsharp_in___gsharp_id_1_fail, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__ThrowKernels__SuspendingKernel* __gsharp_ctx){
+extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__ThrowKernels__SuspendingKernel(const GSharpArray<int>& __gsharp_in___gsharp_id_0_outs, int __gsharp_in___gsharp_id_1_fail, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__ThrowKernels__SuspendingKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
 #define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
@@ -8712,7 +8712,7 @@ GSharpArray<int> __gsharp_id_0_outs;
 int __gsharp_id_1_fail;
 int __gsharp_id_2_t;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__ThrowKernels__BarrierKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_outs, int __gsharp_in___gsharp_id_1_fail, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__ThrowKernels__BarrierKernel* __gsharp_ctx){
+extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__ThrowKernels__BarrierKernel(const GSharpArray<int>& __gsharp_in___gsharp_id_0_outs, int __gsharp_in___gsharp_id_1_fail, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__ThrowKernels__BarrierKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
 #define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
@@ -9049,7 +9049,7 @@ GSharpArray<int> __gsharp_id_0_outs;
 int __gsharp_id_1_fail;
 int __gsharp_id_2_t;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__ThrowKernels__BallotKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_outs, int __gsharp_in___gsharp_id_1_fail, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__ThrowKernels__BallotKernel* __gsharp_ctx){
+extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__ThrowKernels__BallotKernel(const GSharpArray<int>& __gsharp_in___gsharp_id_0_outs, int __gsharp_in___gsharp_id_1_fail, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__ThrowKernels__BallotKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
 #define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
