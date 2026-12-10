@@ -226,6 +226,11 @@ internal static class LoopStatementTranspilers
     {
         if (node.Declaration != null)
         {
+            if (RefLocals.TryWriteForDeclaration(node.Declaration, ref context))
+            {
+                return;
+            }
+
             var typeSymbol = VariableDeclarationTranspilerRule.GetDeclaredType(node.Declaration.Type, ref context);
             var isPointer = typeSymbol?.TypeKind == TypeKind.Pointer;
             DeclarationTranspilerHelper.TranspileCombinedDeclarations(

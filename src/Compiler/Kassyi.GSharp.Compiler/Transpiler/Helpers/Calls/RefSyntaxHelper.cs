@@ -32,7 +32,10 @@ internal static class RefSyntaxHelper
         }
 
         var semanticModel = context.Query.SemanticModel;
-        if (!NeedsAddressOf(expression, semanticModel))
+
+        // The operand of a ref expression is the variable that the reference is bound to, also when that is a pointer
+        // (ref int* r = ref p): the reference is the address of the pointer, not the pointer
+        if (!NeedsAddressOf(expression, semanticModel) && expression.Parent is not RefExpressionSyntax)
         {
             context.Visitor.Visit(expression);
             return;
