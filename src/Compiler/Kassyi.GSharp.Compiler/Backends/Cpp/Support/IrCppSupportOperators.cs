@@ -15,6 +15,10 @@ internal static class IrCppSupportOperators
     private const string Location = "Location";
     private const string NoOperator = "NoOperator";
 
+    // An operator that ends in a sign, over a sequence whose first operand begins with that sign: the syntax route
+    // puts a space between them by the leftmost operand of the source, which the sequence no longer holds exactly
+    private const string SignedSequence = "SignedSequence";
+
     /// <summary>
     /// Whether <paramref name="node"/> is an operator, a conditional or a conversion and, when it is, whether the C++
     /// writer spells it on <paramref name="profile"/>; the operands are counted on their own.
@@ -55,6 +59,13 @@ internal static class IrCppSupportOperators
         }
 
         var decided = unary.Decided;
+        if (decided.Folded is null && decided.Helper is null && !decided.ConvertsOperand &&
+            IrCppOperatorText.Of(unary.Operator.Kind) is [.., ('-' or '+') and var sign] &&
+            IrCppSpacing.StartsWithSign(unary.Operand, sign, out var throughSequence) && throughSequence)
+        {
+            return IrSupport.Unspelled(SignedSequence);
+        }
+
         return IrSupport.Spelled(
             decided.Folded is not null ? IrSupport.FoldedShape
             : decided.Helper is not null ? "Helper"
@@ -89,6 +100,14 @@ internal static class IrCppSupportOperators
         }
 
         var kind = binary.Operator.Kind;
+        if (shape is IrCppBinaryShape.Plain or IrCppBinaryShape.NarrowEnum or IrCppBinaryShape.Promoted &&
+            !(shape == IrCppBinaryShape.Promoted && binary.Decided.ConvertsRight) &&
+            IrCppOperatorText.TryOf(kind, out var text) && text is [.., ('-' or '+') and var sign] &&
+            IrCppSpacing.StartsWithSign(binary.Right, sign, out var throughSequence) && throughSequence)
+        {
+            return IrSupport.Unspelled(SignedSequence);
+        }
+
         return shape switch
         {
             IrCppBinaryShape.FoldedBool => IrSupport.Spelled(IrSupport.FoldedBoolShape),
