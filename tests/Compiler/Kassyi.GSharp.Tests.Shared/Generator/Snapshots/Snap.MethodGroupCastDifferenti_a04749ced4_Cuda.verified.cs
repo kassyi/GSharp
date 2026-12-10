@@ -344,8 +344,8 @@ int __gsharp_id_5_total = __gsharp_id_3_v;
 int __gsharp_id_6_step = 3;
 int __gsharp_id_8_doubled;
 int __gsharp_id_7_result = __gsharp_id_4_accumulate(&__gsharp_id_5_total,&__gsharp_id_8_doubled,&__gsharp_id_6_step);
-auto __gsharp_id_9_missing = nullptr;
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 2116537758u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_7_result,__gsharp_mul_i32(__gsharp_id_5_total,3)),__gsharp_id_8_doubled),(__gsharp_id_9_missing==nullptr?1000:0)),(__gsharp_id_4_accumulate!=nullptr?5000:0));
+auto __gsharp_id_9_missing = __gsharp_null_delegate<int>{};
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 2116537758u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_7_result,__gsharp_mul_i32(__gsharp_id_5_total,3)),__gsharp_id_8_doubled),((__gsharp_delegate_is_null(__gsharp_id_9_missing))?1000:0)),((!__gsharp_delegate_is_null(__gsharp_id_4_accumulate))?5000:0));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -516,13 +516,11 @@ auto __gsharp_id_6_fromDelegate = __gsharp_id_4_assigned;
 auto __gsharp_seq_0 = __gsharp_id_1_r;
 auto __gsharp_seq_1 = __gsharp_id_2_tid;
 int __gsharp_seq_2 = ([&]() {
-auto __gsharp_seq_3 = ([&]() {
-auto __gsharp_seq_4 = __gsharp_id_4_assigned(__gsharp_id_3_v);
-auto __gsharp_seq_5 = (__gsharp_mul_i32(__gsharp_id_5_cast(__gsharp_id_3_v),2));
-return __gsharp_add_i32(__gsharp_seq_4,__gsharp_seq_5);
-}());
+auto __gsharp_seq_3 = __gsharp_id_4_assigned(__gsharp_id_3_v);
+auto __gsharp_seq_4 = (__gsharp_mul_i32(__gsharp_id_5_cast(__gsharp_id_3_v),2));
+auto __gsharp_seq_5 = __gsharp_add_i32(__gsharp_seq_3,__gsharp_seq_4);
 auto __gsharp_seq_6 = (__gsharp_mul_i32(__gsharp_id_6_fromDelegate(__gsharp_id_3_v),3));
-return __gsharp_add_i32(__gsharp_seq_3,__gsharp_seq_6);
+return __gsharp_add_i32(__gsharp_seq_5,__gsharp_seq_6);
 }());
 return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, 1981502086u) = __gsharp_seq_2;
 }());
