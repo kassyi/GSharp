@@ -364,12 +364,10 @@ inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeature
 int __gsharp_id_2_c = 0;
 int __gsharp_id_3_r = ([&]() {
 auto __gsharp_seq_0 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,1);
-auto __gsharp_seq_1 = ([&]() {
-auto __gsharp_seq_2 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,2);
-auto __gsharp_seq_3 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,3);
-return __gsharp_mul_i32(__gsharp_seq_2,__gsharp_seq_3);
-}());
-return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+auto __gsharp_seq_1 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,2);
+auto __gsharp_seq_2 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,3);
+auto __gsharp_seq_3 = __gsharp_mul_i32(__gsharp_seq_1,__gsharp_seq_2);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_3);
 }());
 __gsharp_id_3_r=__gsharp_add_i32(__gsharp_id_3_r,([&]() {
 int __gsharp_seq_4 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,4);
@@ -393,12 +391,10 @@ int __gsharp_id_2_c = 0;
 __syncthreads();
 int __gsharp_id_3_r = ([&]() {
 auto __gsharp_seq_0 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,1);
-auto __gsharp_seq_1 = ([&]() {
-auto __gsharp_seq_2 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,2);
-auto __gsharp_seq_3 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,3);
-return __gsharp_mul_i32(__gsharp_seq_2,__gsharp_seq_3);
-}());
-return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+auto __gsharp_seq_1 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,2);
+auto __gsharp_seq_2 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,3);
+auto __gsharp_seq_3 = __gsharp_mul_i32(__gsharp_seq_1,__gsharp_seq_2);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_3);
 }());
 __gsharp_id_3_r=__gsharp_add_i32(__gsharp_id_3_r,([&]() {
 int __gsharp_seq_4 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,4);
@@ -2092,12 +2088,10 @@ int __gsharp_id_2_t = (int)threadIdx.x;
 int __gsharp_id_3_c = 0;
 int __gsharp_id_4_r = ([&]() {
 auto __gsharp_seq_0 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_3_c,1);
-auto __gsharp_seq_1 = ([&]() {
-auto __gsharp_seq_2 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_3_c,2);
-auto __gsharp_seq_3 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_3_c,3);
-return __gsharp_mul_i32(__gsharp_seq_2,__gsharp_seq_3);
-}());
-return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+auto __gsharp_seq_1 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_3_c,2);
+auto __gsharp_seq_2 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_3_c,3);
+auto __gsharp_seq_3 = __gsharp_mul_i32(__gsharp_seq_1,__gsharp_seq_2);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_3);
 }());
 __gsharp_id_4_r=__gsharp_add_i32(__gsharp_id_4_r,([&]() {
 int __gsharp_seq_4 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_3_c,4);

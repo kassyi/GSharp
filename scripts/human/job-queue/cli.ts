@@ -6,6 +6,7 @@ import {
   DefaultPolicy,
   DefaultPort,
   MemoryVariable,
+  MemoryHeadroomVariable,
   MemoryWatchVariable,
   Policies,
   PolicyVariable,
@@ -40,7 +41,7 @@ import { remoteSpecsFromConfig } from "./remote/spec.ts";
 import { CommandShell } from "./shell.ts";
 import { prefix, resolveStateDirectory, resolveWorktree } from "./system.ts";
 import { watch } from "./watch.ts";
-import { serve } from "./server.ts";
+import { machineAvailableMb, serve, type ServeOptions } from "./server.ts";
 
 const Usage = [
   "Usage:",
@@ -60,6 +61,7 @@ const Usage = [
   "  node scripts/human/job-queue.js remote-reset [<name>] [--clean]",
   "  node scripts/human/job-queue.js serve [--slots <n>] [--memory-mb <n>] [--policy hrrn|backfill|fifo]",
   "                                        [--gpu-slots <n>] [--config <path>] [--no-memory-watch]",
+  "                                        [--no-memory-headroom]",
   "  node scripts/human/job-queue.js --self-test [--language-fuzz <n>]",
   "  node scripts/human/job-queue.js --screenshots <dir>",
   "",
@@ -118,7 +120,9 @@ const Usage = [
   "            turn starts only after the probe of resources.gpu.probe has passed); --config: the configuration",
   "            file (default: JOB_QUEUE_CONFIG, else job-queue.config.json upward from the entry script);",
   "            --no-memory-watch: do not sample the build servers' memory (a client passes it on when",
-  `            ${MemoryWatchVariable}=0, as a scheduler started through WMI does not inherit the variable).`,
+  `            ${MemoryWatchVariable}=0, as a scheduler started through WMI does not inherit the variable);`,
+  "            --no-memory-headroom: grant by the slots and the test memory pool alone, without counting the machine's",
+  `            free memory (a client passes it on when ${MemoryHeadroomVariable}=0).`,
   "--screenshots",
   "            Draws the live view from a fixed sample status as SVG files into <dir> (wide.svg, small.svg,",
   "            selected.svg, help.svg; no scheduler). Regenerates the images of the README after a change to the view.",
@@ -162,6 +166,8 @@ interface Options extends RunOptions {
   gpuSlots: number;
   /** serve --no-memory-watch: the scheduler samples no build servers. */
   noMemoryWatch: boolean;
+  /** serve --no-memory-headroom: the grants do not count the machine's free memory. */
+  noMemoryHeadroom: boolean;
   /** What was typed for the job a mode acts on (status, wait, cancel, move, set-weight, start); null for none. */
   jobRef: JobRef | null;
   /** The full id of jobRef: set by parseArgs for a full number, by main (resolveJobRef) for the last digits; 0 for none. */
@@ -206,6 +212,21 @@ function isMode(text: string): text is (typeof Modes)[number] {
   return (Modes as readonly string[]).includes(text);
 }
 
+/**
+ * The options of the scheduler that serve starts: with the machine's free memory for the grants (memory headroom),
+ * unless --no-memory-headroom or GSHARP_JOB_QUEUE_MEMORY_HEADROOM=0 (a scheduler started through WMI does not
+ * inherit the variable, so a client also puts the switch on the command line).
+ */
+export function withMemoryHeadroom(
+  options: ServeOptions & { noMemoryHeadroom?: boolean },
+  env: NodeJS.ProcessEnv = process.env,
+): ServeOptions {
+  if (options.noMemoryHeadroom === true || env[MemoryHeadroomVariable] === "0") {
+    return options;
+  }
+  return { ...options, availableMb: machineAvailableMb };
+}
+
 export function parseArgs(argv: string[]): Options {
   const separator = argv.indexOf("--");
   const own = separator < 0 ? argv : argv.slice(0, separator);
@@ -226,6 +247,7 @@ export function parseArgs(argv: string[]): Options {
     configPath: "",
     gpuSlots: 0,
     noMemoryWatch: false,
+    noMemoryHeadroom: false,
     json: false,
     watch: false,
     here: false,
@@ -372,6 +394,9 @@ export function parseArgs(argv: string[]): Options {
       case "--no-memory-watch":
         options.noMemoryWatch = true;
         break;
+      case "--no-memory-headroom":
+        options.noMemoryHeadroom = true;
+        break;
       case "--policy": {
         const value = own[++i];
         if (!isPolicy(value)) {
@@ -488,6 +513,9 @@ export async function main(argv: string[]): Promise<void> {
   if (options.mode !== "serve" && options.noMemoryWatch) {
     usageError("--no-memory-watch goes with serve alone.");
   }
+  if (options.mode !== "serve" && options.noMemoryHeadroom) {
+    usageError("--no-memory-headroom goes with serve alone.");
+  }
   if (options.mode === "serve" && options.gpuSlots > 0) {
     const configured = loadConfig({ mode: "serve", configPath: options.configPath || undefined, warn: prefix });
     const problem = gpuSlotsProblem(options.gpuSlots, configured.config);
@@ -580,7 +608,7 @@ export async function main(argv: string[]): Promise<void> {
         break;
       }
       case "serve":
-        serve(options);
+        serve(withMemoryHeadroom(options));
         break;
       case "self-test": {
         const { selfTest } = await import("./self-test.ts");

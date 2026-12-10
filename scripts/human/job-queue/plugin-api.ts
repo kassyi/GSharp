@@ -310,6 +310,17 @@ export interface ExternalMemoryHolder {
   readonly processNames: readonly string[];
   /** What the command line of a sampled process says about its holder; undefined when it is not one of this plugin's. */
   identify(commandLine: string): ExternalMemoryIdentity | undefined;
+  /**
+   * The worktree a job's command builds for, when that is not the job's own: a holder's key may follow where the built
+   * project lies (the build server's pipe follows the folder of the project's Directory.Build.targets), and a job can
+   * build a project of another worktree (`cd <other> && dotnet build`, a file path into another checkout). Called with
+   * the queued command text and the job's directory, once when a job is granted and once when a new attributable holder
+   * is claimed (never per sample), so it may read the file system. Returns the root in the form of `TrackedJob.worktree` (worktreeKey), or undefined
+   * when the command does not say (a script, no project with a key-defining file above it, projects of several roots; a
+   * project without one builds on a shared default server, never attributed, so it is left out): the job's worktree is then
+   * taken.
+   */
+  buildRoot?(command: string, cwd: string): string | undefined;
 }
 
 export interface QueuePlugin {
@@ -356,6 +367,14 @@ export interface QueuePlugin {
    * of the environment hash the scheduler logs per job.
    */
   volatileEnv?(context: ClientContext): readonly string[] | undefined;
+
+  /**
+   * [first] Whether running the command compiles (it starts or grows a compiler server, as `dotnet build` does): true
+   * for a command that builds, false for one that is known not to (`dotnet test --no-build`), undefined for a command
+   * the plugin does not know. The scheduler counts the learned compile memory of a command that compiles in its memory
+   * headroom; for one no plugin answers, only a value learned for that command or a similar one is counted.
+   */
+  compiles?(command: string, shell: ShellName): boolean | undefined;
 
   /** [first] Returns the agent chat session id for the job. */
   session?(context: ClientContext): string | undefined;

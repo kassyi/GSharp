@@ -26,14 +26,24 @@ public class IrCppSpellingTests(ITestOutputHelper output)
     private const string ExpectedFile = "IrCppSpelling.NativePlain.expected.yml";
     private const string CudaExpectedFile = "IrCppSpelling.Cuda.expected.yml";
 
+    private static readonly string[] s_outcomes = ["matched", "mismatched", "legacyFailed", "unobservable"];
+
     private static string[] Header(IrBodyRoute route) =>
     [
         "The expressions of the IR corpus (the files of TestCases/ and every kernel file) that the C++ writer of",
-        $"{route} supports, spelled from the IR and by the syntax route, and compared. IrCppSpellingTests",
-        "builds the tables again on every run and fails on any difference; a received file goes to tmp/.",
+        $"{route} supports, spelled from the IR and by the syntax route, and compared, per method and key.",
+        "IrCppSpellingTests builds the lines again on every run and fails on any difference; a received file goes",
+        "to tmp/. A pull request that adds or changes a method changes the lines of that method only. The totals per",
+        "key (compared, matched, legacyFailed, unobservable) are in the test output, not here.",
         "",
-        "  compared:      expressions spelled both ways",
-        "  matched:       of them, the expressions whose two texts are the same",
+        "The file is nested: a mapping per source file (relative to tests/Compiler/Kassyi.GSharp.Tests.Shared), in it",
+        "a mapping per method (the containing type and the method; methods of a file with the same name share one",
+        "entry), in it one line per key, written Node/Form (the route is the one of the file name), with the outcomes",
+        "of the expressions of that key in the method and how many each has. An outcome with no expression, and a key",
+        "with none, are not written.",
+        "",
+        "  matched:       expressions spelled both ways whose two texts are the same",
+        "  mismatched:    expressions spelled both ways whose two texts differ (the tests below fail on any)",
         "  legacyFailed:  expressions the syntax route threw on (not compared)",
         "  unobservable:  expressions the syntax route writes only together with what is around them, such as the",
         "                 operand of a user-defined conversion, and expressions with an operand below them that the",
@@ -46,16 +56,17 @@ public class IrCppSpellingTests(ITestOutputHelper output)
         $"  difference in IrCppRouteDifferences.{route}.expected.yml and the native run of IrNullSpellingTests."
     ];
 
-    private static readonly Lazy<IrSpellingReport> s_report = new(static () => ScanCorpus(new StandardCppDialect()));
+    private static readonly Lazy<CorpusSpelling> s_corpus = new(static () => ScanCorpus(new StandardCppDialect()));
 
-    private static readonly Lazy<IrSpellingReport> s_cudaReport = new(static () => ScanCorpus(new GSharpCudaDialect()));
+    private static readonly Lazy<CorpusSpelling> s_cudaCorpus = new(static () => ScanCorpus(new GSharpCudaDialect()));
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void Spelling_Corpus_MatchesTheExpectedFile()
     {
-        var rendered = Render(s_report.Value, IrBodyRoute.NativePlain);
-        output.WriteLine(rendered);
+        var corpus = s_corpus.Value;
+        var rendered = corpus.Counts.Render(Header(IrBodyRoute.NativePlain));
+        output.WriteLine(Totals(corpus, IrBodyRoute.NativePlain));
 
         IrExpectedFiles.AssertMatches(ExpectedFile, rendered, output);
     }
@@ -64,8 +75,9 @@ public class IrCppSpellingTests(ITestOutputHelper output)
     [Scenario(TestScenario.HappyPath)]
     public void Spelling_CudaCorpus_MatchesTheExpectedFile()
     {
-        var rendered = Render(s_cudaReport.Value, IrBodyRoute.Cuda);
-        output.WriteLine(rendered);
+        var corpus = s_cudaCorpus.Value;
+        var rendered = corpus.Counts.Render(Header(IrBodyRoute.Cuda));
+        output.WriteLine(Totals(corpus, IrBodyRoute.Cuda));
 
         IrExpectedFiles.AssertMatches(CudaExpectedFile, rendered, output);
     }
@@ -74,7 +86,7 @@ public class IrCppSpellingTests(ITestOutputHelper output)
     [Scenario(TestScenario.HappyPath)]
     public void Spelling_CudaSupportedKeys_AreSpelledAlikeByBothRoutes()
     {
-        var report = s_cudaReport.Value;
+        var report = s_cudaCorpus.Value.Report;
 
         Assert.NotEmpty(report.Keys);
         var differing = report.Keys
@@ -118,7 +130,7 @@ public class IrCppSpellingTests(ITestOutputHelper output)
     [Scenario(TestScenario.Boundary)]
     public void Spelling_CudaCorpus_ReachesTheKey(string key)
     {
-        var report = s_cudaReport.Value;
+        var report = s_cudaCorpus.Value.Report;
         var found = report.Keys.SingleOrDefault(candidate => candidate.ToString() == key);
 
         Assert.NotEqual(default, found);
@@ -129,7 +141,7 @@ public class IrCppSpellingTests(ITestOutputHelper output)
     [Scenario(TestScenario.HappyPath)]
     public void Spelling_SupportedKeys_AreSpelledAlikeByBothRoutes()
     {
-        var report = s_report.Value;
+        var report = s_corpus.Value.Report;
 
         Assert.NotEmpty(report.Keys);
         var differing = report.Keys
@@ -173,7 +185,7 @@ public class IrCppSpellingTests(ITestOutputHelper output)
     [Scenario(TestScenario.Boundary)]
     public void Spelling_Corpus_ReachesTheKey(string key)
     {
-        var report = s_report.Value;
+        var report = s_corpus.Value.Report;
         var found = report.Keys.SingleOrDefault(candidate => candidate.ToString() == key);
 
         Assert.NotEqual(default, found);
@@ -193,9 +205,10 @@ public class IrCppSpellingTests(ITestOutputHelper output)
         Assert.All(report.Keys, static key => Assert.Equal(IrBodyRoute.Cuda, key.Route));
     }
 
-    private static IrSpellingReport ScanCorpus(ITranspilerDialect dialect)
+    private static CorpusSpelling ScanCorpus(ITranspilerDialect dialect)
     {
         var total = new IrSpellingReport();
+        var counts = new IrNestedCorpusCounts(s_outcomes);
         var gate = new object();
         IrCoverageInputs.ForEach((compilation, trees) =>
         {
@@ -208,7 +221,9 @@ public class IrCppSpellingTests(ITestOutputHelper output)
                     if (model.GetDeclaredSymbol(declaration) is { } symbol && GpuExecutionSpace.IsGpuFunction(symbol) &&
                         !GenericDefinitions.IsLeftOut(symbol, compilation) && declaration.HasBody())
                     {
-                        local.Add(IrCppSpellingComparer.Compare(compilation, symbol, dialect));
+                        var report = IrCppSpellingComparer.Compare(compilation, symbol, dialect);
+                        AddCounts(counts, IrCoverageInputs.Locate(tree, symbol), report);
+                        local.Add(report);
                     }
                 }
             }
@@ -218,17 +233,36 @@ public class IrCppSpellingTests(ITestOutputHelper output)
                 total.Add(local);
             }
         }, everyKernelFile: true);
-        return total;
+        return new CorpusSpelling(total, counts);
     }
 
-    private static string Render(IrSpellingReport report, IrBodyRoute route)
+    // The key without its route, which the name of the file says. A compared expression is matched or mismatched, so
+    // the two add up to the compared count of the old table
+    private static void AddCounts(IrNestedCorpusCounts counts, IrCorpusMethod method, IrSpellingReport report)
     {
-        var lines = new List<string>();
-        lines.AddRange(Header(route).Select(static line => line.Length == 0 ? "#" : "# " + line));
-        lines.Add("keys:");
-        lines.AddRange(report.Keys.Select(key =>
-            $"  - {{key: \"{key}\", compared: {report.Compared(key)}, matched: {report.Matched(key)}, " +
-            $"legacyFailed: {report.LegacyFailures(key)}, unobservable: {report.Unobservable(key)}}}"));
+        foreach (var key in report.Keys)
+        {
+            var name = key.Kind + "/" + key.Shape;
+            counts.Add(method, name, "matched", report.Matched(key));
+            counts.Add(method, name, "mismatched", report.Compared(key) - report.Matched(key));
+            counts.Add(method, name, "legacyFailed", report.LegacyFailures(key));
+            counts.Add(method, name, "unobservable", report.Unobservable(key));
+        }
+    }
+
+    // The totals per key over the whole corpus, for the test output, summed from the lines of the expected file: the
+    // table the file held before it was split per method
+    private static string Totals(CorpusSpelling corpus, IrBodyRoute route)
+    {
+        var counts = corpus.Counts;
+        var lines = new List<string> { "keys:" };
+        lines.AddRange(counts.Keys().Select(key =>
+            $"  - {{key: \"{route}:{key}\", compared: {counts.Sum(key, "matched") + counts.Sum(key, "mismatched")}, " +
+            $"matched: {counts.Sum(key, "matched")}, legacyFailed: {counts.Sum(key, "legacyFailed")}, " +
+            $"unobservable: {counts.Sum(key, "unobservable")}}}"));
         return string.Join("\n", lines) + "\n";
     }
+
+    // The scan of a corpus: the merged report the assertions read and the per-method counts of the expected file
+    private sealed record CorpusSpelling(IrSpellingReport Report, IrNestedCorpusCounts Counts);
 }

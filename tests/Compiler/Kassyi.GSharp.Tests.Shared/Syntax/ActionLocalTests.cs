@@ -4,7 +4,7 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax;
 
 /// <summary>
 /// A local of type <c>Action</c> runs its lambda or local function on every execution path; before, the native CPU
-/// build stopped on <c>System_Action</c> without its argument list.
+/// build stopped on an <c>Action</c> type written without its argument list.
 /// </summary>
 [Category(TestCategory.Syntax)]
 public class ActionLocalTests : TranspilerTestBase
@@ -51,7 +51,7 @@ public class ActionLocalTests : TranspilerTestBase
         Assert.Equal([1, 1, 1, 1], dst);
     }
 
-    // The Action with a type argument is not the one without: System_Action<int> keeps its argument
+    // The Action with a type argument is not the one without: std::function<void(int)> keeps its argument
     [SkippableTheory]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Scenario(TestScenario.Boundary)]

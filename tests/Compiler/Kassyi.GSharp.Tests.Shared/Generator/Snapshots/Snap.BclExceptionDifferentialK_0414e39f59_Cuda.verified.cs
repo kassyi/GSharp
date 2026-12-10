@@ -3652,7 +3652,7 @@ if (!__gsharp_fusion_res_init)
 {__gsharp_fusion_res = __gsharp_val_0;
 __gsharp_fusion_res_init = true;
 }else
-{__gsharp_fusion_res = ([&](auto __gsharp_id_5_a, auto __gsharp_id_6_b) {
+{__gsharp_fusion_res = ([&](int __gsharp_id_5_a, int __gsharp_id_6_b) {
 return __gsharp_add_i32(__gsharp_id_5_a,__gsharp_id_6_b);
 }
 )(__gsharp_fusion_res, __gsharp_val_0);
@@ -4097,12 +4097,12 @@ return;
 }
 GSharpArray<int> __gsharp_id_4_slice = __gsharp_id_0_backing.AsSpan().Slice(__gsharp_mul_i32(__gsharp_id_3_t,4),4, ""G#: index was out of range at BclExceptionDifferentialKernels.cs(378,27)"");
 int __gsharp_id_5_selectEvaluations = 0;
-int __gsharp_id_6_selectVal = Kassyi::ZeroAlloc::Linq::StackLinq::ElementAtOrDefault(Kassyi::ZeroAlloc::Linq::StackLinq::Select(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](auto __gsharp_id_7_x) {
+int __gsharp_id_6_selectVal = Kassyi::ZeroAlloc::Linq::StackLinq::ElementAtOrDefault(Kassyi::ZeroAlloc::Linq::StackLinq::Select(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](int __gsharp_id_7_x) {
 return __gsharp_add_i32(__gsharp_id_7_x,(__gsharp_id_5_selectEvaluations=__gsharp_add_i32(__gsharp_id_5_selectEvaluations,1)));
 }
 ),(-1));
 int __gsharp_id_8_whereEvaluations = 0;
-int __gsharp_id_9_whereVal = Kassyi::ZeroAlloc::Linq::StackLinq::ElementAtOrDefault(Kassyi::ZeroAlloc::Linq::StackLinq::Where(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](auto __gsharp_id_10_x) {
+int __gsharp_id_9_whereVal = Kassyi::ZeroAlloc::Linq::StackLinq::ElementAtOrDefault(Kassyi::ZeroAlloc::Linq::StackLinq::Where(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](int __gsharp_id_10_x) {
 return (__gsharp_id_10_x|((__gsharp_id_8_whereEvaluations=__gsharp_add_i32(__gsharp_id_8_whereEvaluations,1))))!=0;
 }
 ),(-1));
@@ -4448,7 +4448,7 @@ return;
 int __gsharp_id_5_sliceOffset = __gsharp_mul_i32(__gsharp_id_4_t,4);
 GSharpArray<int> __gsharp_id_6_keys = __gsharp_id_0_keysBacking.AsSpan().Slice(__gsharp_id_5_sliceOffset,4, ""G#: index was out of range at BclExceptionDifferentialKernels.cs(448,26)"");
 int __gsharp_id_7_trigger = __gsharp_array_at(__gsharp_id_1_trapTriggers, __gsharp_id_4_t, 1039924050u);
-__gsharp_sort(__gsharp_id_6_keys,[&](auto __gsharp_id_8_a, auto __gsharp_id_9_b) {
+__gsharp_sort(__gsharp_id_6_keys,[&](int __gsharp_id_8_a, int __gsharp_id_9_b) {
 if(__gsharp_id_7_trigger!=0)
 {
 GSharpArray<int> __gsharp_id_10_empty = {};
@@ -4706,7 +4706,7 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-if (([&](auto __gsharp_id_8_x) {
+if (([&](int __gsharp_id_8_x) {
 return __gsharp_id_8_x>__gsharp_id_6_threshold;
 }
 )(__gsharp_val_0))

@@ -109,6 +109,8 @@ export class QueuedRun {
   private keys: CommandKeys | null = null;
   /** Precomputed memory budget when plugins are active and !gpuTurn; resolved once at the first registration. */
   private memoryMb: number | null = null;
+  /** Whether the plugins say the command compiles (null: none knew); resolved once at the first registration. */
+  private compiles: boolean | null | undefined = undefined;
   /** Precomputed remote CPU offload preference; resolved once at the first registration. */
   private offload: OffloadPreference | null = null;
   /** Remote worker name granted by the scheduler (sent back in adopt after a scheduler restart). */
@@ -929,6 +931,13 @@ export class QueuedRun {
       : undefined;
     const context = (plugins: PluginHost): BaseClientContext => this.contextOf(plugins);
     const memoryMb = !this.gpuTurn ? (this.memoryMb ?? undefined) : undefined;
+    // The scheduler counts the compile memory of a job that compiles, a GPU turn included (`just test --gpu` compiles
+    // inside its turn: the build step splits dotnet commands alone)
+    if (hasPlugins && this.compiles === undefined) {
+      this.compiles =
+        (this.plugins as PluginHost).compiles(options.command, CommandShell.resolve(options.shell).name) ?? null;
+    }
+    const compiles = this.compiles ?? undefined;
     const offload = !this.gpuTurn ? (this.offload ?? undefined) : undefined;
     // A GPU turn names its resource and asks for its share; a GPU holder does not (the scheduler ties it to its turn)
     let share: ShareMode | undefined;
@@ -976,6 +985,7 @@ export class QueuedRun {
       ...(Object.keys(places).length > 0 ? { places } : {}),
       ...(keys !== undefined ? { keys } : {}),
       ...(memoryMb !== undefined ? { memoryMb } : {}),
+      ...(compiles !== undefined ? { compiles } : {}),
       ...(this.gpuTurn ? { resource: "gpu" } : {}),
       ...(share !== undefined ? { share } : {}),
       ...(shareReason !== undefined ? { shareReason } : {}),

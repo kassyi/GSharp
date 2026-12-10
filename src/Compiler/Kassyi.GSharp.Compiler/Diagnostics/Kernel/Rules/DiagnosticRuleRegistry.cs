@@ -7,6 +7,7 @@ internal static class DiagnosticRuleRegistry
         CallTargetRule.Instance,
         CopyAsyncRule.Instance,
         CppReservedIdentifierRule.Instance,
+        DelegateRepresentationRule.Instance,
         DeviceStringRule.Instance,
         ExtensionBlockCallRule.Instance,
         FileLocalTypeRule.Instance,
