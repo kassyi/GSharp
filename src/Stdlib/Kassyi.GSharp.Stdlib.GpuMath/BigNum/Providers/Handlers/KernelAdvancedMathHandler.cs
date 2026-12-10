@@ -353,8 +353,8 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
     }
 
     /// <summary>
-    /// Reads the bit length of the exponent (a device kernel and a copy of one word that waits for the stream,
-    /// ordered after the work that wrote the exponent) and plans the walk over its set bits. The words of the
+    /// Reads the bit length of the exponent (a device kernel and a copy of 64 bits, two words, that waits for the
+    /// stream, ordered after the work that wrote the exponent) and plans the walk over its set bits. The words of the
     /// exponent, which can be a secret, never reach a host buffer.
     /// </summary>
     internal static ModPowExponentPlan ReadModPowExponentPlan(GpuWorkspace workspace, GpuBigUInt exponent) =>

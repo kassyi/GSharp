@@ -226,8 +226,9 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
         var dims = KernelGraphHandler.CalculateGridDim(leftOperand.NumWords);
         var res = EvaluateKernelResult<ulong>(workspace, 2, resultPtr =>
         {
+            // The kernel writes one ulong; the buffer holds two words, so the length is stated in ulong elements.
             GpuBigIntCmpKernels.LaunchGetBitLengthKernelPtr(
-                leftOperand.ToProxy(), resultPtr, leftOperand.NumWords,
+                leftOperand.ToProxy(), new GSharpArrayProxy(resultPtr.Data, 1), leftOperand.NumWords,
                 gridDimX: dims.GridSize, blockDimX: dims.BlockSize, hStream: workspace.Stream);
         });
         return (long)res;
@@ -254,8 +255,9 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
         // Result: two 64-bit lengths, the first operand's at byte 0 and the second's at byte 8.
         var res = EvaluateKernelResult<UInt128>(workspace, 4, resultPtr =>
         {
+            var firstResult = new GSharpArrayProxy(resultPtr.Data, 1);
             GpuBigIntCmpKernels.LaunchGetBitLengthKernelPtr(
-                first.ToProxy(), resultPtr, first.NumWords,
+                first.ToProxy(), firstResult, first.NumWords,
                 gridDimX: firstDims.GridSize, blockDimX: firstDims.BlockSize, hStream: workspace.Stream);
             var secondResult = new GSharpArrayProxy { Data = IntPtr.Add(resultPtr.Data, sizeof(ulong)), Length = 1 };
             GpuBigIntCmpKernels.LaunchGetBitLengthKernelPtr(
@@ -284,8 +286,9 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
         // Result words: [0] and [1] the 64-bit bit length (GetBitLengthKernel), [2] and [3] the leading 64 bits.
         var res = EvaluateKernelResult<UInt128>(workspace, 4, resultPtr =>
         {
+            // The length is one ulong of the buffer; the leading bits kernel sees the four words (uint elements).
             GpuBigIntCmpKernels.LaunchGetBitLengthKernelPtr(
-                value.ToProxy(), resultPtr, value.NumWords,
+                value.ToProxy(), new GSharpArrayProxy(resultPtr.Data, 1), value.NumWords,
                 gridDimX: dims.GridSize, blockDimX: dims.BlockSize, hStream: workspace.Stream);
             GpuBigIntCmpKernels.LaunchLeadingBitsKernelPtr(
                 value.ToProxy(), resultPtr, value.NumWords,
