@@ -18,14 +18,7 @@ import {
   readCommandLine,
 } from "../job-queue/plugin-api.ts";
 import { isDotnetTest, selectsCategory } from "../job-queue/plugins/dotnet/plugin.ts";
-import {
-  cpuOnlyTestProjects,
-  justPositionals,
-  justUsesOtherJustfile,
-  resolveBudgets,
-  resolveTestsDir,
-  testMemoryMb,
-} from "./budgets.ts";
+import { cpuOnlyTestProjects, justPositionals, resolveBudgets, resolveTestsDir, testMemoryMb } from "./budgets.ts";
 import { nameFilterShare } from "./name-filter.ts";
 import { checkHenicosOffload, classifyOffloadCommand } from "./offload-probe.ts";
 import { sharedTurnRefusal } from "./share-refusal.ts";
@@ -75,42 +68,28 @@ export const ForwardingRecipes: ReadonlyMap<string, number> = new Map([
   ["test-category", 1],
 ]);
 
+/** The words of a step before a `--`: what `just` takes as its own arguments. */
+function beforeDashes(words: readonly string[]): readonly string[] {
+  const end = words.indexOf("--");
+  return end < 0 ? words : words.slice(0, end);
+}
+
 /**
- * Whether the step is a forwarding recipe of the repository's justfile whose arguments (before a `--`) carry --no-build
- * to dotnet test. The table describes that justfile: another one (-f other.just, -d dir) may define `test` as it likes.
+ * Whether the step is a bare forwarding recipe given --no-build: `just <recipe> <parameters> --no-build ...` with no
+ * option of just in front of the recipe (a -f / -d selects another justfile, and even `-f justfile` is not read), the
+ * leading VAR=value words already left out by the reader. The table describes the repository's justfile, whose recipe
+ * passes the arguments on to `dotnet test`, so the --no-build reaches it and nothing builds.
  */
-function isNoBuildRecipe(words: readonly string[]): boolean {
-  if (programOf(words[0] ?? "") !== "just" || justUsesOtherJustfile(words)) {
-    return false;
-  }
-  const positional = justPositionals(words);
-  const skip = ForwardingRecipes.get(positional[0] ?? "");
-  if (skip === undefined) {
-    return false;
-  }
-  const args = positional.slice(1 + skip);
-  const end = args.indexOf("--");
-  return (end < 0 ? args : args.slice(0, end)).includes("--no-build");
-}
-
-/** A PowerShell assignment: `$x = 1`, `$x=1`, `$env:A='b'`. */
-function isAssignment(words: readonly string[]): boolean {
-  const first = words[0] ?? "";
-  return /^\$[\w:]+[+\-*/]?=/.test(first) || (/^\$[\w:]+$/.test(first) && /^[+\-*/]?=$/.test(words[1] ?? ""));
+function isBareNoBuildRecipe(words: readonly string[]): boolean {
+  const skip = programOf(words[0] ?? "") === "just" ? ForwardingRecipes.get(words[1] ?? "") : undefined;
+  return skip !== undefined && beforeDashes(words.slice(2 + skip)).includes("--no-build");
 }
 
 /**
- * A step that cannot run a build: a program that does no work of its own (echo, a change of directory), or an
- * assignment. A `$` step that is no assignment expands a variable (bash runs `$BUILD_COMMAND`), so it is not one.
- */
-function cannotBuild(step: ReadStep): boolean {
-  return (step.words[0] ?? "").startsWith("$") ? isAssignment(step.words) : isTrivialStep(step);
-}
-
-/**
- * true for a test recipe or script that builds; false when every step of the line is a forwarding recipe given
- * --no-build; undefined for a line that is no Henicos test. A line with a stage this reader does not see (a pipe) or a
- * step of another program is not called a non-build: another step (a dotnet build) may compile.
+ * true when a test recipe or script builds; false only for a line whose every step is a bare forwarding recipe given
+ * --no-build; undefined otherwise (also for a line that is no Henicos test). Any other step (a cd, an assignment, a
+ * `$` step, another program) or a stage after a pipe may build, or run in another directory with another justfile, so
+ * the line is not called a non-build. A step of the test family that does not say --no-build builds: true.
  */
 function compilesHenicosTest(command: string): boolean | undefined {
   if (!HenicosTestPattern.test(command)) {
@@ -120,12 +99,19 @@ function compilesHenicosTest(command: string): boolean | undefined {
   if (line === null) {
     return true;
   }
-  const work = line.steps.filter((step) => !cannotBuild(step));
-  const building = work.filter((step) => !isNoBuildRecipe(step.words));
-  if (building.length === 0 && !line.piped) {
+  if (!line.piped && line.steps.length > 0 && line.steps.every((step) => isBareNoBuildRecipe(step.words))) {
     return false;
   }
-  return building.some((step) => HenicosTestPattern.test(step.words.join(" "))) ? true : undefined;
+  // A `just` step with options in front of its recipe and a --no-build: which justfile it reads, and whether the recipe
+  // passes the argument on, is not known
+  const unsure = (words: readonly string[]): boolean =>
+    programOf(words[0] ?? "") === "just" &&
+    !ForwardingRecipes.has(words[1] ?? "") &&
+    words.some((word) => ForwardingRecipes.has(word)) &&
+    beforeDashes(words).includes("--no-build");
+  const builds = (step: ReadStep): boolean =>
+    HenicosTestPattern.test(step.words.join(" ")) && !isBareNoBuildRecipe(step.words) && !unsure(step.words);
+  return line.steps.some(builds) ? true : undefined;
 }
 
 export function isHenicosTest(command: string): boolean {
