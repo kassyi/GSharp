@@ -38,8 +38,8 @@ internal static class DeviceFunctionBodyWrites
                         ClassifyCalled(conversion, receiver: null, method, body, model, compilation, visiting));
                 }
 
-                // s.Sum is classified once, at the member access rather than at its name
-                if (expression is MemberAccessExpressionSyntax ||
+                // s.Sum is classified once, at the member access rather than at its name; s[i] at the element access
+                if (expression is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax ||
                     (expression is IdentifierNameSyntax &&
                      !(expression.Parent is MemberAccessExpressionSyntax parentAccess && parentAccess.Name == expression)))
                 {
@@ -84,16 +84,23 @@ internal static class DeviceFunctionBodyWrites
             : DeviceFunctionEffect.None;
     }
 
-    // s.Sum, Sum (a computed property of a struct): its getter, and its setter when the access is assigned
+    // s.Sum, Sum (a computed property of a struct), s[i] (an indexer of a struct): its getter, and its setter when the
+    // access is assigned
     private static DeviceFunctionEffect ClassifyPropertyAccess(ExpressionSyntax access, IMethodSymbol method,
         SyntaxNode body, SemanticModel model, Compilation compilation, HashSet<IMethodSymbol> visiting)
     {
-        if (model.GetSymbol(access) is not IPropertySymbol property || !StructAbiMembers.HasAccessorFunctions(property))
+        if (model.GetSymbol(access) is not IPropertySymbol property ||
+            !(StructAbiMembers.HasAccessorFunctions(property) || IndexerAccessorCall.IsEmittedStructIndexer(property)))
         {
             return DeviceFunctionEffect.None;
         }
 
-        var receiver = access is MemberAccessExpressionSyntax memberAccess ? memberAccess.Expression : null;
+        var receiver = access switch
+        {
+            MemberAccessExpressionSyntax memberAccess => memberAccess.Expression,
+            ElementAccessExpressionSyntax elementAccess => elementAccess.Expression,
+            _ => null
+        };
 
         // s.Value++ and ++s.Value read through the getter and write through the setter, as s.Value += 1 does
         var assigned = access.Parent switch

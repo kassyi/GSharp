@@ -144,7 +144,7 @@ internal static class StructDefinitionEmitter
             .Append("#define ").AppendLine(guardName);
         foreach (var member in structSym.GetMembers())
         {
-            if (member is IPropertySymbol property && StructAbiMembers.HasAccessorFunctions(property))
+            if (member is IPropertySymbol property && StructPropertyEmitter.HasAccessorFunctions(property))
             {
                 StructPropertyEmitter.WriteAccessors(property, ref context, StructBodyPlacement.Definition);
             }
@@ -174,7 +174,7 @@ internal static class StructDefinitionEmitter
                         ref hasDefaultConstructor, ref context);
                 }
             }
-            else if (member is IPropertySymbol property && StructAbiMembers.HasAccessorFunctions(property))
+            else if (member is IPropertySymbol property && StructPropertyEmitter.HasAccessorFunctions(property))
             {
                 StructPropertyEmitter.WriteAccessors(property, ref context, placement);
             }

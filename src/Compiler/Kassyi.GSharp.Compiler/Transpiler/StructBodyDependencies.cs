@@ -75,7 +75,7 @@ internal static class StructBodyDependencies
         {
             MethodKind.Constructor => StructConstructorEmitter.IsEmittedStructConstructor(method, compilation),
             MethodKind.PropertyGet or MethodKind.PropertySet =>
-                method.AssociatedSymbol is IPropertySymbol property && StructAbiMembers.HasAccessorFunctions(property),
+                method.AssociatedSymbol is IPropertySymbol property && StructPropertyEmitter.HasAccessorFunctions(property),
             MethodKind.Conversion => StructConversionEmitter.IsEmittedStructConversion(method, compilation) ||
                                      StructConversionEmitter.HasRefStructConversionBody(method, compilation),
             MethodKind.UserDefinedOperator => StructTruthOperatorEmitter.IsEmittedTruthOperator(method, compilation),
@@ -107,6 +107,16 @@ internal static class StructBodyDependencies
                         AddTypes(accessor.Body, model, types);
                         AddTypes(accessor.ExpressionBody, model, types);
                     }
+                }
+
+                break;
+            case IndexerDeclarationSyntax indexer when model.GetDeclaredSymbol(indexer) is { } indexerSymbol &&
+                                                       IndexerAccessorCall.HasAccessorFunctions(indexerSymbol):
+                AddTypes(indexer.ExpressionBody, model, types);
+                foreach (var accessor in indexer.AccessorList?.Accessors ?? default)
+                {
+                    AddTypes(accessor.Body, model, types);
+                    AddTypes(accessor.ExpressionBody, model, types);
                 }
 
                 break;

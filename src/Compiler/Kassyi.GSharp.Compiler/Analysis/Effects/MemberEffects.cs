@@ -122,11 +122,11 @@ internal static class MemberEffects
     public static bool IsFrameAccess(MemberAccessExpressionSyntax access) =>
         access.Expression is IdentifierNameSyntax { Identifier.ValueText: GSharpInternalNames.StateMachine.Context };
 
-    // A computed property (with accessor bodies) of a user struct that G# defines on the device
+    // A computed property (with accessor bodies), or an indexer, of a user struct that G# defines on the device
     public static bool IsUserAccessorProperty(IPropertySymbol property) =>
         property.ContainingType is { } containingType &&
         EmittedUserTypes.IsEmittedUserType(containingType) &&
-        StructAbiMembers.HasAccessorFunctions(property);
+        (StructAbiMembers.HasAccessorFunctions(property) || IndexerAccessorCall.HasAccessorFunctions(property));
 
     // ThreadIndex.X, BlockDim.Y ...: a value that no expression of the thread changes
     public static bool IsIntrinsicProperty(IPropertySymbol property) =>

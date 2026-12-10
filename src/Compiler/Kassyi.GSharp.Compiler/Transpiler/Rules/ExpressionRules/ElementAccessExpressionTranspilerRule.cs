@@ -19,6 +19,12 @@ public sealed class ElementAccessExpressionTranspilerRule : SyntaxNodeTranspiler
     /// <inheritdoc />
     public override void Transpile(ElementAccessExpressionSyntax node, ref TranspileContext context)
     {
+        // An indexer of a struct is a call of its accessor function, whatever its number of arguments
+        if (StructIndexerEmitter.TryTranspileAccess(node, ref context))
+        {
+            return;
+        }
+
         if (node.ArgumentList.Arguments.Count > 1)
         {
             // C++17 reads a comma inside [] as the comma operator (#613)
