@@ -13,13 +13,19 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax;
 /// no device mapping)). The expected values are the .NET methods called on the host over every pair of a list of the
 /// corners: both zeros, the infinities, quiet and signaling NaNs with and without a payload, the subnormal limits and
 /// the extreme normal values. Unlike <c>Max</c> / <c>Min</c>, these return one of their operands, so a NaN keeps its
-/// payload and a zero keeps its sign: no NaN matches another NaN here, only the same bits.
+/// payload and a zero keeps its sign: no NaN matches another NaN here, only the same bits. The one exception is a pair
+/// of two NaNs given to <c>MaxMagnitude</c> or <c>MinMagnitude</c>: the documentation of both methods says nothing about
+/// which NaN comes back (the .NET runtime of Linux returns the second, the Prelude the first), so such a pair is
+/// expected to give a NaN, and no particular payload or sign.
 /// </summary>
 [Category(TestCategory.Syntax)]
 [TestTarget(ExecutionTarget.GpuExecution)]
 [Collection(TestCollections.GlobalStateSequential)]
 public class MathMagnitudeTests : TranspilerTestBase
 {
+    // The first operations of s_operations, MaxMagnitude and MinMagnitude with the generic forms; CopySign follows
+    private const int MagnitudeOperationCount = 4;
+
     private static readonly double[] s_doubles =
     [
         0.0, -0.0, 1.0, -1.0, 2.0, -2.0, 3.0, -3.0, 0.5, double.PositiveInfinity, double.NegativeInfinity,
@@ -92,6 +98,18 @@ public class MathMagnitudeTests : TranspilerTestBase
             ];
             for (int k = 0; k < expected.Length; k++)
             {
+                // Which NaN MaxMagnitude and MinMagnitude return for two NaNs is not defined (runtimes differ), so only
+                // that the result is a NaN is expected; CopySign copies the sign bit of y and is compared in full
+                if (k < MagnitudeOperationCount && double.IsNaN(x) && double.IsNaN(y))
+                {
+                    if (!double.IsNaN(result[i * 6 + k]))
+                    {
+                        mismatches.Add($"{s_operations[k]}({Show(x)}, {Show(y)}): expected a NaN, got {result[i * 6 + k]}");
+                    }
+
+                    continue;
+                }
+
                 long expectedBits = BitConverter.DoubleToInt64Bits(expected[k]);
                 long actualBits = BitConverter.DoubleToInt64Bits(result[i * 6 + k]);
                 if (expectedBits != actualBits)
@@ -128,6 +146,16 @@ public class MathMagnitudeTests : TranspilerTestBase
             ];
             for (int k = 0; k < expected.Length; k++)
             {
+                if (k < MagnitudeOperationCount && float.IsNaN(x) && float.IsNaN(y))
+                {
+                    if (!float.IsNaN(result[i * 6 + k]))
+                    {
+                        mismatches.Add($"{s_operations[k]}({Show(x)}, {Show(y)}): expected a NaN, got {result[i * 6 + k]}");
+                    }
+
+                    continue;
+                }
+
                 int expectedBits = BitConverter.SingleToInt32Bits(expected[k]);
                 int actualBits = BitConverter.SingleToInt32Bits(result[i * 6 + k]);
                 if (expectedBits != actualBits)
