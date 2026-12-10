@@ -2974,7 +2974,7 @@ int __gsharp_id_3_v;
 int __gsharp_id_4_k;
 int __gsharp_id_8_r;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__StaticLocalFunctionKernels__BarrierKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_i, GSharpArray<int> __gsharp_in___gsharp_id_1_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__StaticLocalFunctionKernels__BarrierKernel* __gsharp_ctx){
+extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__StaticLocalFunctionKernels__BarrierKernel(const GSharpArray<int>& __gsharp_in___gsharp_id_0_i, const GSharpArray<int>& __gsharp_in___gsharp_id_1_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__StaticLocalFunctionKernels__BarrierKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
 #define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
