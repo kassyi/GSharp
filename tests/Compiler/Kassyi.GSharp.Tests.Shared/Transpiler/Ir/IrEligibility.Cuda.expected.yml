@@ -14,8 +14,8 @@
 #   nativeOnly:   the methods that take the IR route of NativePlain and not of Cuda, and why not (what Cuda
 #                 does with them): the reason, or NotInPopulation and the emission kind
 kinds:
-  Kernel: 5322
-  DeviceFunction: 1925
+  Kernel: 5340
+  DeviceFunction: 1927
   SuspendingDeviceFunction: 666
   Iterator: 126
 reasons:
@@ -23,11 +23,11 @@ reasons:
   IrNotBuilt: 0
   StrykerMutant: 2
   SplitCall: 0
-  OpaqueNode: 378
+  OpaqueNode: 379
   RemovedCall: 3
   Macro: 13
   SharedMemoryLocal: 24
-  UnsupportedForm: 1589
+  UnsupportedForm: 1590
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 50}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 27}
@@ -48,10 +48,10 @@ opaque:
   - {key: "UnsupportedOperation/LabeledStatement", count: 7}
   - {key: "UnsupportedOperation/YieldReturnStatement", count: 7}
   - {key: "UnsupportedShape/IdentifierName", count: 7}
+  - {key: "UnsupportedOperation/FixedStatement", count: 6}
   - {key: "UnsupportedOperation/WithExpression", count: 6}
   - {key: "Invalid/InvocationExpression", count: 5}
   - {key: "UnsupportedOperation/ConditionalAccessExpression", count: 5}
-  - {key: "UnsupportedOperation/FixedStatement", count: 5}
   - {key: "UnsupportedOperation/LocalFunctionStatement", count: 5}
   - {key: "UnsupportedShape/IsPatternExpression", count: 5}
   - {key: "UnsupportedShape/ObjectCreationExpression", count: 5}
@@ -89,7 +89,7 @@ firstHit:
   - {key: "Cuda:IrSequence/-", count: 65}
   - {key: "Cuda:IrIncrement/-", count: 54}
   - {key: "Cuda:IrCall/TargetNull", count: 44}
-  - {key: "Cuda:IrPropertyReference/Other", count: 43}
+  - {key: "Cuda:IrPropertyReference/Other", count: 44}
   - {key: "Cuda:IrPropertyReference/DialectIntrinsic", count: 40}
   - {key: "Cuda:IrElementReference/NullChecked", count: 33}
   - {key: "Cuda:IrDefaultValue/Default", count: 21}
@@ -119,7 +119,7 @@ occurrences:
   - {key: "Cuda:IrCall/DialectIntrinsic", count: 539}
   - {key: "Cuda:IrCall/DeviceFunction", count: 483}
   - {key: "Cuda:IrCompoundAssignment/-", count: 413}
-  - {key: "Cuda:IrPropertyReference/Other", count: 299}
+  - {key: "Cuda:IrPropertyReference/Other", count: 300}
   - {key: "Cuda:IrStructCreation/-", count: 244}
   - {key: "Cuda:IrElementReference/None", count: 183}
   - {key: "Cuda:IrCall/TargetNull", count: 163}

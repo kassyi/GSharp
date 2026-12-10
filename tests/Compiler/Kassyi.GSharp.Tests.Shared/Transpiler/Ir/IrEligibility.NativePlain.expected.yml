@@ -10,8 +10,8 @@
 #   occurrences:  every node the C++ writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 5322
-  DeviceFunction: 1925
+  Kernel: 5340
+  DeviceFunction: 1927
   SuspendingDeviceFunction: 666
   Iterator: 126
 reasons:
@@ -19,11 +19,11 @@ reasons:
   IrNotBuilt: 0
   StrykerMutant: 1
   SplitCall: 13
-  OpaqueNode: 296
+  OpaqueNode: 297
   RemovedCall: 3
   Macro: 6
   SharedMemoryLocal: 27
-  UnsupportedForm: 1023
+  UnsupportedForm: 1024
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 35}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 26}
@@ -47,9 +47,9 @@ opaque:
   - {key: "UnsupportedOperation/WithExpression", count: 5}
   - {key: "UnsupportedShape/IsPatternExpression", count: 5}
   - {key: "UnsupportedOperation/CollectionExpression", count: 4}
+  - {key: "UnsupportedOperation/FixedStatement", count: 4}
   - {key: "UnsupportedOperation/LocalFunctionStatement", count: 4}
   - {key: "UnsupportedShape/ObjectCreationExpression", count: 4}
-  - {key: "UnsupportedOperation/FixedStatement", count: 3}
   - {key: "UnsupportedOperation/UsingStatement", count: 3}
   - {key: "Invalid/ObjectCreationExpression", count: 2}
   - {key: "UnsupportedOperation/AwaitExpression", count: 2}
@@ -84,7 +84,7 @@ firstHit:
   - {key: "NativePlain:IrStructCreation/-", count: 88}
   - {key: "NativePlain:IrFieldReference/-", count: 75}
   - {key: "NativePlain:IrIncrement/-", count: 44}
-  - {key: "NativePlain:IrPropertyReference/Other", count: 41}
+  - {key: "NativePlain:IrPropertyReference/Other", count: 42}
   - {key: "NativePlain:IrSequence/-", count: 38}
   - {key: "NativePlain:IrElementReference/NullChecked", count: 29}
   - {key: "NativePlain:IrCall/TargetNull", count: 26}
@@ -117,7 +117,7 @@ occurrences:
   - {key: "NativePlain:IrCall/DeviceFunction", count: 274}
   - {key: "NativePlain:IrStructCreation/-", count: 182}
   - {key: "NativePlain:IrElementReference/None", count: 148}
-  - {key: "NativePlain:IrPropertyReference/Other", count: 141}
+  - {key: "NativePlain:IrPropertyReference/Other", count: 142}
   - {key: "NativePlain:IrVariableReference/This", count: 95}
   - {key: "NativePlain:IrInitializedObject/-", count: 94}
   - {key: "NativePlain:IrIncrement/-", count: 87}
