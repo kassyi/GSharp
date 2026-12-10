@@ -24,19 +24,6 @@ public static partial class GpuBigIntDivRemKernels
     }
 
     /// <summary>
-    /// Writes the low word of <c>1 mod m</c> into <paramref name="result"/>[0]; the caller clears the other words.
-    /// Launch with one block of one thread.
-    /// </summary>
-    [GpuKernel]
-    public static void InitializeOneModuloKernel(uint[] result, uint[] modulus, int numWords)
-    {
-        if (ThreadIndex.X == 0 && BlockIndex.X == 0)
-        {
-            result[0] = OneModulo(modulus, numWords);
-        }
-    }
-
-    /// <summary>
     /// Reduces <paramref name="leftOperand"/> modulo <paramref name="modulus"/> via NTT Barrett reduction.
     /// Requires <c>core.Workspace.NttScratch.Kept2</c> to hold <c>T(ReciprocalMod)</c> and
     /// <c>core.Workspace.NttScratch.Kept3</c> to hold <c>T(modulus)</c> for the same modulus.

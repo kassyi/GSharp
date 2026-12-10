@@ -253,7 +253,7 @@ public sealed class MarshalingBoundaryDifferentialTests
                 .InScalar("v", v)
                 .InScalar("iv", iv)
                 .RefScalar("rv", rv)
-                .OutScalar<bool>("ov")
+                .RefScalar("ov", false)
                 .In("arr", arr, OutputPolicy.Exact)
                 .RefScalar("pack", pack, OutputPolicy.ForStruct(BoolPackComparer), BoolPackComparer)
                 .Out<int>("probe", s.Rows, MarshalingBoundaryDifferentialKernels.BoolProbeColumns, OutputPolicy.Exact)
@@ -267,14 +267,13 @@ public sealed class MarshalingBoundaryDifferentialTests
                 b.GetScalar<bool>("v"),
                 iv,
                 ref b.GetScalarRef<bool>("rv"),
-                out bool ov,
+                ref b.GetScalarRef<bool>("ov"),
                 b.Get<bool>("arr"),
                 ref b.GetScalarRef<DiffBoolPack>("pack"),
                 b.Get<int>("probe"),
                 gridDimX: s.GridX,
                 blockDimX: s.BlockX
             );
-            b.SetScalar("ov", ov);
             b.SetAutoResult(res);
         },
     };
@@ -321,7 +320,7 @@ public sealed class MarshalingBoundaryDifferentialTests
                 .InScalar("v", v)
                 .InScalar("iv", iv)
                 .RefScalar("rv", rv)
-                .OutScalar<char>("ov")
+                .RefScalar("ov", '\0')
                 .In("arr", arr, OutputPolicy.Exact)
                 .RefScalar("pack", pack, OutputPolicy.ForStruct(CharPackComparer), CharPackComparer)
                 .Out<int>("probe", s.Rows, MarshalingBoundaryDifferentialKernels.CharProbeColumns, OutputPolicy.Exact)
@@ -335,14 +334,13 @@ public sealed class MarshalingBoundaryDifferentialTests
                 b.GetScalar<char>("v"),
                 iv,
                 ref b.GetScalarRef<char>("rv"),
-                out char ov,
+                ref b.GetScalarRef<char>("ov"),
                 b.Get<char>("arr"),
                 ref b.GetScalarRef<DiffCharPack>("pack"),
                 b.Get<int>("probe"),
                 gridDimX: s.GridX,
                 blockDimX: s.BlockX
             );
-            b.SetScalar("ov", ov);
             b.SetAutoResult(res);
         },
     };
@@ -834,7 +832,7 @@ public sealed class MarshalingBoundaryDifferentialTests
                     .RefScalar("refA", 12)
                     .RefScalar("refB", 30)
                     .RefScalar("refF", 2.5f, OutputPolicy.Bitwise)
-                    .OutScalar<int>("outSum")
+                    .RefScalar("outSum", 0)
                     .In("rawBuf", rawBuf, OutputPolicy.Exact)
                     .InScalar("constFactor", 4)
                     .In("roTable", roTable, OutputPolicy.Exact, readOnly: true)
@@ -852,7 +850,7 @@ public sealed class MarshalingBoundaryDifferentialTests
                         ref b.GetScalarRef<int>("refA"),
                         ref b.GetScalarRef<int>("refB"),
                         ref b.GetScalarRef<float>("refF"),
-                        out int outSum,
+                        ref b.GetScalarRef<int>("outSum"),
                         pValid,
                         null,
                         b.GetScalar<int>("constFactor"),
@@ -861,7 +859,6 @@ public sealed class MarshalingBoundaryDifferentialTests
                         gridDimX: s.GridX,
                         blockDimX: s.BlockX
                     );
-                    b.SetScalar("outSum", outSum);
                 }
             },
             Launch = static (b, s) =>
@@ -875,7 +872,7 @@ public sealed class MarshalingBoundaryDifferentialTests
                     ref b.GetScalarRef<int>("refA"),
                     ref b.GetScalarRef<int>("refB"),
                     ref b.GetScalarRef<float>("refF"),
-                    out int outSum,
+                    ref b.GetScalarRef<int>("outSum"),
                     pValid,
                     null,
                     b.GetScalar<int>("constFactor"),
@@ -884,7 +881,6 @@ public sealed class MarshalingBoundaryDifferentialTests
                     gridDimX: s.GridX,
                     blockDimX: s.BlockX
                 );
-                b.SetScalar("outSum", outSum);
             },
         };
 
