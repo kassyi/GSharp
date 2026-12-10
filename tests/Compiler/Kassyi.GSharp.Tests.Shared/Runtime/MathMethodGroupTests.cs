@@ -239,6 +239,26 @@ public class MathMethodGroupTests : TranspilerTestBase
         Assert.Equal([0, 1, -1], remainder);
     }
 
+    // mutant: ManagedRewriteClassifier without the DivRem method group case (the device function has no managed
+    // version, and the managed path throws OverflowException)
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DivRem_GroupInsideADeviceFunction_GivesTheGpuResult(bool forceManaged)
+    {
+        int[] a = [int.MinValue, 7];
+        int[] b = [-1, 2];
+        var quotient = new int[2];
+        var remainder = new int[2];
+
+        Run(forceManaged, () => MathMethodGroupKernels.LaunchDivRemGroupInDeviceFunctionKernel(a, b, quotient,
+            remainder, blockDimX: 2));
+
+        Assert.Equal([int.MinValue, 3], quotient);
+        Assert.Equal([0, 1], remainder);
+    }
+
     private void Run(bool forceManaged, Action launch)
     {
         Skip.If(forceManaged && IsCudaDialect, "The managed execution path exists only on the CPU dialects.");

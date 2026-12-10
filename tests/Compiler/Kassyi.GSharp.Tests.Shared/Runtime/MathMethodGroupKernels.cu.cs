@@ -80,4 +80,19 @@ public static partial class MathMethodGroupKernels
         quotient[i] = divRem(a[i], b[i], out long r);
         remainder[i] = r;
     }
+    // The only use of the group is in a device function, which the managed path gives its own version for
+    [GpuKernel]
+    public static void DivRemGroupInDeviceFunctionKernel(int[] a, int[] b, int[] quotient, int[] remainder)
+    {
+        int i = ThreadIndex.X;
+        quotient[i] = DivideThroughGroup(a[i], b[i], out int r);
+        remainder[i] = r;
+    }
+
+    [GpuDeviceFunction]
+    private static int DivideThroughGroup(int dividend, int divisor, out int remainder)
+    {
+        DivRemInt32Delegate divRem = Math.DivRem;
+        return divRem(dividend, divisor, out remainder);
+    }
 }
