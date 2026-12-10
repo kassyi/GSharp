@@ -3083,6 +3083,7 @@
     "IrConstant/Literal": {matched: 60}
     "IrConstant/Value": {matched: 1, unobservable: 1}
     "IrConversion/Cast": {matched: 2}
+    "IrSequence/Plain": {unobservable: 2}
     "IrVariableReference/Local": {matched: 43, unobservable: 1}
     "IrVariableReference/Parameter": {matched: 16}
   "CSharpFormsConstantDifferentialKernels.IsConstantNameKernel":
@@ -3092,6 +3093,7 @@
     "IrConstant/Literal": {matched: 58}
     "IrConstant/Value": {matched: 6}
     "IrConversion/Cast": {matched: 2}
+    "IrSequence/Plain": {unobservable: 1}
     "IrUnary/Folded": {matched: 1}
     "IrVariableReference/Local": {matched: 31, unobservable: 1}
     "IrVariableReference/Parameter": {matched: 16}
@@ -3327,6 +3329,7 @@
     "IrBinary/Plain": {matched: 1}
     "IrConditional/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 2}
 "Differential/CSharpFormsFollowUpKernels.cu.cs":
   "CSharpFormsFollowUpKernels.FixedStringMemberKernel":
