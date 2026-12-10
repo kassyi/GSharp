@@ -287,13 +287,18 @@ public static partial class MarshalingBoundaryDifferentialKernels
         bool v,
         in bool iv,
         ref bool rv,
-        out bool ov,
+        ref bool ov,
         bool[] arr,
         ref DiffBoolPack pack,
         int[] probe)
     {
         int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
-        ov = iv ^ v;
+        // One thread writes the scalar: every thread writing it would race with the others
+        if (tid == 0)
+        {
+            ov = iv ^ v;
+        }
+
         if (tid >= arr.Length)
         {
             return false;
@@ -331,13 +336,18 @@ public static partial class MarshalingBoundaryDifferentialKernels
         char v,
         in char iv,
         ref char rv,
-        out char ov,
+        ref char ov,
         char[] arr,
         ref DiffCharPack pack,
         int[] probe)
     {
         int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
-        ov = (char)(iv ^ 0x0055);
+        // One thread writes the scalar: every thread writing it would race with the others
+        if (tid == 0)
+        {
+            ov = (char)(iv ^ 0x0055);
+        }
+
         if (tid >= arr.Length)
         {
             return '\0';
@@ -867,7 +877,7 @@ public static partial class MarshalingBoundaryDifferentialKernels
         ref int refA,
         ref int refB,
         ref float refF,
-        out int outSum,
+        ref int outSum,
         int* pValid,
         int* pNull,
         [GpuConstexpr(4)] int constFactor,
@@ -875,7 +885,12 @@ public static partial class MarshalingBoundaryDifferentialKernels
         int[] probe)
     {
         int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
-        outSum = (inScalar * constFactor) + 11;
+        // One thread writes the scalar: every thread writing it would race with the others
+        if (tid == 0)
+        {
+            outSum = (inScalar * constFactor) + 11;
+        }
+
         if (tid >= roTable.Length)
         {
             return;

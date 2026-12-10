@@ -7,6 +7,7 @@ using Kassyi.GSharp.Compiler.Ir.Expressions;
 using Kassyi.GSharp.Compiler.Ir.Splitting;
 using Kassyi.GSharp.Compiler.Ir.Statements;
 using Kassyi.GSharp.Compiler.Lowering;
+using Kassyi.GSharp.Compiler.Transpiler;
 using Kassyi.GSharp.Compiler.Transpiler.Managed;
 
 namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
@@ -22,17 +23,18 @@ public class IrSplitLoweringTests
     private const string Cases = "Ir/IrSplitLoweringCases.cs";
     private const string PlannerCases = "Ir/IrSpillPlannerCases.cs";
     private const string ReceiverOrderCases = "Ir/IrReceiverOrderCases.cs";
+    private const string ReferenceOrderCases = "Ir/IrReferenceOrderCases.cs";
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public Task HoistSplitPointsWithIr_EveryCase_WritesTheStatementsOfTheSnapshot() =>
-        Verifier.Verify(Snapshot(Cases, PlannerCases), "cs")
+        Verifier.Verify(Snapshot(IrSpillForm.Frame, Cases, PlannerCases), "cs")
             .UseFastHashSnapshotName(nameof(HoistSplitPointsWithIr_EveryCase_WritesTheStatementsOfTheSnapshot));
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public Task HoistSplitPointsWithIr_ReceiverBeforeASplit_WritesTheReceiverBeforeTheOperandsAfterIt() =>
-        Verifier.Verify(Snapshot(ReceiverOrderCases), "cs")
+        Verifier.Verify(Snapshot(IrSpillForm.Frame, ReceiverOrderCases), "cs")
             .UseFastHashSnapshotName(
                 nameof(HoistSplitPointsWithIr_ReceiverBeforeASplit_WritesTheReceiverBeforeTheOperandsAfterIt));
 
@@ -174,6 +176,96 @@ public class IrSplitLoweringTests
     }
 
     [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public Task HoistSplitPointsWithIr_ReferenceOnTheStack_WritesTheReferenceBeforeTheOperandsAfterIt() =>
+        Verifier.Verify(Snapshot(IrSpillForm.Stack, ReferenceOrderCases), "cs")
+            .UseFastHashSnapshotName(
+                nameof(HoistSplitPointsWithIr_ReferenceOnTheStack_WritesTheReferenceBeforeTheOperandsAfterIt));
+
+    // The frame of the state machine holds no reference: the same statements stay as the syntax passes write them
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public Task HoistSplitPointsWithIr_ReferenceOnTheFrame_LeavesTheStatementsToTheSyntaxPasses() =>
+        Verifier.Verify(Snapshot(IrSpillForm.Frame, ReferenceOrderCases), "cs")
+            .UseFastHashSnapshotName(
+                nameof(HoistSplitPointsWithIr_ReferenceOnTheFrame_LeavesTheStatementsToTheSyntaxPasses));
+
+    // The state machine keeps the temporaries of a plan in its frame, which holds no reference: no kernel of the cases
+    // gets a reference temporary there
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Lower_ReferenceCasesOnTheStateMachine_WriteNoReferenceTemporary()
+    {
+        var lowered = 0;
+        foreach (var (declaration, model) in Declarations(ReferenceOrderCases))
+        {
+            var symbol = model.GetDeclaredSymbol(declaration) ??
+                         throw new InvalidOperationException("A method of the cases has no symbol.");
+            if (!IsKernel(symbol))
+            {
+                continue;
+            }
+
+            var machine = AstLoweringPipeline.Lower(declaration, model, symbol, isDeviceFunction: false);
+
+            Assert.DoesNotContain(machine.LoweredBody.DescendantNodes(), static node => node is RefTypeSyntax);
+            lowered++;
+        }
+
+        Assert.NotEqual(0, lowered);
+    }
+
+    // The stack keeps a reference in a local of the body: the kernels that select a location by a call get one
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("RefCallTarget")]
+    [InlineData("RefCallFieldTarget")]
+    [InlineData("RefCallFieldArgument")]
+    [InlineData("RefCallCompoundTarget")]
+    [InlineData("InlineArrayElementArgument")]
+    [InlineData("RefPropertyArgument")]
+    [InlineData("RefIndexerArgument")]
+    [InlineData("RefReadOnlyCallArgument")]
+    [InlineData("RefCallTargetInABranch")]
+    public void LowerForStack_ReferenceCases_DeclareAReferenceLocal(string name)
+    {
+        var (declaration, model) = Declarations(ReferenceOrderCases)
+            .Single(found => found.Declaration.Identifier.ValueText == name);
+        var symbol = model.GetDeclaredSymbol(declaration) ??
+                     throw new InvalidOperationException("A method of the cases has no symbol.");
+
+        var body = AstLoweringPipeline.LowerForStack(declaration, model, symbol, isDeviceFunction: false).Body;
+
+        Assert.Contains(body.DescendantNodes(), static node => node is RefTypeSyntax);
+    }
+
+    // The C++ writer dereferences a reference that has no symbol by this marker: every name of one, a store included,
+    // carries it
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("RefCallTarget")]
+    [InlineData("RefCallCompoundTarget")]
+    [InlineData("RefCallFieldArgument")]
+    [InlineData("InlineArrayElementArgument")]
+    [InlineData("RefCallTargetInABranch")]
+    public void LowerForStack_ReferenceCases_MarkEveryNameOfTheReference(string name)
+    {
+        var (declaration, model) = Declarations(ReferenceOrderCases)
+            .Single(found => found.Declaration.Identifier.ValueText == name);
+        var symbol = model.GetDeclaredSymbol(declaration) ??
+                     throw new InvalidOperationException("A method of the cases has no symbol.");
+
+        var body = AstLoweringPipeline.LowerForStack(declaration, model, symbol, isDeviceFunction: false).Body;
+
+        var names = body.DescendantNodes()
+            .OfType<IdentifierNameSyntax>()
+            .Where(static node => node.Identifier.ValueText.StartsWith("__gsharp_ref_temp_", StringComparison.Ordinal))
+            .ToList();
+        Assert.NotEmpty(names);
+        Assert.All(names, static node => Assert.True(RefLocals.IsCompilerMade(node), node.Parent?.ToString()));
+    }
+
+    [Fact]
     [Scenario(TestScenario.SadPath)]
     public void HoistSplitPointsWithIr_OperandWithoutANaturalType_LeavesItToTheSyntaxPasses()
     {
@@ -275,7 +367,7 @@ public class IrSplitLoweringTests
     }
 
     // The statements the split pass writes for every method of the cases files, one section each
-    private static string Snapshot(params string[] files)
+    private static string Snapshot(IrSpillForm form, params string[] files)
     {
         var sections = new List<string>();
         foreach (var (declaration, model) in files.SelectMany(static file => Declarations(file)))
@@ -290,7 +382,7 @@ public class IrSplitLoweringTests
             }
 
             var hoisted = AstLoweringPipeline.HoistSplitPointsWithIr(body, !symbol.ReturnsVoid, model, symbol,
-                out var outcomes);
+                out var outcomes, form);
             if (outcomes.Count == 0)
             {
                 continue;
@@ -308,6 +400,9 @@ public class IrSplitLoweringTests
         var snapshot = "public class IrSplitLowering_Snapshot\n{\n" + string.Join("\n\n", sections) + "\n}\n";
         return snapshot;
     }
+
+    private static bool IsKernel(IMethodSymbol symbol) =>
+        symbol.GetAttributes().Any(static attribute => attribute.AttributeClass?.Name == "GpuKernelAttribute");
 
     private static string Describe(IrSplitLoweringOutcome outcome) =>
         outcome.IsLowered ? "written by the IR"

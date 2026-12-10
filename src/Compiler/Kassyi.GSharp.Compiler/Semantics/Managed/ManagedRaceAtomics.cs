@@ -227,8 +227,8 @@ internal static class ManagedRaceAtomics
         "AtomicAdd" or "ReductionAdd" => IsFloatingPoint(location) ? RaceAtomicFamily.FloatAdd : RaceAtomicFamily.Add,
         "AtomicSub" => RaceAtomicFamily.Add,
         "AtomicExch" => RaceAtomicFamily.Exchange,
-        "AtomicMin" => IsFloatingPoint(location) ? RaceAtomicFamily.FloatMinMax : RaceAtomicFamily.Min,
-        "AtomicMax" => IsFloatingPoint(location) ? RaceAtomicFamily.FloatMinMax : RaceAtomicFamily.Max,
+        "AtomicMin" => GetMinMaxFamily(location, RaceAtomicFamily.Min, RaceAtomicFamily.MinUnsigned),
+        "AtomicMax" => GetMinMaxFamily(location, RaceAtomicFamily.Max, RaceAtomicFamily.MaxUnsigned),
         "AtomicInc" => RaceAtomicFamily.IncrementWrap,
         "AtomicDec" => RaceAtomicFamily.DecrementWrap,
         "AtomicCAS" => RaceAtomicFamily.CompareExchange,
@@ -237,6 +237,16 @@ internal static class ManagedRaceAtomics
         "AtomicXor" => RaceAtomicFamily.Xor,
         _ => null
     };
+
+    // A minimum or maximum orders the bits of the location as its type does: a floating-point one is its own family, an
+    // unsigned integer one is not the signed one of the same bits
+    private static RaceAtomicFamily GetMinMaxFamily(ITypeSymbol location, RaceAtomicFamily signed,
+        RaceAtomicFamily unsigned) =>
+        IsFloatingPoint(location) ? RaceAtomicFamily.FloatMinMax : IsUnsigned(location) ? unsigned : signed;
+
+    private static bool IsUnsigned(ITypeSymbol type) =>
+        type.SpecialType is SpecialType.System_UInt32 or SpecialType.System_UInt64 or SpecialType.System_Byte
+            or SpecialType.System_UInt16 or SpecialType.System_UIntPtr;
 
     private static RaceAtomicFamily? GetInterlockedFamily(string name) => name switch
     {

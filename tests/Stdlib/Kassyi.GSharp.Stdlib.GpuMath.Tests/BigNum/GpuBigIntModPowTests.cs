@@ -133,7 +133,8 @@ public class GpuBigIntModPowTests
         // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.ModPow.cu.cs:InitializeModPowState
         //   `idx == 0 ? oneModulo : 0u` -> `idx == 0 ? 1u : 0u`
         // input: (16, One) (NTT MegaKernel path)
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.ModPow.cu.cs:InitializeOneModuloKernel `result[0] = OneModulo(modulus, numWords);` -> `result[0] = 1u;`
+        // mutant: ModPowZeroSyncController.cs:ExecuteLadder
+        //   `buffers.ReduceFinal();` -> removed (the result 1 stays below M = 2^(32n - 1) and is not reduced to 0)
         // input: (64, One) (ZeroSync path)
         Assert.Equal(BigInteger.ModPow(baseValue, BigInteger.Zero, modulusValue), result.ToBigInteger());
     }
@@ -262,7 +263,7 @@ public class GpuBigIntModPowTests
         ctx.Provider.BeginCapture(ctx.Stream);
         try
         {
-            // ModPow reads modulus bit length (and exponent on the zero-sync path) on the host, so it must refuse
+            // ModPow reads modulus bit length and the exponent on the host (on both paths), so it must refuse
             // capture via CaptureChecks.ThrowIfCapturing without invalidating the caller's active stream capture.
             // mutant: GpuBigIntDivRem.ModPow.cs:ModPowCore
             // `CaptureChecks.ThrowIfCapturing(baseVal.Workspace, "The bit length of the modulus and the exponent");`

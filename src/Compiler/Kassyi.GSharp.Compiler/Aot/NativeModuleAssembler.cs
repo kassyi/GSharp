@@ -252,11 +252,19 @@ internal static class NativeModuleAssembler
         foreach (var reason in reasons)
         {
             writer.Append("#error \"");
-            foreach (var c in reason)
+            for (var i = 0; i < reason.Length; i++)
             {
+                var c = reason[i];
                 if (c is '\r' or '\n')
                 {
                     writer.Append(' ');
+                    continue;
+                }
+
+                // A name outside ASCII (a C# member name in the reason) stays ASCII, as in every other part of the source
+                if (c > 0x7E)
+                {
+                    CppStringLiteral.AppendCodePointEscape(writer, reason, ref i);
                     continue;
                 }
 
