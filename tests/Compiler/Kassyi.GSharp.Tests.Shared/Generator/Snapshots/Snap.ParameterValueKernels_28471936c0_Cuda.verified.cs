@@ -48,6 +48,8 @@ global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.WarmupFunctionPo
 global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.WarmupFunctionPointerImmutableArrayOfHoldersKernel();
 global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.WarmupFunctionPointerWriteHeldArrayKernel();
 global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.WarmupFunctionPointerValueOnlyRefStructKernel();
+global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.WarmupFunctionPointerFixedBufferRefStructKernel();
+global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.WarmupFunctionPointerNestedFixedBufferRefStructKernel();
 }}}
 
 
@@ -88,22 +90,24 @@ internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(983136784u, "ParameterValueKernels.cs", 29, 9, "ArrayOfHoldersKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2040875245u, "ParameterValueKernels.cs", 29, 16, "ArrayOfHoldersKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(439796228u, "ParameterValueKernels.cs", 29, 16, "ArrayOfHoldersKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1182455394u, "ParameterValueKernels.cs", 29, 39, "ArrayOfHoldersKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1430474728u, "ParameterValueKernels.cs", 36, 9, "SpanOfHoldersKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1369040769u, "ParameterValueKernels.cs", 36, 16, "SpanOfHoldersKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1491222724u, "ParameterValueKernels.cs", 43, 9, "ImmutableArrayOfHoldersKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1717767937u, "ParameterValueKernels.cs", 43, 16, "ImmutableArrayOfHoldersKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(557206568u, "ParameterValueKernels.cs", 43, 16, "ImmutableArrayOfHoldersKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1479331362u, "ParameterValueKernels.cs", 43, 39, "ImmutableArrayOfHoldersKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(282439093u, "ParameterValueKernels.cs", 50, 9, "WriteHeldArrayKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1391625166u, "ParameterValueKernels.cs", 50, 9, "WriteHeldArrayKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1172097260u, "ParameterValueKernels.cs", 51, 9, "WriteHeldArrayKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2052663068u, "ParameterValueKernels.cs", 52, 9, "WriteHeldArrayKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1286907704u, "ParameterValueKernels.cs", 52, 16, "WriteHeldArrayKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(659156278u, "ParameterValueKernels.cs", 59, 9, "ValueOnlyRefStructKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1432143856u, "ParameterValueKernels.cs", 49, 9, "ArrayOfHoldersKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(55779729u, "ParameterValueKernels.cs", 49, 16, "ArrayOfHoldersKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1856601272u, "ParameterValueKernels.cs", 49, 16, "ArrayOfHoldersKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(79748302u, "ParameterValueKernels.cs", 49, 39, "ArrayOfHoldersKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1094410212u, "ParameterValueKernels.cs", 56, 9, "SpanOfHoldersKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(350564793u, "ParameterValueKernels.cs", 56, 16, "SpanOfHoldersKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1648056940u, "ParameterValueKernels.cs", 63, 9, "ImmutableArrayOfHoldersKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1407016541u, "ParameterValueKernels.cs", 63, 16, "ImmutableArrayOfHoldersKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(574869876u, "ParameterValueKernels.cs", 63, 16, "ImmutableArrayOfHoldersKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2060235150u, "ParameterValueKernels.cs", 63, 39, "ImmutableArrayOfHoldersKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(151025369u, "ParameterValueKernels.cs", 70, 9, "WriteHeldArrayKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(158519010u, "ParameterValueKernels.cs", 70, 9, "WriteHeldArrayKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1627198448u, "ParameterValueKernels.cs", 71, 9, "WriteHeldArrayKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1664854800u, "ParameterValueKernels.cs", 72, 9, "WriteHeldArrayKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(106369784u, "ParameterValueKernels.cs", 72, 16, "WriteHeldArrayKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1917426338u, "ParameterValueKernels.cs", 79, 9, "ValueOnlyRefStructKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(536763152u, "ParameterValueKernels.cs", 85, 9, "FixedBufferRefStructKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1671484534u, "ParameterValueKernels.cs", 91, 9, "NestedFixedBufferRefStructKernel", "G#: a null array is read"),
 };
 }
 internal static partial class __gsharp_functions
@@ -113,6 +117,8 @@ internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ImmutableArrayOfHoldersKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ParameterValueKernels__ImmutableArrayOfHoldersKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_WriteHeldArrayKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ParameterValueKernels__WriteHeldArrayKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ValueOnlyRefStructKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ParameterValueKernels__ValueOnlyRefStructKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_FixedBufferRefStructKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ParameterValueKernels__FixedBufferRefStructKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_NestedFixedBufferRefStructKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ParameterValueKernels__NestedFixedBufferRefStructKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 }
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
@@ -233,6 +239,57 @@ public static unsafe void Unmarshal_ValueOnlyRefStruct(ref global::Kassyi.GSharp
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.ValueOnlyRefStruct, global::Kassyi.GSharp.Tests.Shared.Syntax.ValueOnlyRefStruct>(ref native);
 }
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 20)]
+public unsafe partial struct FixedBufferRefStruct
+{
+public const string DebugName_Values = "global::System.Int32";
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public fixed byte Values[16];
+public const string DebugName_Count = "global::System.Int32";
+[global::System.Runtime.InteropServices.FieldOffset(16)]
+public global::System.Int32 Count;
+}
+public static unsafe void Marshal_FixedBufferRefStruct(ref global::Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferRefStruct host, ref AotContexts.FixedBufferRefStruct native, global::Kassyi.GSharp.Runtime.Interop.DeviceArrayRegions? deviceArrays, global::System.IntPtr hStream = default)
+{
+native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferRefStruct, AotContexts.FixedBufferRefStruct>(ref host);
+}
+public static unsafe void Unmarshal_FixedBufferRefStruct(ref global::Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferRefStruct host, ref AotContexts.FixedBufferRefStruct native, global::System.IntPtr hStream = default)
+{
+host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.FixedBufferRefStruct, global::Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferRefStruct>(ref native);
+}
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 20)]
+public unsafe partial struct NestedFixedBufferRefStruct
+{
+public const string DebugName_Inner = "global::Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferInner";
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public AotContexts.FixedBufferInner Inner;
+public const string DebugName_Count = "global::System.Int32";
+[global::System.Runtime.InteropServices.FieldOffset(16)]
+public global::System.Int32 Count;
+}
+public static unsafe void Marshal_NestedFixedBufferRefStruct(ref global::Kassyi.GSharp.Tests.Shared.Syntax.NestedFixedBufferRefStruct host, ref AotContexts.NestedFixedBufferRefStruct native, global::Kassyi.GSharp.Runtime.Interop.DeviceArrayRegions? deviceArrays, global::System.IntPtr hStream = default)
+{
+native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Syntax.NestedFixedBufferRefStruct, AotContexts.NestedFixedBufferRefStruct>(ref host);
+}
+public static unsafe void Unmarshal_NestedFixedBufferRefStruct(ref global::Kassyi.GSharp.Tests.Shared.Syntax.NestedFixedBufferRefStruct host, ref AotContexts.NestedFixedBufferRefStruct native, global::System.IntPtr hStream = default)
+{
+host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.NestedFixedBufferRefStruct, global::Kassyi.GSharp.Tests.Shared.Syntax.NestedFixedBufferRefStruct>(ref native);
+}
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 16)]
+public unsafe partial struct FixedBufferInner
+{
+public const string DebugName_Values = "global::System.Int32";
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public fixed byte Values[16];
+}
+public static unsafe void Marshal_FixedBufferInner(ref global::Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferInner host, ref AotContexts.FixedBufferInner native, global::Kassyi.GSharp.Runtime.Interop.DeviceArrayRegions? deviceArrays, global::System.IntPtr hStream = default)
+{
+native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferInner, AotContexts.FixedBufferInner>(ref host);
+}
+public static unsafe void Unmarshal_FixedBufferInner(ref global::Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferInner host, ref AotContexts.FixedBufferInner native, global::System.IntPtr hStream = default)
+{
+host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.FixedBufferInner, global::Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferInner>(ref native);
+}
 #pragma warning restore CS8500
 }
 public const string ArrayOfHoldersKernel_Source = @"#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ArrayHolderElement__
@@ -251,7 +308,7 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ArrayH
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ParameterValueKernels__ArrayOfHoldersKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ArrayHolderElement> __gsharp_id_0_holders, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 983136784u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 439796228u).__gsharp_mb_Values, 1, 2040875245u),__gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 1182455394u).__gsharp_mb_Offset);
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1432143856u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 1856601272u).__gsharp_mb_Values, 1, 55779729u),__gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 79748302u).__gsharp_mb_Offset);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -443,7 +500,7 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ArrayH
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ParameterValueKernels__SpanOfHoldersKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ArrayHolderElement> __gsharp_id_0_holders, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1430474728u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_holders[__gsharp_id_2_t].__gsharp_mb_Values, 1, 1369040769u),__gsharp_id_0_holders[__gsharp_id_2_t].__gsharp_mb_Offset);
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1094410212u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_holders[__gsharp_id_2_t].__gsharp_mb_Values, 1, 350564793u),__gsharp_id_0_holders[__gsharp_id_2_t].__gsharp_mb_Offset);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -730,7 +787,7 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ArrayH
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ParameterValueKernels__ImmutableArrayOfHoldersKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ArrayHolderElement> __gsharp_id_0_holders, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1491222724u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 557206568u).__gsharp_mb_Values, 1, 1717767937u),__gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 1479331362u).__gsharp_mb_Offset);
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1648056940u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 574869876u).__gsharp_mb_Values, 1, 1407016541u),__gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 2060235150u).__gsharp_mb_Offset);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1000,9 +1057,9 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ArrayH
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ParameterValueKernels__WriteHeldArrayKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ArrayHolderElement> __gsharp_id_0_holders, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 1391625166u).__gsharp_mb_Values, 0, 282439093u)=__gsharp_add_i32(7,__gsharp_id_2_t);
-__gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 1172097260u).__gsharp_mb_Offset=__gsharp_add_i32(9,__gsharp_id_2_t);
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 2052663068u)=__gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 1286907704u).__gsharp_mb_Offset;
+__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 158519010u).__gsharp_mb_Values, 0, 151025369u)=__gsharp_add_i32(7,__gsharp_id_2_t);
+__gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 1627198448u).__gsharp_mb_Offset=__gsharp_add_i32(9,__gsharp_id_2_t);
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1664854800u)=__gsharp_array_at(__gsharp_id_0_holders, __gsharp_id_2_t, 106369784u).__gsharp_mb_Offset;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1194,7 +1251,7 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ValueO
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ParameterValueKernels__ValueOnlyRefStructKernel(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ValueOnlyRefStruct __gsharp_id_0_holder, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 659156278u)=__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_0_holder.__gsharp_mb_Count,__gsharp_id_0_holder.__gsharp_mb_Scale),__gsharp_id_2_t);
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1917426338u)=__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_0_holder.__gsharp_mb_Count,__gsharp_id_0_holder.__gsharp_mb_Scale),__gsharp_id_2_t);
 }
 ";
 private static bool __gsharp_layout_checked_ValueOnlyRefStructKernel;
@@ -1287,6 +1344,291 @@ using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsha
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ValueOnlyRefStructKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ParameterValueKernels.ValueOnlyRefStructKernel");
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[3];
+// Marshal device struct: holder
+__gsharp_kernel_params[0] = &holder;
+// Marshal device array: o
+global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_1[0] = o.Data;
+((int*)(__gsharp_proxy_1 + 1))[0] = o.Length;
+((int*)(__gsharp_proxy_1 + 1))[1] = 0;
+__gsharp_kernel_params[1] = __gsharp_proxy_1;
+__gsharp_kernel_params[2] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string FixedBufferRefStructKernel_Source = @"#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__FixedBufferRefStruct__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__FixedBufferRefStruct__
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__FixedBufferRefStruct
+{
+int __gsharp_mb_Values[4];
+int __gsharp_mb_Count;
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__FixedBufferRefStruct)==20,""Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferRefStruct: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__FixedBufferRefStruct)==4,""Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferRefStruct: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__FixedBufferRefStruct,__gsharp_mb_Values)==0,""Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferRefStruct.Values: offset"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__FixedBufferRefStruct,__gsharp_mb_Count)==16,""Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferRefStruct.Count: offset"");
+#endif
+extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ParameterValueKernels__FixedBufferRefStructKernel(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__FixedBufferRefStruct __gsharp_id_0_holder, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
+__gsharp_launch_epoch = __gsharp_epoch;
+__gsharp_array_at(__gsharp_id_1_o, 0, 536763152u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_0_holder.__gsharp_mb_Values[0],__gsharp_id_0_holder.__gsharp_mb_Values[3]),__gsharp_id_0_holder.__gsharp_mb_Count);
+}
+";
+private static bool __gsharp_layout_checked_FixedBufferRefStructKernel;
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerFixedBufferRefStructKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_FixedBufferRefStructKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.__gsharp_host.__gsharp_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchFixedBufferRefStructKernel(global::Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferRefStruct holder, global::System.Int32[] o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+if (!__gsharp_layout_checked_FixedBufferRefStructKernel)
+{
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferRefStruct>() != 20) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferRefStruct", 20, global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferRefStruct>());
+{
+global::Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferRefStruct __gsharp_layout_probe = default;
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferRefStruct, byte>(ref __gsharp_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __gsharp_layout_probe.Count))) != 16) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferRefStruct", "Count", 16, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferRefStruct, byte>(ref __gsharp_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __gsharp_layout_probe.Count))));
+}
+__gsharp_layout_checked_FixedBufferRefStructKernel = true;
+}
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "ParameterValueKernels.FixedBufferRefStructKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ParameterValueKernels.FixedBufferRefStructKernel", "its parameter 'holder' is a ref struct that the GPU threads cannot share");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_FixedBufferRefStructKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ParameterValueKernels.FixedBufferRefStructKernel");
+global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[3];
+// Marshal scalar struct: holder
+__gsharp_kernel_params[0] = &holder;
+// Marshal array: o
+int __gsharp_size_1 = checked((o?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_1[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(o) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_1 + 1))[0] = (o?.Length ?? 0);
+((int*)(__gsharp_proxy_1 + 1))[1] = 0;
+if (__gsharp_size_1 > 0)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+fixed (global::System.Int32* __gsharp_p_1 = o)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_1, (global::System.IntPtr)__gsharp_p_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__gsharp_proxy_1[0] = __gsharp_d_1;
+}
+__gsharp_kernel_params[1] = __gsharp_proxy_1;
+__gsharp_kernel_params[2] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: o
+if (__gsharp_size_1 > 0 && __gsharp_d_1 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __gsharp_p_1 = o)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_1, __gsharp_d_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+}
+finally
+{
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__gsharp_epoch);
+if (__gsharp_d_1 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_1, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchFixedBufferRefStructKernelPtr(global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.FixedBufferRefStruct holder, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(o, "o");
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "ParameterValueKernels.FixedBufferRefStructKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ParameterValueKernels.FixedBufferRefStructKernel", "LaunchFixedBufferRefStructKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchFixedBufferRefStructKernel");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_FixedBufferRefStructKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ParameterValueKernels.FixedBufferRefStructKernel");
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[3];
+// Marshal device struct: holder
+__gsharp_kernel_params[0] = &holder;
+// Marshal device array: o
+global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_1[0] = o.Data;
+((int*)(__gsharp_proxy_1 + 1))[0] = o.Length;
+((int*)(__gsharp_proxy_1 + 1))[1] = 0;
+__gsharp_kernel_params[1] = __gsharp_proxy_1;
+__gsharp_kernel_params[2] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string NestedFixedBufferRefStructKernel_Source = @"#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__FixedBufferInner__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__FixedBufferInner__
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__FixedBufferInner
+{
+int __gsharp_mb_Values[4];
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__FixedBufferInner)==16,""Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferInner: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__FixedBufferInner)==4,""Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferInner: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__FixedBufferInner,__gsharp_mb_Values)==0,""Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferInner.Values: offset"");
+#endif
+#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__NestedFixedBufferRefStruct__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__NestedFixedBufferRefStruct__
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__NestedFixedBufferRefStruct
+{
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__FixedBufferInner __gsharp_mb_Inner;
+int __gsharp_mb_Count;
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__NestedFixedBufferRefStruct)==20,""Kassyi.GSharp.Tests.Shared.Syntax.NestedFixedBufferRefStruct: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__NestedFixedBufferRefStruct)==4,""Kassyi.GSharp.Tests.Shared.Syntax.NestedFixedBufferRefStruct: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__NestedFixedBufferRefStruct,__gsharp_mb_Inner)==0,""Kassyi.GSharp.Tests.Shared.Syntax.NestedFixedBufferRefStruct.Inner: offset"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__NestedFixedBufferRefStruct,__gsharp_mb_Count)==16,""Kassyi.GSharp.Tests.Shared.Syntax.NestedFixedBufferRefStruct.Count: offset"");
+#endif
+extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ParameterValueKernels__NestedFixedBufferRefStructKernel(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__NestedFixedBufferRefStruct __gsharp_id_0_holder, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
+__gsharp_launch_epoch = __gsharp_epoch;
+__gsharp_array_at(__gsharp_id_1_o, 0, 1671484534u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_0_holder.__gsharp_mb_Inner.__gsharp_mb_Values[1],__gsharp_id_0_holder.__gsharp_mb_Inner.__gsharp_mb_Values[2]),__gsharp_id_0_holder.__gsharp_mb_Count);
+}
+";
+private static bool __gsharp_layout_checked_NestedFixedBufferRefStructKernel;
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerNestedFixedBufferRefStructKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_NestedFixedBufferRefStructKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.__gsharp_host.__gsharp_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchNestedFixedBufferRefStructKernel(global::Kassyi.GSharp.Tests.Shared.Syntax.NestedFixedBufferRefStruct holder, global::System.Int32[] o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+if (!__gsharp_layout_checked_NestedFixedBufferRefStructKernel)
+{
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Syntax.NestedFixedBufferRefStruct>() != 20) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.GSharp.Tests.Shared.Syntax.NestedFixedBufferRefStruct", 20, global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Syntax.NestedFixedBufferRefStruct>());
+{
+global::Kassyi.GSharp.Tests.Shared.Syntax.NestedFixedBufferRefStruct __gsharp_layout_probe = default;
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Syntax.NestedFixedBufferRefStruct, byte>(ref __gsharp_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferInner, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __gsharp_layout_probe.Inner))) != 0) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.GSharp.Tests.Shared.Syntax.NestedFixedBufferRefStruct", "Inner", 0, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Syntax.NestedFixedBufferRefStruct, byte>(ref __gsharp_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferInner, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __gsharp_layout_probe.Inner))));
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Syntax.NestedFixedBufferRefStruct, byte>(ref __gsharp_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __gsharp_layout_probe.Count))) != 16) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.GSharp.Tests.Shared.Syntax.NestedFixedBufferRefStruct", "Count", 16, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Syntax.NestedFixedBufferRefStruct, byte>(ref __gsharp_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __gsharp_layout_probe.Count))));
+}
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferInner>() != 16) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferInner", 16, global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferInner>());
+__gsharp_layout_checked_NestedFixedBufferRefStructKernel = true;
+}
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "ParameterValueKernels.NestedFixedBufferRefStructKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ParameterValueKernels.NestedFixedBufferRefStructKernel", "its parameter 'holder' is a ref struct that the GPU threads cannot share");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_NestedFixedBufferRefStructKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ParameterValueKernels.NestedFixedBufferRefStructKernel");
+global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[3];
+// Marshal scalar struct: holder
+__gsharp_kernel_params[0] = &holder;
+// Marshal array: o
+int __gsharp_size_1 = checked((o?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_1[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(o) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_1 + 1))[0] = (o?.Length ?? 0);
+((int*)(__gsharp_proxy_1 + 1))[1] = 0;
+if (__gsharp_size_1 > 0)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+fixed (global::System.Int32* __gsharp_p_1 = o)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_1, (global::System.IntPtr)__gsharp_p_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__gsharp_proxy_1[0] = __gsharp_d_1;
+}
+__gsharp_kernel_params[1] = __gsharp_proxy_1;
+__gsharp_kernel_params[2] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: o
+if (__gsharp_size_1 > 0 && __gsharp_d_1 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __gsharp_p_1 = o)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_1, __gsharp_d_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+}
+finally
+{
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__gsharp_epoch);
+if (__gsharp_d_1 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_1, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchNestedFixedBufferRefStructKernelPtr(global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.NestedFixedBufferRefStruct holder, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(o, "o");
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "ParameterValueKernels.NestedFixedBufferRefStructKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ParameterValueKernels.NestedFixedBufferRefStructKernel", "LaunchNestedFixedBufferRefStructKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNestedFixedBufferRefStructKernel");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_NestedFixedBufferRefStructKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ParameterValueKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ParameterValueKernels.NestedFixedBufferRefStructKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
 {

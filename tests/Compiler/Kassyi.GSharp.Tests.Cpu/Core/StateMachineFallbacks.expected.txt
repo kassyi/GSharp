@@ -1,6 +1,8 @@
 # Expected kernels and suspending device functions on the state machine under stack switches
 # Columns: <native|managed>	<Type.Method>	<reason>	#<issue>
 managed	CrossAssemblyStdlibKernels.WarpScanKernel	WarpLayout	#2105
+managed	ParameterValueKernels.FixedBufferRefStructKernel	UnsupportedStackArgument	#2458
+managed	ParameterValueKernels.NestedFixedBufferRefStructKernel	UnsupportedStackArgument	#2458
 managed	ParameterValueKernels.ValueOnlyRefStructKernel	UnsupportedStackArgument	#2458
 managed	RefArrayArgumentDifferentialKernels.AssignMixedKindsKernel	UnsupportedStackArgument	#2458
 managed	RefArrayArgumentDifferentialKernels.AssignThreeTypesKernel	UnsupportedStackArgument	#2458
