@@ -67,6 +67,22 @@
     ir:     check(cells[i]) split(Suspend())
     syntax: split(Suspend())
 #991 a location C# checks before the split
+  ManagedRaceRangeCases.cs RangeKernels.NullableConditionalKernel: s[t] = Warp.ShuffleXorSync(0xFFFFFFFFu, a[t], 1) > 0 ? null : 1;
+    ir:     check(s[t]) spill(a[t]) split(Warp.ShuffleXorSync(0xFFFFFFFFu, a[t], 1))
+    syntax: spill(a[t]) split(Warp.ShuffleXorSync(0xFFFFFFFFu, a[t], 1))
+#991 a location C# checks before the split
+  ManagedRaceRangeCases.cs RangeKernels.WaitingAssignmentKernel: s[t] = Warp.ShuffleXorSync(0xFFFFFFFFu, a[t], 1);
+    ir:     check(s[t]) spill(a[t]) split(Warp.ShuffleXorSync(0xFFFFFFFFu, a[t], 1))
+    syntax: spill(a[t]) split(Warp.ShuffleXorSync(0xFFFFFFFFu, a[t], 1))
+#991 a location C# checks before the split
+  ManagedRaceRangeCases.cs RangeKernels.WideningKernel: s[t] = Warp.ShuffleXorSync(0xFFFFFFFFu, a[t], 1);
+    ir:     check(s[t]) spill(a[t]) split(Warp.ShuffleXorSync(0xFFFFFFFFu, a[t], 1))
+    syntax: spill(a[t]) split(Warp.ShuffleXorSync(0xFFFFFFFFu, a[t], 1))
+#991 a location C# checks before the split
+  ManagedRaceWaitingValueCases.cs WaitingValueKernels.MarksKernel: cells[t].Value = WaitFor(1);
+    ir:     check(cells[t]) split(WaitFor(1))
+    syntax: split(WaitFor(1))
+#991 a location C# checks before the split
   MemoryUniformityKernels.cu.cs MemoryUniformityKernels.RefWriteThenSyncKernel: IncrementAndSync(ref buffer[0]);
     ir:     check(buffer[0]) split(IncrementAndSync(ref buffer[0]))
     syntax: split(IncrementAndSync(ref buffer[0]))
@@ -166,6 +182,18 @@
   WarpShuffleArgumentOrderKernels.cu.cs WarpShuffleArgumentOrderKernels.RefElementIndexWrittenLaterKernel: AddAfterBarrier(ref data[i], i++);
     ir:     spill(i) check(data[i]) spill(i++) split(AddAfterBarrier(ref data[i], i++))
     syntax: spill(i) spill(i++) split(AddAfterBarrier(ref data[i], i++))
+#991 a location C# checks before the split + #991 a part of a target location that the split may change
+  IrReceiverMatrixCases.cs Cases.LocalVarIndexValueThrough: v[(v = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    ir:     spill((v = log.AsSpan(t, 1)).Length - 1) check(v[(v = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+    syntax: split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+#991 a location C# checks before the split + #991 a part of a target location that the split may change
+  IrReceiverMatrixCases.cs Cases.ValueParamVarIndexValueThrough: p[(p = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    ir:     spill((p = log.AsSpan(t, 1)).Length - 1) check(p[(p = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+    syntax: split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+#991 a location C# checks before the split + #991 a part of a target location that the split may change
+  IrReferenceOrderCases.cs Cases.SpanIndexReassignsSpan: s[(s = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    ir:     spill((s = log.AsSpan(t, 1)).Length - 1) check(s[(s = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+    syntax: split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
 #991 a location C# checks before the split + #991 a part of a target location that the split may change
   IrSpillPlannerCases.cs Cases.CheckReadsTheIndexOnce: cells[b[0]].F = Suspend();
     ir:     spill(b[0]) check(cells[b[0]]) split(Suspend())
@@ -510,6 +538,14 @@
   IterationMaskUnsupportedForms.cu.cs MaskBagExtensions.Add: bag.Bits += value + Warp.ActiveMask();
     ir:     spill(bag.Bits) split(Warp.ActiveMask())
     syntax: split(Warp.ActiveMask())
+#991 the read of a compound assignment target
+  ManagedRaceWaitingValueCases.cs WaitingValueKernels.MarksKernel: cells[t].Value += WaitFor(1);
+    ir:     spill(cells[t].Value) split(WaitFor(1))
+    syntax: split(WaitFor(1))
+#991 the read of a compound assignment target
+  ManagedRaceWaitingValueCases.cs WaitingValueKernels.MarksKernel: s[t] += WaitFor(1);
+    ir:     spill(s[t]) split(WaitFor(1))
+    syntax: split(WaitFor(1))
 #991 the read of a compound assignment target
   ManagedStackEligibilityCases.cs WarpEligibilityKernels.ActiveMaskAt: data[i] += (int)Warp.ActiveMask();
     ir:     spill(data[i]) split(Warp.ActiveMask())

@@ -72,11 +72,10 @@ public static partial class StackModelKernels
     }
 
     [GpuKernel]
-    public static void RefOutKernel(StackModelRefOutBuffers buffers, ref int refTotal, out int outValue, int n)
+    public static void RefOutKernel(StackModelRefOutBuffers buffers, ref int refTotal, ref int outValue, int n)
     {
         int[] input = buffers.Input;
         int[] output = buffers.Output;
-        outValue = 0;
         var s = new SharedMemory<int>(64);
         int tid = ThreadIndex.X;
         s[tid] = input[tid];
