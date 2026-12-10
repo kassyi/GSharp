@@ -128,7 +128,7 @@ function relativeToWorktree(argument: string, context: WalkContext): KeyPath {
 }
 
 /** The absolute path of an argument from the directory it is resolved in (Git Bash and WSL spellings read). */
-function absoluteOf(argument: string, base: string): string {
+export function absoluteOf(argument: string, base: string): string {
   const style = WindowsPath.test(base) ? path.win32 : path.posix;
   // Git Bash (/c/x) and WSL (/mnt/c/x) spell a Windows path
   const gitBash = style === path.win32 ? /^\/(?:mnt\/)?([A-Za-z])\/(.*)$/.exec(argument) : null;
@@ -203,9 +203,9 @@ export function pathArguments(command: string, context: KeyContext, plugins?: St
 
 // The steps that change the directory (cd, Set-Location, Push-Location and their aliases), and those that go back to
 // the one before (Pop-Location): a PowerShell agent wraps its commands in them, and they take no time of their own
-const DirectoryChanges = new Set(["cd", "chdir", "set-location", "sl", "push-location", "pushd"]);
-const DirectoryReturns = new Set(["pop-location", "popd"]);
-const Pushes = new Set(["push-location", "pushd"]);
+export const DirectoryChanges = new Set(["cd", "chdir", "set-location", "sl", "push-location", "pushd"]);
+export const DirectoryReturns = new Set(["pop-location", "popd"]);
+export const Pushes = new Set(["push-location", "pushd"]);
 
 /**
  * A step that does no work of its own: a Trivial program, a change of directory or a return to the one before, or a
