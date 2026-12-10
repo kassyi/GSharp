@@ -35,6 +35,7 @@ Roslyn-only queries with no G# meaning: node to symbol or type, original-span lo
 | Display path and line number of a syntax node (respecting `#line` and `SourceReferenceResolver` / PathMap, as `[CallerFilePath]` and `[CallerLineNumber]` do); site key for a constructor | `CallerInfoSiteKey.GetDisplayPath`, `CallerInfoSiteKey.GetDisplayLineNumber`, `CallerInfoSiteKey.ComputeConstructorSiteKey` | `tree.FilePath` or `GetLineSpan` alone without `#line` / PathMap mapping |
 | Node or token is one of 2-3 kinds | `.IsKind` (`node.IsKind(a, b)`) | `IsKind(a) \|\| IsKind(b)` |
 | Strip outer parentheses from an expression | `.UnwrapParentheses` (`expr.UnwrapParentheses()`) | walking `ParenthesizedExpressionSyntax` in a loop |
+| Strip outer parentheses and null-forgiving `!` (no cast) from an expression | `.UnwrapParenthesesAndNullForgiving` | a loop over `ParenthesizedExpressionSyntax` and `!` written again |
 | Does a variable declarator declare the resource of a `using` statement or declaration? | `.IsUsingResource` (`declarator.IsUsingResource()`) | `declarator.Parent?.Parent?.Parent is IUsingOperation ...` written again |
 | Is an expression a discard (`_` with no variable of that name in scope, `var _`, `int _`)? | `.IsDiscard` | `Identifier.ValueText == "_"` alone (a local may be named `_`) |
 | Walk a tree on a hot path | derive from `PooledWalker` and rent it (see `GpuKernelValidationWalker`) | `new MyWalker()` per call |
