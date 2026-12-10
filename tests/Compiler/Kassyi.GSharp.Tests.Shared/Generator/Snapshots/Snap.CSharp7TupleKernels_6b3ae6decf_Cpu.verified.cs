@@ -154,7 +154,7 @@ System_ValueTuple<int, int> __gsharp_id_3_named;
 System_ValueTuple<long long, int> __gsharp_id_4_mixed;
 System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int, int>> __gsharp_id_5_wide;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7TupleKernels__TupleDefaultFillKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7TupleKernels__TupleDefaultFillKernel* __gsharp_ctx){
+extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7TupleKernels__TupleDefaultFillKernel(const GSharpArray<int>& __gsharp_in___gsharp_id_0_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7TupleKernels__TupleDefaultFillKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
 #define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
@@ -507,7 +507,7 @@ int __gsharp_id_1_t;
 System_ValueTuple<int, int> __gsharp_id_2_p;
 System_ValueTuple<int, int> __gsharp_id_3_q;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7TupleKernels__TupleDeviceFunctionKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7TupleKernels__TupleDeviceFunctionKernel* __gsharp_ctx){
+extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7TupleKernels__TupleDeviceFunctionKernel(const GSharpArray<int>& __gsharp_in___gsharp_id_0_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7TupleKernels__TupleDeviceFunctionKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
 #define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
@@ -1172,7 +1172,7 @@ GSharpArray<int> __gsharp_id_0_o;
 int __gsharp_id_1_t;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__TuplePairBox __gsharp_id_2_box;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7TupleKernels__TupleStructFieldKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7TupleKernels__TupleStructFieldKernel* __gsharp_ctx){
+extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7TupleKernels__TupleStructFieldKernel(const GSharpArray<int>& __gsharp_in___gsharp_id_0_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7TupleKernels__TupleStructFieldKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
 #define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
