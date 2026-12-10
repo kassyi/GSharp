@@ -7,10 +7,10 @@ namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
 internal readonly record struct IrCorpusMethod(string File, string Method);
 
 /// <summary>
-/// Counts of the IR corpus tests, one entry per GPU method and category, written as YAML with one flow mapping per line
-/// and sorted by file and method. Pull requests that add kernels in different methods then change different lines, so
-/// they merge without a conflict; a total per category for the whole corpus would be one line that every such pull
-/// request changes.
+/// Counts of the IR corpus tests, one entry per file, method and set of category fields, written as YAML with one flow
+/// mapping per line and sorted by file, method and fields. Pull requests that add kernels in different methods then
+/// change different lines, so they merge without a conflict; a total per category for the whole corpus would be one
+/// line that every such pull request changes.
 /// </summary>
 internal sealed class IrCorpusCounts
 {
@@ -21,19 +21,30 @@ internal sealed class IrCorpusCounts
     /// Adds one to the entry of <paramref name="method"/> with <paramref name="fields"/>, the keys and values of the
     /// category in the order they are written.
     /// </summary>
-    public void Add(IrCorpusMethod method, params (string Key, string Value)[] fields)
+    public void Add(IrCorpusMethod method, params (string Key, string Value)[] fields) => Add(method, 1, fields);
+
+    /// <summary>
+    /// Adds <paramref name="count"/> to the entry of <paramref name="method"/> with <paramref name="fields"/>. A count
+    /// of zero adds nothing, so that no line with <c>count: 0</c> is written.
+    /// </summary>
+    public void Add(IrCorpusMethod method, int count, params (string Key, string Value)[] fields)
     {
+        if (count <= 0)
+        {
+            return;
+        }
+
         var entry = new StringBuilder("- {file: ").Append(Quote(method.File))
             .Append(", method: ").Append(Quote(method.Method));
         var category = new StringBuilder();
         foreach (var (key, value) in fields)
         {
             entry.Append(", ").Append(key).Append(": ").Append(Quote(value));
-            category.Append(category.Length == 0 ? "" : " ").Append(value);
+            category.Append(category.Length == 0 ? "" : " ").Append(key).Append('=').Append(value);
         }
 
-        _entries.AddOrUpdate(entry.Append(", count: ").ToString(), 1, static (_, count) => count + 1);
-        _totals.AddOrUpdate(category.ToString(), 1, static (_, count) => count + 1);
+        _entries.AddOrUpdate(entry.Append(", count: ").ToString(), count, (_, current) => current + count);
+        _totals.AddOrUpdate(category.ToString(), count, (_, current) => current + count);
     }
 
     /// <summary>The total of each category over the whole corpus, one line each, for the test output.</summary>
@@ -59,7 +70,7 @@ internal sealed class IrCorpusCounts
 
     // A YAML double-quoted scalar: a reason such as "known, an initializer writes the new value" holds a comma, which
     // ends a plain scalar inside a flow mapping
-    private static string Quote(string value)
+    internal static string Quote(string value)
     {
         var quoted = new StringBuilder(value.Length + 2).Append('"');
         foreach (var c in value)
