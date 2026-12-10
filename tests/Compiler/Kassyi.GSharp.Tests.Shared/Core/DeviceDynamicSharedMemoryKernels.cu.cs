@@ -114,7 +114,8 @@ public static partial class DeviceDynamicSharedMemoryKernels
             s[ThreadIndex.X] = val;
         }
 
-        return s[(ThreadIndex.X + 1) % n];
+        // The writing call reads nothing: a neighbour's element before the barrier would race with its write
+        return write ? 0 : s[(ThreadIndex.X + 1) % n];
     }
 
     [GpuKernel]
@@ -136,7 +137,8 @@ public static partial class DeviceDynamicSharedMemoryKernels
             s[ThreadIndex.X] = val;
         }
 
-        return s[(ThreadIndex.X + 1) % 32];
+        // The writing call reads nothing: a neighbour's element before the barrier would race with its write
+        return write ? 0 : s[(ThreadIndex.X + 1) % 32];
     }
 
     [GpuKernel]

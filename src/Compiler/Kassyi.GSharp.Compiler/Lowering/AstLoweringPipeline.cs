@@ -1,3 +1,5 @@
+using Kassyi.GSharp.Compiler.Ir.Splitting;
+
 namespace Kassyi.GSharp.Compiler.Lowering;
 
 /// <summary>Connects all AST lowering passes into a pipeline that transforms standard C# kernel bodies into a flat state machine.</summary>
@@ -46,7 +48,7 @@ public static class AstLoweringPipeline
         var reconvergence = ReconvergenceInserter.TryCreate(bodyModel, owner, isDeviceFunction, stackForm: true);
         var names = new LoweringTempNames();
         var structuredBody = RunStructuredPasses(body, ReturnsValue(method), bodyModel, names,
-            CreateIrPass(bodyModel, owner, body, names), reconvergence, new UsingDeclarationScopes());
+            CreateIrPass(bodyModel, owner, body, names, IrSpillForm.Stack), reconvergence, new UsingDeclarationScopes());
         // [WHY] PrepareBody detached the labels of the targets that hold a split point (LabeledStatementSplitter), so a
         // labeled break or continue to them finds its target only by the mark; the state machine turns those into plain
         // jumps and gotos right after the regions, and so does the stack body
@@ -78,9 +80,9 @@ public static class AstLoweringPipeline
         method.ReturnType is not PredefinedTypeSyntax { Keyword.RawKind: (int)SyntaxKind.VoidKeyword };
 
     private static IrSplitLoweringPass? CreateIrPass(SemanticModel? bodyModel, IMethodSymbol? owner,
-        CSharpSyntaxNode body, LoweringTempNames names) =>
+        CSharpSyntaxNode body, LoweringTempNames names, IrSpillForm form) =>
         !s_withoutIrSplitLowering.Value && bodyModel != null && owner != null
-            ? new IrSplitLoweringPass(bodyModel, owner, body, names)
+            ? new IrSplitLoweringPass(bodyModel, owner, body, names, form)
             : null;
 
     /// <summary>Lowers a kernel block into a flat state machine block and extracts hoisted context fields.</summary>
@@ -113,7 +115,7 @@ public static class AstLoweringPipeline
 
         var reconvergence = ReconvergenceInserter.TryCreate(bodyModel, owner, isDeviceFunction);
         var names = new LoweringTempNames();
-        var irPass = CreateIrPass(bodyModel, owner, body, names);
+        var irPass = CreateIrPass(bodyModel, owner, body, names, IrSpillForm.Frame);
         var hoistedBody = annotatedBody;
         foreach (var pass in CreatePasses(bodyModel, reconvergence, names, irPass))
         {
@@ -269,12 +271,14 @@ public static class AstLoweringPipeline
     /// <param name="semanticModel">A semantic model of the compilation.</param>
     /// <param name="owner">The method that declares <paramref name="body"/>.</param>
     /// <param name="outcomes">What the split pass of the IR did with each statement whose IR statements split.</param>
+    /// <param name="form">Where the temporaries live: the frame of the state machine unless said.</param>
     internal static BlockSyntax HoistSplitPointsWithIr(CSharpSyntaxNode body, bool returnsValue,
-        SemanticModel semanticModel, IMethodSymbol owner, out IReadOnlyList<IrSplitLoweringOutcome> outcomes)
+        SemanticModel semanticModel, IMethodSymbol owner, out IReadOnlyList<IrSplitLoweringOutcome> outcomes,
+        IrSpillForm form = IrSpillForm.Frame)
     {
         var bodyModel = ResolveBodyModel(body, semanticModel) ?? semanticModel;
         var names = new LoweringTempNames();
-        var irPass = new IrSplitLoweringPass(bodyModel, owner, body, names);
+        var irPass = new IrSplitLoweringPass(bodyModel, owner, body, names, form);
         var hoisted = RunStructuredPasses(body, returnsValue, bodyModel, names, irPass, reconvergence: null);
         outcomes = irPass.Outcomes;
         return hoisted;
