@@ -27,7 +27,7 @@ public static partial class GpuBigIntCmpKernels
 | [CompareToKernel(uint[], uint[], ulong[], int)](#comparetokerneluint-uint-ulong-int) | A GPU kernel (`[GpuKernel]`) that compares two large integers. |
 | [DecideSignedCompare(uint, uint, bool, uint, bool)](#decidesignedcompareuint-uint-bool-uint-bool) | A GPU device function (`[GpuDeviceFunction]`) that combines the signs of two integers with the comparison of their magnitudes. |
 | [DeviceVectorCompareSignedParallel(VectorCompareContext)](#devicevectorcomparesignedparallelvectorcomparecontext) | A GPU device function (`[GpuDeviceFunction]`) that compares one element of a batched vector with a vector or a scalar as signed integers. |
-| [GetBitLengthKernel(uint[], uint[], int)](#getbitlengthkerneluint-uint-int) | A GPU kernel (`[GpuKernel]`) that calculates the bit length of a large integer. |
+| [GetBitLengthKernel(uint[], ulong[], int)](#getbitlengthkerneluint-ulong-int) | A GPU kernel (`[GpuKernel]`) that calculates the bit length of a large integer as a 64-bit value. |
 | [IsOneKernel(uint[], uint[], int)](#isonekerneluint-uint-int) | A GPU kernel (`[GpuKernel]`) that checks if a large integer is equal to one. |
 | [IsZeroKernel(uint[], uint[], int)](#iszerokerneluint-uint-int) | A GPU kernel (`[GpuKernel]`) that checks if a large integer is zero. |
 | [LeadingBitsKernel(uint[], uint[], int)](#leadingbitskerneluint-uint-int) | A GPU kernel (`[GpuKernel]`) that writes the leading 64 bits of a large integer, given its bit length. |
@@ -67,13 +67,13 @@ A GPU device function (`[GpuDeviceFunction]`) that compares element `BlockIndex.
 public static void DeviceVectorCompareSignedParallel(VectorCompareContext ctx);
 ```
 
-## GetBitLengthKernel(uint[], uint[], int)
+## GetBitLengthKernel(uint[], ulong[], int)
 
-A GPU kernel (`[GpuKernel]`) that calculates the bit length of a large integer.
+A GPU kernel (`[GpuKernel]`) that writes the bit length of a large integer (`0` when it is zero) to `dResult[0]`, which must be `0` on entry. The length is 64 bits wide: a buffer of 2^27 words or more has 2^32 bits or more.
 
 ```csharp
 [GpuKernel]
-public static void GetBitLengthKernel(uint[] dA, uint[] dResult, int numWords);
+public static void GetBitLengthKernel(uint[] dA, ulong[] dResult, int numWords);
 ```
 
 ## IsOneKernel(uint[], uint[], int)
@@ -96,7 +96,7 @@ public static void IsZeroKernel(uint[] dA, uint[] dResult, int numWords);
 
 ## LeadingBitsKernel(uint[], uint[], int)
 
-A GPU kernel (`[GpuKernel]`) that writes the leading 64 bits of a large integer to `dResult[1]` (low word) and `dResult[2]` (high word), given its bit length in `dResult[0]` from `GetBitLengthKernel` on the same stream. The top set bit lands at bit 63; missing low bits are `0`.
+A GPU kernel (`[GpuKernel]`) that writes the leading 64 bits of a large integer to `dResult[2]` (low word) and `dResult[3]` (high word), given its 64-bit bit length in `dResult[0]` (low word) and `dResult[1]` (high word) from `GetBitLengthKernel` on the same stream. The top set bit lands at bit 63; missing low bits are `0`.
 
 ```csharp
 [GpuKernel]

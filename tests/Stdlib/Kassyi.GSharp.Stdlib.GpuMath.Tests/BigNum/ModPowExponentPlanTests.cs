@@ -79,8 +79,9 @@ public class ModPowExponentPlanTests
 
     // The exponent 0 in every width has no word to walk but still plans one launch (the state setup and the copy of
     // the result), and so does an empty buffer.
-    // mutant: ModPowExponentPlan.cs:LaunchCount `Math.Max(1, (EffectiveWords + ChunkWords - 1) / ChunkWords)` ->
-    //         `(EffectiveWords + ChunkWords - 1) / ChunkWords` (the exponent 0 plans no launch)
+    // mutant: ModPowExponentPlan.cs:LaunchCount
+    //         `Math.Max(1, (int)(((long)EffectiveWords + ChunkWords - 1) / ChunkWords))` ->
+    //         `(int)(((long)EffectiveWords + ChunkWords - 1) / ChunkWords)` (the exponent 0 plans no launch)
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(0)]
@@ -93,23 +94,46 @@ public class ModPowExponentPlanTests
         Assert.Equal((-1, -1, 0, 1), Describe(plan));
     }
 
-    // A bit length of 2^31 or more (a buffer of 2^26 words or more) plans the walk of its top bit, not the exponent 0:
-    // 2^31 bits end at bit 2^31 - 1, bit 31 of word 2^26 - 1; 2^32 - 1 bits end at bit 2^32 - 2, bit 30 of word
-    // 2^27 - 1.
+    // A bit length of 2^31 or more (a buffer of 2^26 words or more) plans the walk of its top bit, not the exponent 0
+    // or a short exponent: 2^31 bits end at bit 2^31 - 1, bit 31 of word 2^26 - 1; 2^32 bits end at bit 2^32 - 1, bit
+    // 31 of word 2^27 - 1; 2^32 + 1 bits end at bit 0 of word 2^27. The longest exponent a buffer of int.MaxValue words
+    // holds, 2^36 - 32 bits, ends at bit 31 of word int.MaxValue - 1.
     // mutant: ModPowExponentPlan.cs:FromBitLength `if (bitLength <= 0)` -> `if ((int)bitLength <= 0)` (the rows from
     //         2^31 bits on plan the exponent 0)
+    // mutant: ModPowExponentPlan.cs:LaunchCount `(int)(((long)EffectiveWords + ChunkWords - 1) / ChunkWords)` ->
+    //         `(EffectiveWords + ChunkWords - 1) / ChunkWords` (the last row overflows and plans one launch)
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(2147483647L, 67108863, 30, 67108864, 8388608)]
     [InlineData(2147483648L, 67108863, 31, 67108864, 8388608)]
     [InlineData(2147483649L, 67108864, 0, 67108865, 8388609)]
     [InlineData(4294967295L, 134217727, 30, 134217728, 16777216)]
+    [InlineData(4294967296L, 134217727, 31, 134217728, 16777216)]
+    [InlineData(4294967297L, 134217728, 0, 134217729, 16777217)]
+    [InlineData(68719476704L, 2147483646, 31, 2147483647, 268435456)]
     public void FromBitLength_BitLengthBeyondInt32_PlansTheTopBit(
         long bitLength, int topWord, int topBit, int effectiveWords, int launchCount)
     {
         var plan = ModPowExponentPlan.FromBitLength(bitLength);
 
         Assert.Equal((topWord, topBit, effectiveWords, launchCount), Describe(plan));
+    }
+
+    // No buffer holds more than int.MaxValue words, so a longer exponent cannot come from the device; a length that
+    // would give a top word beyond int is refused instead of planning a wrong word (2^37 would give TopWord -1 and
+    // TopBit 31).
+    // mutant: ModPowExponentPlan.cs:FromBitLength
+    //         `ArgumentOutOfRangeException.ThrowIfGreaterThan(bitLength, MaxBitLength);` -> removed (2^37 plans a top
+    //         word of -1)
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(68719476705L)]
+    [InlineData(68719476736L)]
+    [InlineData(137438953472L)]
+    [InlineData(long.MaxValue)]
+    public void FromBitLength_BitLengthNoBufferHolds_Throws(long bitLength)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => ModPowExponentPlan.FromBitLength(bitLength));
     }
 
     // 2^511 + 1 in 16 words: bit 511 is bit 31 of word 15, bit length 512, 16 words in two launches of 8.
@@ -124,8 +148,8 @@ public class ModPowExponentPlanTests
 
     // A top word at index 7 is the last word of the first chunk: 8 words, one launch; bit length 7 * 32 + 1 = 225.
     // At index 8 it starts the second chunk: 9 words, two launches; bit length 8 * 32 + 1 = 257.
-    // mutant: ModPowExponentPlan.cs:LaunchCount `(EffectiveWords + ChunkWords - 1) / ChunkWords` ->
-    //         `EffectiveWords / ChunkWords + 1` (index 7 plans two launches)
+    // mutant: ModPowExponentPlan.cs:LaunchCount `((long)EffectiveWords + ChunkWords - 1) / ChunkWords` ->
+    //         `(long)EffectiveWords / ChunkWords + 1` (index 7 plans two launches)
     // mutant: ModPowExponentPlan.cs:EffectiveWords `TopWord + 1` -> `TopWord` (index 7 plans 7 words)
     [Theory]
     [Scenario(TestScenario.Boundary)]

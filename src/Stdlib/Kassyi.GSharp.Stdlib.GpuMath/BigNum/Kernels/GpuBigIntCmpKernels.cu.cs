@@ -87,13 +87,17 @@ public static partial class GpuBigIntCmpKernels
         });
     }
 
+    /// <summary>
+    /// Writes the bit length of <paramref name="dA"/> (0 when it is zero) to <c>dResult[0]</c>, which must be 0 on
+    /// entry. The length is a 64-bit value: a buffer of 2^27 words or more has 2^32 bits or more.
+    /// </summary>
     [GpuKernel]
-    public static void GetBitLengthKernel(uint[] dA, uint[] dResult, int numWords)
+    public static void GetBitLengthKernel(uint[] dA, ulong[] dResult, int numWords)
     {
         Gpu.GridStrideLoop(numWords, i =>
         {
             var w = dA[i];
-            uint totalBits = 0;
+            ulong totalBits = 0;
             if (w != 0)
             {
                 uint bitLen = 0;
@@ -102,13 +106,15 @@ public static partial class GpuBigIntCmpKernels
                     bitLen++;
                     w >>= 1;
                 }
-                totalBits = (uint)(i * 32) + bitLen;
+                totalBits = ((ulong)i << 5) + bitLen;
             }
 
             uint mask = Warp.ActiveMask();
             for (uint offset = 16; offset > 0; offset /= 2)
             {
-                uint otherVal = Warp.ShuffleDownSync(mask, totalBits, offset);
+                uint high = Warp.ShuffleDownSync(mask, (uint)(totalBits >> 32), offset);
+                uint low = Warp.ShuffleDownSync(mask, (uint)totalBits, offset);
+                ulong otherVal = ((ulong)high << 32) | low;
                 if (otherVal > totalBits)
                 {
                     totalBits = otherVal;
@@ -123,29 +129,30 @@ public static partial class GpuBigIntCmpKernels
     }
 
     /// <summary>
-    /// Writes the 64 bits below and including the top set bit of <paramref name="dA"/> to <c>dResult[1]</c> (low word)
-    /// and <c>dResult[2]</c> (high word), given its bit length in <c>dResult[0]</c> (from
-    /// <see cref="GetBitLengthKernel"/> on the same stream). The top set bit lands at bit 63; missing low bits are 0.
+    /// Writes the 64 bits below and including the top set bit of <paramref name="dA"/> to <c>dResult[2]</c> (low word)
+    /// and <c>dResult[3]</c> (high word), given its bit length in <c>dResult[0]</c> (low word) and <c>dResult[1]</c>
+    /// (high word) (from <see cref="GetBitLengthKernel"/> on the same stream). The top set bit lands at bit 63;
+    /// missing low bits are 0.
     /// </summary>
     [GpuKernel]
     public static void LeadingBitsKernel(uint[] dA, uint[] dResult, int numWords)
     {
         if (ThreadIndex.X == 0 && BlockIndex.X == 0)
         {
-            var bitLength = (int)dResult[0];
+            ulong bitLength = dResult[0] | ((ulong)dResult[1] << 32);
             ulong leading = 0ul;
-            if (bitLength > 0 && bitLength <= numWords * 32)
+            if (bitLength > 0 && bitLength <= (ulong)numWords * 32)
             {
-                var wordIndex = (bitLength - 1) / 32;
-                var leadingZeros = 31 - (bitLength - 1) % 32;
+                var wordIndex = (int)((bitLength - 1) / 32);
+                var leadingZeros = 31 - (int)((bitLength - 1) % 32);
                 ulong high = dA[wordIndex];
                 ulong middle = wordIndex >= 1 ? dA[wordIndex - 1] : 0ul;
                 ulong low = wordIndex >= 2 ? dA[wordIndex - 2] : 0ul;
                 leading = (high << (32 + leadingZeros)) | (middle << leadingZeros) | (low >> (32 - leadingZeros));
             }
 
-            dResult[1] = (uint)leading;
-            dResult[2] = (uint)(leading >> 32);
+            dResult[2] = (uint)leading;
+            dResult[3] = (uint)(leading >> 32);
         }
     }
 

@@ -34,17 +34,26 @@ internal readonly struct ModPowExponentPlan
     public int EffectiveWords => TopWord + 1;
 
     /// <summary>The number of kernel launches that cover <see cref="EffectiveWords"/> words (at least 1).</summary>
-    public int LaunchCount => Math.Max(1, (EffectiveWords + ChunkWords - 1) / ChunkWords);
+    public int LaunchCount => Math.Max(1, (int)(((long)EffectiveWords + ChunkWords - 1) / ChunkWords));
+
+    /// <summary>The largest bit length of an exponent: a buffer of <see cref="int.MaxValue"/> words.</summary>
+    internal const long MaxBitLength = (long)int.MaxValue * 32;
 
     /// <summary>
     /// Plans the walk over an exponent with <paramref name="bitLength"/> significant bits (0 for the exponent 0).
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="bitLength"/> is more than <see cref="MaxBitLength"/>: no buffer holds that many bits, and its
+    /// top word would not be an index.
+    /// </exception>
     public static ModPowExponentPlan FromBitLength(long bitLength)
     {
         if (bitLength <= 0)
         {
             return new ModPowExponentPlan(topWord: -1, topBit: -1);
         }
+
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(bitLength, MaxBitLength);
 
         var topIndex = bitLength - 1;
         return new ModPowExponentPlan((int)(topIndex / 32), (int)(topIndex % 32));

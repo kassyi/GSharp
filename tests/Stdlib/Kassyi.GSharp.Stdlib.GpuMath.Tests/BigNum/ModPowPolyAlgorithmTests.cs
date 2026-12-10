@@ -223,9 +223,10 @@ public class ModPowPolyAlgorithmTests : IDisposable
     // mutant: GpuBigIntDivRemKernels.ModPow.cu.cs:ModPowNttMegaKernel
     //   `if (expSlice.EndWord == topWord + 1)` -> `if (expSlice.EndWord == expSlice.Words.Length)`
     //   input: every row whose buffer is wider than its top word + 1 (the result is never copied out)
-    // mutant: ModPowExponentPlan.cs:LaunchCount `Math.Max(1, (EffectiveWords + ChunkWords - 1) / ChunkWords)` ->
-    //   `(EffectiveWords + ChunkWords - 1) / ChunkWords` (the exponent 0 plans no launch: the result buffer is not
-    //   written)
+    // mutant: ModPowExponentPlan.cs:LaunchCount
+    //   `Math.Max(1, (int)(((long)EffectiveWords + ChunkWords - 1) / ChunkWords))` ->
+    //   `(int)(((long)EffectiveWords + ChunkWords - 1) / ChunkWords)` (the exponent 0 plans no launch: the result
+    //   buffer is not written)
     //   input: exponent 0
     // The squaring that the top set bit leaves out does not change the result: the test of the kept square below
     // (ModPow_NttPathExponent_WalksToTheTopBitAndNoFurther) covers it.

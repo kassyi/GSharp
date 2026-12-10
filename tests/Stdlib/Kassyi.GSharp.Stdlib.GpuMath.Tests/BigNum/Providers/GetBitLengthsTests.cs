@@ -29,10 +29,12 @@ public class GetBitLengthsTests
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Scenario(TestScenario.Boundary)]
     [MemberData(nameof(Cases))]
-    // mutant: KernelBasicMathHandler.cs GetBitLengths `secondBitLength = (int)(uint)(res >> 32)` -> `(int)(uint)res`
-    // (the second length equals the first: every case with different lengths fails)
-    // mutant: KernelBasicMathHandler.cs GetBitLengths `IntPtr.Add(resultPtr.Data, sizeof(uint))` -> `resultPtr.Data`
-    // (the second kernel writes the first word: the first length becomes the larger of the two)
+    // mutant: KernelBasicMathHandler.cs:UnpackBitLengths `secondBitLength = (long)(ulong)(packed >> 64);` ->
+    //         `secondBitLength = (long)(ulong)packed;` (the second length equals the first: every case with
+    //         different lengths fails)
+    // mutant: KernelBasicMathHandler.cs:GetBitLengths `IntPtr.Add(resultPtr.Data, sizeof(ulong))` ->
+    //         `resultPtr.Data` (the second kernel writes the first result: the first length becomes the larger of the
+    //         two)
     public void GetBitLengths_TwoOperands_ReturnEachBitLength(
         int firstBits, int firstWords, int secondBits, int secondWords)
     {
@@ -80,24 +82,32 @@ public class GetBitLengthsTests
             (plan.TopWord, plan.TopBit, plan.EffectiveWords, plan.LaunchCount));
     }
 
-    // The second length is unsigned: a bit length of 2^31 (a buffer of 2^26 words whose last word is 0x80000000) or
-    // more is not negative, and a negative length would plan the walk of the exponent 0.
-    // mutant: KernelBasicMathHandler.cs UnpackBitLengths `secondBitLength = (long)(uint)(packed >> 32)` ->
-    //         `secondBitLength = (int)(uint)(packed >> 32)` (2^31 and 2^32 - 1 become negative)
-    // input: every row with a second length of 2^31 or more
+    // The second length is unsigned and 64 bits wide: a bit length of 2^31 (a buffer of 2^26 words whose last word is
+    // 0x80000000) or more is not negative, one of 2^32 (2^27 words) or more does not wrap, and a negative or wrapped
+    // length would plan the walk of the exponent 0 or of a short exponent. The kernel counts in 64 bits too, but a
+    // buffer of 2^27 words (512 MiB) is too large for the suite, so a mutant of the kernel's count
+    // (`((ulong)i << 5) + bitLen` -> `(uint)(i * 32) + bitLen`) is not observed here; the split and the plan carry the
+    // 64-bit value from there on, and their mutants turn these rows red.
+    // mutant: KernelBasicMathHandler.cs:UnpackBitLengths `secondBitLength = (long)(ulong)(packed >> 64);` ->
+    //         `secondBitLength = (long)(uint)(packed >> 64);` (the rows from 2^32 on wrap)
+    // mutant: KernelBasicMathHandler.cs:UnpackBitLengths `secondBitLength = (long)(ulong)(packed >> 64);` ->
+    //         `secondBitLength = (int)(ulong)(packed >> 64);` (the rows from 2^31 on are negative or wrap)
     [Theory]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Scenario(TestScenario.Boundary)]
-    [InlineData(3u, 5u, 3, 5L)]
-    [InlineData(0u, 0u, 0, 0L)]
-    [InlineData(512u, 0x7FFFFFFFu, 512, 2147483647L)]
-    [InlineData(512u, 0x80000000u, 512, 2147483648L)]
-    [InlineData(0u, 0xFFFFFFFFu, 0, 4294967295L)]
-    public void UnpackBitLengths_ResultWords_KeepTheSecondLengthUnsigned(
-        uint firstWord, uint secondWord, int firstBits, long secondBits)
+    [InlineData(3UL, 5UL, 3, 5L)]
+    [InlineData(0UL, 0UL, 0, 0L)]
+    [InlineData(512UL, 0x7FFFFFFFUL, 512, 2147483647L)]
+    [InlineData(512UL, 0x80000000UL, 512, 2147483648L)]
+    [InlineData(0UL, 0xFFFFFFFFUL, 0, 4294967295L)]
+    [InlineData(7UL, 0x100000000UL, 7, 4294967296L)]
+    [InlineData(7UL, 0x100000001UL, 7, 4294967297L)]
+    [InlineData(7UL, 0xFFFFFFFE0UL, 7, 68719476704L)] // 2^36 - 32: the longest exponent a buffer holds
+    public void UnpackBitLengths_Result_KeepsTheSecondLengthUnsignedAndWide(
+        ulong first, ulong second, int firstBits, long secondBits)
     {
         KernelBasicMathHandler.UnpackBitLengths(
-            ((ulong)secondWord << 32) | firstWord, out var actualFirst, out var actualSecond);
+            ((UInt128)second << 64) | first, out var actualFirst, out var actualSecond);
 
         Assert.Equal(firstBits, actualFirst);
         Assert.Equal(secondBits, actualSecond);

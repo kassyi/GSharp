@@ -423,7 +423,7 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         {
             var start = launch * ModPowExponentPlan.ChunkWords;
             ctx.Exponent.StartWord = start;
-            ctx.Exponent.EndWord = Math.Min(start + ModPowExponentPlan.ChunkWords, plan.EffectiveWords);
+            ctx.Exponent.EndWord = (int)Math.Min((long)start + ModPowExponentPlan.ChunkWords, plan.EffectiveWords);
 
             GpuBigIntDivRemKernels.LaunchModPowNttMegaKernelPtr(
                 ctx,
