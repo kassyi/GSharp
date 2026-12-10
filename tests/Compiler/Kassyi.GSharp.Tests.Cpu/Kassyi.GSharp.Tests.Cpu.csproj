@@ -33,6 +33,14 @@
     <DefineConstants>$(DefineConstants);GSHARP_NATIVE_STACK</DefineConstants>
   </PropertyGroup>
 
+  <!-- Many parallel tests each compile large trees, and the peak of the host was mostly garbage that the GC had not yet
+       collected: compacting earlier keeps it under the default budget. The live heap, which a leak would grow, is the
+       same, so the budget still catches leaks. Only this project: lowering the peak of the others would leave their
+       budgets slack. -->
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
+  </ItemGroup>
+
   <ItemGroup>
     <CompilerVisibleProperty Include="GSharpTargetDialect" />
     <Compile Remove="..\Kassyi.GSharp.Tests.Shared\TestCases\**\*.cs" />
