@@ -218,15 +218,19 @@ Tests of the IR are mostly agreements with the syntax route, which is the oracle
 
 | Check | Where to look | What it compares |
 | :--- | :--- | :--- |
-| Spelling table | `IrCppSpellingComparer`, `IrCppSpelling.NativePlain.expected.yml`, `IrCppSpelling.Cuda.expected.yml` | Each expression the writer supports, spelled from the IR and by the syntax rules of the same dialect; the counts must match the file |
+| Spelling table | `IrCppSpellingComparer`, `IrCppSpelling.NativePlain.expected.yml`, `IrCppSpelling.Cuda.expected.yml` | Each expression the writer supports, spelled from the IR and by the syntax rules of the same dialect; nested by file and method, one line per key with the count of each outcome (`matched`, `mismatched`, `legacyFailed`, `unobservable`); the counts must match the file |
 | Route differences | `IrCppRouteComparer`, `IrCppRouteDifferences.NativePlain.expected.yml`, `IrCppRouteDifferences.Cuda.expected.yml` | The C++ of whole methods generated both ways; a difference must fit a kind listed, with a reason, in the file |
-| Eligibility table | `IrBodyEligibilityTests`, `IrEligibility.NativePlain.expected.yml`, `IrEligibility.Cuda.expected.yml` | Which methods take the IR route and why the others do not (`IrBodyIneligibility`); the first node the writer cannot spell, per method |
+| Eligibility table | `IrBodyEligibilityTests`, `IrEligibility.NativePlain.expected.yml`, `IrEligibility.Cuda.expected.yml`, `IrEligibility.Managed.expected.yml` | Which methods take the IR route and why the others do not (`IrBodyIneligibility`); one line per method of the population with its reason and detail, one per method and node the writer cannot spell, one per method with its emission kind (the plain native file only, for every GPU method), and for CUDA one per method that only the plain native route takes |
 | Opaque coverage | `IrCoverageTests`, `IrOpaqueCoverage.expected.yml` | The nodes the builder keeps opaque, per method; also builds every method and runs `IrInvariants` |
 | Agreement of decisions | `IrNullAgreementComparer`, `IrSequenceAgreementTests`, `IrSpillEquivalence` | Decisions, sequences and split plans against the syntax passes they replace |
 
 Each test rebuilds its table from the current corpus and compares it against the expected file without modifying it. On a mismatch, the test writes a received file to the scratch folder (`IrExpectedFiles.ReceivedPath`) and prints its path; review the diff and copy it over the expected file only when every change is intended.
 
-Because these files count the whole corpus, teaching a writer a new form changes expected files (showing what became supported), and adding new test cases shifts totals as well. Verify that only the counts explained by the new cases changed.
+The expected files of the spelling, eligibility and opaque-coverage tables are written per method. A pull request that adds or changes a method changes the lines of that method only, so two such pull requests merge without a conflict. The test output holds the totals over the whole corpus, which the files do not.
+
+The eligibility and opaque-coverage files (`IrCorpusCounts`) are flat: one flow mapping per line with the file, the method, the fields of the category and a count, sorted by file and method. The spelling files (`IrNestedCorpusCounts`) are nested: a mapping per file, in it a mapping per method, in it one line per key with its outcomes, such as `"IrBinary/Helper": {matched: 5, unobservable: 2}`. An outcome with no count is not written.
+
+When the writer learns a form, the lines of the methods it affects change. Check that only the lines explained by the change moved.
 
 The layer gate is `CompilerLayerArchitectureTests`. `Ir/`, `Semantics/`, `Dialects/` and `Backends/` must hold no direct reference to a type or extension method declared in `Transpiler/` or `Lowering/`. References that reach them through other folders, such as `Analysis/`, are listed in `CompilerLayerIndirect.expected.yml`. The test compares that list for equality: an added reference and a removed one both fail it until the file is updated the same way as above, so a new indirect reference cannot pass unseen, and a reference that disappears must be taken out of the file.
 
