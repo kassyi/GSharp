@@ -408,6 +408,13 @@ internal static class GpuCodeConstraints
     public const string ReferenceTypeIndexer =
         "indexer with a parameter or a result of a reference type (string, object, a class: a device function cannot take or return one)";
 
+    /// <summary>
+    /// The GSH0003 text for an indexer of a struct whose parameter or result is a value type the device has no type for
+    /// (<c>decimal</c>, <c>DateTime</c>).
+    /// </summary>
+    public const string NoDeviceTypeIndexer =
+        "indexer with a parameter or a result of a type the device has no representation for (decimal, DateTime: a device function cannot take or return one)";
+
     /// <summary>The GSH0003 text for an indexer of a struct that another assembly declares.</summary>
     public const string ImportedStructIndexer =
         "indexer of a struct from another assembly (the record of the library does not carry its accessor functions)";

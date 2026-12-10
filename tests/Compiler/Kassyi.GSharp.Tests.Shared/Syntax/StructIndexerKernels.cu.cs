@@ -119,6 +119,19 @@ public struct IndexCountingCell
     }
 }
 
+// A getter that changes the struct, read on a field of a struct that is a value: C# changes the copy only
+public struct IndexHolder
+{
+    public IndexCountingCell Inner;
+
+    public IndexCountingCell Auto { get; set; }
+}
+
+public struct IndexHolderOuter
+{
+    public IndexHolder HAuto { get; set; }
+}
+
 public interface IIndexProbe
 {
     int this[int i] { get; }
@@ -134,6 +147,19 @@ public struct IndexUnusedForms : IIndexProbe
     public int this[string key] => key.Length;
 
     public object this[int i] => null;
+}
+
+// Indexers with a parameter or a result of a value type the device has no type for (decimal, DateTime) that no kernel
+// calls: the struct still compiles
+public struct IndexUnusedValueTypes
+{
+    public int V;
+
+    public int this[decimal d] => V;
+
+    public int this[System.DateTime d] => V;
+
+    public decimal this[long i] => V;
 }
 
 /// <summary>
@@ -258,6 +284,36 @@ public static partial class StructIndexerKernels
     {
         int t = ThreadIndex.X;
         var unused = new IndexUnusedForms { V = t };
+        output[t] = unused.V * 3 + 1;
+    }
+
+    [GpuKernel]
+    public static void IndexFieldOfValueReceiverKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        var h1 = new IndexHolder { Inner = new IndexCountingCell { A = t } };
+        var h2 = new IndexHolder { Inner = new IndexCountingCell { A = t + 10 } };
+        bool even = t % 2 == 0;
+        // (even ? h1 : h2) and the value of an auto property are values, so is their Inner: the getter changes a copy
+        output[8 * t] = (even ? h1 : h2).Inner[1];
+        output[8 * t + 1] = h1.Inner.A * 100 + h2.Inner.A;
+        var h3 = new IndexHolder();
+        h3.Auto = new IndexCountingCell { A = t + 20 };
+        output[8 * t + 2] = h3.Auto[2];
+        output[8 * t + 3] = h3.Auto.A;
+        var x = new IndexHolderOuter { HAuto = new IndexHolder { Inner = new IndexCountingCell { A = t + 30 } } };
+        output[8 * t + 4] = x.HAuto.Inner[3];
+        output[8 * t + 5] = x.HAuto.Inner.A;
+        // the field of a variable is a variable: the getter changes h1 itself
+        output[8 * t + 6] = h1.Inner[1];
+        output[8 * t + 7] = h1.Inner.A;
+    }
+
+    [GpuKernel]
+    public static void IndexUnusedValueTypesKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        var unused = new IndexUnusedValueTypes { V = t };
         output[t] = unused.V * 3 + 1;
     }
 }

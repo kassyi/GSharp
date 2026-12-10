@@ -12,6 +12,8 @@ public partial class StructIndexerTests
 
     static partial void RunManagedPathIfSupported(Action check);
 
+    static partial void RunCSharpPathIfSupported(Action check);
+
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void IndexGridKernel_SingleArgumentGetter_ReadsTheComputedElement()
@@ -140,6 +142,55 @@ public partial class StructIndexerTests
             // accessor functions of the struct, so the struct compiles with them
             Assert.Equal([1, 4, 7, 10], output);
         });
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void IndexFieldOfValueReceiverKernel_FieldsOfValues_CallTheGetterOnACopyAndFieldsOfVariablesOnTheVariable() =>
+        OnEveryPathAgainstCSharp(static () =>
+        {
+            var output = new int[8 * Count];
+
+            StructIndexerKernels.LaunchIndexFieldOfValueReceiverKernel(output, blockDimX: Count);
+
+            // Per thread t: (even ? h1 : h2).Inner[1], h1.Inner.A * 100 + h2.Inner.A, h3.Auto[2], h3.Auto.A,
+            // x.HAuto.Inner[3], x.HAuto.Inner.A, h1.Inner[1], h1.Inner.A. Only the last getter call has a variable
+            // as its receiver, so only h1.Inner.A changes (t to t + 1)
+            var expected = new int[8 * Count];
+            for (int t = 0; t < Count; t++)
+            {
+                expected[8 * t] = (t % 2 == 0 ? t + 1 : t + 11) * 10 + 1;
+                expected[8 * t + 1] = t * 100 + t + 10;
+                expected[8 * t + 2] = (t + 21) * 10 + 2;
+                expected[8 * t + 3] = t + 20;
+                expected[8 * t + 4] = (t + 31) * 10 + 3;
+                expected[8 * t + 5] = t + 30;
+                expected[8 * t + 6] = (t + 1) * 10 + 1;
+                expected[8 * t + 7] = t + 1;
+            }
+
+            Assert.Equal(expected, output);
+        });
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void IndexUnusedValueTypesKernel_IndexersOfDeviceLessTypes_DoNotStopTheStructFromCompiling() =>
+        OnEveryPathAgainstCSharp(static () =>
+        {
+            var output = new int[Count];
+
+            StructIndexerKernels.LaunchIndexUnusedValueTypesKernel(output, blockDimX: Count);
+
+            // A decimal or DateTime parameter and a decimal result have no C++ type, so they are not written as
+            // accessor functions of the struct, which compiles with them
+            Assert.Equal([1, 4, 7, 10], output);
+        });
+
+    // The native build of the dialect, the managed path and the kernel's own C# method (the value C# gives) on the CPU
+    private static void OnEveryPathAgainstCSharp(Action check)
+    {
+        OnEveryPath(check);
+        RunCSharpPathIfSupported(check);
+    }
 
     // The native build of the dialect, and on the CPU the managed path as well
     private static void OnEveryPath(Action check)

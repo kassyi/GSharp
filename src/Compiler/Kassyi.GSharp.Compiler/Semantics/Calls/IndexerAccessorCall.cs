@@ -1,3 +1,6 @@
+using Kassyi.GSharp.Compiler.Instantiation;
+using Kassyi.GSharp.Compiler.Layout;
+using Kassyi.GSharp.Compiler.Marshaling;
 using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.GSharp.Compiler.Semantics;
@@ -27,7 +30,8 @@ internal static class IndexerAccessorCall
     /// <summary>
     /// Whether the accessors of <paramref name="indexer"/> are emitted as member functions of its struct: a value
     /// indexer that the struct names (not an explicit interface implementation, which only a call through the interface
-    /// reaches) and that has no <c>params</c>, by-reference or reference type parameter or result. An indexer that G#
+    /// reaches) and that has no <c>params</c>, by-reference or reference type parameter or result, and no parameter or
+    /// result of a value type the device has no representation for (<c>decimal</c>, <c>DateTime</c>). An indexer that G#
     /// does not write is reported at its uses (<see cref="GetUnsupportedReason"/>), and its definition is not written,
     /// so a struct with such an indexer that the kernel never calls still compiles.
     /// </summary>
@@ -68,13 +72,31 @@ internal static class IndexerAccessorCall
                 return GpuCodeConstraints.ByReferenceIndexerParameter;
             }
 
-            if (IsManagedReferenceType(parameter.Type))
+            if (GetUnsupportedTypeReason(parameter.Type) is { } parameterReason)
             {
-                return GpuCodeConstraints.ReferenceTypeIndexer;
+                return parameterReason;
             }
         }
 
-        return IsManagedReferenceType(indexer.Type) ? GpuCodeConstraints.ReferenceTypeIndexer : null;
+        return GetUnsupportedTypeReason(indexer.Type);
+    }
+
+    // The reason a device function cannot take or return a value of the type, or null when it can
+    private static string? GetUnsupportedTypeReason(ITypeSymbol type)
+    {
+        if (IsManagedReferenceType(type))
+        {
+            return GpuCodeConstraints.ReferenceTypeIndexer;
+        }
+
+        // [WHY] The definition of an accessor is written whether or not the kernel calls it, so a parameter of a type
+        // the device has no name for (decimal, DateTime) would fail the C++ build of a struct that only declares the
+        // indexer. The numeric types never reach the type map.
+        return BuiltinNumerics.IsBuiltinNumeric(type) ||
+               (StructLayoutValidator.HasDeviceRepresentation(type, HostDialects.Cuda) &&
+                StructLayoutValidator.HasDeviceRepresentation(type, HostDialects.Cpu))
+            ? null
+            : GpuCodeConstraints.NoDeviceTypeIndexer;
     }
 
     // string, object, a class, an interface or a delegate: a type a device function cannot take or return (an array
@@ -102,13 +124,18 @@ internal static class IndexerAccessorCall
             : null;
 
     // Whether the receiver is a value (a conditional expression, an assignment, a call, a creation) rather than a
-    // variable: a variable is a name, a field, an element, this, or a ref result
+    // variable: a variable is a name, an element, this, a ref result, or a field of a variable. A field of a struct is
+    // a variable only when the struct is: (f ? a : b).Field and an auto property's value .Field are values, as in
+    // ReadOnlyReceivers.IsReadOnlyVariable.
     private static bool IsValue(IOperation receiver) =>
         receiver switch
         {
             IParenthesizedOperation parenthesized => IsValue(parenthesized.Operand),
+            IFieldReferenceOperation { Instance: { } instance, Field.ContainingType.IsValueType: true } =>
+                IsValue(instance),
+            IInlineArrayAccessOperation inlineArray => IsValue(inlineArray.Instance),
             ILocalReferenceOperation or IParameterReferenceOperation or IFieldReferenceOperation or
-                IArrayElementReferenceOperation or IInstanceReferenceOperation or IInlineArrayAccessOperation => false,
+                IArrayElementReferenceOperation or IInstanceReferenceOperation => false,
             IInvocationOperation invocation => invocation.TargetMethod.RefKind == RefKind.None,
             IPropertyReferenceOperation reference => reference.Property.RefKind == RefKind.None,
             IConditionalOperation conditional => !conditional.IsRef,

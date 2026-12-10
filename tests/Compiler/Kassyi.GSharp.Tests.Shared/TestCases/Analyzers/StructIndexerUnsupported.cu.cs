@@ -56,4 +56,18 @@ public static partial class StructIndexerUnsupported
         output[0] = keyed["k"];
         output[1] = boxed[0] == null ? 0 : 1;
     }
+
+    public struct DeviceLess
+    {
+        public int this[System.DateTime when] => 1;
+
+        public decimal this[long i] => 2;
+    }
+
+    [GpuKernel]
+    public static void DeviceLessIndexerKernel(int[] output, DeviceLess deviceLess)
+    {
+        output[0] = deviceLess[default(System.DateTime)];
+        output[1] = (int)deviceLess[0L];
+    }
 }

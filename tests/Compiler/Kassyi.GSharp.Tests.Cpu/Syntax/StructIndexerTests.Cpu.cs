@@ -13,4 +13,12 @@ public partial class StructIndexerTests
             check();
         }
     }
+
+    static partial void RunCSharpPathIfSupported(Action check)
+    {
+        using (GpuExecution.Use(KernelExecution.CSharp))
+        {
+            check();
+        }
+    }
 }
