@@ -23,32 +23,14 @@ internal static class IrBodyLowering
     internal static IrBodyResult TryLower(IrBodyFront front, CppBodyProfile profile,
         Func<IrMethod, IrDecisionContext, IrMethod> decide, CancellationToken cancellationToken)
     {
-        if (front.Classified is not { } classified || front.Scan is not { } scan)
-        {
-            return IrBodyResult.Ineligible(profile.Route, IrBodyIneligibility.IrNotBuilt, "");
-        }
-
-        var (reason, detail) = scan.Reason(profile.Splits);
-        if (reason != IrBodyIneligibility.None)
+        if (IrBodyStages.TryDecide(front, profile.Splits, profile.Dialect, decide, out var reason,
+                out var detail) is not { } decidedBody)
         {
             return IrBodyResult.Ineligible(profile.Route, reason, detail);
         }
 
-        var context = new IrDecisionContext(front.Compilation, IrTemporaryInitializers.Create(classified.Body),
-            profile.Dialect, classified);
-        IrMethod decided;
-        using (IrBodyProbe.Measure(IrBodyStage.Decide))
-        {
-            decided = decide(classified, context);
-            ThrowOnViolations("decided", IrDecisionInvariants.Verify(decided.Body, context.TemporaryInitializers));
-        }
-
-        IrMethod sequenced;
-        using (IrBodyProbe.Measure(IrBodyStage.Sequence))
-        {
-            sequenced = IrSequencer.Sequence(decided, new IrSequenceContext(context));
-            ThrowOnViolations("sequenced", IrSequenceInvariants.Verify(sequenced.Body));
-        }
+        var (decided, context) = decidedBody;
+        var sequenced = IrBodyStages.Sequence(decided, context);
 
         ImmutableArray<IrSupportKey> unsupported;
         using (IrBodyProbe.Measure(IrBodyStage.Support))
@@ -60,14 +42,5 @@ internal static class IrBodyLowering
             ? IrBodyResult.Eligible(profile.Route, new IrBody(front, profile, decided, sequenced, context))
             : new IrBodyResult(profile.Route, null, IrBodyIneligibility.UnsupportedForm, unsupported[0].ToString(),
                 unsupported);
-    }
-
-    private static void ThrowOnViolations(string tree, ImmutableArray<string> violations)
-    {
-        if (!violations.IsEmpty)
-        {
-            throw new InvalidOperationException(
-                $"The {tree} IR body breaks its invariants: {string.Join("; ", violations)}");
-        }
     }
 }

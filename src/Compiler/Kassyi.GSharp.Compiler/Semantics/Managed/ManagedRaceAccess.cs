@@ -55,7 +55,83 @@ internal static class ManagedRaceAccess
         var indexType = use == RaceUse.Write ? GetOrderedStoreIndexType(expression, model) : SpecialType.None;
         return new RaceLocationPlan(use, type, indexType != SpecialType.None,
             IsOutput: use == RaceUse.Write && IsRootedInOutParameter(expression, model),
-            IndexType: indexType);
+            IndexType: indexType,
+            Check: GetSiteCheck(expression, model));
+    }
+
+    // A volatile field is not a plain access on the GPU; the receiver of a property of a struct is reported as a whole,
+    // which says more than the accessor does. The detector does not check either site (it may miss a race there, and never
+    // reports one that is not)
+    // [WHY] Only a property is marked. The indexer and the methods of a struct that is device code report the fields they
+    // touch themselves (the use of the element names the location only), so no whole-receiver report exists to mark. Not
+    // marked, because the whole read is the exact access: Nullable<T> (its fields are private, so safe C# writes only the
+    // whole element, and a whole-element read cannot be a false report), and an extension property whose receiver is
+    // taken by value (the receiver is a copy). A property of other code outside the compilation (Matrix3x2.Translation,
+    // whose fields are written one by one) is marked
+    private static RaceSiteCheck GetSiteCheck(ExpressionSyntax expression, SemanticModel model)
+    {
+        if (model.GetSymbol(expression) is IFieldSymbol { IsVolatile: true })
+        {
+            return RaceSiteCheck.Volatile;
+        }
+
+        // The receiver may be parenthesized or followed by !: both still name the element itself (a variable), on which the
+        // getter runs. A cast and a null-conditional access make a value (a copy that the getter reads), which the reported
+        // whole read of the element describes exactly: they stay checked
+        SyntaxNode current = expression;
+        while (current.Parent is { } parent && (parent is ParenthesizedExpressionSyntax ||
+                                                parent is PostfixUnaryExpressionSyntax
+                                                {
+                                                    RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
+                                                }))
+        {
+            current = parent;
+        }
+
+        if (model.GetTypeSymbol(expression) is not { IsValueType: true })
+        {
+            return RaceSiteCheck.Checked;
+        }
+
+        var property = current.Parent is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } access &&
+                       access.Expression == current
+            ? model.GetSymbol(access)
+            : null;
+        return property is IPropertySymbol { RefKind: RefKind.None } getter && !ReadsTheWholeElement(getter)
+            ? RaceSiteCheck.AccessorReceiver
+            : RaceSiteCheck.Checked;
+    }
+
+    // A property whose read is the whole element: a member of Nullable<T>, or of an extension block whose receiver is by value
+    private static bool ReadsTheWholeElement(IPropertySymbol property) =>
+        property.ContainingType is { } owner &&
+        (owner.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T ||
+         owner is { IsExtension: true, ExtensionParameter: { RefKind: RefKind.None } });
+
+    /// <summary>Whether <paramref name="type"/> is, or holds as an element, pointee, type argument or container, an anonymous type: it cannot be written.</summary>
+    public static bool ContainsAnonymousType(ITypeSymbol type)
+    {
+        switch (type)
+        {
+            case INamedTypeSymbol { IsAnonymousType: true }:
+                return true;
+            case IArrayTypeSymbol array:
+                return ContainsAnonymousType(array.ElementType);
+            case IPointerTypeSymbol pointer:
+                return ContainsAnonymousType(pointer.PointedAtType);
+            case INamedTypeSymbol named:
+                foreach (var argument in named.TypeArguments)
+                {
+                    if (ContainsAnonymousType(argument))
+                    {
+                        return true;
+                    }
+                }
+
+                return named.ContainingType is { } outer && ContainsAnonymousType(outer);
+            default:
+                return false;
+        }
     }
 
     /// <summary>
@@ -68,6 +144,97 @@ internal static class ManagedRaceAccess
                                                    ManagedRaceAtomics.PlanVolatile(invocation, model) is not null => true,
         _ => PlanLocation(node, model) is not null
     };
+
+    /// <summary>
+    /// Whether evaluating <paramref name="expression"/> in a stack form may make the GPU thread wait for the other threads:
+    /// a call of a block or grid barrier, a warp collective or an mbarrier intrinsic, or of a device function that reaches a
+    /// barrier or a warp collective. A call inside a lambda or a local function is not evaluated with the expression.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] A write that waits for its value is reported after the value, in the epoch the write happens in
+    /// (<c>__gsharp_race_assign</c>); the others are reported before it, which no thread's wait can separate from the write.
+    /// </remarks>
+    public static bool MayWaitOnStack(ExpressionSyntax expression, SemanticModel model)
+    {
+        foreach (var node in expression.DescendantNodesAndSelf(static child =>
+                     child is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
+        {
+            if (node is InvocationExpressionSyntax invocation &&
+                model.GetSymbol(invocation) is IMethodSymbol callee &&
+                MayWaitOnStack(callee, model.Compilation))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Whether evaluating <paramref name="expression"/> in a stack form may make the GPU thread wait through a call that
+    /// the syntax does not show: an operator or conversion that the user defined, a constructor, or a get accessor of
+    /// a property or indexer that reaches a barrier or a warp collective (<see cref="MayWaitOnStack(ExpressionSyntax, SemanticModel)"/>
+    /// sees only the calls the user wrote).
+    /// </summary>
+    /// <param name="expression">The expression.</param>
+    /// <param name="model">The semantic model of the tree that holds it.</param>
+    /// <returns>Whether one of the implicit calls may wait.</returns>
+    public static bool MayWaitImplicitly(ExpressionSyntax expression, SemanticModel model)
+    {
+        foreach (var node in expression.DescendantNodesAndSelf(static child =>
+                     child is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
+        {
+            var operation = model.GetSafeOperation(node);
+            var implicitCallee = operation switch
+            {
+                IBinaryOperation { OperatorMethod: { } method } => method,
+                IUnaryOperation { OperatorMethod: { } method } => method,
+                IConversionOperation { OperatorMethod: { } method } => method,
+                ICompoundAssignmentOperation { OperatorMethod: { } method } => method,
+                IIncrementOrDecrementOperation { OperatorMethod: { } method } => method,
+                IObjectCreationOperation { Constructor: { } constructor } => constructor,
+                IPropertyReferenceOperation { Property.GetMethod: { } getter } => getter,
+                _ => null
+            };
+            if (implicitCallee is not null && MayWaitOnStack(implicitCallee, model.Compilation))
+            {
+                return true;
+            }
+
+            // The operator false or true that && or || calls on the left operand, which the binary operation does not hold:
+            // it names the operator & or | only
+            if (operation is IBinaryOperation
+                {
+                    OperatorKind: BinaryOperatorKind.ConditionalAnd or BinaryOperatorKind.ConditionalOr
+                } conditional && OperatorMacroSyntax.FindTest(conditional) is { } truth &&
+                MayWaitOnStack(truth, model.Compilation))
+            {
+                return true;
+            }
+
+            // The operation of an operand that converts implicitly is the operand's own: the conversion that calls the
+            // user's operator is its parent (an explicit cast is the node of its own conversion and is seen above)
+            if (operation is { Parent: IConversionOperation { OperatorMethod: { } conversion } } &&
+                MayWaitOnStack(conversion, model.Compilation))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Whether a call of <paramref name="callee"/> may make the GPU thread wait for the other threads in a stack form.
+    /// </summary>
+    /// <param name="callee">The method.</param>
+    /// <param name="compilation">The compilation that holds it.</param>
+    /// <returns>Whether it is a barrier, a warp collective, or reaches one.</returns>
+    public static bool MayWaitOnStack(IMethodSymbol callee, Compilation compilation) =>
+        SyncIntrinsicClassifier.Classify(callee).Kind is SyncIntrinsicKind.BlockBarrier or SyncIntrinsicKind.GridBarrier
+            or SyncIntrinsicKind.WarpShuffle or SyncIntrinsicKind.WarpCollective or SyncIntrinsicKind.AsyncBarrier ||
+        SuspensionAnalysis.IsSuspendingFunction(callee, compilation) ||
+        SuspensionAnalysis.ReachesWarpShuffleOnStack(callee, compilation);
 
     // The shapes a location is written in: an element, a field, a dereference, a name, a call
     private static bool IsCandidate(ExpressionSyntax expression) => expression switch

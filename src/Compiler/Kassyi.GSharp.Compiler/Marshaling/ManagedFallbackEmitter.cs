@@ -62,7 +62,7 @@ internal static class ManagedFallbackEmitter
             }
 
             WriteManagedContextAllocation(writer, kernel);
-            WriteManagedGridLoop(writer, kernel, sharing);
+            WriteManagedGrid(writer, kernel, sharing);
             AutoResultEmitter.WriteReturn(writer, kernel);
             if (!kernel.ReturnsValue)
             {
@@ -120,18 +120,37 @@ internal static class ManagedFallbackEmitter
             }
         }
 
-        // A cooperative kernel's blocks run in grid phases and keep their dynamic shared memory for the grid; the
-        // blocks of any other kernel run to their end one after another and use one array in turn
-        var cooperativeLiteral = kernel.IsCooperative ? "true" : "false";
-        writer.AppendLine(
-            $"{ManagedNames.Context}.InitializeGrid({TotalBlocks}, sharedMemBytes, {cooperativeLiteral});");
-
         // A thread that stopped at a block barrier waits there until every thread of its block that has not finished
         // waits too; in a cooperative kernel, a thread that reached the grid sync waits until the next grid phase (#664)
         writer.AppendLine($"bool[] {ThreadAtBlockBarrier} = new bool[{Contexts}.Length];");
         if (kernel.IsCooperative)
         {
             writer.AppendLine($"bool[] {ThreadAtGridSync} = new bool[{Contexts}.Length];");
+        }
+    }
+
+    // [fixed (<element>* __gsharp_race_pin_<n> = <data>)...] { [<ranges>] <initialize the grid> <grid loop> }
+    // [WHY] The data of the array, span and reference arguments is pinned from before the grid starts until it ends, so
+    // that the race detector can key its records by address; the ranges are handed over where the grid is initialized
+    private static void WriteManagedGrid(SourceWriter writer, in KernelHostModel kernel, in ArraySharingPlan sharing)
+    {
+        var ranges = ManagedRaceRangeEmitter.ForStateMachine(kernel, sharing);
+        ManagedRaceRangeEmitter.WritePins(writer, ranges);
+        using (ranges.IsEmpty ? default : writer.Scope())
+        {
+            if (!ranges.IsEmpty)
+            {
+                ManagedRaceRangeEmitter.WriteRangesLocal(writer, ranges);
+            }
+
+            // A cooperative kernel's blocks run in grid phases and keep their dynamic shared memory for the grid; the
+            // blocks of any other kernel run to their end one after another and use one array in turn
+            var cooperativeLiteral = kernel.IsCooperative ? "true" : "false";
+            var rangesArgument = ranges.IsEmpty ? string.Empty : $", {GSharpInternalNames.RaceAccess.Ranges}";
+            writer.AppendLine(
+                $"{ManagedNames.Context}.InitializeGrid({TotalBlocks}, sharedMemBytes, {cooperativeLiteral}" +
+                $"{rangesArgument});");
+            WriteManagedGridLoop(writer, kernel, sharing);
         }
     }
 
@@ -295,6 +314,8 @@ internal static class ManagedFallbackEmitter
         writer.AppendLine($"{ManagedNames.Context}.GridDimY = (int)gridDimY;");
         writer.AppendLine($"{ManagedNames.Context}.GridDimZ = (int)gridDimZ;");
         writer.AppendLine($"{ManagedNames.Context}.ResetWarpExchange();");
+        // The race detector starts a new epoch for the block, whichever grid phase it runs in
+        writer.AppendLine($"{ManagedNames.Context}.{GSharpInternalNames.RaceAccess.BeginBlock}();");
     }
 
     // [WHY] A thread that reached a barrier waits there while the other threads of the block go on to it: they may need
@@ -342,7 +363,8 @@ internal static class ManagedFallbackEmitter
     }
 
     // if (!__gsharp_any_block_active) { [<the check for a split block>] for (<threads of the block>) { if (<waits at the
-    // block barrier>) { <release it>; __gsharp_any_block_active = true; } } }
+    // block barrier>) { <release it>; __gsharp_any_block_active = true; } }
+    //     if (__gsharp_any_block_active) { <the race detector's barrier>; } }
     private static void WriteManagedBlockBarrierRelease(SourceWriter writer, in KernelHostModel kernel)
     {
         writer.AppendLine($"if (!{AnyBlockActive})");
@@ -363,6 +385,13 @@ internal static class ManagedFallbackEmitter
                     writer.AppendLine($"{ThreadAtBlockBarrier}[{LinearThreadIndex}] = false;");
                     writer.AppendLine($"{AnyBlockActive} = true;");
                 }
+            }
+
+            // The flag is set only by a thread that was released: a round that releases nobody is no barrier
+            writer.AppendLine($"if ({AnyBlockActive})");
+            using (writer.Scope())
+            {
+                writer.AppendLine($"{ManagedNames.Context}.{GSharpInternalNames.RaceAccess.Barrier}();");
             }
         }
     }

@@ -45,6 +45,54 @@ internal static class FermatTestMath
     /// <summary>Returns the low 64 bits of a non-negative value.</summary>
     public static ulong Low64(BigInteger value) => (ulong)(value & ulong.MaxValue);
 
+    /// <summary>
+    /// Returns <c>L(E)</c>, the part of <c>M = (N - 1) / 2 = 2^(2E) - 2^(E-1) + 5</c> made of the primes up to
+    /// <c>2^24</c>, by trial division of <c>M</c> itself.
+    /// </summary>
+    public static BigInteger SmoothPartOfHalfOrder(int e)
+    {
+        var remaining = (BigInteger.One << (2 * e)) - (BigInteger.One << (e - 1)) + 5;
+        var smoothPart = BigInteger.One;
+        foreach (var prime in s_testPrimes.Value)
+        {
+            if (remaining.IsOne)
+            {
+                break;
+            }
+
+            while ((remaining % prime).IsZero)
+            {
+                remaining /= prime;
+                smoothPart *= prime;
+            }
+        }
+
+        return smoothPart;
+    }
+
+    private static readonly Lazy<int[]> s_testPrimes = new(() => SievePrimesUpTo(1 << 24));
+
+    private static int[] SievePrimesUpTo(int limit)
+    {
+        var composite = new bool[limit + 1];
+        var primes = new List<int>();
+        for (var i = 2; i <= limit; i++)
+        {
+            if (composite[i])
+            {
+                continue;
+            }
+
+            primes.Add(i);
+            for (long j = (long)i * i; j <= limit; j += i)
+            {
+                composite[j] = true;
+            }
+        }
+
+        return [.. primes];
+    }
+
     /// <summary>Returns a seeded random value in <c>[0, bound)</c>.</summary>
     public static BigInteger RandomBelow(Random random, BigInteger bound)
     {

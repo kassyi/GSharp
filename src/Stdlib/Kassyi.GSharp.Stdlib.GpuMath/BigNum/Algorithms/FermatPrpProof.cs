@@ -20,8 +20,11 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
 /// <c>Z_N^* / {+-1}</c> (isomorphic to <c>QR_N</c> for a prime <c>N = 3 (mod 4)</c>, the setting of Pietrzak, "Simple
 /// Verifiable Delay Functions", ITCS 2019, section 2.1), and the verifier rejects any other encoding. This removes the
 /// element <c>-1</c> of order 2: in the full group, negating a midpoint and the next witness together kept every check
-/// true and flipped the sign of <c>u_K</c>. Soundness against elements of other small orders is not claimed, because
-/// <c>N</c> is not a product of safe primes. The sign of <c>a^(N-1)</c> the form leaves open does not change the
+/// true and flipped the sign of <c>u_K</c>. <c>N</c> is not a product of safe primes, so a prover could pass the halving
+/// checks with an element of small odd order; the verifier refuses a composite verdict that such an element could have
+/// produced when its order has no prime factor above <c>2^24</c> (<see cref="FermatPrpVerificationResult.IsValid"/>).
+/// The rule holds for a prime <c>N</c>, where every order divides <c>N - 1</c>; for a composite <c>N</c> an element
+/// can have a small order that does not divide <c>N - 1</c>. Elements of larger order are not covered. The sign of <c>a^(N-1)</c> the form leaves open does not change the
 /// verdict, because <c>a^(N-1) = -1 (mod N)</c> is impossible for this <c>N</c>.
 /// </para>
 /// <para>Instances are immutable; every residue buffer is defensively copied on construction.</para>

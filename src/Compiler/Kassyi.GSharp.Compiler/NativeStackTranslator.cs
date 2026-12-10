@@ -1,4 +1,5 @@
 using Kassyi.GSharp.Compiler.Aot;
+using Kassyi.GSharp.Compiler.Backends.Cpp;
 using Kassyi.GSharp.Compiler.Models;
 
 namespace Kassyi.GSharp.Compiler;
@@ -200,9 +201,18 @@ internal static class NativeStackTranslator
         using var writer = new SourceWriter();
         writer.Append("// G#: runs on the state machine under GSharpNativeBarrierModel=Stack, ");
         writer.Append("as its stack body could not be lowered: ");
-        foreach (var c in reason)
+        for (var i = 0; i < reason.Length; i++)
         {
-            writer.Append(c is '\r' or '\n' or '\\' ? ' ' : c);
+            var c = reason[i];
+            if (c > 0x7E)
+            {
+                // The reason can name a user declaration, and the C++ source stays ASCII
+                CppStringLiteral.AppendCodePointEscape(writer, reason, ref i);
+            }
+            else
+            {
+                writer.Append(c is '\r' or '\n' or '\\' ? ' ' : c);
+            }
         }
 
         writer.AppendLine();
