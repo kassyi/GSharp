@@ -61,8 +61,8 @@ public class UnsupportedConstructDiagnosticsTests
         Assert.Equal([(Analyzer, 38, 9, 38, 12)], diagnostics.Ranges(GSharpDiagnostics.StringNotSupported.Id));
     }
 
-    // default(string) on line 13 and the type argument on line 14; the lambda parameter and the local function's return
-    // type are a signature
+    // default(string) on line 13, the type argument on line 14 and the call result passed to the delegate on line 16
+    // (the device cannot make that value); the lambda parameter and the local function's return type are a signature
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -74,7 +74,8 @@ public class UnsupportedConstructDiagnosticsTests
         Assert.Equal(
             [
                 (Analyzer, 13, 27, 13, 33),
-                (Analyzer, 14, 14, 14, 20)
+                (Analyzer, 14, 14, 14, 20),
+                (Analyzer, 16, 26, 16, 32)
             ],
             diagnostics.Ranges(GSharpDiagnostics.StringNotSupported.Id));
     }
