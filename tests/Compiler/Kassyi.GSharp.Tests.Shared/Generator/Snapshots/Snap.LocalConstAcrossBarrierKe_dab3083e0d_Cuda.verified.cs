@@ -2940,7 +2940,7 @@ auto __gsharp_id_2_F = [&](int __gsharp_id_3_v) {
 return __gsharp_add_i32(__gsharp_id_3_v,7);
 }
 ;
-auto __gsharp_id_5_g = [&](auto __gsharp_id_6_v) {
+auto __gsharp_id_5_g = [&](int __gsharp_id_6_v) {
 return __gsharp_add_i32(__gsharp_id_6_v,1);
 }
 ;
