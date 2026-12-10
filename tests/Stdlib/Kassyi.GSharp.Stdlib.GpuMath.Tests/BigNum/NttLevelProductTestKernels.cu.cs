@@ -56,6 +56,57 @@ public static partial class NttLevelProductTestKernels
     }
 
     /// <summary>
+    /// The level product of <see cref="LevelProductKernel"/>, where some threads sleep for about
+    /// <paramref name="delaySteps"/> microseconds before the pointwise product: a thread that went on past the barrier
+    /// after it without waiting for them would read residues that are not written yet.
+    /// </summary>
+    [GpuKernel(Cooperative = true)]
+    public static void SkewedLevelProductKernel(
+        NewtonRaphsonContext core,
+        uint[] opA,
+        uint[] opB,
+        uint[] result,
+        int numWordsA,
+        int numWordsB,
+        int numWordsResult,
+        int levelLength,
+        int twiddleShift,
+        uint inverseLength1,
+        uint inverseLength2,
+        uint inverseLength3,
+        int delaySteps)
+    {
+        var level = new NttLevelLength
+        {
+            Length = levelLength,
+            TwiddleShift = twiddleShift,
+            InverseLength1 = inverseLength1,
+            InverseLength2 = inverseLength2,
+            InverseLength3 = inverseLength3
+        };
+        var nttScratch = core.Workspace.NttScratch;
+        int chunkSize = BlockDimension.X;
+
+        GpuBigIntDivRemKernels.ExecuteNttTransformOperand32(core, level, opA, 0, numWordsA, nttScratch.Kept1);
+        GpuBigIntDivRemKernels.ExecuteNttTransformOperand32(core, level, opB, 0, numWordsB, nttScratch.Kept2);
+        // One block: every warp but the first sleeps. Several blocks: every block but the first sleeps, so that block
+        // 0 runs ahead of the others as a whole, past any barrier that waits only for its own threads.
+        bool sleeps = GridDimension.X == 1 ? ThreadIndex.X >= 32 : BlockIndex.X != 0;
+        if (sleeps)
+        {
+            for (int step = 0; step < delaySteps; step++)
+            {
+                Gpu.NanoSleep(1000u);
+            }
+        }
+
+        GpuBigIntDivRemKernels.ExecuteNttPointwiseResidues(
+            core, levelLength, nttScratch.Kept1, nttScratch.Kept2, nttScratch.Product);
+        GpuBigIntDivRemKernels.ExecuteNttResiduesToWords32(
+            core, level, nttScratch.Product, result, numWordsResult, chunkSize);
+    }
+
+    /// <summary>
     /// The same product through the signatures that take no level, at the full length of the table of the context.
     /// </summary>
     [GpuKernel(Cooperative = true)]
