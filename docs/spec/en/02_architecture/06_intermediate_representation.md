@@ -226,7 +226,7 @@ Tests of the IR are mostly agreements with the syntax route, which is the oracle
 
 Each test rebuilds its table from the current corpus and compares it against the expected file without modifying it. On a mismatch, the test writes a received file to the scratch folder (`IrExpectedFiles.ReceivedPath`) and prints its path; review the diff and copy it over the expected file only when every change is intended.
 
-The expected files of the spelling, eligibility and opaque-coverage tables are written per method. A pull request that adds or changes a method changes the lines of that method only, so two such pull requests merge without a conflict. The test output holds the totals over the whole corpus, which the files do not.
+The expected files of the spelling, eligibility and opaque-coverage tables are written per method. A pull request that adds or changes a method changes the lines of that method only, so pull requests that touch different methods usually merge without a conflict. Two pull requests still conflict when they add methods in the same sorted gap, or when one changes the last line of a method and the other adds the method sorted right after it. Methods of a file with the same name share one entry. The test output holds the totals over the whole corpus, which the files do not.
 
 The eligibility and opaque-coverage files (`IrCorpusCounts`) are flat: one flow mapping per line with the file, the method, the fields of the category and a count, sorted by file and method. The spelling files (`IrNestedCorpusCounts`) are nested: a mapping per file, in it a mapping per method, in it one line per key with its outcomes, such as `"IrBinary/Helper": {matched: 5, unobservable: 2}`. An outcome with no count is not written.
 
