@@ -157,17 +157,79 @@ export function checkDotnetBuildRoot(assert: AssertModule): void {
     );
     assert.strictEqual(
       rootOf("dotnet run ../wt-b/src/Lib/Lib.csproj", a),
+      keyA,
+      "nor is a project file after dotnet run: it too is an argument of the app",
+    );
+    assert.strictEqual(
+      rootOf("dotnet run --project ../wt-b/src/Lib/Lib.csproj", a),
       keyB,
-      "while a project file after dotnet run is read as one",
+      "--project names the project of dotnet run",
+    );
+    assert.strictEqual(
+      rootOf("dotnet run --project ../wt-b/src/Lib/Lib.csproj input.csproj", a),
+      keyB,
+      "a positional project file after --project is an argument of the app",
+    );
+    assert.strictEqual(
+      rootOf("dotnet run ../wt-b/probe/probe.cs", a),
+      keyB,
+      "a first word that is a .cs file is the file-based app",
+    );
+    assert.strictEqual(
+      rootOf("dotnet run input.txt ../wt-b/probe/probe.cs", a),
+      keyA,
+      "a later word is an argument of the app, even a .cs file",
+    );
+    assert.strictEqual(rootOf("dotnet run --file ../wt-b/probe/probe.cs", a), keyB, "--file names the file-based app");
+    assert.strictEqual(rootOf("dotnet run --file=../wt-b/probe/probe.cs", a), keyB, "--file=<file>");
+    assert.strictEqual(
+      rootOf("dotnet run --file ../wt-b/probe/not-a-source", a),
+      keyB,
+      "--file takes its value as the file, whatever its name",
+    );
+    assert.strictEqual(
+      rootOf("dotnet run --project ../wt-b/src/Lib/Lib.csproj ../wt-a/probe.cs", a),
+      keyB,
+      "with --project a first .cs word is an argument",
+    );
+    assert.strictEqual(
+      rootOf("dotnet run --device ../wt-b/probe/probe.cs", a),
+      keyA,
+      "the value of --device is no file",
+    );
+    assert.strictEqual(
+      rootOf("dotnet run -e KEY=1 ../wt-b/probe/probe.cs", a),
+      keyB,
+      "the value of -e is skipped, then the first word is the file",
+    );
+    assert.strictEqual(
+      rootOf("dotnet run --environment ../wt-b/probe/probe.cs", a),
+      keyA,
+      "the value of --environment is no file",
+    );
+    assert.strictEqual(
+      rootOf(`dotnet build ../wt-b/src/Lib/Lib.csproj && dotnet test src/App/App.csproj --no-build`, a),
+      keyB,
+      "a step with --no-build builds nothing: it is no root candidate",
+    );
+    assert.strictEqual(
+      rootOf(`dotnet build ../wt-b/src/Lib/Lib.csproj && dotnet run --no-build --project src/App/App.csproj`, a),
+      keyB,
+      "nor is dotnet run --no-build",
+    );
+    assert.strictEqual(
+      rootOf(`dotnet build ${q(path.join(b, "src", "Lib", "Lib.csproj"))} ${q(path.join(loose, "Loose.csproj"))}`, a),
+      keyB,
+      "a project with no key-defining targets file above it builds on the default server: it is left out",
     );
     if (process.platform === "win32") {
       // Git Bash spells C:\x as /c/x; the same folder
       const drive = /^([A-Za-z]):[\\/](.*)$/.exec(b);
       assert.ok(drive !== null, "the temporary folder has a drive letter");
       const bashPath = `/${(drive?.[1] ?? "").toLowerCase()}/${(drive?.[2] ?? "").split("\\").join("/")}`;
-      assert.strictEqual(rootOf(`cd ${bashPath} && dotnet build`, a), keyB, "a Git Bash path in a cd");
+      assert.strictEqual(rootOf(`cd ${q(bashPath)} && dotnet build`, a), keyB, "a Git Bash path in a cd");
       assert.strictEqual(
-        rootOf(`dotnet run ${bashPath}/probe/probe.cs`, a),
+        rootOf(`dotnet run ${q(`${bashPath}/probe/probe.cs`)}`, a),
         keyB,
         "a Git Bash path to a file-based app",
       );
@@ -183,6 +245,13 @@ export function checkDotnetBuildRoot(assert: AssertModule): void {
       "just test",
       `dotnet build ${q(path.join(a, "src", "App", "App.csproj"))} ${q(path.join(b, "src", "Lib", "Lib.csproj"))}`,
       `dotnet build ${q(path.join(a, "src", "App", "App.csproj"))} && dotnet test ${q(path.join(b, "src", "Lib"))}`,
+      `cd ${q(path.join(a, "nope"))} && dotnet build`,
+      `Set-Location ${q(path.join(a, "nope"))}; dotnet build`,
+      `pushd ${q(path.join(a, "nope"))} && dotnet build`,
+      "dotnet test --no-build",
+      "dotnet run --no-build",
+      "dotnet pack --no-build",
+      "dotnet publish src/App/App.csproj --no-build",
       "dotnet build $(pwd)",
       `cd && dotnet build`,
       `cd ~/x && dotnet build`,

@@ -316,7 +316,8 @@ export interface ExternalMemoryHolder {
    * build a project of another worktree (`cd <other> && dotnet build`, a file path into another checkout). Called with
    * the queued command text and the job's directory, once when a job is granted and once when a new attributable holder
    * is claimed (never per sample), so it may read the file system. Returns the root in the form of `TrackedJob.worktree` (worktreeKey), or undefined
-   * when the command does not say (a script, no project found, projects of several roots): the job's worktree is then
+   * when the command does not say (a script, no project with a key-defining file above it, projects of several roots; a
+   * project without one builds on a shared default server, never attributed, so it is left out): the job's worktree is then
    * taken.
    */
   buildRoot?(command: string, cwd: string): string | undefined;

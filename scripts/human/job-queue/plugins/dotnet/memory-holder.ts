@@ -63,7 +63,11 @@ const ValueOptions = new Set([
   "--launch-profile",
   "-lp",
   "--version-suffix",
+  "--device",
 ]);
+
+/** The verbs that build nothing with `--no-build`: such a step starts no compiler server. */
+const NoBuildVerbs = new Set(["test", "run", "pack", "publish"]);
 
 /** True when the Directory.Build.targets at `file` defines the server key (read once per call, through `cache`). */
 function definesServerKey(file: string, cache: Map<string, boolean>): boolean {
@@ -110,17 +114,8 @@ function startFolder(target: string): string {
   }
 }
 
-/**
- * True when the word names something to build: a project file, or a folder that exists. After `dotnet run` a word is the
- * app's own argument unless it is a project or source file (only `--project` names a folder).
- */
-function isBuildTarget(target: string, verb: string): boolean {
-  if (ProjectFile.test(target)) {
-    return true;
-  }
-  if (verb === "run") {
-    return false;
-  }
+/** True when the path is a folder that exists. */
+function isDirectory(target: string): boolean {
   try {
     return fs.statSync(target).isDirectory();
   } catch {
@@ -128,30 +123,44 @@ function isBuildTarget(target: string, verb: string): boolean {
   }
 }
 
-/** The projects a dotnet build step names, as absolute paths from `directory`; the directory itself when it names none. */
+/**
+ * The projects a dotnet step builds, as absolute paths from `directory`; the directory itself when it names none; none
+ * for a step that builds nothing (`--no-build`). Build, test, pack, publish and msbuild take a project, solution or
+ * folder as a positional word. After `dotnet run` every positional word is an argument of the app: the project is
+ * `--project`, a file-based app is `--file` or the first word when it is a `.cs` file.
+ */
 function builtPaths(words: readonly string[], directory: string): string[] {
   const found: string[] = [];
   const verb = (words[1] ?? "").toLowerCase();
+  let firstWord: string | undefined;
   for (let i = 2; i < words.length; i++) {
     const word = words[i] as string;
     const lower = word.toLowerCase();
     if (word === "--") {
       break;
     }
-    if (lower === "--project") {
+    if (lower === "--no-build" && NoBuildVerbs.has(verb)) {
+      return [];
+    }
+    if (lower === "--project" || (verb === "run" && lower === "--file")) {
       const value = words[++i];
       if (value !== undefined) {
         found.push(absoluteOf(value, directory));
       }
-    } else if (lower.startsWith("--project=")) {
-      found.push(absoluteOf(word.slice("--project=".length), directory));
+    } else if (lower.startsWith("--project=") || (verb === "run" && lower.startsWith("--file="))) {
+      found.push(absoluteOf(word.slice(word.indexOf("=") + 1), directory));
     } else if (word.startsWith("-")) {
       if (takesSeparateValue(lower) || ValueOptions.has(lower)) {
         i++;
       }
-    } else if (isBuildTarget(absoluteOf(word, directory), verb)) {
+    } else if (verb === "run") {
+      firstWord ??= word;
+    } else if (ProjectFile.test(word) || isDirectory(absoluteOf(word, directory))) {
       found.push(absoluteOf(word, directory));
     }
+  }
+  if (found.length === 0 && firstWord !== undefined && /\.cs$/i.test(firstWord)) {
+    found.push(absoluteOf(firstWord, directory));
   }
   return found.length > 0 ? found : [directory];
 }
@@ -160,9 +169,11 @@ function builtPaths(words: readonly string[], directory: string): string[] {
  * The worktree the dotnet commands of a job build for: the folder of the Directory.Build.targets above each built project
  * that defines the server key (the one the server's pipe name follows), as the folder git reports for a job (symbolic
  * links and junctions resolved) in the form of a job's worktree. Reads the directory changes (`cd`) before the
- * steps, the project arguments of `dotnet build|test|run|msbuild|pack|publish` (a path, `--project`, a `.cs` file) and
- * nothing else. Undefined when no such step is found, a project has no Directory.Build.targets above it, the projects lie
- * under different ones, or the command cannot be read (a variable, a substitution, a `cd` with no target, to `-` or to `~`).
+ * steps, the project arguments of `dotnet build|test|run|msbuild|pack|publish` (a path, `--project`, `--file` and a
+ * first `.cs` word after `run`; a step with `--no-build` builds nothing and is skipped) and nothing else. A project with
+ * no such file above it builds on the SDK's default pipe, which is never attributed to a job, so it is left out.
+ * Undefined when no project has one, the projects lie under different ones, or the command cannot be read (a variable, a
+ * substitution, a `cd` that fails, has no target, goes to `-` or to `~`).
  */
 export function dotnetBuildRoot(command: string, cwd: string): string | undefined {
   const read = readCommandLine(command);
@@ -188,7 +199,12 @@ export function dotnetBuildRoot(command: string, cwd: string): string | undefine
         // No target (the shell's home), `cd -` (the previous folder) and `~` are not known from here
         return undefined;
       }
-      directory = absoluteOf(target, directory);
+      const next = absoluteOf(target, directory);
+      if (!isDirectory(next)) {
+        // The shell's cd fails and the commands after it run where they were: not known from here
+        return undefined;
+      }
+      directory = next;
     } else if (DirectoryReturns.has(program)) {
       directory = pushed.pop() ?? directory;
     } else if (program === "dotnet" && BuildVerbs.has((step.words[1] ?? "").toLowerCase())) {

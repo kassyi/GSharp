@@ -257,10 +257,11 @@ sequenceDiagram
     not by the directory of the job that started the server, so the tracker asks the holder first: `buildRoot(command,
     cwd)` (optional on `ExternalMemoryHolder`) of the dotnet plugin reads the queued command (`cd` before a step, the
     project paths of `dotnet build|test|run|msbuild|pack|publish`: a positional path, `--project`, a `.cs` file; after
-    `run` only a project or source file or `--project` counts, a folder is the app's argument) and returns the folder of
-    that targets file with links and junctions resolved, in the form of a job's worktree (`worktreeKey`). No dotnet step,
-    no such file above a project, projects of several roots, a `cd` with no target, to `-` or to `~`, or a variable give no
-    answer, and the job's own worktree is taken (a script that builds another worktree's project is not seen). A job's
+    `run` every positional word is the app's argument: only `--project`, `--file` or a first `.cs` word names what is
+    built; a step with `--no-build` builds nothing) and returns the folder of that targets file with links and junctions
+    resolved, in the form of a job's worktree (`worktreeKey`). A project with no such file above it builds on the SDK's
+    default server, which is never attributed, so it is left out. No dotnet step, no project with such a file, projects of
+    several roots, a `cd` that fails, has no target, or goes to `-` or to `~`, or a variable give no answer, and the job's own worktree is taken (a script that builds another worktree's project is not seen). A job's
     answer is read once, at its grant, and is the worktree its growth, its `shared` flag (two jobs building the same
     worktree are shared) and the `grant` line's server size are counted for. A key is tied to the build root read from a
     command when there is one, else to the job's worktree, and the first outranks the second whatever the order. When one

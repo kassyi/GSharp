@@ -96,7 +96,9 @@ interface Mapping {
 }
 
 interface JobTrack {
-  /** The worktree the job builds for (the holder's `buildRoot` of its command, else its own), found once at its grant. */
+  /** The job, to ask again for its build worktree when the holders load after its grant. */
+  job: TrackedJob;
+  /** The worktree the job builds for (the holder's `buildRoot` of its command, else its own), found at its grant. */
   worktree: string;
   shared: boolean;
   /** By process (`pid:startMs`): the private MB in the first sample taken during the job, the largest since, and the count. */
@@ -183,6 +185,20 @@ export class MemoryTracker {
 
   setHolders(holders: readonly ExternalMemoryHolder[]): void {
     this.holders = holders;
+    // A job granted before the holders were loaded (a restarted scheduler adopts running jobs) was given its own
+    // worktree: ask again, and drop what was recorded for the worktree it does not build for
+    let changed = false;
+    for (const track of this.tracks.values()) {
+      const worktree = this.buildWorktreeOf(track.job);
+      if (worktree !== track.worktree) {
+        track.worktree = worktree;
+        track.holders.clear();
+        changed = true;
+      }
+    }
+    if (changed) {
+      this.markShared();
+    }
   }
 
   /**
@@ -343,20 +359,12 @@ export class MemoryTracker {
         this.tracks.delete(id);
       }
     }
-    const perWorktree = new Map<string, JobTrack[]>();
     for (const job of jobs) {
-      let track = this.tracks.get(job.id);
-      if (track === undefined) {
-        track = { worktree: this.buildWorktreeOf(job), shared: false, holders: new Map() };
-        this.tracks.set(job.id, track);
-      }
-      perWorktree.set(track.worktree, [...(perWorktree.get(track.worktree) ?? []), track]);
-    }
-    for (const tracks of perWorktree.values()) {
-      if (tracks.length > 1) {
-        tracks.forEach((track) => (track.shared = true));
+      if (!this.tracks.has(job.id)) {
+        this.tracks.set(job.id, { job, worktree: this.buildWorktreeOf(job), shared: false, holders: new Map() });
       }
     }
+    this.markShared();
     if (!fromSample) {
       return;
     }
@@ -380,7 +388,24 @@ export class MemoryTracker {
     }
   }
 
-  /** How far the holders of the job's worktree grew while it ran (null: none was in two samples taken during it). */
+  /** Marks the jobs that build for the same worktree at once as shared (and keeps them so). */
+  private markShared(): void {
+    const perWorktree = new Map<string, JobTrack[]>();
+    for (const track of this.tracks.values()) {
+      perWorktree.set(track.worktree, [...(perWorktree.get(track.worktree) ?? []), track]);
+    }
+    for (const tracks of perWorktree.values()) {
+      if (tracks.length > 1) {
+        tracks.forEach((track) => (track.shared = true));
+      }
+    }
+  }
+
+  /**
+   * How far the holders of the job's worktree grew while it ran (null: none was in two samples taken during it). A holder
+   * counts only while its key is still tied to the job's worktree: one remapped to another since (a build root read from
+   * a command) or made ambiguous is no longer this job's.
+   */
   growthMb(jobId: number): number | null {
     const track = this.tracks.get(jobId);
     if (track === undefined) {
@@ -389,7 +414,7 @@ export class MemoryTracker {
     // A process seen once in the run has only its start: a sample that lands mid-compile would read 0 growth
     let growth: number | null = null;
     for (const { key, start, peak, samples } of track.holders.values()) {
-      if (samples >= 2 && !this.ambiguous.has(key)) {
+      if (samples >= 2 && !this.ambiguous.has(key) && this.worktreeOf.get(key)?.worktree === track.worktree) {
         growth = (growth ?? 0) + Math.max(0, peak - start);
       }
     }

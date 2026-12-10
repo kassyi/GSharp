@@ -634,6 +634,32 @@ export function checkMemoryWorktreeMapping(assert: AssertModule): void {
     assert.deepStrictEqual(lone.finish(1), { growthMb: 200, shared: false });
   }
   {
+    // Holders that load after a job's grant (a restarted scheduler adopts running jobs): the job is asked again
+    const t = new MemoryTracker(() => {});
+    const jobs = [jobOf(1, "wa", 100, "build:wb"), jobOf(2, "wb", 101, "node y.js")];
+    t.observe(jobs);
+    assert.strictEqual(t.heldMbFor(jobs[0] as TrackedJob), null, "nothing known yet");
+    t.setHolders([stand()]);
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chainFor(100, 500)), jobs);
+    t.ingest(reading([proc(500, 5000, 300)]), jobs);
+    assert.strictEqual(t.heldMbFor(jobs[0] as TrackedJob), 300, "the job builds for wb, as the holders now say");
+    assert.deepStrictEqual(t.finish(1), { growthMb: 200, shared: true }, "and shares wb with the job of wb");
+    assert.strictEqual(t.finish(2)?.shared, true);
+  }
+  {
+    // What a job's holder grew counts only while the key is still tied to the job's worktree
+    const t = new MemoryTracker(() => {});
+    t.setHolders([stand()]);
+    const jobs = [jobOf(1, "wa", 100, "node x.js"), jobOf(2, "wc", 101, "build:wb")];
+    t.observe(jobs);
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chainFor(100, 500)), jobs);
+    t.ingest(reading([proc(500, 5000, 400)]), jobs);
+    assert.strictEqual(t.growthMb(1), 300, "while the key is tied to wa, the script job is blamed for it");
+    t.ingest(reading([]), jobs);
+    t.ingest(reading([proc(600, 6000, 70)], { 600: "srv:k1" }, chainFor(101, 600)), jobs);
+    assert.strictEqual(t.growthMb(1), null, "a build root then ties the key to wb: what it grew is no longer wa's");
+  }
+  {
     // A buildRoot that throws counts as "no answer", with one line
     const lines: string[] = [];
     const t = new MemoryTracker((text) => lines.push(text));
