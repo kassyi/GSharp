@@ -107,6 +107,33 @@ static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Algor
 static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Algorithms__GpuBigIntContext,__gsharp_mb_Operands)==0,""Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms.GpuBigIntContext.Operands: offset"");
 static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Algorithms__GpuBigIntContext,__gsharp_mb_NumberOfWords)==112,""Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms.GpuBigIntContext.NumberOfWords: offset"");
 #endif
+#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef__
+struct __gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef
+{
+GSharpArray<unsigned int> __gsharp_mb_Data;
+__device__ inline __gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef() {}
+__device__ inline __gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef(GSharpArray<unsigned int> v);
+__device__ inline operator GSharpArray<unsigned int>() const;
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef)==16,""Kassyi.GSharp.Stdlib.GpuMath.BigNum.GpuBigIntRef: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef)==8,""Kassyi.GSharp.Stdlib.GpuMath.BigNum.GpuBigIntRef: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef,__gsharp_mb_Data)==0,""Kassyi.GSharp.Stdlib.GpuMath.BigNum.GpuBigIntRef.Data: offset"");
+__device__ inline __gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef __gsharp_ctor_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef(GSharpArray<unsigned int> __gsharp_id_0_data) {
+__gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef __gsharp_self{};
+__gsharp_self.__gsharp_mb_Data = __gsharp_id_0_data;
+return __gsharp_self;
+}
+__device__ inline __gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef __gsharp_fn_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef__op_uImplicit_o0(GSharpArray<unsigned int> __gsharp_id_0_data) {
+return __gsharp_ctor_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef(__gsharp_id_0_data);
+}
+__device__ inline __gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef::__gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef(GSharpArray<unsigned int> v) { *this = __gsharp_fn_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef__op_uImplicit_o0(v); }
+__device__ inline GSharpArray<unsigned int> __gsharp_fn_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef__op_uImplicit_o1(__gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef __gsharp_id_0_data) {
+return __gsharp_id_0_data.__gsharp_mb_Data;
+}
+__device__ inline __gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef::operator GSharpArray<unsigned int>() const { return __gsharp_fn_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef__op_uImplicit_o1(*this); }
+#endif
 inline __device__ void __gsharp_fn_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ExecuteShiftLeft_o1(__gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Algorithms__GpuBigIntContext* __gsharp_id_0_ctx, GSharpArray<unsigned int> __gsharp_id_1_result, GSharpArray<unsigned int> __gsharp_id_2_left, int __gsharp_id_3_shiftBits){
 long long __gsharp_id_4_amount = __gsharp_id_3_shiftBits;
 if(__gsharp_id_4_amount<0)
@@ -247,13 +274,6 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Algo
 struct __gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef
 {
 GSharpArray<unsigned int> __gsharp_mb_Data;
-__device__ inline __gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef() {}
-__device__ inline __gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef(GSharpArray<unsigned int> v) {
-this->__gsharp_mb_Data = v;
-}
-__device__ inline operator GSharpArray<unsigned int>() const {
-return this->__gsharp_mb_Data;
-}
 }
 ;
 static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntRef)==16,""Kassyi.GSharp.Stdlib.GpuMath.BigNum.GpuBigIntRef: size"");
