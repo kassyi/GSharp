@@ -280,7 +280,16 @@ internal static class CppTypeWriter
             for (var i = 0; i < invoke.Parameters.Length; i++)
             {
                 context.Writer.AppendIf(i > 0, ", ");
-                AppendType(in context, invoke.Parameters[i].Type);
+                // A string parameter is a view of UTF-16 code units, as in the parameter list of a device function
+                if (invoke.Parameters[i].Type.SpecialType == SpecialType.System_String)
+                {
+                    context.Writer.Append(GSharpInternalNames.Prelude.StringView);
+                }
+                else
+                {
+                    AppendType(in context, invoke.Parameters[i].Type);
+                }
+
                 context.Writer.AppendIf(invoke.Parameters[i].RefKind != RefKind.None, "*");
             }
         }

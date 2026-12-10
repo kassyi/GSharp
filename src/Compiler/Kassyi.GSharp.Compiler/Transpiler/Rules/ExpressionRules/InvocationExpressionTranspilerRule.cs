@@ -140,7 +140,7 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
         StructOrdering.RegisterUsedStructIfApplicable(symbol.ReturnType, ref context);
         var convertArguments = CallTargetClassifier.ConvertsArguments(symbol, context.Emitter.Dialect);
         var checks = PlanArgumentChecks(symbol, node.ArgumentList.Arguments, ref context);
-        var delegateExpression = DelegateInvocation.GetDelegateExpression(node, symbol);
+        var delegateExpression = DelegateInvocation.GetDelegateExpression(node, symbol, context.Query.SemanticModel);
         var delegateSite = PlanDelegateSite(node, symbol, delegateExpression, ref context);
 
         // The delegate is the first operand of its call: C# reads it before the arguments, and an argument that writes

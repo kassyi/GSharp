@@ -280,4 +280,83 @@ public static partial class DelegateEmissionDifferentialKernels
         dst[col + 0] = ReadAfterChange((f = Square), change);
         dst[col + 1] = f(v);
     }
+
+    // s.Shifted(v) reads the property and calls the delegate it gives, not s itself; a property named Invoke is a
+    // property too
+    [GpuKernel]
+    public static void DelegatePropertyCallKernel(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int v = Narrow(a[t]);
+        DelegatePropertyHolder holder = default;
+        holder.Offset = v;
+        int col = t * 3;
+        dst[col + 0] = holder.Shifted(v);
+        dst[col + 1] = holder.Invoke(v);
+        dst[col + 2] = holder.Offset;
+    }
+
+    [GpuDeviceFunction]
+    private static int MeasureInDeviceFunction(int v)
+    {
+        StringMeasure measure = s => s.Length + v;
+        return measure("abcd");
+    }
+
+    // A lambda whose parameter is a string without a written type takes the string of a device function parameter
+    [GpuKernel]
+    public static void StringParameterDelegateKernel(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int v = Narrow(a[t]);
+        StringMeasure measure = s => s.Length * 2;
+        Func<string, int> viaFunc = s => s.Length + v;
+        int col = t * 3;
+        dst[col + 0] = measure("abc");
+        dst[col + 1] = viaFunc("hello");
+        dst[col + 2] = MeasureInDeviceFunction(v);
+    }
+
+    // A lambda that returns a copy of a closure made outside it (directly, and through its Invoke method group): the copy
+    // keeps only what outlives the call
+    [GpuKernel]
+    public static void OuterClosureCopyKernel(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int v = Narrow(a[t]);
+        Func<int, int> existing = x => x + v;
+        Func<int, Func<int, int>> make = k => { var copy = existing; return copy; };
+        Func<int, Func<int, int>> viaInvoke = k => { Func<int, int> copy = existing.Invoke; return copy; };
+        int col = t * 2;
+        dst[col + 0] = make(1)(2);
+        dst[col + 1] = viaInvoke(1)(3);
+    }
 }
+
+/// <summary>A struct whose properties hold delegates.</summary>
+public struct DelegatePropertyHolder
+{
+    public int Offset;
+
+    public Func<int, int> Shifted => x => x + 1;
+
+    public Func<int, int> Invoke => x => x * 3;
+}
+
+/// <summary>A delegate type of the user that takes a string.</summary>
+public delegate int StringMeasure(string s);

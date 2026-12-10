@@ -1,3 +1,5 @@
+using Microsoft.CodeAnalysis.Operations;
+
 namespace Kassyi.GSharp.Compiler.Semantics;
 
 /// <summary>
@@ -16,7 +18,8 @@ namespace Kassyi.GSharp.Compiler.Semantics;
 /// <para>
 /// No check is emitted where the delegate cannot be null: a lambda, an anonymous method, a method group, or a local that
 /// nothing writes after such an initializer. A delegate made from another delegate (<c>new D(f)</c>, <c>f.Invoke</c>) is
-/// as null as that delegate is.
+/// as null as that delegate is. A delegate that a user-defined conversion gives is the result of its operator, so it is
+/// never proven from its operand.
 /// </para>
 /// </remarks>
 internal static class DelegateNullCheck
@@ -37,6 +40,13 @@ internal static class DelegateNullCheck
     /// </summary>
     public static bool IsProvenNonNull(ExpressionSyntax expression, SemanticModel model)
     {
+        // A user-defined conversion to the delegate type (Func<int> f = s; (Func<int>)s) is the result of its operator,
+        // which may be null whatever its operand is
+        if (model.GetSafeConversion(expression).IsUserDefined)
+        {
+            return false;
+        }
+
         switch (expression)
         {
             case ParenthesizedExpressionSyntax parenthesized:
@@ -45,7 +55,8 @@ internal static class DelegateNullCheck
                 when suppressed.IsKind(SyntaxKind.SuppressNullableWarningExpression):
                 return IsProvenNonNull(suppressed.Operand, model);
             case CastExpressionSyntax cast:
-                return IsProvenNonNull(cast.Expression, model);
+                return model.GetSafeOperation(cast) is not IConversionOperation { Conversion.IsUserDefined: true } &&
+                       IsProvenNonNull(cast.Expression, model);
             case ConditionalExpressionSyntax conditional:
                 return IsProvenNonNull(conditional.WhenTrue, model) && IsProvenNonNull(conditional.WhenFalse, model);
             case AnonymousFunctionExpressionSyntax:

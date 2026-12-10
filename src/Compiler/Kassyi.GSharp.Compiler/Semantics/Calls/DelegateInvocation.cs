@@ -12,11 +12,15 @@ internal static class DelegateInvocation
 
     /// <summary>
     /// The expression that holds the delegate of <paramref name="call"/>: <c>f</c> for <c>f(x)</c> and for
-    /// <c>f.Invoke(x)</c> (also <c>(f).Invoke(x)</c>); the callee expression for any other call.
+    /// <c>f.Invoke(x)</c> (also <c>(f).Invoke(x)</c>); the callee expression for any other call, <c>s.F</c> of
+    /// <c>s.F(x)</c> included, where <c>F</c> is a field or property that holds the delegate (the member access names the
+    /// delegate, not its <c>Invoke</c>).
     /// </summary>
-    public static ExpressionSyntax GetDelegateExpression(InvocationExpressionSyntax call, IMethodSymbol target) =>
+    public static ExpressionSyntax GetDelegateExpression(InvocationExpressionSyntax call, IMethodSymbol target,
+        SemanticModel model) =>
         IsDelegateInvoke(target) &&
-        call.Expression is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } access
+        call.Expression is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } access &&
+        model.GetSymbol(access) is IMethodSymbol method && IsDelegateInvoke(method)
             ? access.Expression
             : call.Expression;
 

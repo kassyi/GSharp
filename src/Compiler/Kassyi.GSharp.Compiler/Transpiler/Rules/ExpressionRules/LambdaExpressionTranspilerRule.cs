@@ -85,7 +85,8 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
     /// delegate itself, so a closure that takes <c>auto</c> takes the type of the argument written at the call
     /// (<c>h(3)</c> of a <c>Func&lt;float, float&gt;</c> would divide integers). The CPU paths call it through
     /// <c>std::function</c>, which converts the argument. Stays <c>auto</c> where the type has no C++ spelling to write
-    /// (a delegate type is a closure, a type parameter is not known).
+    /// (a delegate type is a closure, a type parameter is not known). The type is written as a parameter of that type is
+    /// (<c>string s</c> is the string view, not the type name of <c>string</c>).
     /// </summary>
     internal static void AppendImplicitParameterType(ParameterSyntax node, ref TranspileContext context)
     {
@@ -94,9 +95,9 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             {
                 RefKind: RefKind.None,
                 Type: { TypeKind: not (TypeKind.Delegate or TypeKind.TypeParameter or TypeKind.Error) } type
-            })
+            } parameter)
         {
-            context.Emitter.Dialect.AppendType(ref context, type);
+            MethodSignatureTranspiler.WriteParameterDeclaration(node, type, parameter, ref context);
             return;
         }
 

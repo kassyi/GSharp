@@ -33,14 +33,15 @@ internal static class DeviceStringEmitter
 
     /// <summary>
     /// Whether the string argument <paramref name="node"/> of a call is the value of a string parameter of a device
-    /// function that the caller passes by value, which is written as a device string value.
+    /// function (or of a delegate, whose closure or device function takes the same view) that the caller passes by value,
+    /// which is written as a device string value.
     /// </summary>
     public static bool IsDeviceFunctionStringArgument(ArgumentSyntax node, SemanticModel model)
     {
         if (!node.RefKindKeyword.IsKind(SyntaxKind.None) ||
             node.Parent is not ArgumentListSyntax { Parent: InvocationExpressionSyntax invocation } list ||
             model.GetSymbol(invocation) is not IMethodSymbol method ||
-            !method.HasAttribute(KnownAttributes.GpuDeviceFunction) ||
+            !(method.HasAttribute(KnownAttributes.GpuDeviceFunction) || DelegateInvocation.IsDelegateInvoke(method)) ||
             method.FindParameter(list.Arguments, list.Arguments.IndexOf(node)) is not { RefKind: RefKind.None } parameter)
         {
             return false;

@@ -31,6 +31,18 @@ public class DelegateReviewDifferentialTests
         DelegateEmissionDifferentialKernels.LaunchInArgumentValueKernel,
         ["read_after_change", "after_call"]);
 
+    internal static readonly DifferentialCase s_propertyCall = DelegateDifferentialCases.Case(
+        DelegateEmissionDifferentialKernels.LaunchDelegatePropertyCallKernel,
+        ["property", "property_named_invoke", "holder_field"]);
+
+    internal static readonly DifferentialCase s_stringParameter = DelegateDifferentialCases.Case(
+        DelegateEmissionDifferentialKernels.LaunchStringParameterDelegateKernel,
+        ["own_delegate", "func", "device_function"]);
+
+    internal static readonly DifferentialCase s_outerClosureCopy = DelegateDifferentialCases.Case(
+        DelegateEmissionDifferentialKernels.LaunchOuterClosureCopyKernel,
+        ["copy", "copy_of_invoke"]);
+
     // A lambda gives the result type of the Invoke of its delegate type: a body of a narrower type is converted to it
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
@@ -67,4 +79,23 @@ public class DelegateReviewDifferentialTests
     [Category(TestCategory.Differential)]
     [Scenario(TestScenario.Boundary)]
     public void Delegate_InArgumentWrittenAsAnAssignment_IsTheValueOfTheAssignment() => DifferentialRunner.Run(s_inArgumentValue);
+
+    // s.F(v) of a property that holds a delegate calls the delegate the property gives, not s
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Delegate_CalledThroughAProperty_MatchesTheOracleOnEveryPath() => DifferentialRunner.Run(s_propertyCall);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Delegate_LambdaParameterOfTypeStringWithoutAType_MatchesTheOracleOnEveryPath() => DifferentialRunner.Run(s_stringParameter);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.HappyPath)]
+    public void Delegate_LambdaReturningACopyOfAnOuterClosure_MatchesTheOracleOnEveryPath() => DifferentialRunner.Run(s_outerClosureCopy);
 }
