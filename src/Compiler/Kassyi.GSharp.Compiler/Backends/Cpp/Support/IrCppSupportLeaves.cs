@@ -105,12 +105,15 @@ internal static class IrCppSupportLeaves
     private static IrSupport? OfByReference(IrVariable variable) => variable switch
     {
         { Kind: IrVariableKind.Local } => IrSupport.Unspelled("RefLocal"),
+        // A temporary of a sequence that refers to a location (auto&&) is read by its name
+        { Kind: IrVariableKind.Temporary } => null,
         // Only a parameter known to belong to a device function is a pointer on both routes
         { Kind: IrVariableKind.Parameter, RefKind: RefKind.In or RefKind.RefReadOnlyParameter }
             when variable.Symbol is not { ContainingSymbol: { } owner } ||
                  owner.HasAttribute(KnownAttributes.GpuKernel) =>
             IrSupport.Unspelled("KernelInParameter"),
         { Kind: IrVariableKind.Parameter } => null,
-        _ => IrSupport.Unspelled("Ref")
+        // OfReference answers for this before it asks
+        _ => throw new InvalidOperationException("A variable held by reference is a local, a parameter or a temporary.")
     };
 }
