@@ -666,6 +666,10 @@
 - {file: "Differential/ArrayCallSourceDifferentialKernels.cu.cs", method: "ArrayCallSourceDifferentialKernels.FieldArrayCallKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ArrayCallSourceDifferentialKernels.cu.cs", method: "ArrayCallSourceDifferentialKernels.LocalArrayCallKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ArrayCallSourceDifferentialKernels.cu.cs", method: "ArrayCallSourceDifferentialKernels.ParameterArrayCallKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ArrayParameterAssignedAcrossBarrierKernels.cu.cs", method: "ArrayParameterAssignedAcrossBarrierKernels.AssignBeforeBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ArrayParameterAssignedAcrossBarrierKernels.cu.cs", method: "ArrayParameterAssignedAcrossBarrierKernels.AssignBetweenBarriersKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ArrayParameterAssignedAcrossBarrierKernels.cu.cs", method: "ArrayParameterAssignedAcrossBarrierKernels.AssignWithoutBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ArrayParameterAssignedAcrossBarrierKernels.cu.cs", method: "ArrayParameterAssignedAcrossBarrierKernels.ReadAfterBarrierKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ArrayRangeParamNameKernels.cu.cs", method: "ArrayRangeParamNameKernels.ArrayRangeCallKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ArrayRangeParamNameKernels.cu.cs", method: "ArrayRangeParamNameKernels.ArrayRangeDeviceFunctionKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ArrayRangeParamNameKernels.cu.cs", method: "ArrayRangeParamNameKernels.RangeCall", kind: "DeviceFunction", count: 1}

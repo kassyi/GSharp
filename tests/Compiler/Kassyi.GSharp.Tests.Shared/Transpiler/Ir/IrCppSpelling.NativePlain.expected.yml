@@ -2330,6 +2330,21 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 5}
     "IrVariableReference/Parameter": {matched: 5}
+"Differential/ArrayParameterAssignedAcrossBarrierKernels.cu.cs":
+  "ArrayParameterAssignedAcrossBarrierKernels.AssignBeforeBarrierKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 4}
+  "ArrayParameterAssignedAcrossBarrierKernels.AssignBetweenBarriersKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 8}
+  "ArrayParameterAssignedAcrossBarrierKernels.AssignWithoutBarrierKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 4}
+  "ArrayParameterAssignedAcrossBarrierKernels.ReadAfterBarrierKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
 "Differential/ArrayRangeParamNameKernels.cu.cs":
   "ArrayRangeParamNameKernels.ArrayRangeCallKernel":
     "IrBinary/Plain": {unobservable: 1}
