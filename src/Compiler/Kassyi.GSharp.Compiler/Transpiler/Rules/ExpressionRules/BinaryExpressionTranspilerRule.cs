@@ -38,6 +38,14 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             return;
         }
 
+        // A delegate on the device is a closure or a function pointer, which nullptr is not comparable with
+        if (DelegateNullCheck.GetNullTestOperand(node, context.Query.SemanticModel) is { } testedDelegate)
+        {
+            NullRepresentationEmitter.AppendDelegateNullTest(testedDelegate, node.IsKind(SyntaxKind.EqualsExpression),
+                ref context);
+            return;
+        }
+
         if (NullRepresentation.GetNullTestOperand(node, context.Query.SemanticModel) is { } tested)
         {
             NullRepresentationEmitter.AppendNullTest(tested, node.IsKind(SyntaxKind.EqualsExpression), ref context);

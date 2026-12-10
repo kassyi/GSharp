@@ -14,6 +14,7 @@ public const string Source = @"#include <cmath>
 #endif
 #include <vector>
 #include <functional>
+#include <type_traits>
 #include <atomic>
 #include <chrono>
 #include <cstring>
@@ -442,12 +443,6 @@ inline GSharpArray<T> __gsharp_stackalloc_zero(T (&storage)[N]) {
 for (int i = 0; i < N; i++) { storage[i] = T{}; }
 return GSharpArray<T>(storage, N);
 }
-
-template <typename R, typename... Args>
-using System_Func = std::function<R(Args...)>;
-
-template <typename... Args>
-using System_Action = std::function<void(Args...)>;
 
 template <typename T>
 struct Kassyi_GSharp_Core_SharedMemory {
@@ -1140,6 +1135,65 @@ __gsharp_trap_abort(GSharpErrorCode::NullReference, site);
 return static_cast<A&&>(array);
 }
 
+// The call of a delegate that may be null. C# throws NullReferenceException at the call, after the delegate and the
+// arguments are evaluated (callvirt Invoke), which an empty std::function does not: it throws std::bad_function_call,
+// which nothing catches. __gsharp_delegate_call(<delegate>)(<site>, <arguments>) tests the delegate in the call, so
+// the C++17 order is the C# order: the delegate (the postfix expression), then the arguments, then the check. The place
+// is as for __gsharp_array_ref. A std::function and a function pointer can be null; a closure cannot
+template <typename T>
+struct __gsharp_delegate_nullable : std::false_type {};
+template <typename Signature>
+struct __gsharp_delegate_nullable<std::function<Signature>> : std::true_type {};
+template <typename R, typename... P>
+struct __gsharp_delegate_nullable<R (*)(P...)> : std::true_type {};
+
+template <typename F>
+struct __gsharp_delegate_target
+{
+F&& delegate_value;
+
+template <typename S, typename... A>
+inline decltype(auto) operator()(S site, A&&... args) const
+{
+if constexpr (__gsharp_delegate_nullable<std::remove_cv_t<std::remove_reference_t<F>>>::value)
+{
+if (!delegate_value)
+{
+__gsharp_trap_abort(GSharpErrorCode::NullReference, site);
+}
+}
+return delegate_value(static_cast<A&&>(args)...);
+}
+};
+
+template <typename F>
+inline __gsharp_delegate_target<F> __gsharp_delegate_call(F&& delegate_value)
+{
+return __gsharp_delegate_target<F>{static_cast<F&&>(delegate_value)};
+}
+
+// A copy of a delegate whose type has no name to write (a closure on the device): the value that an argument held when it
+// was evaluated, not the variable that a later write changes (an in argument written as an assignment)
+template <typename F>
+inline std::decay_t<F> __gsharp_delegate_copy(const F& delegate_value)
+{
+return delegate_value;
+}
+
+// delegate == null and delegate is null
+template <typename F>
+inline bool __gsharp_delegate_is_null(const F& delegate_value)
+{
+if constexpr (__gsharp_delegate_nullable<std::remove_cv_t<F>>::value)
+{
+return !delegate_value;
+}
+else
+{
+return false;
+}
+}
+
 // The ArraySegment<T> that a foreach reads: a default one has no array, which C# reports as InvalidOperationException
 // (""The underlying array is null."") when the loop starts. The place is as for __gsharp_array_ref
 template <typename A, typename S>
@@ -1315,6 +1369,20 @@ threadIdx.x = tx; threadIdx.y = ty; threadIdx.z = tz;
 blockIdx.x = bx; blockIdx.y = by; blockIdx.z = bz;
 blockDim.x = dx; blockDim.y = dy; blockDim.z = dz;
 gridDim.x = gx; gridDim.y = gy; gridDim.z = gz;
+}
+
+// The block and grid values of a block: a launcher sets them once, before the threads of the block run
+extern ""C"" __declspec(dllexport) GSHARP_EXPORT_INLINE void __gsharp_set_block_idx(
+uint32_t bx, uint32_t by, uint32_t bz, uint32_t dx, uint32_t dy, uint32_t dz,
+uint32_t gx, uint32_t gy, uint32_t gz) {
+blockIdx.x = bx; blockIdx.y = by; blockIdx.z = bz;
+blockDim.x = dx; blockDim.y = dy; blockDim.z = dz;
+gridDim.x = gx; gridDim.y = gy; gridDim.z = gz;
+}
+// The thread index of the thread that runs next, on a block whose values __gsharp_set_block_idx set
+extern ""C"" __declspec(dllexport) GSHARP_EXPORT_INLINE void __gsharp_set_thread_only_idx(
+uint32_t tx, uint32_t ty, uint32_t tz) {
+threadIdx.x = tx; threadIdx.y = ty; threadIdx.z = tz;
 }
 
 // --- Gpu.GridStrideLoop ---
