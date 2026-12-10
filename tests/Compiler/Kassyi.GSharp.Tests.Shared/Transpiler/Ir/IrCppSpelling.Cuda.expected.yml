@@ -3062,6 +3062,187 @@
     "IrConversion/Cast": {unobservable: 1}
     "IrVariableReference/Local": {matched: 10}
     "IrVariableReference/Parameter": {matched: 6}
+"Differential/CSharpFormsConstantDifferentialKernels.cu.cs":
+  "CSharpFormsConstantDifferentialKernels.IsConstantExtraKernel":
+    "IrBinary/Helper": {matched: 16, unobservable: 4}
+    "IrBinary/Plain": {matched: 26, unobservable: 1}
+    "IrConditional/Plain": {unobservable: 17}
+    "IrConstant/Literal": {matched: 60}
+    "IrConstant/Value": {matched: 1, unobservable: 1}
+    "IrConversion/Cast": {matched: 2}
+    "IrVariableReference/Local": {matched: 43, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 16}
+  "CSharpFormsConstantDifferentialKernels.IsConstantNameKernel":
+    "IrBinary/Helper": {matched: 16, unobservable: 3}
+    "IrBinary/Plain": {matched: 10, unobservable: 1}
+    "IrConditional/Plain": {matched: 2, unobservable: 14}
+    "IrConstant/Literal": {matched: 58}
+    "IrConstant/Value": {matched: 6}
+    "IrConversion/Cast": {matched: 2}
+    "IrUnary/Folded": {matched: 1}
+    "IrVariableReference/Local": {matched: 31, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 16}
+  "CSharpFormsConstantDifferentialKernels.LauncherDefaultKernel":
+    "IrBinary/Folded": {matched: 1}
+    "IrBinary/Helper": {matched: 1, unobservable: 5}
+    "IrBinary/Plain": {matched: 2, unobservable: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrConversion/Cast": {matched: 2}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 6}
+  "CSharpFormsConstantDifferentialKernels.NullableSwitchKernel":
+    "IrBinary/Helper": {matched: 3, unobservable: 2}
+    "IrBinary/Plain": {matched: 9, unobservable: 1}
+    "IrConstant/Literal": {matched: 12}
+    "IrConstant/Value": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 11, unobservable: 2}
+    "IrVariableReference/Parameter": {matched: 5}
+  "CSharpFormsConstantDifferentialKernels.OptionalDefaultKernel":
+    "IrBinary/Helper": {matched: 11, unobservable: 8}
+    "IrBinary/Plain": {matched: 2, unobservable: 1}
+    "IrBinary/Shift": {unobservable: 2}
+    "IrConstant/Literal": {matched: 22}
+    "IrConstant/Value": {matched: 2}
+    "IrConversion/Cast": {unobservable: 2}
+    "IrVariableReference/Local": {matched: 31}
+    "IrVariableReference/Parameter": {matched: 13}
+  "CSharpFormsConstantDifferentialKernels.OptionalDefaultOfStruct":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "CSharpFormsConstantDifferentialKernels.OptionalDefaultStruct":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "CSharpFormsConstantDifferentialKernels.OptionalDefaultWithFieldInitializer":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CSharpFormsConstantDifferentialKernels.OptionalEnum":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CSharpFormsConstantDifferentialKernels.OptionalExpression":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CSharpFormsConstantDifferentialKernels.OptionalExtraKernel":
+    "IrBinary/Helper": {matched: 17, unobservable: 5}
+    "IrBinary/Plain": {matched: 2, unobservable: 1}
+    "IrConstant/Literal": {matched: 21}
+    "IrConstant/Value": {matched: 1}
+    "IrVariableReference/Local": {matched: 29}
+    "IrVariableReference/Parameter": {matched: 19}
+  "CSharpFormsConstantDifferentialKernels.OptionalFlags":
+    "IrBinary/Helper": {matched: 1}
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CSharpFormsConstantDifferentialKernels.OptionalFloatEpsilon":
+    "IrBinary/Plain": {matched: 2}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrLogical/Logical": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CSharpFormsConstantDifferentialKernels.OptionalLong":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CSharpFormsConstantDifferentialKernels.OptionalLongMinimum":
+    "IrBinary/Folded": {matched: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CSharpFormsConstantDifferentialKernels.OptionalNegativeInfinityFloat":
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrConstant/Value": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CSharpFormsConstantDifferentialKernels.OptionalNegativeZero":
+    "IrBinary/Plain": {matched: 2}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CSharpFormsConstantDifferentialKernels.OptionalNewStruct":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "CSharpFormsConstantDifferentialKernels.OptionalNotANumber":
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CSharpFormsConstantDifferentialKernels.OptionalNullableEnum":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConversion/Cast": {unobservable: 1}
+    "IrUnary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "CSharpFormsConstantDifferentialKernels.OptionalNullableNull":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConversion/Cast": {unobservable: 1}
+    "IrUnary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "CSharpFormsConstantDifferentialKernels.OptionalPositiveInfinity":
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrConstant/Value": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CSharpFormsConstantDifferentialKernels.OptionalUnsignedMax":
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Value": {matched: 1}
+    "IrUnary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "CSharpFormsConstantDifferentialKernels.OverloadWithDefault":
+    "IrBinary/Helper": {matched: 2, unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "CSharpFormsConstantDifferentialKernels.PointerSwitch":
+    "IrBinary/Plain": {matched: 2}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CSharpFormsConstantDifferentialKernels.PointerSwitchKernel":
+    "IrBinary/Helper": {matched: 3, unobservable: 2}
+    "IrBinary/Plain": {matched: 2, unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 7}
+    "IrVariableReference/Parameter": {matched: 4}
+  "CSharpFormsConstantDifferentialKernels.Step":
+    "IrVariableReference/RefParameter": {matched: 2}
+  "CSharpFormsConstantDifferentialKernels.StepNotANumber":
+    "IrConstant/Value": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "CSharpFormsConstantDifferentialKernels.StepNullable":
+    "IrVariableReference/RefParameter": {matched: 1, unobservable: 1}
+  "CSharpFormsConstantDifferentialKernels.StringCoalesceIsA":
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+  "CSharpFormsConstantDifferentialKernels.StringConditionalIsA":
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+  "CSharpFormsConstantDifferentialKernels.StringConditionalParameterIsA":
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+  "CSharpFormsConstantDifferentialKernels.StringIsA":
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+  "CSharpFormsConstantDifferentialKernels.StringIsEmpty":
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+"Differential/CSharpFormsOptionalLibrary.cu.cs":
+  "FormsOptionalLibrary.Combine":
+    "IrBinary/Helper": {matched: 3}
+    "IrBinary/Shift": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrConversion/Cast": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 4}
+  "FormsOptionalLibrary.CombineStatic":
+    "IrBinary/Helper": {matched: 1}
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
 "Differential/CallerInfoDifferentialKernels.cu.cs":
   "CallerInfoDifferentialKernels.CallerLineIteratorKernel":
     "IrBinary/Helper": {unobservable: 2}
@@ -25332,6 +25513,19 @@
     "IrVariableReference/Parameter": {matched: 3}
   "ConditionalIndexedExtensions.Bump":
     "IrVariableReference/RefParameter": {matched: 1}
+"TestCases/Diagnostics/ConstantPatternUnsupported.cu.cs":
+  "ConstantPatternUnsupportedKernels.DecimalIsKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ConstantPatternUnsupportedKernels.DecimalSwitchKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ConstantPatternUnsupportedKernels.NullConstantOnAString":
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
 "TestCases/Diagnostics/ConstantStringElement.cu.cs":
   "ConstantStringElementKernels.ConstantStringElementKernel":
     "IrBinary/Plain": {unobservable: 2}
