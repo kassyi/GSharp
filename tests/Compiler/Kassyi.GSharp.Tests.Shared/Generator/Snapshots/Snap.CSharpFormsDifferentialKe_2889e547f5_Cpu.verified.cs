@@ -52,6 +52,7 @@ return __gsharp_id_0_source[__gsharp_id_1_index];
 }
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(char16_t* __gsharp_id_0_source, int __gsharp_id_1_count){
+__gsharp_ensure_stack(740283061u);
 return (__gsharp_id_1_count==0?0:([&]() {
 auto __gsharp_seq_0 = __gsharp_id_0_source[__gsharp_sub_i32(__gsharp_id_1_count,1)];
 auto __gsharp_seq_1 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(__gsharp_id_0_source,__gsharp_sub_i32(__gsharp_id_1_count,1));
@@ -178,7 +179,11 @@ new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.c
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ReadAt = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ReadAt);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public static unsafe int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(char* source, int count) => count == 0 ? 0 : global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in source[count - 1], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo) + global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(source, count - 1);
+public static unsafe int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(char* source, int count)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_ensure_stack("SumTo", "CSharpFormsDifferentialKernels.cs(100,23)");
+return count == 0 ? 0 : global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in source[count - 1], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo) + global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(source, count - 1);
+}
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
 new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 100, 74, "SumTo", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
@@ -390,6 +395,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1450571890u, "CSharpFormsD
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1400912291u, "CSharpFormsDifferentialKernels.cs", 364, 9, "FieldInitializerNameKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(859103528u, "CSharpFormsDifferentialKernels.cs", 379, 17, "ScopedRefForKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2101827631u, "CSharpFormsDifferentialKernels.cs", 385, 9, "ScopedRefForKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(740283061u, "CSharpFormsDifferentialKernels.cs", 100, 23, "SumTo", "Insufficient stack to continue executing the program."),
 };
 }
 }
