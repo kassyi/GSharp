@@ -48,6 +48,24 @@ public class MathMethodGroupTests : TranspilerTestBase
         }
     }
 
+    // A result cut to the argument type (Func<A, R> written as A(R)) gives 0 for 0.5 and 1 for 3.0 but -1 for -0.5 only
+    // by chance, so the inputs include values between -1 and 1
+    [SkippableTheory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Sign_DoubleGroupAsFunc_GivesTheSign(bool forceManaged)
+    {
+        double[] values = [0.5, -0.5, 0.0, -0.0, 3.0, -2.5, double.Epsilon, -double.Epsilon, double.PositiveInfinity,
+            double.NegativeInfinity];
+        var result = new int[values.Length];
+
+        Run(forceManaged,
+            () => MathMethodGroupKernels.LaunchSignDoubleFuncKernel(values, result, blockDimX: (uint)values.Length));
+
+        Assert.Equal([1, -1, 0, 0, 1, -1, 1, -1, 1, -1], result);
+    }
+
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData(false)]

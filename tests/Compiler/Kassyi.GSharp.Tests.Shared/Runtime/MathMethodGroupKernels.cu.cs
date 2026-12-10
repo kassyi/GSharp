@@ -11,9 +11,7 @@ public delegate int DivRemInt32Delegate(int dividend, int divisor, out int remai
 /// <summary>A delegate with an <c>out</c> argument, the form that <c>Math.DivRem(long, long, out long)</c> converts to.</summary>
 public delegate long DivRemInt64Delegate(long dividend, long divisor, out long remainder);
 
-/// <summary>The delegate that <c>Math.Sign(double)</c> converts to. A named delegate is used, not <c>Func&lt;double, int&gt;</c>:
-/// the native build writes <c>Func&lt;T, TResult&gt;</c> with its type arguments in the wrong order, which is a separate
-/// defect that these tests do not ask about.</summary>
+/// <summary>The delegate that <c>Math.Sign(double)</c> converts to.</summary>
 public delegate int SignDoubleDelegate(double value);
 
 /// <summary>The delegate that <c>Math.Sign(float)</c> converts to.</summary>
@@ -31,6 +29,15 @@ public static partial class MathMethodGroupKernels
         SignDoubleDelegate viaDouble = double.Sign;
         result[i * 2] = viaMath(value[i]);
         result[i * 2 + 1] = viaDouble(value[i]);
+    }
+
+    // double.Sign converted to Func<double, int>, whose argument and result types differ
+    [GpuKernel]
+    public static void SignDoubleFuncKernel(double[] value, int[] result)
+    {
+        int i = ThreadIndex.X;
+        Func<double, int> sign = double.Sign;
+        result[i] = sign(value[i]);
     }
 
     // Math.Sign(float), MathF.Sign and float.Sign as method groups
