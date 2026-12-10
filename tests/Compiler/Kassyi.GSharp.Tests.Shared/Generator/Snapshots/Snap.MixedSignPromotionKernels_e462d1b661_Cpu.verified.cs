@@ -1739,7 +1739,7 @@ unsigned int __gsharp_id_5_u;
 int __gsharp_id_6_n;
 long long __gsharp_id_7_sum;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__MixedSignPromotionKernels__AcrossBarrierKernel(GSharpArray<unsigned int> __gsharp_in___gsharp_id_0_us, GSharpArray<int> __gsharp_in___gsharp_id_1_ns, GSharpArray<long long> __gsharp_in___gsharp_id_2_values, GSharpArray<int> __gsharp_in___gsharp_id_3_flags, __gsharp_context_Kassyi__GSharp__Tests__Shared__Syntax__MixedSignPromotionKernels__AcrossBarrierKernel* __gsharp_ctx){
+extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__MixedSignPromotionKernels__AcrossBarrierKernel(const GSharpArray<unsigned int>& __gsharp_in___gsharp_id_0_us, const GSharpArray<int>& __gsharp_in___gsharp_id_1_ns, const GSharpArray<long long>& __gsharp_in___gsharp_id_2_values, const GSharpArray<int>& __gsharp_in___gsharp_id_3_flags, __gsharp_context_Kassyi__GSharp__Tests__Shared__Syntax__MixedSignPromotionKernels__AcrossBarrierKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
 #define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
