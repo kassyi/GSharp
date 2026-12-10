@@ -6,6 +6,7 @@ import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
 import {
+  DefaultCompilerReserveMb,
   DefaultCompilerUnknownMb,
   ForecastNoticeMs,
   IdleExitMs,
@@ -20,8 +21,9 @@ import {
 import { loadConfig, type QueueConfig } from "./config.ts";
 import { differingNames } from "./environment-hash.ts";
 import type { EstimateLevel } from "./estimate-fallback.ts";
-import { RunHistory } from "./history.ts";
+import { RunHistory, type CompileMemory } from "./history.ts";
 import {
+  compilesField,
   idField,
   keysField,
   markField,
@@ -46,7 +48,7 @@ import { MachineProfile } from "./machine.ts";
 import { MemoryWatch } from "./memory-watch.ts";
 import { remoteSpecsFromConfig } from "./remote/spec.ts";
 import { resourceOf, specsFromConfig, usageOf } from "./resources.ts";
-import { Scheduler, type Estimate, type Expected } from "./scheduler.ts";
+import { Scheduler, type Estimate, type Expected, type MemoryHeadroom } from "./scheduler.ts";
 import { Connection } from "./server-connection.ts";
 import type { ServerJob } from "./server-job.ts";
 import { cancelTargets, type Phase } from "./server-job-state.ts";
@@ -75,8 +77,19 @@ export interface ServeOptions {
   gpuSlots?: number;
   /** Samples no build servers (--no-memory-watch; GSHARP_JOB_QUEUE_MEMORY_WATCH=0 does it for an inheriting scheduler). */
   noMemoryWatch?: boolean;
+  /**
+   * The memory the machine has free now, in MB: the memory headroom of the scheduler reads it. Absent: no headroom (a job
+   * is granted by the slots and the test pool alone), as in the self-test's in-process schedulers; the serve command
+   * gives the machine's own (machineAvailableMb) unless --no-memory-headroom or GSHARP_JOB_QUEUE_MEMORY_HEADROOM=0.
+   */
+  availableMb?: () => number;
   /** Where the log lines go; stdout (server.log) by default. The self-test's in-process schedulers drop them. */
   log?: (text: string) => void;
+}
+
+/** The memory the machine has free now, in MB. */
+export function machineAvailableMb(): number {
+  return process.availableMemory() / 1048576;
 }
 
 export function serve(options: ServeOptions): void {
@@ -161,7 +174,15 @@ export class JobServer {
     // nothing is granted before listening (see listen)
     const resources = specsFromConfig(this.config, options.gpuSlots ?? 0);
     const remotes = remoteSpecsFromConfig(this.config);
-    this.scheduler = new Scheduler<ServerJob>(slots, Infinity, options.policy, memoryMb, resources, remotes);
+    this.scheduler = new Scheduler<ServerJob>(
+      slots,
+      Infinity,
+      options.policy,
+      memoryMb,
+      resources,
+      remotes,
+      this.memoryHeadroom(),
+    );
     this.history = new RunHistory(path.join(stateDirectory, "history.json"), this.log);
     this.nextId = this.history.nextId;
     for (const remote of remotes) {
@@ -287,12 +308,28 @@ export class JobServer {
       const view = this.outlook(job, forecast);
       const moved = Math.abs((view.startAt ?? 0) - (job.lastStartAt ?? 0)) >= ForecastNoticeMs;
       if (job.lastPosition !== index || moved || job.lastWaitFor !== view.waitFor) {
+        // Once per wait for it, not at every re-grant: the reason is logged when it begins
+        if (view.waitFor === "headroom" && job.lastWaitFor !== "headroom") {
+          this.logHeld(job);
+        }
         job.lastPosition = index;
         job.lastStartAt = view.startAt;
         job.lastWaitFor = view.waitFor;
         this.tell(job, { type: "waiting", id: job.id, ...view, used: scheduler.used, capacity: scheduler.capacity });
       }
     });
+  }
+
+  /** Logs that a job is held for the machine's free memory, with what it needs and what is left. */
+  private logHeld(job: ServerJob): void {
+    const reading = this.scheduler.headroomReading();
+    const charge = this.scheduler.headroom?.chargeMb(job) ?? 0;
+    const left =
+      reading !== undefined
+        ? ` headroom ${Math.round(reading.budgetMb)} MB (available ${Math.round(reading.availableMb)} MB, ` +
+          `outstanding ${Math.round(reading.outstandingMb)} MB, reserve ${Math.round(reading.reserveMb)} MB)`
+        : "";
+    this.log(`held ${formatJobId(job.id)} for memory headroom: charge ${Math.round(charge)} MB${left}: ${job.command}`);
   }
 
   /** Returns the dedicated RunHistory for remote worker `name`, separate from local history.json / accuracy.json. */
@@ -333,14 +370,61 @@ export class JobServer {
     };
   }
 
+  /** The compile memory of the job's command in MB and where it came from (RunHistory.compileMemory). */
+  private compileMemoryOf(job: ServerJob): CompileMemory {
+    const unknownMb = this.config.compilerMemory?.unknownMb ?? DefaultCompilerUnknownMb;
+    const context = { cwd: job.cwd, worktree: job.worktree, places: job.places };
+    return this.history.compileMemory(job.command, context, unknownMb, job.keys);
+  }
+
+  /**
+   * The compile memory the memory headroom counts for the job, in MB: what the command's learned value says when it
+   * compiles. Whether it does is the answer of its client's plugins (`compiles`); when no plugin knew, a value learned
+   * for the command or a similar one (a guess, the largest or the default, is not counted for a command nobody
+   * says compiles). A GPU turn is charged only when its client says its command compiles (`just test --gpu` is not
+   * split into a build and its tests: the compile starts inside the turn). Nothing for a remote job.
+   */
+  private compileChargeMb(job: ServerJob): number {
+    if (job.remote !== undefined || job.compiles === false || (job.gpuTurn === true && job.compiles !== true)) {
+      return 0;
+    }
+    const memory = this.compileMemoryOf(job);
+    const learned = memory.from !== "default" && memory.from !== "largest";
+    return (job.compiles ?? learned) ? memory.mb : 0;
+  }
+
+  /**
+   * The memory headroom of the scheduler: none without options.availableMb, nor with config compilerMemory.grant false,
+   * so that jobs are granted as before.
+   */
+  private memoryHeadroom(): MemoryHeadroom<ServerJob> | undefined {
+    const compilerMemory = this.config.compilerMemory;
+    const availableMb = this.options.availableMb;
+    if (compilerMemory?.grant === false || availableMb === undefined) {
+      return undefined;
+    }
+    return {
+      availableMb,
+      chargeMb: (job) => (job.memoryMb ?? 0) + this.compileChargeMb(job),
+      outstandingMb: (job) => {
+        // The command of a running GPU turn registers as a holder that carries the compile memory from then on
+        if (job.gpuTurn === true && this.scheduler.running.some((other) => other.turn === job.id)) {
+          return 0;
+        }
+        // The growth of one physical server is credited to one job of its worktree, not to each of them
+        const growth = this.memory.tracker.creditedGrowthMb(job.id) ?? 0;
+        return (job.memoryMb ?? 0) + Math.max(0, this.compileChargeMb(job) - growth);
+      },
+      reserveMb: compilerMemory?.reserveMb ?? DefaultCompilerReserveMb,
+    };
+  }
+
   /** The compile memory of the job's command in MB, as `status` shows it: learned, or what stands in for it. */
   compileView(job: ServerJob): { compileMb?: number; compileFrom?: string; compileGrowthMb?: number } {
     if (job.remote !== undefined || job.gpuTurn === true) {
       return {};
     }
-    const unknownMb = this.config.compilerMemory?.unknownMb ?? DefaultCompilerUnknownMb;
-    const context = { cwd: job.cwd, worktree: job.worktree, places: job.places };
-    const memory = this.history.compileMemory(job.command, context, unknownMb, job.keys);
+    const memory = this.compileMemoryOf(job);
     const growth = this.memory.tracker.growthMb(job.id);
     // A guess (the largest learned, the configured default) is shown for the jobs that take a test budget alone
     const learned = memory.from !== "default" && memory.from !== "largest";
@@ -366,8 +450,16 @@ export class JobServer {
       // And what the compiler server of its worktree holds, once it is known (builds only grow it; nothing counts it yet)
       const held = job.remote === undefined ? this.memory.tracker.heldMbFor(job) : null;
       const server = held !== null ? ` compiler-server ${Math.round(held)} MB` : "";
+      // What the memory headroom said when it granted a job that takes some of it (a job with no charge is not told)
+      const note = this.scheduler.headroomNotes.get(job);
+      const headroom =
+        note !== undefined && note.chargeMb > 0
+          ? ` headroom ${Math.round(note.budgetMb)} MB (available ${Math.round(note.availableMb)} MB, ` +
+            `outstanding ${Math.round(note.outstandingMb)} MB, reserve ${Math.round(note.reserveMb)} MB), ` +
+            `charge ${Math.round(note.chargeMb)} MB`
+          : "";
       this.log(
-        `grant ${formatJobId(job.id)} weight ${job.weight}${flags} pid ${job.pid} ${available}${server}: ${job.command}`,
+        `grant ${formatJobId(job.id)} weight ${job.weight}${flags} pid ${job.pid} ${available}${server}${headroom}: ${job.command}`,
       );
       this.tell(job, this.grantMessage(job));
     }
@@ -402,6 +494,7 @@ export class JobServer {
     const places = placesField(message);
     const keys = keysField(message);
     const memoryMb = memoryMbField(message);
+    const compiles = compilesField(message);
     const resource = resourceField(message);
     const gpuTurn = message.gpuTurn === true;
     const share = gpuTurn ? shareField(message) : undefined;
@@ -439,6 +532,7 @@ export class JobServer {
       ...(String(message.worktree ?? "") === "" ? { worktreeFromCwd: true } : {}),
       ...(places !== undefined ? { places } : {}),
       ...(keys !== undefined ? { keys } : {}),
+      ...(compiles !== undefined ? { compiles } : {}),
       ...(resource !== undefined ? { resource } : {}),
       ...(share !== undefined ? { share } : {}),
       ...(shareReason !== undefined ? { shareReason } : {}),

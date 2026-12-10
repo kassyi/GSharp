@@ -70,6 +70,15 @@ export interface LegacyClientsConfig {
 export interface CompilerMemoryConfig {
   /** MB assumed for the compile memory of a command with no learned value anywhere. Default 3800. */
   unknownMb?: number;
+  /**
+   * MB of the machine's free memory kept back from the grants of jobs that compile (memory headroom). Default 2048.
+   */
+  reserveMb?: number;
+  /**
+   * False: a job is granted by the slots and the test memory pool alone, as before the memory headroom (a way back that
+   * needs no code change). Default true.
+   */
+  grant?: boolean;
 }
 
 export interface QueueConfig {
@@ -134,7 +143,7 @@ const ResourceKeys = new Set(["slots", "lock", "probe", "holderWatch"]);
 const LockKeys = new Set(["seats"]);
 const ProbeKeys = new Set(["argv", "min", "timeoutMs", "settleMs"]);
 const LegacyClientsKeys = new Set(["testPattern", "testMemoryMb"]);
-const CompilerMemoryKeys = new Set(["unknownMb"]);
+const CompilerMemoryKeys = new Set(["unknownMb", "reserveMb", "grant"]);
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -372,6 +381,18 @@ function validateCompilerMemory(raw: unknown, warn: (message: string) => void): 
       throw new Error("config compilerMemory.unknownMb must be a non-negative finite number");
     }
     compilerMemory.unknownMb = raw.unknownMb;
+  }
+  if (raw.reserveMb !== undefined) {
+    if (typeof raw.reserveMb !== "number" || !Number.isFinite(raw.reserveMb) || raw.reserveMb < 0) {
+      throw new Error("config compilerMemory.reserveMb must be a non-negative finite number");
+    }
+    compilerMemory.reserveMb = raw.reserveMb;
+  }
+  if (raw.grant !== undefined) {
+    if (typeof raw.grant !== "boolean") {
+      throw new Error("config compilerMemory.grant must be a boolean");
+    }
+    compilerMemory.grant = raw.grant;
   }
   return compilerMemory;
 }

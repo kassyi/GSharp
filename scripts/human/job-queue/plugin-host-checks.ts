@@ -250,6 +250,41 @@ export function checkHostSequential(assert: AssertModule): void {
   assert.deepStrictEqual(checked.hints, ["h1", "h2"]);
 }
 
+/** compiles: the first boolean answer wins; no answer, a value that is no boolean and a throw pass to the next plugin. */
+export function checkHostCompiles(assert: AssertModule): void {
+  const warnings: string[] = [];
+  const plugin = (name: string, compiles?: QueuePlugin["compiles"]): QueuePlugin => ({
+    name,
+    apiVersion: PluginApiVersion,
+    ...(compiles !== undefined ? { compiles } : {}),
+  });
+  const silent = plugin("silent", () => undefined);
+  const invalid = plugin("invalid", () => "yes" as unknown as boolean);
+  const throws = plugin("throws", () => {
+    throw new Error("boom");
+  });
+  const no = plugin("no", (command) => (command.startsWith("node") ? false : undefined));
+  const yes = plugin("yes", () => true);
+  const host = new PluginHost([plugin("none"), silent, invalid, throws, no, yes], [], process.cwd(), (m) =>
+    warnings.push(m),
+  );
+  assert.strictEqual(
+    host.compiles("node a.js", "bash"),
+    false,
+    "the first boolean answer: later plugins are not asked",
+  );
+  assert.strictEqual(host.compiles("just test", "bash"), true, "unknown to an earlier plugin: the next one answers");
+  assert.strictEqual(
+    new PluginHost([silent, invalid], [], process.cwd(), () => {}).compiles("x", "bash"),
+    undefined,
+    "nothing answers: undefined, never a guess",
+  );
+  assert.strictEqual(new PluginHost([], [], process.cwd(), () => {}).compiles("x", "bash"), undefined, "no plugins");
+  assert.strictEqual(warnings.filter((w) => w.includes("throws.compiles")).length, 1, "a throw is warned about once");
+  host.compiles("a", "bash");
+  assert.strictEqual(warnings.filter((w) => w.includes("throws.compiles")).length, 1, "and only once");
+}
+
 /**
  * Check 5: Host discards out-of-range / wrong-type return values (memoryMb -1, "x", 1e12, share "both", oversized
  * StepKeys, empty SplitPlan fields).
