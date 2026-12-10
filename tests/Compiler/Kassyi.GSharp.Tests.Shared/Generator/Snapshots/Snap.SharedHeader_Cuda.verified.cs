@@ -75,6 +75,23 @@ return (long long)((unsigned long long)a * (unsigned long long)b);
 }
 __device__ __forceinline__ long long __gsharp_neg_i64(long long a) { return (long long)(0ull - (unsigned long long)a); }
 
+// Math.BigMul: the full product. The 32-bit forms return the 64-bit product; the 64-bit forms return the high half
+// and write the low half (the wrapping product) through low. The high half is __umul64hi / __mul64hi, a builtin of
+// CUDA and the same expression in the C++ prelude.
+__device__ __forceinline__ long long __gsharp_bigmul_i32(int a, int b) { return (long long)a * (long long)b; }
+__device__ __forceinline__ unsigned long long __gsharp_bigmul_u32(unsigned int a, unsigned int b) {
+return (unsigned long long)a * (unsigned long long)b;
+}
+__device__ __forceinline__ unsigned long long __gsharp_bigmul_u64(unsigned long long a, unsigned long long b,
+unsigned long long* low) {
+*low = a * b;
+return __umul64hi(a, b);
+}
+__device__ __forceinline__ long long __gsharp_bigmul_i64(long long a, long long b, long long* low) {
+*low = __gsharp_mul_i64(a, b);
+return __mul64hi(a, b);
+}
+
 // A shift uses the low 5 (int, uint) or 6 (long, ulong) bits of its count (C# spec section 12.11). C++ leaves a count of the
 // width or more undefined (PTX shl gives 0), and C++17 a left shift of a negative value or into the sign bit. The
 // signed left shift and >>> are computed in the unsigned type; the masked 32-bit shift is one SHF.L.W / SHF.R.W.
@@ -1071,6 +1088,57 @@ __device__ __forceinline__ float __gsharp_max_number_f32(float a, float b) { ret
 __device__ __forceinline__ float __gsharp_min_number_f32(float a, float b) { return fminf(a, b); }
 __device__ __forceinline__ double __gsharp_max_number_f64(double a, double b) { return fmax(a, b); }
 __device__ __forceinline__ double __gsharp_min_number_f64(double a, double b) { return fmin(a, b); }
+// Math.CopySign, Math.ILogB, Math.MaxMagnitude and Math.MinMagnitude, written as the .NET implementation on the bits.
+// CopySign and ILogB are bit operations: copysign / ilogb of the libraries differ from .NET in the NaN cases (CUDA ilogb
+// gives INT_MIN for NaN, .NET int.MaxValue). MaxMagnitude and MinMagnitude return x or y itself, so the payload of a NaN
+// and the sign of a zero are kept (the Max / Min above build a new NaN from a + b).
+__device__ __forceinline__ float __gsharp_copysign_f32(float x, float y) {
+return __int_as_float((__float_as_int(x) & 0x7FFFFFFF) | (__float_as_int(y) & (int)0x80000000u));
+}
+__device__ __forceinline__ double __gsharp_copysign_f64(double x, double y) {
+return __longlong_as_double((__double_as_longlong(x) & 0x7FFFFFFFFFFFFFFFll) |
+(__double_as_longlong(y) & (long long)0x8000000000000000ull));
+}
+__device__ __forceinline__ int __gsharp_ilogb_f32(float x) {
+unsigned int bits = (unsigned int)__float_as_int(x) & 0x7FFFFFFFu;
+int e = (int)(bits >> 23);
+if (e == 0xFF) { return 0x7FFFFFFF; }
+if (e != 0) { return e - 127; }
+if (bits == 0u) { return (int)0x80000000u; }
+return -118 - __clz((int)bits);
+}
+__device__ __forceinline__ int __gsharp_ilogb_f64(double x) {
+unsigned long long bits = (unsigned long long)__double_as_longlong(x) & 0x7FFFFFFFFFFFFFFFull;
+int e = (int)(bits >> 52);
+if (e == 0x7FF) { return 0x7FFFFFFF; }
+if (e != 0) { return e - 1023; }
+if (bits == 0ull) { return (int)0x80000000u; }
+return -1011 - __clzll((long long)bits);
+}
+__device__ __forceinline__ float __gsharp_max_magnitude_f32(float x, float y) {
+float ax = fabsf(x), ay = fabsf(y);
+if (ax > ay || isnan(ax)) { return x; }
+if (ax == ay) { return signbit(x) ? y : x; }
+return y;
+}
+__device__ __forceinline__ double __gsharp_max_magnitude_f64(double x, double y) {
+double ax = fabs(x), ay = fabs(y);
+if (ax > ay || isnan(ax)) { return x; }
+if (ax == ay) { return signbit(x) ? y : x; }
+return y;
+}
+__device__ __forceinline__ float __gsharp_min_magnitude_f32(float x, float y) {
+float ax = fabsf(x), ay = fabsf(y);
+if (ax < ay || isnan(ax)) { return x; }
+if (ax == ay) { return signbit(x) ? x : y; }
+return y;
+}
+__device__ __forceinline__ double __gsharp_min_magnitude_f64(double x, double y) {
+double ax = fabs(x), ay = fabs(y);
+if (ax < ay || isnan(ax)) { return x; }
+if (ax == ay) { return signbit(x) ? x : y; }
+return y;
+}
 
 // --- Gpu.GridStrideLoop ---
 // The first index and the step over the linear rank of the whole launch, in the order of cooperative_groups
@@ -1486,6 +1554,61 @@ __device__ __forceinline__ unsigned long long __gsharp_rem_u64(unsigned long lon
 __GSHARP_DIVISOR_CHECK(b, site);
 return a % b;
 }
+
+// Math.DivRem(a, b, out remainder) (Math.cs: the quotient a / b and the remainder a - (a / b) * b): the checks of / and %
+// above. A zero divisor throws DivideByZeroException, and MinValue / -1 gives (MinValue, 0) as the GPU does where .NET
+// throws OverflowException. The operands are taken by value, so the remainder may alias an operand (DivRem(x, y, out x)).
+// The plain form is for a divisor that the range analysis proves neither 0 nor -1.
+template <typename S>
+__device__ __forceinline__ int __gsharp_divrem_out_i32(int a, int b, int* remainder, S site) {
+__GSHARP_DIVISOR_CHECK(b, site);
+if (b == -1) { *remainder = 0; return __gsharp_neg_i32(a); }
+*remainder = a % b;
+return a / b;
+}
+template <typename S>
+__device__ __forceinline__ long long __gsharp_divrem_out_i64(long long a, long long b, long long* remainder, S site) {
+__GSHARP_DIVISOR_CHECK(b, site);
+if (b == -1) { *remainder = 0; return __gsharp_neg_i64(a); }
+*remainder = a % b;
+return a / b;
+}
+template <typename T>
+__device__ __forceinline__ T __gsharp_divrem_out_plain(T a, T b, T* remainder) {
+*remainder = a % b;
+return a / b;
+}
+
+// Math.Sign of a float or double throws ArithmeticException for NaN in C# (Math.cs). The CPU paths (native and managed)
+// and the checked CUDA build (GSHARP_CHECKED, defined for CUDA only) throw it; the release CUDA build does not test
+// (semantics charter section 3) and the NaN falls through to 0. The site is the one that records the exception type and
+// text of the throw (GSharpErrorCode::Throw), so the host builds ArithmeticException from it.
+#if !defined(__CUDACC__)
+#define __GSHARP_SIGN_NAN_CHECK(cond, site) \
+do { if (cond) { __gsharp_trap_abort(GSharpErrorCode::Throw, site); } } while (0)
+#elif defined(GSHARP_CHECKED)
+#define __GSHARP_SIGN_NAN_CHECK(cond, site) \
+do { if (cond) { __gsharp_inline_trap(GSharpErrorCode::Throw, __gsharp_inline_site(site)); } } while (0)
+#else
+#define __GSHARP_SIGN_NAN_CHECK(cond, site) do { (void)(site); } while (0)
+#endif
+
+template <typename S>
+__device__ __forceinline__ int __gsharp_sign_f32(float x, S site) {
+if (x > 0) { return 1; }
+if (x < 0) { return -1; }
+__GSHARP_SIGN_NAN_CHECK(x != x, site);
+return 0;
+}
+template <typename S>
+__device__ __forceinline__ int __gsharp_sign_f64(double x, S site) {
+if (x > 0) { return 1; }
+if (x < 0) { return -1; }
+__GSHARP_SIGN_NAN_CHECK(x != x, site);
+return 0;
+}
+
+#undef __GSHARP_SIGN_NAN_CHECK
 
 // Math.Abs of a signed integer throws OverflowException for the minimum value in C# (#947); C++ abs of it is undefined
 // and CUDA gives the minimum back. Every build tests the value, as the divisor check above does, and the failing thread
