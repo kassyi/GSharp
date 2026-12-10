@@ -96,6 +96,27 @@ public class IrTrapsTests
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
+    public void MayTrap_CallOfAFunctionThatCannotThrow_ReturnsFalse()
+    {
+        // mutant: IrTraps without the classification of the call counts every call as a check
+        var (irMethod, _, _, _) = GetMethod("QuietCall");
+
+        Assert.False(IrTraps.MayTrap(IrTestCases.Result(irMethod)));
+    }
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("ThrowingCall")]
+    [InlineData("ArrayArgumentCall")]
+    public void MayTrap_CallThatMayThrow_ReturnsTrue(string name)
+    {
+        var (irMethod, _, _, _) = GetMethod(name);
+
+        Assert.True(IrTraps.MayTrap(IrTestCases.Result(irMethod)));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
     public void MayTrap_IsNullTest_ReturnsFalse()
     {
         var (irMethod, _, _, _) = GetMethod("IsNullTest");
@@ -161,7 +182,10 @@ public class IrTrapsTests
             "ElementRead",
             "LengthRead",
             "UnwrapNullable",
-            "FloatMath"
+            "FloatMath",
+            "QuietCall",
+            "ThrowingCall",
+            "ArrayArgumentCall"
         ];
 
         foreach (var caseName in cases)

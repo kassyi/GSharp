@@ -3861,7 +3861,7 @@ case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 var v = new global::Kassyi.GSharp.Core.Float3(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in xs[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__Dot3Kernel), 1f, 2f);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(result, tid, global::Kassyi.GSharp.Tests.DeviceLibrary.LibMath.Dot3(v), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__Dot3Kernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__Dot3Kernel + 1) = global::Kassyi.GSharp.Tests.DeviceLibrary.LibMath.Dot3(v);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

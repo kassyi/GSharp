@@ -28,7 +28,7 @@ internal static class ImportedDeviceFunctionEffects
     }
 
     // A constructor with a body, or the getter of a computed property, of an emitted struct of another assembly
-    private static bool HasImportedBody(IMethodSymbol method, Compilation compilation) =>
+    internal static bool HasImportedBody(IMethodSymbol method, Compilation compilation) =>
         method.ContainingType is { TypeKind: TypeKind.Struct } type &&
         EmittedUserTypes.IsEmittedUserType(type) &&
         !type.ContainingNamespace.IsCoreNamespace() &&

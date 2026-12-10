@@ -295,7 +295,8 @@ export type ServerMessage =
   | { type: "cancel-result"; cancelled: number[] }
   | { type: "stopping"; running: number; waiting: number }
   | { type: "move-result"; id: number; position: number }
-  | { type: "start-result"; id: number }
+  /** `waitsFor`: the resource a started GPU turn still waits for (absent when the next grant takes it). */
+  | { type: "start-result"; id: number; waitsFor?: string }
   | { type: "resolved"; id: number }
   /** The answer of pause and resume: the queue's state now, and whether this call changed it. */
   | { type: "pause-result"; paused: boolean; changed: boolean; running: number; waiting: number; pausedAt: number }
