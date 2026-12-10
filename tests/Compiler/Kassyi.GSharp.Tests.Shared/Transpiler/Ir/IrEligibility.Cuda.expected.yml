@@ -967,6 +967,7 @@
 - {file: "Differential/MarshalingBoundaryDifferentialKernels.cu.cs", method: "MarshalingBoundaryDifferentialKernels.SumTorture", unsupported: "Cuda:IrFieldReference/-", count: 21}
 - {file: "Differential/MarshalingBoundaryDifferentialKernels.cu.cs", method: "MarshalingBoundaryDifferentialKernels.WeightAutoMixed", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/-", count: 1}
 - {file: "Differential/MarshalingBoundaryDifferentialKernels.cu.cs", method: "MarshalingBoundaryDifferentialKernels.WeightAutoMixed", unsupported: "Cuda:IrFieldReference/-", count: 5}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.PokeSecond", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
 - {file: "Differential/MarshalingTwoFormsDifferentialKernels.cu.cs", method: "MarshalingTwoFormsDifferentialKernels.ProbeDeviceAdd", reason: "None", count: 1}
 - {file: "Differential/MethodGroupCastDifferentialKernels.cu.cs", method: "MethodGroupCastDifferentialKernels.Accumulate", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/MethodGroupCastDifferentialKernels.cu.cs", method: "MethodGroupCastDifferentialKernels.Accumulate", unsupported: "Cuda:IrAssignment/-", count: 1}
@@ -6309,6 +6310,8 @@
 - {file: "TestCases/MacroOperatorTranspilation.cu.cs", method: "DummyKernels.DummyOp", reason: "None", count: 1}
 - {file: "TestCases/MacroOperatorTranspilation.cu.cs", method: "DummyKernels.DummyShiftOp", reason: "None", count: 1}
 - {file: "TestCases/MacroOperatorTranspilation.cu.cs", method: "DummyKernels.DummyUnaryOp", reason: "None", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.Sum", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.Sum", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Marshaling/ProtectedNestedLauncherSource.cs", method: "ProtectedLauncherBase.SumProtectedPayload", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
 - {file: "TestCases/Marshaling/ProtectedNestedLauncherSource.cs", method: "ProtectedLauncherBase.SumProtectedPayload", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Marshaling/ProtectedNestedLauncherSource.cs", method: "ProtectedLauncherBase.SumProtectedPayload", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
