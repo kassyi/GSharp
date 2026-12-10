@@ -93,6 +93,21 @@ internal static class MemoryRecording
         return targets.ToImmutable();
     }
 
+    // The memory that the Add of an element may write: the memory of the element, which is its argument
+    public static ImmutableArray<MemoryCallTarget> CollectImplicitAddTargets(MemoryValues values,
+        ICollectionExpressionOperation collection, ImplicitAddCall call)
+    {
+        var targets = ImmutableArray.CreateBuilder<MemoryCallTarget>();
+        if (call.Argument is not null && call.Index < collection.Elements.Length)
+        {
+            var valueIndex = (call.Add.ReducedFrom ?? call.Add).IsStatic ? 1 : 0;
+            AddReferenceTarget(values, collection.Elements[call.Index], MemoryCallTargetKind.Argument, valueIndex,
+                targets);
+        }
+
+        return targets.ToImmutable();
+    }
+
     // M(ref a[i]), M(out a[i].X): the location the callee writes through its parameter
     private static void AddByReferenceTargets(MemoryValues values, IInvocationOperation invocation,
         ImmutableArray<MemoryCallTarget>.Builder targets)

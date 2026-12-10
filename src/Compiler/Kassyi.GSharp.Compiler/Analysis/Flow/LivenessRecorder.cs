@@ -176,6 +176,11 @@ internal sealed class LivenessRecorder : IFlowRecorder
     {
     }
 
+    /// <summary>Invoked for the Add that C# calls for an element of a collection expression.</summary>
+    public void OnImplicitAdd(ICollectionExpressionOperation collection, ImplicitAddCall call, int node)
+    {
+    }
+
     /// <summary>Places statement events around a split point or records a barrier split.</summary>
     public void OnSplit(SplitPoint split, int node)
     {

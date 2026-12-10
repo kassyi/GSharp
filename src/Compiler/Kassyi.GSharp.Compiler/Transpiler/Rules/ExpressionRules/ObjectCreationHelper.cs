@@ -111,7 +111,7 @@ internal static class ObjectCreationHelper
     }
 
     // __gsharp_ctor_<T>(args) | <mapped>(args) | T{args} (named arguments reordered by AppendBraces)
-    private static void AppendStructCreation(BaseObjectCreationExpressionSyntax node, ITypeSymbol typeSymbol,
+    internal static void AppendStructCreation(SyntaxNode node, ITypeSymbol typeSymbol,
         IMethodSymbol? constructor, ArgumentListSyntax? argumentList, ref TranspileContext context)
     {
         switch (Classify(typeSymbol, constructor, ref context, out var mappedFunction))
@@ -144,21 +144,7 @@ internal static class ObjectCreationHelper
             context.Emitter.Writer.Append("[&]() ");
             using (context.Emitter.Writer.Scope())
             {
-                context.Emitter.Dialect.AppendType(ref context, typeSymbol);
-                context.Emitter.Writer.Append(' ').Append(GSharpInternalNames.Lowering.AggregateTemp);
-                if (Classify(typeSymbol, constructor, ref context, out _) == StructCreationKind.Braces &&
-                    (constructor == null || IsInParameterOrder(constructor, argumentList)))
-                {
-                    TranspileArgumentListAsBraces(constructor, argumentList, ref context);
-                }
-                else
-                {
-                    context.Emitter.Writer.Append(" = ");
-                    AppendStructCreation(node, typeSymbol, constructor, argumentList, ref context);
-                }
-
-                context.Emitter.Writer.Append(';');
-                context.Emitter.Writer.Append(' ');
+                AppendAggregateTempDeclaration(node, typeSymbol, constructor, argumentList, ref context);
 
                 ObjectInitializerAssignments.Append(initializer, lineBreaks: false, ref context);
 
@@ -167,6 +153,28 @@ internal static class ObjectCreationHelper
 
             context.Emitter.Writer.Append("()");
         }
+    }
+
+    // <T> __gsharp_tmp<{args} | = <creation>>;  (a space follows)
+    // The value that an initializer or a collection expression fills; <node> reports a constructor without a device form
+    internal static void AppendAggregateTempDeclaration(SyntaxNode node, ITypeSymbol typeSymbol,
+        IMethodSymbol? constructor, ArgumentListSyntax? argumentList, ref TranspileContext context)
+    {
+        context.Emitter.Dialect.AppendType(ref context, typeSymbol);
+        context.Emitter.Writer.Append(' ').Append(GSharpInternalNames.Lowering.AggregateTemp);
+        if (Classify(typeSymbol, constructor, ref context, out _) == StructCreationKind.Braces &&
+            (constructor == null || IsInParameterOrder(constructor, argumentList)))
+        {
+            TranspileArgumentListAsBraces(constructor, argumentList, ref context);
+        }
+        else
+        {
+            context.Emitter.Writer.Append(" = ");
+            AppendStructCreation(node, typeSymbol, constructor, argumentList, ref context);
+        }
+
+        context.Emitter.Writer.Append(';');
+        context.Emitter.Writer.Append(' ');
     }
 
     internal static void TranspileConstructorCall(ITypeSymbol typeSymbol, IMethodSymbol constructor,

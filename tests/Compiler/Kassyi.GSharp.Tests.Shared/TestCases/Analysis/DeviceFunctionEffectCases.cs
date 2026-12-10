@@ -73,6 +73,35 @@ public struct Chained
     }
 }
 
+// A struct with Add that a collection expression or a collection initializer fills: C# calls Add for each element
+public struct LogBag : System.Collections.Generic.IEnumerable<int>
+{
+    private static int s_added;
+
+    public int Sum;
+
+    public void Add(int value) => s_added += value;
+
+    System.Collections.Generic.IEnumerator<int> System.Collections.Generic.IEnumerable<int>.GetEnumerator() =>
+        throw new System.NotSupportedException();
+
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() =>
+        throw new System.NotSupportedException();
+}
+
+public struct SumBag : System.Collections.Generic.IEnumerable<int>
+{
+    public int Sum;
+
+    public void Add(int value) => Sum += value;
+
+    System.Collections.Generic.IEnumerator<int> System.Collections.Generic.IEnumerable<int>.GetEnumerator() =>
+        throw new System.NotSupportedException();
+
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() =>
+        throw new System.NotSupportedException();
+}
+
 public static class CounterExtensions
 {
     [GpuDeviceFunction]
@@ -122,6 +151,27 @@ public static class Effects
 
     [GpuDeviceFunction]
     public static Counter InitializerOnly(int x) => new Counter { Value = x };
+
+    [GpuDeviceFunction]
+    public static int CollectionExpressionAddWritingMemory(int x)
+    {
+        LogBag bag = [x, 2];
+        return bag.Sum;
+    }
+
+    [GpuDeviceFunction]
+    public static int CollectionInitializerAddWritingMemory(int x)
+    {
+        var bag = new LogBag { x, 2 };
+        return bag.Sum;
+    }
+
+    [GpuDeviceFunction]
+    public static int CollectionExpressionAddOnLocal(int x)
+    {
+        SumBag bag = [x, 2];
+        return bag.Sum;
+    }
 
     [GpuDeviceFunction]
     public static int QuietUsing()

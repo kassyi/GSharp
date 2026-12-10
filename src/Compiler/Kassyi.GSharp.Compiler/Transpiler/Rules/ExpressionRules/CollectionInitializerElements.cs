@@ -8,9 +8,10 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
 /// <remarks>
 /// [WHY] C# turns each element into a call of <c>Add</c> on the collection being built, in the written order, and an
 /// index initializer into an element assignment. The call has no invocation syntax, so the call rules never see it; an
-/// element was dropped. An <c>Add</c> that device code can call (a <c>[GpuDeviceFunction]</c> extension method) is
-/// called; any other one gets the decision a written call of the same method gets (<see cref="CallTargetEmitter"/>):
-/// an instance method of a struct has no device form yet (#451). An index initializer gets that decision for its
+/// element was dropped. An <c>Add</c> that device code can call (a <c>[GpuDeviceFunction]</c> instance method of a
+/// struct, or extension method) is called; any other one gets the decision a written call of the same method gets
+/// (<see cref="CallTargetEmitter"/>). The elements of a collection expression whose target is a struct with <c>Add</c>
+/// are written the same way (<see cref="CollectionExpressionAddCalls"/>). An index initializer gets that decision for its
 /// indexer setter; one that device code may call still has no element access form for a struct indexer (#1033), so it
 /// is left to the element access path.
 /// </remarks>
@@ -26,6 +27,16 @@ internal static class CollectionInitializerElements
         ref TranspileContext context)
     {
         var plan = Plan(element, context.Query.SemanticModel, context.Emitter.Dialect);
+        AppendElement(element, collection, plan, lineBreaks, ref context);
+    }
+
+    /// <summary>
+    /// Writes the call of <paramref name="plan"/> for <paramref name="element"/>, on the collection that
+    /// <paramref name="collection"/> initializes, or on the temporary of a collection expression when it is null.
+    /// </summary>
+    public static void AppendElement(SyntaxNode element, InitializerExpressionSyntax? collection, CollectionAddPlan plan,
+        bool lineBreaks, ref TranspileContext context)
+    {
         if (plan.Failure != CollectionAddFailure.None)
         {
             AppendFailure(element, plan, lineBreaks, ref context);
@@ -58,6 +69,16 @@ internal static class CollectionInitializerElements
             throw new InvalidOperationException("A collection initializer element binds to no Add method.");
         }
 
+        return Plan(add, element, original, model, originalModel, dialect, CollectionAddSite.Initializer);
+    }
+
+    /// <summary>
+    /// Decides what <paramref name="element"/> writes when C# calls <paramref name="add"/> for it:
+    /// <paramref name="original"/> is the element of the user's source, which reports a failure.
+    /// </summary>
+    public static CollectionAddPlan Plan(IMethodSymbol add, ExpressionSyntax element, ExpressionSyntax original,
+        SemanticModel model, SemanticModel originalModel, ITranspilerDialect dialect, CollectionAddSite site)
+    {
         // [WHY] Decided on the element of the source: a temporary in place of the element is no call that the user
         // wrote, and a failure is reported at the element, where the analyzer reports it
         var target = CallTargetClassifier.Classify(add, original, originalModel, dialect) with { ReportAt = original };
@@ -66,29 +87,41 @@ internal static class CollectionInitializerElements
             : FindUnsupported(add, ElementValues(element).Count, model.Compilation, dialect);
         if (failure != CollectionAddFailure.None)
         {
-            return CollectionAddPlan.Failed(failure, add, target);
+            return CollectionAddPlan.Failed(failure, add, target, site);
         }
 
-        var method = add.ReducedFrom ?? add;
+        var method = GetCalledMethod(add);
         return CollectionAddPlan.Call(
             add,
             target,
-            method.Parameters[0].RefKind != RefKind.None,
-            PlanArguments(element, method, model, original, originalModel));
+            !method.IsStatic || method.Parameters[0].RefKind != RefKind.None,
+            PlanArguments(element, method, model, original, originalModel),
+            site);
     }
+
+    /// <summary>
+    /// The method that is called for <paramref name="add"/>: an extension method in its static form, a member of an
+    /// extension block as the static method that C# compiles it to, an instance method as it is.
+    /// </summary>
+    public static IMethodSymbol GetCalledMethod(IMethodSymbol add) =>
+        ExtensionBlocks.GetImplementation(add.ReducedFrom ?? add);
 
     // Why an Add that device code may call has no call form for an element: the receiver comes first, then one value
     // per parameter
     private static CollectionAddFailure FindUnsupported(IMethodSymbol add, int valueCount, Compilation compilation,
         ITranspilerDialect dialect)
     {
-        var method = add.ReducedFrom ?? add;
+        var method = GetCalledMethod(add);
         if (add.IsGenericMethod || method.IsGenericMethod)
         {
             return CollectionAddFailure.Generic;
         }
 
-        if (!method.IsStatic || !CppNameResolver.IsEmittedDeviceFunction(method, dialect))
+        // An instance method of a struct is emitted with an explicit receiver parameter, which the call passes by
+        // address (ReceiverParameter); one that has none (a suspending method, a generic struct member) is not called
+        if (!CppNameResolver.IsEmittedDeviceFunction(method, dialect) ||
+            (!method.IsStatic &&
+             !ReceiverParameter.Plan(method, MethodEmissionKind.DeviceFunction, compilation).HasParameter))
         {
             return CollectionAddFailure.NotEmitted;
         }
@@ -98,7 +131,7 @@ internal static class CollectionInitializerElements
             return CollectionAddFailure.Params;
         }
 
-        if (method.Parameters.Length != valueCount + 1)
+        if (method.Parameters.Length != valueCount + GetReceiverParameterCount(method))
         {
             return CollectionAddFailure.OmittedArguments;
         }
@@ -107,6 +140,9 @@ internal static class CollectionInitializerElements
             ? CollectionAddFailure.Suspending
             : CollectionAddFailure.None;
     }
+
+    // The receiver comes first in the parameters of a static method (an extension), and is no parameter of an instance one
+    private static int GetReceiverParameterCount(IMethodSymbol method) => method.IsStatic ? 1 : 0;
 
     // The arguments in parameter order, with the user-defined conversion that lowering took from each, if any; the
     // conversions are read from the element of the source
@@ -118,7 +154,7 @@ internal static class CollectionInitializerElements
         var arguments = new CollectionAddArgument[values.Count];
         for (var i = 0; i < arguments.Length; i++)
         {
-            var parameter = method.Parameters[i + 1];
+            var parameter = method.Parameters[i + GetReceiverParameterCount(method)];
             arguments[i] = new CollectionAddArgument(values[i], parameter.Type, parameter.RefKind != RefKind.None,
                 GetLostConversion(values[i], model, originalValues[i], originalModel));
         }
@@ -142,7 +178,7 @@ internal static class CollectionInitializerElements
             : null;
 
     // The diagnostic of a written call of the same Add, or GSH0003 with the reason, and the placeholder
-    private static void AppendFailure(ExpressionSyntax element, CollectionAddPlan plan, bool lineBreaks,
+    private static void AppendFailure(SyntaxNode element, CollectionAddPlan plan, bool lineBreaks,
         ref TranspileContext context)
     {
         if (plan.Failure == CollectionAddFailure.CallTargetReplaced)
@@ -157,24 +193,28 @@ internal static class CollectionInitializerElements
         {
             // At the element of the source, where the analyzer reports it
             context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, plan.Target.ReportAt ?? element,
-                GetUnsupportedSyntax(plan.Failure));
+                GetUnsupportedSyntax(plan.Failure, plan.Site));
             context.Visitor.AppendUnsupportedPlaceholder(element);
         }
 
         ObjectInitializerAssignments.AppendStatementEnd(lineBreaks, ref context);
     }
 
-    private static string GetUnsupportedSyntax(CollectionAddFailure failure) => failure switch
+    private static string GetUnsupportedSyntax(CollectionAddFailure failure, CollectionAddSite site)
     {
-        CollectionAddFailure.Generic => "a collection initializer element whose Add is a generic method",
-        CollectionAddFailure.NotEmitted =>
-            "a collection initializer element whose Add is not a device function that G# emits",
-        CollectionAddFailure.Params => "a collection initializer element whose Add takes params",
-        CollectionAddFailure.OmittedArguments =>
-            "a collection initializer element that omits optional parameters of its Add",
-        CollectionAddFailure.Suspending => "a collection initializer element whose Add reaches a barrier",
-        _ => throw new ArgumentOutOfRangeException(nameof(failure), failure, "Not a failure of an unsupported Add.")
-    };
+        var element = site == CollectionAddSite.Initializer
+            ? "a collection initializer element"
+            : "a collection expression element";
+        return failure switch
+        {
+            CollectionAddFailure.Generic => $"{element} whose Add is a generic method",
+            CollectionAddFailure.NotEmitted => $"{element} whose Add is not a device function that G# emits",
+            CollectionAddFailure.Params => $"{element} whose Add takes params",
+            CollectionAddFailure.OmittedArguments => $"{element} that omits optional parameters of its Add",
+            CollectionAddFailure.Suspending => $"{element} whose Add reaches a barrier",
+            _ => throw new ArgumentOutOfRangeException(nameof(failure), failure, "Not a failure of an unsupported Add.")
+        };
+    }
 
     // <type> __gsharp_seq_<n> = <argument>; or auto __gsharp_seq_<n> = <conversion>(<argument>); per argument,
     // converted to the parameter type as C# converts it
@@ -201,14 +241,21 @@ internal static class CollectionInitializerElements
     }
 
     // <Add>(&<target> | <target>, [&]__gsharp_seq_<n>, ...);
-    private static void AppendCall(InitializerExpressionSyntax collection, CollectionAddPlan plan, int[] temps,
+    private static void AppendCall(InitializerExpressionSyntax? collection, CollectionAddPlan plan, int[] temps,
         bool lineBreaks, ref TranspileContext context)
     {
         CppNameResolver.AppendSymbolName(plan.Method, ref context);
         using (context.Emitter.Writer.Parentheses())
         {
             context.Emitter.Writer.AppendIf(plan.ReceiverByReference, "&");
-            ObjectInitializerAssignments.AppendTarget(collection, ref context);
+            if (collection is null)
+            {
+                context.Emitter.Writer.Append(GSharpInternalNames.Lowering.AggregateTemp);
+            }
+            else
+            {
+                ObjectInitializerAssignments.AppendTarget(collection, ref context);
+            }
             for (var i = 0; i < temps.Length; i++)
             {
                 context.Emitter.Writer.Append(',');

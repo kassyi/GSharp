@@ -229,8 +229,8 @@ internal static class DirectCallees
             case IUsingDeclarationOperation declaration:
                 AddUsingDeclarationDisposes(declaration, typeArguments, compilation, called);
                 break;
-            case ICollectionExpressionOperation { ConstructMethod: { } builder } collection:
-                called.Add(new CalleeSite(typeArguments.Substitute(builder), collection.Syntax));
+            case ICollectionExpressionOperation collection:
+                AddCollectionExpressionCalls(collection, typeArguments, compilation, called);
                 break;
             case IVariableDeclaratorOperation declarator:
                 AddFixedPinnable(declarator, typeArguments, compilation, called);
@@ -242,6 +242,24 @@ internal static class DirectCallees
             case IUnaryOperation unary:
                 AddMacroTarget(unary.OperatorMethod, unary.Syntax, typeArguments, compilation, called);
                 break;
+        }
+    }
+
+    // The builder of a [CollectionBuilder] type, or the constructor and the Add of each element of a struct with Add
+    // (neither Add nor the elements' conversion has an operation of its own)
+    private static void AddCollectionExpressionCalls(ICollectionExpressionOperation collection,
+        TypeArgumentMap typeArguments, Compilation compilation, ImmutableArray<CalleeSite>.Builder called)
+    {
+        if (collection.ConstructMethod is { } construct)
+        {
+            called.Add(new CalleeSite(typeArguments.Substitute(construct), collection.Syntax));
+        }
+
+        foreach (var call in ImplicitAddCalls.Of(collection, compilation))
+        {
+            called.Add(new CalleeSite(
+                typeArguments.Substitute(call.Add.GetConstructedReducedFrom() ?? call.Add),
+                call.Site));
         }
     }
 

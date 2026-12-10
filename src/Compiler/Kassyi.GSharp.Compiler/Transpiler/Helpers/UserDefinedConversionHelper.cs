@@ -191,6 +191,47 @@ internal static class UserDefinedConversionHelper
         AppendDirectCall(conversion, operand, paramType, isByRefParam, ref context);
     }
 
+    /// <summary>
+    /// Emits a call to <paramref name="conversion"/> on the C++ local <paramref name="operand"/> (a loop variable that
+    /// has no syntax node of its own): <c>__gsharp_fn_&lt;Type&gt;__op_Implicit(operand)</c>, with the operand passed
+    /// by address when the operator takes it as <c>in</c>.
+    /// </summary>
+    public static void AppendConversionCall(IMethodSymbol conversion, string operand, ref TranspileContext context)
+    {
+        var compilation = context.Query.SemanticModel.Compilation;
+        conversion = SubstituteStructConversion(conversion, ref context);
+        StructOrdering.RegisterUsedStructIfApplicable(conversion.ContainingType, ref context);
+        StructOrdering.RegisterUsedStructIfApplicable(
+            StructTypeSubstitution.SubstituteTypeParameters(
+                conversion.ReturnType, context.Emitter.CurrentStructType, compilation),
+            ref context);
+
+        context.Emitter.Writer.Append(GlobalCppNames.GetFunctionName(conversion));
+        using (context.Emitter.Writer.Parentheses())
+        {
+            if (conversion.Parameters is [{ RefKind: RefKind.In or RefKind.RefReadOnlyParameter } parameter])
+            {
+                var paramType = StructTypeSubstitution.SubstituteTypeParameters(
+                    parameter.Type, context.Emitter.CurrentStructType, compilation);
+                StructOrdering.RegisterUsedStructIfApplicable(paramType, ref context);
+                context.Emitter.Writer.Append(GSharpInternalNames.Prelude.TempAddress);
+                using (context.Emitter.Writer.InlineScope("<", ">"))
+                {
+                    context.Emitter.Dialect.AppendType(ref context, paramType);
+                }
+
+                using (context.Emitter.Writer.Parentheses())
+                {
+                    context.Emitter.Writer.Append(operand);
+                }
+            }
+            else
+            {
+                context.Emitter.Writer.Append(operand);
+            }
+        }
+    }
+
     private static void AppendDirectCall(
         IMethodSymbol conversion,
         ExpressionSyntax operand,

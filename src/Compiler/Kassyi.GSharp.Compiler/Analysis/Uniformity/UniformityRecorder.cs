@@ -196,6 +196,9 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
         Memory.AddCall(invocation, node);
     }
 
+    public void OnImplicitAdd(ICollectionExpressionOperation collection, ImplicitAddCall call, int node) =>
+        Memory.AddImplicitCall(collection, call, node);
+
     // A call that splits the state machine; a barrier, or a call that reaches one, is also a site of GSH0037
     public void OnSplit(SplitPoint split, int node)
     {

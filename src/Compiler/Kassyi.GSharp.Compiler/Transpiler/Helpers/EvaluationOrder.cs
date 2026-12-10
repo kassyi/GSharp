@@ -58,16 +58,7 @@ internal static class EvaluationOrder
     public static int DeclareTemp(ref TranspileContext context, ExpressionSyntax expression, bool reference,
         ITypeSymbol? type = null, bool lineBreak = true)
     {
-        if (!reference && type is not { TypeKind: TypeKind.Enum } && TypeMapping.HasDirectCppType(type))
-        {
-            context.Emitter.Dialect.AppendType(ref context, type);
-        }
-        else
-        {
-            context.Emitter.Writer.Append(reference ? "auto&&" : "auto");
-        }
-
-        var temp = AppendDeclaredName(ref context);
+        var temp = BeginTypedDeclaration(ref context, reference, type);
         context.Visitor.Visit(expression);
         if (lineBreak)
         {
@@ -79,6 +70,24 @@ internal static class EvaluationOrder
         }
 
         return temp;
+    }
+
+    /// <summary>
+    /// Writes <c>&lt;type&gt; __gsharp_seq_&lt;n&gt; = </c> (<c>auto</c> for a <paramref name="reference"/>, a type
+    /// parameter, an enum, or no type) and returns <c>n</c>; the caller writes the value and the end of the statement.
+    /// </summary>
+    public static int BeginTypedDeclaration(ref TranspileContext context, bool reference, ITypeSymbol? type)
+    {
+        if (!reference && type is not { TypeKind: TypeKind.Enum } && TypeMapping.HasDirectCppType(type))
+        {
+            context.Emitter.Dialect.AppendType(ref context, type);
+        }
+        else
+        {
+            context.Emitter.Writer.Append(reference ? "auto&&" : "auto");
+        }
+
+        return AppendDeclaredName(ref context);
     }
 
     /// <summary>

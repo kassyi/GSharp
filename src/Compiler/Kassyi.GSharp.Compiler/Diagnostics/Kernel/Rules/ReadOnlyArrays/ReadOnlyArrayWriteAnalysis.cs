@@ -87,6 +87,8 @@ internal sealed class ReadOnlyArrayWriteAnalysis(Compilation compilation)
                 return Report(roots, loop.Expression, variable, RefVariable);
             case InvocationExpressionSyntax invocation:
                 return WritesOfCall(invocation, model, roots);
+            case CollectionExpressionSyntax or InitializerExpressionSyntax { RawKind: (int)SyntaxKind.CollectionInitializerExpression }:
+                return WritesOfImplicitAdds(node, model, roots);
             default:
                 return ImmutableArray<ReadOnlyArrayWrite>.Empty;
         }
@@ -185,6 +187,31 @@ internal sealed class ReadOnlyArrayWriteAnalysis(Compilation compilation)
                 ParameterIsWritten(parameter))
             {
                 yield return new ReadOnlyArrayWrite(written, root.Name, PassedToWriter);
+            }
+        }
+    }
+
+    // The Add that C# calls for an element has no call in the source: a read-only array that is the element, passed to an
+    // Add that writes its parameter
+    private IEnumerable<ReadOnlyArrayWrite> WritesOfImplicitAdds(SyntaxNode node, SemanticModel model,
+        ReadOnlyArrayRoots roots)
+    {
+        foreach (var call in ImplicitAddCalls.Of(node, model))
+        {
+            var method = call.Add.ReducedFrom ?? call.Add;
+            var valueIndex = method.IsStatic ? 1 : 0;
+            if (call.Argument is not { } element || method.Parameters.Length <= valueIndex)
+            {
+                continue;
+            }
+
+            var parameter = method.Parameters[valueIndex];
+            if (parameter.Type.TryGetArrayLikeElementType(out _) &&
+                !parameter.HasAttribute(KnownAttributes.GpuReadOnly) &&
+                roots.RootOf(element) is { } root &&
+                ParameterIsWritten(parameter))
+            {
+                yield return new ReadOnlyArrayWrite(call.Site, root.Name, PassedToWriter);
             }
         }
     }

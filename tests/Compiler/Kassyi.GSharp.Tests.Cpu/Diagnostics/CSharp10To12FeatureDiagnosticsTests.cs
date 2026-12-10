@@ -295,7 +295,8 @@ public class CSharp10To12FeatureDiagnosticsTests
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "with expression on a reference type"));
     }
 
-    // new of a record class and of a class with a primary constructor: GSH0001 at each new
+    // new of a record class and of a class with a primary constructor: GSH0001 at each new, and at the collection
+    // expression of IEnumerable<int> (line 355)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -305,7 +306,7 @@ public class CSharp10To12FeatureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 331, 21, 331, 46), (Analyzer, 332, 21, 332, 47)],
+            [(Analyzer, 331, 21, 331, 46), (Analyzer, 332, 21, 332, 47), (Analyzer, 355, 34, 355, 40)],
             diagnostics.Ranges(GSharpDiagnostics.ObjectCreationNotSupported.Id));
     }
 
@@ -340,18 +341,22 @@ public class CSharp10To12FeatureDiagnosticsTests
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "zero-length array"));
     }
 
-    // IEnumerable<int> e = [t, 2] is an iterator value that may not be passed: GSH0071, reported at the declarator of e
+    // IEnumerable<int> e = [t, 2] is a class value that device code cannot represent: GSH0001 at the collection
+    // expression, and no GSH0071 about an iterator value
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task CollectionExpression_EnumerableTarget_ReportsGsh0071(string dialect)
+    public async Task CollectionExpression_EnumerableTarget_ReportsGsh0001AtTheExpression(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 355, 30, 355, 40)],
-            diagnostics.Ranges(GSharpDiagnostics.IteratorValueMustBeEnumeratedInPlace.Id, "'e'"));
+            [(Analyzer, 355, 34, 355, 40)],
+            diagnostics.Ranges(GSharpDiagnostics.ObjectCreationNotSupported.Id)
+                .Where(static r => r.StartLine == 355)
+                .ToList());
+        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.IteratorValueMustBeEnumeratedInPlace.Id, "'e'"));
     }
 
     // (params int[] xs) => ... on a lambda: GSH0034 at the parameter

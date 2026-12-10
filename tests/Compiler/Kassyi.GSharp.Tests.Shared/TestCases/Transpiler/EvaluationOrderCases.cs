@@ -130,6 +130,27 @@ public static class OrderBagBuilder
     public static int Weigh(OrderBag bag) => bag.Count;
 }
 
+// The Add that C# calls for each element of a collection expression writes memory
+public partial struct OrderAddBag : System.Collections.IEnumerable
+{
+    public int Count;
+
+    [GpuDeviceFunction]
+    public void Add(int value)
+    {
+        OrderBagBuilder.Sink[0] += value;
+        Count++;
+    }
+
+    public System.Collections.IEnumerator GetEnumerator() => throw new System.NotSupportedException();
+}
+
+public static class OrderAddBagCalls
+{
+    [GpuDeviceFunction]
+    public static int Weigh(OrderAddBag bag) => bag.Count;
+}
+
 public struct OrderPair
 {
     public int X;
@@ -494,6 +515,7 @@ public static class Order
     }
 
     public static void CollectionBuilderWritingMemory(int[] d) { var result = d[0] + OrderBagBuilder.Weigh([1, 2]); }
+    public static void CollectionAddWritingMemory(int[] d) { var result = d[0] + OrderAddBagCalls.Weigh([1, 2]); }
     public static void ParenthesizedMemberMutatingMethodCall(OrderStructWithGetters s) { var result = s.Value + ((s.MutatingAdd))(1); }
     public static void ParenthesizedMemberMutatingMethodCallFirst(OrderStructWithGetters s) { var result = ((s.MutatingAdd))(1) + s.Value; }
     public static void ParenthesizedExtensionMutatingMethodCall(OrderStructWithGetters s) { var result = s.Value + ((s.ExtMutatingAdd))(1); }

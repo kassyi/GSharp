@@ -469,10 +469,29 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
 
     public override void VisitCollectionExpression(CollectionExpressionSyntax node)
     {
-        // A collection expression converted to a span or an array outside a stack array declaration fills its storage
-        if (!StackAllocEmitter.TryEmit(node, ref Context))
+        var target = CollectionExpressionTargets.Classify(node, Context.Query.SemanticModel);
+        switch (target.Kind)
         {
-            VisitBracedSeparatedList(node.Elements);
+            // No 'new' is written, but C# creates a class or an interface value (List<T>, a read-only list, the class
+            // that a builder returns), which device code cannot represent
+            case CollectionExpressionTargetKind.HeapObject:
+                Context.Reporter.Fail(GSharpDiagnostics.ObjectCreationNotSupported, node);
+                AppendUnsupportedPlaceholder(node);
+                return;
+            // A braced list would not call Add: the struct is created and C# calls Add for each element
+            case CollectionExpressionTargetKind.AddCalls:
+                Rules.ExpressionRules.CollectionExpressionAddCalls.Append(node, target, ref Context);
+                return;
+            case CollectionExpressionTargetKind.TypeParameter:
+                throw new InvalidOperationException(
+                    $"A collection expression has the target type parameter '{target.Type}', which no closed copy leaves.");
+            // A collection expression converted to a span or an array outside a stack array declaration fills its storage
+            case CollectionExpressionTargetKind.Storage or CollectionExpressionTargetKind.Builder
+                when StackAllocEmitter.TryEmit(node, ref Context):
+                return;
+            default:
+                VisitBracedSeparatedList(node.Elements);
+                return;
         }
     }
 

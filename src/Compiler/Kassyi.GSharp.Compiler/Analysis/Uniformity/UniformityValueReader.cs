@@ -51,6 +51,8 @@ internal sealed class UniformityValueReader(UniformityState state)
                 GetCalleeSummary(constructorCallee, constructorDeclaration,
                     GetArgumentMasks(creation.Arguments, graph, current)).This |
                 (creation.Initializer is { } initializer ? Evaluate(initializer, graph, current) : ThreadVariance.Uniform),
+            ICollectionExpressionOperation collection when ImplicitAddCalls.Of(collection, state.Model.Compilation) is { IsEmpty: false } adds =>
+                EvaluateCollectionWithAdds(collection, adds, graph, current),
             IBinaryOperation { OperatorMethod: { } binaryOperator } binary =>
                 EvaluateOperator(binary, binaryOperator, binary.LeftOperand, binary.RightOperand, graph, current),
             IUnaryOperation { OperatorMethod: { } unaryOperator } unary =>
@@ -306,6 +308,44 @@ internal sealed class UniformityValueReader(UniformityState state)
         TypeDeclarationSyntax type => type.ParameterList != null,
         _ => declaration is ArrowExpressionClauseSyntax
     };
+
+    // A collection expression of a struct with Add is as variant as its elements, and as the receivers of its Add calls
+    // end up (what an Add stores in the collection from the element it is given)
+    private ThreadVariance EvaluateCollectionWithAdds(ICollectionExpressionOperation collection,
+        ImmutableArray<ImplicitAddCall> adds, ControlFlowGraph graph, ThreadVariance[] current)
+    {
+        var variance = EvaluateOperands(collection, graph, current);
+        foreach (var call in adds)
+        {
+            if (TryGetSummarizedCallee(call.Add, out var callee, out var declaration))
+            {
+                variance |= GetCalleeSummary(callee, declaration, GetImplicitAddMasks(collection, call, graph, current))
+                    .This;
+            }
+        }
+
+        return variance;
+    }
+
+    /// <summary>Which parameter of the <c>Add</c> of <paramref name="call"/> receives a value that varies.</summary>
+    public ArgumentMasks GetImplicitAddMasks(ICollectionExpressionOperation collection, ImplicitAddCall call,
+        ControlFlowGraph graph, ThreadVariance[] current)
+    {
+        if (call.Index >= collection.Elements.Length ||
+            !TryGetSummarizedCallee(call.Add, out var callee, out _))
+        {
+            return default;
+        }
+
+        var variance = Evaluate(collection.Elements[call.Index], graph, current);
+        var bit = ArgumentMasks.Bit(callee.IsStatic ? 1 : 0);
+        return variance switch
+        {
+            ThreadVariance.Block => new ArgumentMasks(bit, 0),
+            ThreadVariance.Grid => new ArgumentMasks(0, bit),
+            _ => default
+        };
+    }
 
     // A user-defined operator or conversion with a body returns what its summary says for the variance of its operands
     // (by ordinal); any other is as variant as its operands
