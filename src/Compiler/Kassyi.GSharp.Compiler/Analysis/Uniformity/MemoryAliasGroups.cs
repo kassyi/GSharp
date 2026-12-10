@@ -11,6 +11,13 @@ internal static class MemoryAliasGroups
     {
         var parent = new Dictionary<int, int>();
         var size = new Dictionary<int, int>();
+        Unite(groups, parent, size);
+        return Components(parent, size);
+    }
+
+    // Joins the sets of the members of each group
+    private static void Unite(List<HashSet<int>> groups, Dictionary<int, int> parent, Dictionary<int, int> size)
+    {
         foreach (var group in groups)
         {
             var first = -1;
@@ -27,7 +34,11 @@ internal static class MemoryAliasGroups
                 }
             }
         }
+    }
 
+    // The joined sets of two memories or more
+    private static int[][] Components(Dictionary<int, int> parent, Dictionary<int, int> size)
+    {
         var members = new Dictionary<int, List<int>>();
         foreach (var memory in parent.Keys)
         {

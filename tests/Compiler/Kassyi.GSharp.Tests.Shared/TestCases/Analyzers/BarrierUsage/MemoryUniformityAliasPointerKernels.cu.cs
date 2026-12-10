@@ -320,4 +320,141 @@ public static partial class MemoryUniformityAliasPointerKernels
 
         Gpu.SyncThreads();
     }
+
+    // A span built over a conditional reference to an element of First or Second, after a write of First
+    [GpuDeviceFunction]
+    public static void FillSpanOverConditionalElement(AliasPointerSlots pair, bool flag)
+    {
+        pair.First[ThreadIndex.X] = 1;
+        var span = new System.Span<int>(ref flag ? ref pair.First[0] : ref pair.Second[0]);
+        span[0] = ThreadIndex.X;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void SpanOverConditionalElementKernel(AliasPointerSlots pair, bool flag)
+    {
+        Gpu.SyncThreads();
+        FillSpanOverConditionalElement(pair, flag);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Span over conditional element
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // The same without the write of First
+    [GpuDeviceFunction]
+    public static void FillSpanOverConditionalElementOnly(AliasPointerSlots pair, bool flag)
+    {
+        var span = new System.Span<int>(ref flag ? ref pair.First[0] : ref pair.Second[0]);
+        span[0] = ThreadIndex.X;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void SpanOverConditionalElementOnlyKernel(AliasPointerSlots pair, bool flag)
+    {
+        Gpu.SyncThreads();
+        FillSpanOverConditionalElementOnly(pair, flag);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Span over conditional element only
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // The same through MemoryMarshal.CreateSpan, after a write of First
+    [GpuDeviceFunction]
+    public static void FillCreatedSpanOverConditionalElement(AliasPointerSlots pair, bool flag)
+    {
+        pair.First[ThreadIndex.X] = 1;
+        var span = System.Runtime.InteropServices.MemoryMarshal.CreateSpan(
+            ref flag ? ref pair.First[0] : ref pair.Second[0], 1);
+        span[0] = ThreadIndex.X;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void CreatedSpanOverConditionalElementKernel(AliasPointerSlots pair, bool flag)
+    {
+        Gpu.SyncThreads();
+        FillCreatedSpanOverConditionalElement(pair, flag);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Created span over conditional element
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // The same through MemoryMarshal.CreateSpan without the write of First
+    [GpuDeviceFunction]
+    public static void FillCreatedSpanOverConditionalElementOnly(AliasPointerSlots pair, bool flag)
+    {
+        var span = System.Runtime.InteropServices.MemoryMarshal.CreateSpan(
+            ref flag ? ref pair.First[0] : ref pair.Second[0], 1);
+        span[0] = ThreadIndex.X;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void CreatedSpanOverConditionalElementOnlyKernel(AliasPointerSlots pair, bool flag)
+    {
+        Gpu.SyncThreads();
+        FillCreatedSpanOverConditionalElementOnly(pair, flag);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Created span over conditional element only
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // A span built over a ref local bound to a conditional reference
+    [GpuDeviceFunction]
+    public static void FillSpanOverConditionalRefLocal(AliasPointerSlots pair, bool flag)
+    {
+        ref var element = ref flag ? ref pair.First[0] : ref pair.Second[0];
+        var span = new System.Span<int>(ref element);
+        span[0] = ThreadIndex.X;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void SpanOverConditionalRefLocalKernel(AliasPointerSlots pair, bool flag)
+    {
+        Gpu.SyncThreads();
+        FillSpanOverConditionalRefLocal(pair, flag);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Span over conditional ref local
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // A span built over an element of a conditional reference to First or Second
+    [GpuDeviceFunction]
+    public static void FillSpanOverElementOfConditionalArray(AliasPointerSlots pair, bool flag)
+    {
+        var span = new System.Span<int>(ref (flag ? ref pair.First : ref pair.Second)[0]);
+        span[0] = ThreadIndex.X;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void SpanOverElementOfConditionalArrayKernel(AliasPointerSlots pair, bool flag)
+    {
+        Gpu.SyncThreads();
+        FillSpanOverElementOfConditionalArray(pair, flag);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Span over element of conditional array
+        }
+
+        Gpu.SyncThreads();
+    }
 }

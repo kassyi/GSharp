@@ -140,12 +140,15 @@ public class MemoryUniformityAnalyzerTests : TranspilerTestBase
     // field's array. 155 / 180 / 201: a write through an integer converted to a pointer (an element, a dereference),
     // and through a reference returned into a pointer passed by in. 224 / 247: a span over an element passed by
     // reference (new Span<int>(ref a[0]), MemoryMarshal.CreateSpan). 269: a tuple holds a field's array. 291: a span
-    // over a pointer is the only write. 318: a span over a field's array passed straight to a callee that writes it
+    // over a pointer is the only write. 318: a span over a field's array passed straight to a callee that writes it.
+    // 341 / 363 / 387 / 410: a span over a conditional reference to an element of First or Second (new Span<int>,
+    // MemoryMarshal.CreateSpan), with or without a write of First. 433 / 455: the same through a ref local bound to
+    // the conditional reference, and over an element of a conditional reference to an array
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public async Task FieldsReachedThroughPointersOrSpans_CalleeWritesThem_EveryFieldIsWritten()
     {
-        int[] lines = [37, 62, 87, 110, 133, 155, 180, 201, 224, 247, 269, 291, 318];
+        int[] lines = [37, 62, 87, 110, 133, 155, 180, 201, 224, 247, 269, 291, 318, 341, 363, 387, 410, 433, 455];
         Assert.Equal(ExpectedBarriers(lines),
             await GetBarrierDiagnosticsAsync("MemoryUniformityAliasPointerKernels.cu.cs"));
     }
