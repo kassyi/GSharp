@@ -539,6 +539,132 @@ public sealed class NativeStackToolchainTests(ITestOutputHelper output)
         }
     }
 
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public unsafe void StackPool_RepeatedLaunchesOnOneThread_ReuseTheKeptStacks()
+    {
+        using var library = NativeStackProbeLibrary.BuildForHostX64("Tasks/NativeStack/StackKeep.cpp", "stack_keep_reuse");
+        var reset = (delegate* unmanaged[Cdecl]<void>)library.GetExport("ProbeKeepReset");
+        var launch = (delegate* unmanaged[Cdecl]<uint, ulong*, ulong*, void>)library.GetExport("ProbeKeepLaunch");
+
+        ulong created1 = 0, kept1 = 0, created2 = 0, kept2 = 0;
+        reset();
+        launch(8, &created1, &kept1);
+        launch(8, &created2, &kept2);
+        reset();
+
+        // mutant: __gsharp_stack_trim_kept sets want to 0: created2 becomes 8
+        Assert.Equal([8UL, 8UL, 0UL, 8UL], [created1, kept1, created2, kept2]);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public unsafe void StackPool_BlockLargerThanTheCap_KeepsOnly256Stacks()
+    {
+        using var library = NativeStackProbeLibrary.BuildForHostX64("Tasks/NativeStack/StackKeep.cpp", "stack_keep_cap");
+        var reset = (delegate* unmanaged[Cdecl]<void>)library.GetExport("ProbeKeepReset");
+        var launch = (delegate* unmanaged[Cdecl]<uint, ulong*, ulong*, void>)library.GetExport("ProbeKeepLaunch");
+
+        ulong created1 = 0, kept1 = 0, created2 = 0, kept2 = 0;
+        reset();
+        launch(300, &created1, &kept1);
+        launch(300, &created2, &kept2);
+        reset();
+
+        // mutant: perThread is not applied (want = usable): kept 300 and created2 0
+        Assert.Equal([300UL, 256UL, 44UL, 256UL], [created1, kept1, created2, kept2]);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public unsafe void StackPool_StackOfAnotherSize_IsNeitherReusedNorKept()
+    {
+        using var library = NativeStackProbeLibrary.BuildForHostX64("Tasks/NativeStack/StackKeep.cpp", "stack_keep_size");
+        var otherSize = (delegate* unmanaged[Cdecl]<ulong*, ulong*, ulong*, void>)library.GetExport("ProbeKeepOtherSize");
+
+        ulong createdInPool = 0, keptAfter = 0, createdNext = 0;
+        otherSize(&createdInPool, &keptAfter, &createdNext);
+
+        // mutants: acquire takes any size: createdInPool 1; trim keeps any size: keptAfter 2
+        Assert.Equal([2UL, 1UL, 1UL], [createdInPool, keptAfter, createdNext]);
+    }
+
+    [SkippableFact]
+    [Platform(TestPlatform.Windows)]
+    [Scenario(TestScenario.Boundary)]
+    public unsafe void StackPool_FiberThatCommittedMoreThan64KiB_IsNotKept()
+    {
+        Skip.IfNot(OperatingSystem.IsWindows(), "The commit of a fiber stack is read on Windows x64 only.");
+        Skip.IfNot(RuntimeInformation.ProcessArchitecture == Architecture.X64, "The commit of a fiber stack is read on Windows x64 only.");
+        using var library = NativeStackProbeLibrary.BuildForHostX64("Tasks/NativeStack/StackKeep.cpp", "stack_keep_deep");
+        var deep = (delegate* unmanaged[Cdecl]<ulong*, void>)library.GetExport("ProbeKeepDeepFiber");
+
+        ulong kept = 0;
+        deep(&kept);
+
+        // mutants: trim does not compare committed, or fiber_main does not record it: kept 4
+        Assert.Equal(3UL, kept);
+    }
+
+    // A thread that ran before the library was loaded frees its stacks when it ends: MSVC registers the destructor of a
+    // thread_local that is a constant initializer only for threads that start after the load
+    [SkippableFact]
+    [Platform(TestPlatform.Windows)]
+    [Scenario(TestScenario.Boundary)]
+    public unsafe void StackPool_ThreadThatRanBeforeTheLibraryLoaded_FreesItsStacksWhenItEnds()
+    {
+        Skip.IfNot(OperatingSystem.IsWindows(), "MSVC registers the destructors of thread_local objects at the load of the library on Windows only.");
+        using var early = new ManualResetEventSlim();
+        using var proceed = new ManualResetEventSlim();
+        var results = new ulong[3];
+        Exception? failure = null;
+        nint launchAddress = 0;
+        nint totalAddress = 0;
+        var thread = new Thread(() =>
+        {
+            early.Set();
+            proceed.Wait();
+            try
+            {
+                ulong created = 0, kept = 0;
+                ((delegate* unmanaged[Cdecl]<uint, ulong*, ulong*, void>)launchAddress)(8, &created, &kept);
+                results[0] = kept;
+                results[1] = ((delegate* unmanaged[Cdecl]<ulong>)totalAddress)();
+            }
+            catch (Exception ex)
+            {
+                failure = ex;
+            }
+        });
+        thread.Start();
+        early.Wait();
+
+        using (var library = NativeStackProbeLibrary.BuildForHostX64("Tasks/NativeStack/StackKeep.cpp", "stack_keep_early"))
+        {
+            launchAddress = library.GetExport("ProbeKeepLaunch");
+            totalAddress = library.GetExport("__gsharp_stack_get_kept_total");
+            ulong before = ((delegate* unmanaged[Cdecl]<ulong>)totalAddress)();
+            proceed.Set();
+            thread.Join();
+            ulong after = ((delegate* unmanaged[Cdecl]<ulong>)totalAddress)();
+            Assert.Null(failure);
+
+            // mutant: the constructor of __gsharp_stack_kept_release is = default: the total does not return
+            Assert.Equal([8UL, before + 8UL, before], [results[0], results[1], after]);
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public unsafe void BlockFrames_ResetToFewerAndMoreFrames_ValueInitializesEachFrame()
+    {
+        using var library = NativeStackProbeLibrary.BuildForHostX64("Tasks/NativeStack/BlockFrames.cpp", "block_frames");
+        var reset = (delegate* unmanaged[Cdecl]<int>)library.GetExport("ProbeBlockFramesReset");
+
+        // mutant: reset constructs with ::new (...) TContext; (default initialization): 3 or 4
+        Assert.Equal(0, reset());
+    }
+
     private static unsafe void AssertProbeOverflowReuse(NativeStackProbeLibrary library)
     {
         int[] block1Outputs = [-1, -1];

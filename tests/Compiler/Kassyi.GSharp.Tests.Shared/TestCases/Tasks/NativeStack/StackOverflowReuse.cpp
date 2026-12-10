@@ -46,6 +46,9 @@ extern "C" __declspec(dllexport) void ProbeOverflowReuse(
     // __gsharp_host_last_error.
     __gsharp_active_error_slot = nullptr;
     __gsharp_consume_last_error(nullptr);
+    // Start from no kept stacks: the launches of an earlier call on this thread would leave some, and the created counts
+    // below would not be the ones of a first launch
+    __gsharp_stack_drop_kept();
     __gsharp_stack_pool stacks;
 
     uint64_t before1 = __gsharp_stack_get_created_count();
