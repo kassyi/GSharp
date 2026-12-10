@@ -51,7 +51,7 @@ bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_data;
 __gsharp_ty_FileLocalRepro__LocalValue_f0 __gsharp_id_1_v;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_FileLocalRepro__BarrierKernels__Sync(GSharpArray<int> __gsharp_in___gsharp_id_0_data, __gsharp_context_FileLocalRepro__BarrierKernels__Sync* __gsharp_ctx){
+extern ""C"" __declspec(dllexport) void __gsharp_k_FileLocalRepro__BarrierKernels__Sync(const GSharpArray<int>& __gsharp_in___gsharp_id_0_data, __gsharp_context_FileLocalRepro__BarrierKernels__Sync* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
 #define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
@@ -1852,7 +1852,7 @@ int __gsharp_arg_temp_0;
 int __gsharp_call_temp_1;
 __gsharp_frame_FileLocalRepro__SuspendingKernels__Wait __gsharp_call_frame_0;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_FileLocalRepro__SuspendingKernels__Run(GSharpArray<int> __gsharp_in___gsharp_id_0_data, __gsharp_context_FileLocalRepro__SuspendingKernels__Run* __gsharp_ctx){
+extern ""C"" __declspec(dllexport) void __gsharp_k_FileLocalRepro__SuspendingKernels__Run(const GSharpArray<int>& __gsharp_in___gsharp_id_0_data, __gsharp_context_FileLocalRepro__SuspendingKernels__Run* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
 #define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier

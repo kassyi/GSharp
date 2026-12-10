@@ -229,7 +229,7 @@ float __gsharp_id_28_mag;
 int __gsharp_id_29_i;
 int __gsharp_id_30_counter;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics(GSharpArray<__gsharp_ty_DebugReduc__PhysicsVector> __gsharp_in___gsharp_id_0_particles, float* __gsharp_id_1_totalMagnitude, bool* __gsharp_id_2_successFlag, __gsharp_ty_DebugReduc__SpecTypes __gsharp_in___gsharp_id_3_largeStructVal, int __gsharp_in___gsharp_id_4_particleCount, int __gsharp_in___gsharp_id_5_unrollFactor, __gsharp_context_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics* __gsharp_ctx){
+extern ""C"" __declspec(dllexport) void __gsharp_k_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics(const GSharpArray<__gsharp_ty_DebugReduc__PhysicsVector>& __gsharp_in___gsharp_id_0_particles, float* __gsharp_id_1_totalMagnitude, bool* __gsharp_id_2_successFlag, __gsharp_ty_DebugReduc__SpecTypes __gsharp_in___gsharp_id_3_largeStructVal, int __gsharp_in___gsharp_id_4_particleCount, int __gsharp_in___gsharp_id_5_unrollFactor, __gsharp_context_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
 #define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
@@ -886,7 +886,7 @@ bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_data;
 int __gsharp_id_1_tid;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_DebugReduc__ComprehensiveSpecKernel__CooperativePhysicsProcess(GSharpArray<int> __gsharp_in___gsharp_id_0_data, __gsharp_context_DebugReduc__ComprehensiveSpecKernel__CooperativePhysicsProcess* __gsharp_ctx){
+extern ""C"" __declspec(dllexport) void __gsharp_k_DebugReduc__ComprehensiveSpecKernel__CooperativePhysicsProcess(const GSharpArray<int>& __gsharp_in___gsharp_id_0_data, __gsharp_context_DebugReduc__ComprehensiveSpecKernel__CooperativePhysicsProcess* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
 #define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
