@@ -15631,6 +15631,10 @@
   "GridBarrierKernels.GridSyncRoundsKernel":
     "IrBinary/Helper": {unobservable: 5}
     "IrVariableReference/Local": {matched: 2}
+  "GridBarrierKernels.NextWarpRoundsKernel":
+    "IrBinary/Helper": {matched: 2, unobservable: 3}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
   "GridBarrierKernels.WholeBlockFailsBeforeGridSyncKernel":
     "IrBinary/Helper": {unobservable: 2}
     "IrVariableReference/Local": {matched: 2}
