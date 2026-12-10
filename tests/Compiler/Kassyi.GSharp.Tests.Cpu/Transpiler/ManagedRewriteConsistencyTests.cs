@@ -79,7 +79,7 @@ public class ManagedRewriteConsistencyTests
     }
 
     // The direct rewrites of the classifier are the operator macro assignments, the float/double StackLinq sums,
-    // Gpu.InlinePtx and the int or long divisions that may divide the minimum by -1
+    // Gpu.InlinePtx, the int or long divisions that may divide the minimum by -1 and Math.DivRem named as a method group
     [Fact]
     public void Rewrite_SemanticRewriteCandidate_IsAListedRewrite()
     {
@@ -100,6 +100,7 @@ public class ManagedRewriteConsistencyTests
         Assert.True(kinds.GetValueOrDefault("macro") > 0);
         Assert.True(kinds.GetValueOrDefault("sum") > 0);
         Assert.True(kinds.GetValueOrDefault("division") > 0);
+        Assert.True(kinds.GetValueOrDefault("divRemGroup") > 0);
     }
 
     // Which listed rewrite a node the classifier reports is; fails for a node that is none of them
@@ -115,6 +116,11 @@ public class ManagedRewriteConsistencyTests
             Assert.True(ManagedRewriteClassifier.TryGetOperatorMacro(assignment, model, out var macro));
             Assert.NotNull(macro.TargetMethod);
             return "macro";
+        }
+
+        if (ManagedDivision.PlanDivRemMethodGroup(node, model) is not null)
+        {
+            return "divRemGroup";
         }
 
         var invocation = Assert.IsType<InvocationExpressionSyntax>(node);
