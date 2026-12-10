@@ -187,11 +187,8 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
         }
     }
 
-    public void OnObjectCreation(IObjectCreationOperation creation, int node)
-    {
+    public void OnObjectCreation(IObjectCreationOperation creation, int node) =>
         RecordNode(NodesOf, creation.Syntax, node);
-        Memory.AddObjectCreation(creation);
-    }
 
     public void OnCall(IInvocationOperation invocation, int node)
     {
@@ -370,8 +367,11 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
     public ImmutableArray<IParameterSymbol> GetLambdaParameters(SyntaxNode lambda) =>
         _lambdaParameters.TryGetValue(lambda, out var parameters) ? parameters : ImmutableArray<IParameterSymbol>.Empty;
 
-    public void OnTopOperation(IOperation operation, ControlFlowGraph graph, int node) =>
+    public void OnTopOperation(IOperation operation, ControlFlowGraph graph, int node)
+    {
         Nodes[node].Events.Add(new UniformityEvent(UniformityEventKind.Observe, operation, graph, _bodies.Opaque));
+        Memory.AddTopOperation(operation);
+    }
 
     // A by-value or ref parameter starts with the variance of its argument; an out parameter is written before it is
     // read

@@ -388,4 +388,337 @@ public static partial class MemoryUniformityAliasKernels
 
         Gpu.SyncThreads();
     }
+
+    // A span built over a pointer may be any memory
+    [GpuDeviceFunction]
+    public static unsafe void FillFirstAndSpanOverPointer(AliasPairSlots pair, int* pointer)
+    {
+        pair.First[ThreadIndex.X] = 1;
+        var span = new System.Span<int>(pointer, 64);
+        span[ThreadIndex.X] = 1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void SpanOverPointerKernel(AliasPairSlots pair, int* pointer)
+    {
+        Gpu.SyncThreads();
+        FillFirstAndSpanOverPointer(pair, pointer);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Span over pointer
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // A span built over a field's array
+    [GpuDeviceFunction]
+    public static void FillFirstAndSpanOverSecond(AliasPairSlots pair)
+    {
+        pair.First[ThreadIndex.X] = 1;
+        var span = new System.Span<int>(pair.Second);
+        span[ThreadIndex.X] = 1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void SpanOverFieldKernel(AliasPairSlots pair)
+    {
+        Gpu.SyncThreads();
+        FillFirstAndSpanOverSecond(pair);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Span over field
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // A member reached through an interface constraint repoints a field
+    [GpuDeviceFunction]
+    public static void RepointGeneric<T>(ref T slots)
+        where T : struct, IAliasRepoint
+    {
+        slots.Repoint();
+    }
+
+    [GpuDeviceFunction]
+    public static void RepointGenericThenFillFirst(AliasRepointPair pair)
+    {
+        RepointGeneric(ref pair);
+        pair.First[ThreadIndex.X] = 1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void GenericRepointKernel(AliasRepointPair pair)
+    {
+        Gpu.SyncThreads();
+        RepointGenericThenFillFirst(pair);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Generic repoint
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // A tuple that holds a field's array
+    [GpuDeviceFunction]
+    public static void FillThroughTuple(AliasPairSlots pair)
+    {
+        var tuple = (pair.Second, 0);
+        tuple.Item1[ThreadIndex.X] = 1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void TupleOfFieldKernel(AliasPairSlots pair)
+    {
+        Gpu.SyncThreads();
+        FillThroughTuple(pair);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Tuple of field
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // Not reported: a readonly member that writes First
+    [GpuDeviceFunction]
+    public static void FillFirstByReadonlyMember(AliasReadonlyPair pair)
+    {
+        pair.FillFirst();
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void ReadonlyMemberWritesOneFieldKernel(AliasReadonlyPair pair)
+    {
+        Gpu.SyncThreads();
+        FillFirstByReadonlyMember(pair);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Not reported: the readonly member writes First only
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // Not reported: First passed by value to a function that writes its elements
+    [GpuDeviceFunction]
+    public static void StoreAt(int[] data)
+    {
+        data[ThreadIndex.X] = 1;
+    }
+
+    [GpuDeviceFunction]
+    public static void StoreAtFirst(AliasPairSlots pair)
+    {
+        StoreAt(pair.First);
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void FieldPassedByValueKernel(AliasPairSlots pair)
+    {
+        Gpu.SyncThreads();
+        StoreAtFirst(pair);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Not reported: the callee writes First only
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // Not reported: the struct passed by ref to a function that writes elements of First
+    [GpuDeviceFunction]
+    public static void FillFirstByRef(ref AliasPairSlots pair)
+    {
+        pair.First[ThreadIndex.X] = 1;
+    }
+
+    [GpuDeviceFunction]
+    public static void PassByRefToFillFirst(AliasPairSlots pair)
+    {
+        FillFirstByRef(ref pair);
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void StructPassedByRefKernel(AliasPairSlots pair)
+    {
+        Gpu.SyncThreads();
+        PassByRefToFillFirst(pair);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Not reported: the callee writes First only
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // An element written through an integer converted to a pointer may be any memory
+    [GpuDeviceFunction]
+    public static unsafe void FillFirstAndAddress(AliasPairSlots pair, nint address)
+    {
+        pair.First[ThreadIndex.X] = 1;
+        ((int*)address)[ThreadIndex.X] = 1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void AddressElementKernel(AliasPairSlots pair, nint address)
+    {
+        Gpu.SyncThreads();
+        FillFirstAndAddress(pair, address);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Address element
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // A reference returned into a pointer passed by in
+    [GpuDeviceFunction]
+    public static unsafe ref int PointerAtIn(in int* pointer, int index) => ref pointer[index];
+
+    [GpuDeviceFunction]
+    public static unsafe void FillFirstAndInPointer(AliasPairSlots pair, int* pointer)
+    {
+        pair.First[ThreadIndex.X] = 1;
+        PointerAtIn(in pointer, ThreadIndex.X) = 1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void InPointerArgumentKernel(AliasPairSlots pair, int* pointer)
+    {
+        Gpu.SyncThreads();
+        FillFirstAndInPointer(pair, pointer);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // In pointer argument
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // A property setter that repoints a field
+    [GpuDeviceFunction]
+    public static void RepointBySetterThenFillFirst(AliasSetterPair pair)
+    {
+        pair.Repoint = 0;
+        pair.First[ThreadIndex.X] = 1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void SetterRepointKernel(AliasSetterPair pair)
+    {
+        Gpu.SyncThreads();
+        RepointBySetterThenFillFirst(pair);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Setter repoints
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // A constructor of a struct without memory that repoints the fields of a ref argument
+    [GpuDeviceFunction]
+    public static void RepointByConstructorThenFillFirst(AliasPairSlots pair)
+    {
+        var marker = new AliasMarker(ref pair);
+        pair.First[ThreadIndex.X] = marker.Count;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void ConstructorRepointKernel(AliasPairSlots pair)
+    {
+        Gpu.SyncThreads();
+        RepointByConstructorThenFillFirst(pair);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Constructor repoints
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // A write through an integer converted to a pointer and dereferenced, which alone may reach Second
+    [GpuDeviceFunction]
+    public static unsafe void WriteDereferencedAddress(AliasPairSlots pair, nint address)
+    {
+        *(int*)address = ThreadIndex.X;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void AddressDereferenceKernel(AliasPairSlots pair, nint address)
+    {
+        Gpu.SyncThreads();
+        WriteDereferencedAddress(pair, address);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Address dereference
+        }
+
+        Gpu.SyncThreads();
+    }
+}
+
+public interface IAliasRepoint
+{
+    void Repoint();
+}
+
+public struct AliasRepointPair : IAliasRepoint
+{
+    public int[] First;
+    public int[] Second;
+
+    public void Repoint()
+    {
+        First = Second;
+    }
+}
+
+public readonly struct AliasReadonlyPair
+{
+    public readonly int[] First;
+    public readonly int[] Second;
+
+    public void FillFirst()
+    {
+        First[ThreadIndex.X] = 1;
+    }
+}
+
+public struct AliasSetterPair
+{
+    public int[] First;
+    public int[] Second;
+
+    public int Repoint
+    {
+        set => First = Second;
+    }
+}
+
+public struct AliasMarker
+{
+    public int Count;
+
+    public AliasMarker(ref AliasPairSlots pair)
+    {
+        pair.First = pair.Second;
+        Count = 1;
+    }
 }

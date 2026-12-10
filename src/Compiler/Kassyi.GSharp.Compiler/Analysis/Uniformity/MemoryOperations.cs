@@ -33,34 +33,8 @@ internal static class MemoryOperations
 
         foreach (var child in target.ChildOperations)
         {
-            if (Unwrap(child).Type is IPointerTypeSymbol)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    // Whether a value of type holds memory in a field (of a struct it holds, too), which a caller's struct argument
-    // reaches by that field (MemoryRecording.AddFieldTargets)
-    public static bool HoldsFieldMemory(ITypeSymbol? type) =>
-        type is INamedTypeSymbol { IsValueType: true, IsRefLikeType: false } structType &&
-        HoldsFieldMemory(structType, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default));
-
-    private static bool HoldsFieldMemory(INamedTypeSymbol type, HashSet<ITypeSymbol> visited)
-    {
-        if (GrowingGenericStructs.IsLargerConstruction(type, visited) || !visited.Add(type))
-        {
-            return false;
-        }
-
-        foreach (var member in type.GetMembers())
-        {
-            if (member is IFieldSymbol { IsStatic: false } field &&
-                (IsMemoryType(field.Type) ||
-                 (field.Type is INamedTypeSymbol { IsValueType: true, IsRefLikeType: false } nested &&
-                  HoldsFieldMemory(nested, visited))))
+            // The child itself first: a conversion to a pointer (((int*)address)[i]) unwraps to the integer
+            if (child.Type is IPointerTypeSymbol || Unwrap(child).Type is IPointerTypeSymbol)
             {
                 return true;
             }
@@ -135,6 +109,11 @@ internal static class MemoryOperations
         property.ContainingType.GetMembers()
             .AsStackEnumerable()
             .Any(property, static (member, p) => member is IFieldSymbol field && field.AssociatedSymbol.IsEqualTo(p));
+
+    // A call or construction that returns an array, span or SharedMemory<T>: it refers to the memory of its arguments
+    // and receiver (MemoryResolver)
+    public static bool IsMemoryCall(IOperation value) =>
+        Unwrap(value) is IInvocationOperation or IObjectCreationOperation && IsMemoryType(Unwrap(value).Type);
 
     public static IOperation Unwrap(IOperation operation)
     {

@@ -66,7 +66,19 @@ A device function with a body is analyzed for its caller, and its summary (`Call
 
 The first is the memory at exit. For each parameter, the summary holds the variance of its memory where the function returns, after its own barriers (`MemoryAtExit`). It holds the same for each field that the function names or passes on to its own calls, keyed by the declared field (the property of a backing field whose getter returns that field) so that every construction of a generic struct shares it (`FieldMemoryAtExit`). Any other field gets `OtherFieldMemoryAtExit`, which is `Uniform` unless the function, or a function it calls, writes through a location the analysis does not follow (a pointer, or a `ref` local bound to one), or writes an array through a property whose getter computes it (also one with a backing field whose getter returns another field). A caller that reads such a property gets what the function leaves in every field.
 
-Fields stay apart only while no field can refer to the array of another. The summary records whether one may (`RepointsFields`): the function assigns a variable of array, span or `SharedMemory<T>` type other than its own local or by-value parameter (`pair.First = pair.Second;`, a deconstruction, a `ref` parameter or `ref` local), passes one by `ref` or `out`, builds a struct that holds arrays from an array or from such a struct (`new View(pair.Second)`), or calls a function that repoints fields and shares a struct with it (by `ref` or `out`, as the receiver of a member that may write it, or as the struct it returns; a call that is not analyzed counts as one that repoints). When it may, every field gets what the function leaves in all of them, as if one array were reached by every field.
+Fields stay apart only while each field refers to the memory the summary keys it by, which the summary checks with a whitelist (`FieldAttachment`). A memory value is an array, span, `SharedMemory<T>`, pointer or type parameter that is not `unmanaged` (bare memory), or a struct or tuple that holds one in a field. Each memory value the function uses, in its lambdas and local functions too, must be:
+
+- the array, span or pointer of an element, the instance of a field, or an operand of a comparison;
+- the instance of a property; an accessor that is not `readonly` or auto-implemented counts as a callee (the getter for a read, the setter for an assignment, both for a compound assignment), as it may repoint the fields of its receiver;
+- a conversion that keeps it bare memory (an array to a span) or a struct;
+- assigned to a local, which the analysis follows, a value of a type parameter into an element, or a struct into another local;
+- bare memory assigned to a field of a struct the function holds (a local, a by-value parameter, or a struct made by an object initializer) or reaches through a `ref` or `out` parameter (an alias, below);
+- an argument or receiver of a local function, of a function whose own summary keeps its fields apart, or of a function without a body that cannot store memory into a variable of its caller (`Gpu.NotNull`, a constructor or member of `Span<T>`: it takes memory only by value as an array, span or `SharedMemory<T>` of elements without memory, cannot write a receiver that holds memory, and returns no struct that holds memory);
+- returned. A caller follows bare memory that a call returns (`Gpu.NotNull(a)`, `new Span<T>(a)`) to the memory of its arguments, to each field of a struct argument, and to any memory for a pointer argument.
+
+Anything else sets `RepointsFields`: bare memory stored into a property, a field of another struct, or a `ref` local, put into a tuple, converted to another type, a pointer passed to a function without a body, or a call of an interface member, a recursion cycle or a primary constructor. Every field then gets what the function leaves in all of them, as if one array were reached by every field.
+
+An alias (`forward.Buffer = words`, `args.TemporaryBuffer = args.Buffer`) makes the field refer to the memory of the value, so at the exit the summary gives each of them what the function leaves in the other (a group grows until it is closed). An alias in a struct a `ref` or `out` parameter reaches outlives the call: the summary lists it as two fields (`FieldAliases`), and a caller that passed the struct merges the two as its own alias (and passes it on when the struct is its own `ref` parameter); a value that is not the memory of a field sets `RepointsFields` instead. An alias in a struct the function holds ends with the call, unless a struct that holds memory leaves the function: returned, stored beyond a local, or passed to a callee that stores one (`StoresStructs`), which then sets `RepointsFields`.
 
 The second is the barrier that every path to its return passes (`BarrierOnEveryPath`). This is a must value that starts at `Block` and that only barriers lower. So a function that some threads leave early (a `return` before its barrier) does not count as synchronizing.
 
@@ -80,8 +92,10 @@ static void WriteThenWait(Span<int> s) { s[ThreadIndex.X] = 1; Gpu.SyncThreads()
 static void WaitThenWrite(Span<int> s) { Gpu.SyncThreads(); s[ThreadIndex.X] = 1; } // s at exit: Block
 
 [GpuDeviceFunction]
-static void FillFirst(Pair p) { p.First[ThreadIndex.X] = 1; Gpu.SyncThreads(); } // p.First: Grid, p.Second: as it was
+static void FillFirst(Pair p) { p.First[ThreadIndex.X] = 1; Gpu.SyncThreads(); } // p.First: Grid, p.Second: not written
 ```
+
+`FillFirst` does not write `p.Second`, but its barrier still lowers the caller's memory of it: `Block` before the call becomes `Grid` after it, as for any memory the caller holds.
 
 Any other call that may write memory (`DeviceFunctionEffects`) leaves what it reaches written. An intrinsic with a `ref` argument (an atomic) writes that element.
 

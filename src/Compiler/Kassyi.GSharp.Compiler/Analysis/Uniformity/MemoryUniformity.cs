@@ -27,9 +27,8 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     // What each call may write, read on first use
     private readonly Dictionary<IInvocationOperation, MemoryCallEffect> _callEffects = new();
 
-    // The calls that share a struct holding memory with their callee (by reference, as the receiver of a member that
-    // may write it, or as the struct it returns): a callee that may repoint a field repoints the method's
-    private readonly HashSet<IInvocationOperation> _structSharingCalls = new();
+    // Whether every memory value stays attached to the variable it was read from (RepointsFields)
+    private readonly FieldAttachment _attachment = new();
 
     /// <summary>The number of values the memory takes.</summary>
     public int Count => _values.Count;
@@ -79,13 +78,6 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     /// </summary>
     public void AddWrite(IOperation target, int node)
     {
-        // pair.First = pair.Second, or a ref local or ref parameter bound to a field: a field may now refer to memory
-        // that a caller reaches by another field
-        if (IsRepointed(target))
-        {
-            _values.RepointFields();
-        }
-
         target = ContainingLocation(target);
         if (target is ITupleOperation tuple)
         {
@@ -100,15 +92,6 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
             AddEvent(node, new UniformityEvent(UniformityEventKind.MemoryWrite, target, null, null,
                 Variance: ThreadVariance.Block));
         }
-    }
-
-    // A variable of array, span or SharedMemory<T> type assigned, other than a local or a by-value parameter of the
-    // method (which Hold follows, or which no caller sees)
-    private static bool IsRepointed(IOperation target)
-    {
-        target = Unwrap(target);
-        return IsMemoryType(target.Type) && target is not (ILocalReferenceOperation { Local.IsRef: false } or
-            IParameterReferenceOperation { Parameter.RefKind: RefKind.None });
     }
 
     // (a[i], b[j]) = ...: each element of the deconstruction
@@ -134,66 +117,31 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
 
         _callTargets[invocation] = MemoryRecording.CollectCallTargets(_values, invocation);
         _values.DefineUnfollowed();
-        AddFieldSharing(invocation);
         AddEvent(node, new UniformityEvent(UniformityEventKind.MemoryCall, invocation, null, null));
     }
 
-    // Replace(ref pair.First, pair.Second): an array, span or SharedMemory<T> passed by reference may be repointed by
-    // any callee. A struct holding memory that the callee shares with the method may have a field repointed when the
-    // callee repoints fields (ApplyCall)
-    private void AddFieldSharing(IInvocationOperation invocation)
+    /// <summary>A top-level operation: whether each memory value it uses stays attached (FieldAttachment).</summary>
+    public void AddTopOperation(IOperation operation)
     {
-        var method = invocation.TargetMethod;
-        var shares = HoldsFieldMemory(method.ReturnType);
-        if (invocation.Instance is { Type: var receiverType } &&
-            method is { IsStatic: false, IsReadOnly: false, ContainingType: { IsValueType: true, IsReadOnly: false } })
+        var known = _attachment.Aliases.Count;
+        var knownTypes = _attachment.RefArgumentTypes.Count;
+        _attachment.AddTopOperation(operation);
+        for (var i = known; i < _attachment.Aliases.Count; i++)
         {
-            shares |= HoldsFieldMemory(receiverType);
+            MemoryRecording.AllocateAlias(_values, _attachment.Aliases[i].Assignment);
         }
 
-        foreach (var argument in invocation.Arguments)
+        for (var i = knownTypes; i < _attachment.RefArgumentTypes.Count; i++)
         {
-            if (argument.Parameter is not { RefKind: RefKind.Ref or RefKind.Out })
-            {
-                continue;
-            }
-
-            var type = Unwrap(argument.Value).Type;
-            if (IsMemoryType(type))
-            {
-                _values.RepointFields();
-            }
-
-            shares |= HoldsFieldMemory(type);
-        }
-
-        if (shares)
-        {
-            _structSharingCalls.Add(invocation);
+            MemoryRecording.AllocateFields(_values, _attachment.RefArgumentTypes[i]);
         }
     }
 
     /// <summary>
-    /// A struct built from memory (<c>new View(pair.Second)</c>): its constructor may store that memory in a field, so
-    /// a field may now refer to memory that a caller reaches by another field.
+    /// Whether the fields may detach, whether a struct that holds memory may leave the method, and the aliases callees
+    /// make in the structs it passes them by ref (<see cref="FieldAttachment.Check"/>).
     /// </summary>
-    public void AddObjectCreation(IObjectCreationOperation creation)
-    {
-        if (!HoldsFieldMemory(creation.Type))
-        {
-            return;
-        }
-
-        foreach (var argument in creation.Arguments)
-        {
-            var type = Unwrap(argument.Value).Type;
-            if (IsMemoryType(type) || HoldsFieldMemory(type))
-            {
-                _values.RepointFields();
-                return;
-            }
-        }
-    }
+    public FieldCheck CheckFields(UniformityValueReader reader) => _attachment.Check(reader);
 
     /// <summary>
     /// A block or grid barrier: what was written before it is the same for every thread that waited at it.
@@ -223,20 +171,10 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     private void ApplyWrite(IOperation target, ThreadVariance variance, ThreadVariance[] current) =>
         MemoryCallEffects.Write(MemoryResolver.Resolve(_values, _references, target), variance, current);
 
-    // A callee that is not analyzed, or that may repoint a field, repoints the fields of a struct it shares with the
-    // method
     private void ApplyCall(IInvocationOperation invocation, ThreadVariance[] current, UniformityValueReader reader,
-        Compilation compilation)
-    {
-        var effect = GetCallEffect(invocation, reader, compilation);
-        if (_structSharingCalls.Contains(invocation) &&
-            (effect.Summary.MemoryAtExit.IsDefault || effect.Summary.RepointsFields))
-        {
-            _values.RepointFields();
-        }
-
-        MemoryCallEffects.Apply(_values, _references, _callTargets[invocation], effect, current);
-    }
+        Compilation compilation) =>
+        MemoryCallEffects.Apply(_values, _references, _callTargets[invocation],
+            GetCallEffect(invocation, reader, compilation), current);
 
     /// <summary>
     /// A read of a location (an element, a ref local, the result of a device function that returns by reference): how
@@ -259,12 +197,130 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     /// <summary>
     /// How far the memory of each parameter of <paramref name="method"/>, and of each field it names, may differ where
     /// it returns, and the barrier that every path to its return passes, from the state <paramref name="exit"/> at its
-    /// exit (<see cref="MemoryValues.Summarize"/>).
+    /// exit (<see cref="MemoryValues.Summarize"/>), with the memories of each alias merged; whether its fields detach
+    /// (<paramref name="check"/>, or an alias it cannot merge), and the aliases it passes on to its caller.
     /// </summary>
     public (ImmutableArray<ThreadVariance> Parameters, ImmutableArray<FieldVariance> Fields, ThreadVariance OtherFields,
-        ThreadVariance Unfollowed, bool RepointsFields, ThreadVariance BarrierOnEveryPath) Summarize(
-        IMethodSymbol method, ThreadVariance[] exit) =>
-        _values.Summarize(method, exit);
+        ThreadVariance Unfollowed, ThreadVariance BarrierOnEveryPath, bool RepointsFields,
+        ImmutableArray<FieldAlias> Aliases) Summarize(IMethodSymbol method, ThreadVariance[] exit, FieldCheck check)
+    {
+        if (check.Detaches || !TryGetAliasGroups(check, out var groups, out var exported))
+        {
+            return Detached(_values.Summarize(method, exit, repointsFields: true));
+        }
+
+        if (groups.Count == 0)
+        {
+            return Attached(_values.Summarize(method, exit, repointsFields: false), exported);
+        }
+
+        // A field made to refer to the memory of a value refers to that memory, so each gets what the method leaves in
+        // the other, until no group grows
+        var merged = (ThreadVariance[])exit.Clone();
+        bool changed;
+        do
+        {
+            changed = false;
+            foreach (var group in groups)
+            {
+                var variance = ThreadVariance.Uniform;
+                foreach (var memory in group)
+                {
+                    variance |= merged[memory];
+                }
+
+                foreach (var memory in group)
+                {
+                    changed |= merged[memory] != variance;
+                    merged[memory] = variance;
+                }
+            }
+        }
+        while (changed);
+
+        return Attached(_values.Summarize(method, merged, repointsFields: false), exported);
+
+        static (ImmutableArray<ThreadVariance>, ImmutableArray<FieldVariance>, ThreadVariance, ThreadVariance,
+            ThreadVariance, bool, ImmutableArray<FieldAlias>) Detached(
+                (ImmutableArray<ThreadVariance> P, ImmutableArray<FieldVariance> F, ThreadVariance O, ThreadVariance U,
+                    ThreadVariance B) summary) =>
+            (summary.P, summary.F, summary.O, summary.U, summary.B, true, ImmutableArray<FieldAlias>.Empty);
+
+        static (ImmutableArray<ThreadVariance>, ImmutableArray<FieldVariance>, ThreadVariance, ThreadVariance,
+            ThreadVariance, bool, ImmutableArray<FieldAlias>) Attached(
+                (ImmutableArray<ThreadVariance> P, ImmutableArray<FieldVariance> F, ThreadVariance O, ThreadVariance U,
+                    ThreadVariance B) summary, ImmutableArray<FieldAlias> aliases) =>
+            (summary.P, summary.F, summary.O, summary.U, summary.B, false, aliases);
+    }
+
+    // The memories each alias merges: the field it assigns and the memory of the value (FieldAttachment.Aliases), or
+    // the memories of the two fields a callee aliased in a struct passed by ref (FieldCheck). An alias in a struct a
+    // ref parameter reaches passes on to the caller, as two fields (false when its value is not the memory of a field,
+    // or may be any memory)
+    private bool TryGetAliasGroups(FieldCheck check, out List<HashSet<int>> groups,
+        out ImmutableArray<FieldAlias> exported)
+    {
+        groups = [];
+        var passed = ImmutableArray.CreateBuilder<FieldAlias>();
+        passed.AddRange(check.Exported);
+        foreach (var (assignment, isExported) in _attachment.Aliases)
+        {
+            var memories = MemoryResolver.ResolveAlias(_values, _references, assignment, out var all);
+            if (all)
+            {
+                exported = default;
+                return false;
+            }
+
+            groups.Add(memories);
+            if (isExported && !TryExport(assignment, memories, passed))
+            {
+                exported = default;
+                return false;
+            }
+        }
+
+        AddCalleeGroups(check.Held, groups);
+        AddCalleeGroups(check.Exported, groups);
+        exported = passed.ToImmutable();
+        return true;
+    }
+
+    // An alias in a struct a ref parameter reaches, as the field assigned and each field whose memory the value is
+    private bool TryExport(ISimpleAssignmentOperation assignment, HashSet<int> memories,
+        ImmutableArray<FieldAlias>.Builder passed)
+    {
+        if (GetName(assignment.Target) is not { } name || !MemoryValues.TryGetFieldKey(name, out var field))
+        {
+            return false;
+        }
+
+        foreach (var memory in memories)
+        {
+            if (!_values.TryGetFieldKeyOf(memory, out var other))
+            {
+                return false;
+            }
+
+            if (!SymbolEqualityComparer.Default.Equals(field, other))
+            {
+                passed.Add(new FieldAlias(field, other));
+            }
+        }
+
+        return true;
+    }
+
+    private void AddCalleeGroups(ImmutableArray<FieldAlias> aliases, List<HashSet<int>> groups)
+    {
+        foreach (var alias in aliases)
+        {
+            var memories = new HashSet<int>();
+            _values.AddFieldMemories(alias.Field, memories);
+            _values.AddFieldMemories(alias.Other, memories);
+            groups.Add(memories);
+        }
+    }
 
     private MemoryCallEffect GetCallEffect(IInvocationOperation invocation,
         UniformityValueReader reader, Compilation compilation)

@@ -30,8 +30,9 @@ internal static class MemoryRecording
     }
 
     // <local> = <value> for a local of array, span or SharedMemory<T> type: a copy of a reference to memory is the same
-    // memory, also through a flow capture (c ? a : b); a SharedMemory<T> made here is a memory of its own; any other
-    // array (a stack array) belongs to the thread
+    // memory, also through a flow capture (c ? a : b) or a call that returns memory (Gpu.NotNull(a), new Span<T>(a),
+    // a.Slice(i)), which refers to the memory of its arguments (MemoryResolver); a SharedMemory<T> made here is a
+    // memory of its own; any other array (a stack array) belongs to the thread
     public static void Hold(MemoryValues values, MemoryReferences references, ILocalSymbol local, IOperation value)
     {
         if (GetName(value) is { } name)
@@ -46,6 +47,43 @@ internal static class MemoryRecording
         else if (local.Type.IsSharedMemoryType())
         {
             values.MemoryOf(local);
+        }
+        else if (IsMemoryCall(value))
+        {
+            AllocateCallOperands(values, value);
+            references.AddSource(local, value);
+        }
+    }
+
+    /// <summary>
+    /// <c>s.Field = value</c> on a struct only the method holds (FieldAttachment.Aliases): the field and the memory of
+    /// the value, which the summary merges.
+    /// </summary>
+    public static void AllocateAlias(MemoryValues values, ISimpleAssignmentOperation alias)
+    {
+        AllocateReference(values, alias.Target);
+        AllocateReference(values, alias.Value);
+    }
+
+    /// <summary>
+    /// The memory of each field of a struct passed by ref (and of the structs it holds), whose fields a callee may
+    /// alias (FieldAttachment).
+    /// </summary>
+    public static void AllocateFields(MemoryValues values, ITypeSymbol type)
+    {
+        if (type is INamedTypeSymbol { IsValueType: true, IsRefLikeType: false } structType)
+        {
+            AddFieldTargets(values, structType, ImmutableArray.CreateBuilder<MemoryCallTarget>(),
+                new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default));
+        }
+    }
+
+    // The memories that the operands of a call returning memory name, also through a nested call
+    private static void AllocateCallOperands(MemoryValues values, IOperation call)
+    {
+        foreach (var operand in Unwrap(call).ChildOperations)
+        {
+            AllocateReference(values, operand is IArgumentOperation argument ? argument.Value : operand);
         }
     }
 
@@ -63,6 +101,10 @@ internal static class MemoryRecording
         else if (IsLocation(ContainingFieldLocation(value)) && capture.Syntax.Parent is not WithExpressionSyntax)
         {
             AllocateLocation(values, ContainingFieldLocation(value));
+        }
+        else if (IsMemoryCall(value))
+        {
+            AllocateCallOperands(values, value);
         }
         else if (Unwrap(value) is not IFlowCaptureReferenceOperation)
         {
@@ -227,6 +269,10 @@ internal static class MemoryRecording
         if (GetName(reference) is { } name)
         {
             AllocateName(values, name);
+        }
+        else if (IsMemoryCall(reference))
+        {
+            AllocateCallOperands(values, reference);
         }
     }
 

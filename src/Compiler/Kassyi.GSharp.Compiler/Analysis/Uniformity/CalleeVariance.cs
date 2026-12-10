@@ -28,11 +28,19 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 /// memory of the caller; <see cref="ThreadVariance.Uniform"/> when there is none.
 /// </param>
 /// <param name="RepointsFields">
-/// Whether it, or a function it calls, may make a field refer to the memory of another field: it assigns a field of
-/// array, span or <c>SharedMemory&lt;T&gt;</c> type (<c>pair.First = pair.Second</c>, also through a <c>ref</c>
-/// parameter, a deconstruction or a member of the struct), builds a struct from such memory, or passes such a field by
-/// reference. A caller that shares a struct with it (by reference, as the receiver, or as the struct it returns) may
-/// then reach one array by two fields.
+/// Whether it may make a field refer to the memory of another field in a way the summary does not merge: unless every
+/// array, span, <c>SharedMemory&lt;T&gt;</c>, pointer, type parameter or struct holding one that it uses stays on the
+/// whitelist of <see cref="FieldAttachment"/> (elements, fields, locals, aliases it merges, calls of functions whose
+/// summaries keep this clear). When set, <paramref name="OtherFieldMemoryAtExit"/> holds the memory of every field.
+/// </param>
+/// <param name="StoresStructs">
+/// Whether a struct that holds memory may move from it, or from a callee, into a variable its caller reaches (it
+/// returns one, or stores one beyond a local): a caller that made a field of such a struct refer to other memory then
+/// sets <paramref name="RepointsFields"/> (<see cref="FieldAttachment"/>).
+/// </param>
+/// <param name="FieldAliases">
+/// The fields of a struct that it reaches through a <c>ref</c> or <c>out</c> parameter (also in a callee) and makes
+/// refer to the memory of another field: a caller merges the two (<see cref="FieldAttachment"/>).
 /// </param>
 /// <param name="BarrierOnEveryPath">
 /// The barrier that every path to its return passes: <see cref="ThreadVariance.Uniform"/> a grid barrier,
@@ -51,5 +59,7 @@ internal readonly record struct CalleeVariance(
     ThreadVariance OtherFieldMemoryAtExit,
     ThreadVariance UnfollowedMemoryAtExit,
     bool RepointsFields,
+    bool StoresStructs,
+    ImmutableArray<FieldAlias> FieldAliases,
     ThreadVariance BarrierOnEveryPath,
     ThreadVariance This = ThreadVariance.Uniform);
