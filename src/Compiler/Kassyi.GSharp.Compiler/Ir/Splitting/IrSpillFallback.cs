@@ -26,13 +26,15 @@ internal enum IrSpillFallback
     /// <summary>
     /// A location that must be evaluated before a split, or that holds one, cannot be rebuilt from parts: a property or
     /// call that returns a reference, a <see langword="ref"/> conditional, a <see langword="ref"/> local or
-    /// assignment, an address.
+    /// assignment, an address. The frame form only for a property, a call or an inline array element that returns a
+    /// reference: the stack form keeps a reference (<see cref="IrSpillReference"/>), unless the location holds a split
+    /// itself.
     /// </summary>
     LocationNotRebuildable,
 
     /// <summary>
-    /// A value of a ref struct type (a span) other than a local must be evaluated before a split: no temporary can keep
-    /// it across the split.
+    /// A value of a ref struct type (a span) other than a local must be evaluated before a split: no temporary of the
+    /// frame form can keep it across the split (the stack form keeps it in a local).
     /// </summary>
     RefLikeOperand,
 
@@ -46,8 +48,9 @@ internal enum IrSpillFallback
     /// A method or accessor that is not <see langword="readonly"/> is called on a struct receiver that is a read-only
     /// variable (an <see langword="in"/> or <see langword="ref readonly"/> parameter or local, a
     /// <see langword="readonly"/> field, <see langword="this"/> of a <see langword="readonly"/> member), and an
-    /// argument holds a split: C# calls it on a copy of the receiver taken before the split, which the IR does not
-    /// represent.
+    /// argument holds a split: C# calls it on a copy of the receiver taken before the split. A call of a method is
+    /// planned with the copy as a value, unless the receiver is a ref struct or holds a split itself; an accessor
+    /// (a property or an indexer) is left to the syntax passes.
     /// </summary>
     ReadOnlyVariableReceiver
 }

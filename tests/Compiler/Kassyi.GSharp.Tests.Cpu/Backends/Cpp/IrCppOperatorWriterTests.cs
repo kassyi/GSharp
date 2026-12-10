@@ -134,8 +134,7 @@ public class IrCppOperatorWriterTests
         var folded = floating.First<IrUnary>().Decided.Folded ?? throw new InvalidOperationException("Not folded.");
         // The type of the place that uses -1.5f: it is converted to double there
         Assert.Equal(SpecialType.System_Double, folded.Type.SpecialType);
-        Assert.Equal(ConstexprLiteral.FormatCppConstant(folded.Type, folded.Value),
-            floating.Spell(floating.First<IrUnary>()));
+        Assert.Equal("(-1.5)", floating.Spell(floating.First<IrUnary>()));
         // A negative value is written in parentheses, so that no operator in front of it reads it as part of a sign
         Assert.Equal("(-5)", negatedInt.Spell(negatedInt.First<IrUnary>()));
         // The literal in parentheses is no negated literal: no folded value, the operator and its operand as written
@@ -199,6 +198,17 @@ public class IrCppOperatorWriterTests
         // A negation that is a call of a function begins with its name, whatever its operator is
         Assert.True(IrCppSpacing.StartsWithSign(spaced.First<IrUnary>(), '-'));
         Assert.False(IrCppSpacing.StartsWithSign(negation.First<IrUnary>(), '-'));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Write_NegationOfNegation_KeepsTheSignsApart()
+    {
+        var scene = Scene("DoubleNegation");
+
+        var outer = scene.First<IrUnary>(static unary => unary.Operand is IrUnary);
+
+        Assert.Equal($"- -{scene.Name("a")}", scene.Spell(outer));
     }
 
     [Fact]
@@ -321,6 +331,31 @@ public class IrCppOperatorWriterTests
         Assert.Equal($"{unsignedConstant.Name("u")}>>8", unsignedConstant.Spell(unsignedConstant.First<IrBinary>()));
     }
 
+    // The decision of a >>> on a char (promoted to int) is the signed helper, so only the types themselves reach the
+    // test: the unsigned types and the char have no sign, the signed ones are not a C++ shift
+    [Theory]
+    [InlineData(SpecialType.System_Byte, true)]
+    [InlineData(SpecialType.System_UInt16, true)]
+    [InlineData(SpecialType.System_UInt32, true)]
+    [InlineData(SpecialType.System_UInt64, true)]
+    [InlineData(SpecialType.System_UIntPtr, true)]
+    [InlineData(SpecialType.System_Char, true)]
+    [InlineData(SpecialType.System_SByte, false)]
+    [InlineData(SpecialType.System_Int16, false)]
+    [InlineData(SpecialType.System_Int32, false)]
+    [InlineData(SpecialType.System_Int64, false)]
+    [InlineData(SpecialType.System_IntPtr, false)]
+    [Scenario(TestScenario.Boundary)]
+    public void IsShiftOperator_UnsignedRightShift_IsAnOperatorOnlyForATypeWithoutASign(SpecialType type,
+        bool expected)
+    {
+        var left = IrTestCases.Compile(IrCppOperatorWriterTests.CasesFile).GetSpecialType(type);
+
+        Assert.Equal(expected, IrCppShift.IsShiftOperator(BinaryOperatorKind.UnsignedRightShift, left));
+        // Any other shift is an operator whatever its left operand is
+        Assert.True(IrCppShift.IsShiftOperator(BinaryOperatorKind.RightShift, left));
+    }
+
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void Write_SignedUnsignedRightShiftWithAMask_IsNotAnOperator()
@@ -359,9 +394,27 @@ public class IrCppOperatorWriterTests
         Assert.Equal(SpecialType.System_Int64, folded.Type.SpecialType);
         Assert.Equal(-2147483648L, folded.Value);
         var text = scene.Spell(scene.First<IrUnary>());
-        Assert.Equal(ConstexprLiteral.FormatCppConstant(folded.Type, folded.Value), text);
-        Assert.StartsWith("(", text, StringComparison.Ordinal);
-        Assert.Contains("2147483648", text, StringComparison.Ordinal);
+        Assert.Equal("(-2147483648LL)", text);
+    }
+
+    // The expected text is written out, not made by the function that writes it: the two would agree on a mistake
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Write_Constants_AreTheLiteralTextOfTheirValue()
+    {
+        var tenth = Scene("NegatedTenthFloat");
+        var intMinimum = Scene("IntMinimum");
+        var longMinimum = Scene("LongMinimum");
+        var accented = Scene("AccentedChar");
+        var subtract = Scene("SubtractNegativeConstant");
+
+        // -0.1f is converted to double where it is used, so the float's own digits show
+        Assert.Equal("(-0.10000000149011612)", tenth.Spell(tenth.First<IrUnary>()));
+        Assert.Equal("(-2147483647-1)", intMinimum.Spell(intMinimum.First<IrConstant>()));
+        Assert.Equal("(-9223372036854775807LL-1)", longMinimum.Spell(longMinimum.First<IrConstant>()));
+        // U+00E9
+        Assert.Equal("(char16_t)233", accented.Spell(accented.First<IrConstant>()));
+        Assert.Equal($"{subtract.Name("a")}-(-1.5f)", subtract.Spell(subtract.First<IrBinary>()));
     }
 
     [Fact]

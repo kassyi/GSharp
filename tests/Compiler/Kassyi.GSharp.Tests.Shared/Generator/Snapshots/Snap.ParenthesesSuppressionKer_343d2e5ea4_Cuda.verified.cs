@@ -78,7 +78,9 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax
 {
 public partial class ParenthesesSuppressionKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp_host
+{
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -87,6 +89,11 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(433618589u, "ParenthesesSu
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(42131441u, "ParenthesesSuppressionKernels.cs", 24, 13, "ParenthesesKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1402847392u, "ParenthesesSuppressionKernels.cs", 28, 9, "ParenthesesKernel", "G#: a null array is read"),
 };
+}
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ParenthesesKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ParenthesesSuppressionKernels__ParenthesesKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -110,9 +117,8 @@ __gsharp_array_at(__gsharp_id_0_output, 1, 42131441u)=10;
 __gsharp_array_at(__gsharp_id_0_output, 2, 1402847392u)=__gsharp_mul_i32(__gsharp_id_1_a,__gsharp_add_i32(__gsharp_id_2_b,__gsharp_id_3_c));
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ParenthesesKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ParenthesesSuppressionKernels__ParenthesesKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerParenthesesKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.ParenthesesSuppressionKernels.__gsharp_hfunc_ParenthesesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ParenthesesSuppressionKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerParenthesesKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.ParenthesesSuppressionKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ParenthesesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ParenthesesSuppressionKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -131,7 +137,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ParenthesesSuppressionKernels.__gsharp_hfunc_ParenthesesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ParenthesesSuppressionKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ParenthesesSuppressionKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ParenthesesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ParenthesesSuppressionKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ParenthesesSuppressionKernels.ParenthesesKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -201,7 +207,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ParenthesesSuppressionKernels.ParenthesesKernel", "LaunchParenthesesKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchParenthesesKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ParenthesesSuppressionKernels.__gsharp_hfunc_ParenthesesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ParenthesesSuppressionKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ParenthesesSuppressionKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ParenthesesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ParenthesesSuppressionKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ParenthesesSuppressionKernels.ParenthesesKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

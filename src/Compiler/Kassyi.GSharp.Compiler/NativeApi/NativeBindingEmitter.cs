@@ -72,6 +72,7 @@ internal static class NativeBindingEmitter
     {
         var moduleName = def.ModuleName ?? string.Empty;
         var moduleField = AotModuleNames.GetModuleFieldName(moduleName);
+        var classQualifiedName = GetQualifiedClassName(def);
 
         using var writer = new SourceWriter();
         writer.AppendGeneratedFileHeader();
@@ -86,7 +87,7 @@ internal static class NativeBindingEmitter
         WriteClassDeclaration(writer, def.ClassName);
         using (writer.Scope())
         {
-            ModuleKernelLaunchEmitter.EmitModuleCacheField(writer, moduleField, moduleName);
+            ModuleKernelLaunchEmitter.EmitModuleHolder(writer, ImmutableArray.Create((moduleField, moduleName)));
 
             foreach (var m in def.Methods)
             {
@@ -99,7 +100,7 @@ internal static class NativeBindingEmitter
                 writer.AppendLine();
                 using (writer.Scope())
                 {
-                    ModuleKernelLaunchEmitter.EmitLaunchBody(writer, moduleField, GetEntryPoint(m),
+                    ModuleKernelLaunchEmitter.EmitLaunchBody(writer, classQualifiedName, moduleField, GetEntryPoint(m),
                         $"{def.ClassName}.{m.Name}", plan, contextTypeName: null);
                 }
 
@@ -135,6 +136,20 @@ internal static class NativeBindingEmitter
         writer.AppendCsharpNamespace(ns);
         writer.AppendLine(";");
         writer.AppendLine();
+    }
+
+    // global::<namespace>.<name>, as the declaration spells them
+    private static string GetQualifiedClassName(NativeApiDefinition def)
+    {
+        using var writer = new SourceWriter();
+        writer.Append("global::");
+        if (def.Namespace.Length > 0)
+        {
+            writer.AppendCsharpNamespace(def.Namespace).Append('.');
+        }
+
+        writer.AppendCsharpTypeIdentifier(def.ClassName);
+        return writer.ToString();
     }
 
     // public static partial class <name>

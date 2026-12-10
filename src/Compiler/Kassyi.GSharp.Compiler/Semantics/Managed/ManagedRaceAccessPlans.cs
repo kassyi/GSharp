@@ -41,6 +41,25 @@ internal enum RaceSiteKind
 }
 
 /// <summary>
+/// Whether the race detector checks an access site. The members and their values are those of
+/// <c>ManagedRaceSiteCheck</c> of Kassyi.GSharp.Core, whose documentation says why a site is not checked.
+/// </summary>
+internal enum RaceSiteCheck
+{
+    /// <summary>The site is checked.</summary>
+    Checked = 0,
+
+    /// <summary>The site reads or writes the receiver of a property of a struct as a whole.</summary>
+    AccessorReceiver = 1,
+
+    /// <summary><c>Volatile.Read</c>, <c>Volatile.Write</c> or an access to a <c>volatile</c> field.</summary>
+    Volatile = 2,
+
+    /// <summary>A write that is reported before a value that may wait for the other threads is evaluated.</summary>
+    WaitingValue = 3
+}
+
+/// <summary>
 /// The family of an atomic operation. The members and their values are those of <c>ManagedRaceAtomicFamily</c> of
 /// Kassyi.GSharp.Core, whose documentation says what each one commutes with.
 /// </summary>
@@ -61,10 +80,10 @@ internal enum RaceAtomicFamily
     /// <summary>A bitwise exclusive OR.</summary>
     Xor = 4,
 
-    /// <summary>An integer minimum.</summary>
+    /// <summary>A signed integer minimum.</summary>
     Min = 5,
 
-    /// <summary>An integer maximum.</summary>
+    /// <summary>A signed integer maximum.</summary>
     Max = 6,
 
     /// <summary>A floating-point minimum or maximum.</summary>
@@ -83,7 +102,13 @@ internal enum RaceAtomicFamily
     CompareExchange = 11,
 
     /// <summary>An atomic read.</summary>
-    Load = 12
+    Load = 12,
+
+    /// <summary>An unsigned integer minimum.</summary>
+    MinUnsigned = 13,
+
+    /// <summary>An unsigned integer maximum.</summary>
+    MaxUnsigned = 14
 }
 
 /// <summary>How an atomic call passes what the entry reports.</summary>
@@ -117,12 +142,14 @@ internal enum RaceAtomicShape
 /// Whether the location is an <c>out</c> parameter that the use assigns, which may not be assigned yet and so cannot be
 /// passed by <c>ref</c>.
 /// </param>
+/// <param name="Check">Whether the detector checks the site of the access.</param>
 internal readonly record struct RaceLocationPlan(
     RaceUse Use,
     ITypeSymbol Type,
     bool OrderedStore,
     bool IsOutput = false,
-    SpecialType IndexType = SpecialType.None)
+    SpecialType IndexType = SpecialType.None,
+    RaceSiteCheck Check = RaceSiteCheck.Checked)
 {
     /// <summary>The kind the table of sites records for the access.</summary>
     public RaceSiteKind SiteKind => Use switch

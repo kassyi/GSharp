@@ -18,6 +18,21 @@ internal sealed class ManagedRaceCapture : IDisposable
     /// <summary>The reports so far, in the order they arrived.</summary>
     public ManagedRaceReport[] Reports => _tally.Snapshot();
 
+    /// <summary>How many barrier releases had happened when each of <see cref="Reports"/> arrived.</summary>
+    public int[] ReportReleases => _tally.ReportReleases();
+
+    /// <summary>The ranges the arguments of each grid were registered with, in the order the grids started.</summary>
+    public ManagedRaceRange[][] Launches => _tally.LaunchRanges();
+
+    /// <summary>What the race detector held when each grid ended, in the order the grids ended.</summary>
+    public ManagedRaceLaunchStats[] LaunchEnds => _tally.LaunchEnds();
+
+    /// <summary>How many blocks have started, as the race detector is told at the start of each.</summary>
+    public int BlockStarts => _tally.BlockStarts;
+
+    /// <summary>How many times a block barrier released the threads that waited at it.</summary>
+    public int BarrierReleases => _tally.BarrierReleases;
+
     /// <summary>The number of reports of <paramref name="kind"/> so far.</summary>
     /// <param name="kind">The entry.</param>
     /// <returns>The count.</returns>
@@ -61,6 +76,11 @@ internal sealed class ManagedRaceCapture : IDisposable
     /// <returns>Whether a table registered the site.</returns>
     public static bool TryGetSite(int site, out ManagedRaceSite place) =>
         ManagedGpuContext.TryGetRaceSite(site, out place);
+
+    /// <summary>Whether the race detector checks the access with the site number <paramref name="site"/>.</summary>
+    /// <param name="site">The site number a report carries.</param>
+    /// <returns>False for a site that is marked as not checked.</returns>
+    public static bool IsSiteChecked(int site) => ManagedGpuContext.IsRaceSiteChecked(site);
 
     /// <inheritdoc />
     public void Dispose()

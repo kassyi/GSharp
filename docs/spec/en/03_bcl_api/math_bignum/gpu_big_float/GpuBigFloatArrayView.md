@@ -44,3 +44,27 @@ The rules of [`GpuBigUIntView`](../gpu_big_int_and_uint/GpuBigUIntView.md) apply
 | Name | Description |
 | --- | --- |
 | `implicit operator GpuBigFloatArrayView(GpuBigFloatArray)` | Converts an owned `GpuBigFloatArray` to a view of its buffers without copying. |
+
+## Examples
+
+> [!NOTE]
+> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+
+```csharp
+using System;
+using Kassyi.GSharp.Stdlib.GpuMath;
+using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+
+// Execution Context: Host (CPU)
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var array = new GpuBigFloatArray(workspace, length: 4, wordsPerElement: 4);
+using var value = new GpuBigFloat(new GpuBigUInt(workspace, [3u]), exponent: 2, isNegative: true);
+
+array.SetElement(1, value);
+
+// Slice elements [1..3) as a borrowed view without copying device memory
+GpuBigFloatArrayView slice = array.Slice(elementOffset: 1, elementCount: 2);
+GpuBigFloatView firstInSlice = slice.GetElement(0);
+
+Console.WriteLine($"Slice length: {slice.Length}, Exponent: {firstInSlice.Exponent}, Negative: {firstInSlice.IsNegative}");
+```

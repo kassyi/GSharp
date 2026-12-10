@@ -56,7 +56,7 @@ internal static class DeviceFunctionBodies
     private static bool IsFunctionWithBody(IMethodSymbol method, SyntaxNode syntax) =>
         (syntax is LocalFunctionStatementSyntax && method.MethodKind == MethodKind.LocalFunction) ||
         (syntax is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or ArrowExpressionClauseSyntax &&
-         (SuspensionAnalysis.HasDeviceFunctionAttribute(method) ||
+         (method.HasDeviceFunctionAttribute() ||
           (method.ContainingType is { } type && EmittedUserTypes.IsEmittedUserType(type))));
 
     internal static void AddStructInstanceInitializers(INamedTypeSymbol type, Compilation compilation,

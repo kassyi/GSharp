@@ -48,6 +48,24 @@ The value to locate in the sequence.
 
 **Performance:** Linear search in $O(N)$ time with zero heap allocations.
 
+## Examples
+
+> [!NOTE]
+> Requires assemblies: Kassyi.ZeroAlloc.Linq
+
+```csharp
+using System;
+using Kassyi.ZeroAlloc.Linq;
+
+// Execution Context: Host (CPU) (Console output and state overloads are host-only)
+int[] ids = [10, 20, 30, 40];
+
+bool hasTwenty = ids.AsStackEnumerable().Contains(20);
+bool hasFifty = ids.AsStackEnumerable().Contains(50);
+
+Console.WriteLine($"Contains 20: {hasTwenty}, Contains 50: {hasFifty}");
+```
+
 ## Remarks
 
 This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the G# Transpiler.

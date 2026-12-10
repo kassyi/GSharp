@@ -46,6 +46,7 @@ Only the rules marked *always loaded* are in your context from the start. Read e
 - [Issue Priority (Milestones)](.agents/rules/issue-milestones.md): before filing or triaging an issue, choosing a milestone, or picking what to work on next.
 - [Label Colors](.agents/rules/issue-labels.md): before creating or recoloring a GitHub label.
 - [Hard Problem Routing](.agents/rules/model-routing.md): before choosing a model for a subagent, using Fable, or meeting a math optimization or complexity problem to hand to the user.
+- [Spec Writing Guidelines](.agents/rules/spec-writing.md): before writing or editing documentation under `docs/spec/`. Paragraph length, code-first snippets, user-facing vs compiler internals split, flat lookup tables, and the MSDN API page template.
 ---
 
 ## 4. Specialized Skills Index (`.agents/skills/`)

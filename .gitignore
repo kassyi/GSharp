@@ -108,6 +108,7 @@ dist-ssr/
 /.claude/rules/gsharp-naming-conventions.md
 /.claude/rules/job-queue.md
 /.claude/rules/semantics-charter.md
+/.claude/rules/spec-writing.md
 /.claude/rules/test-architecture.md
 /.claude/rules/transpiler-emission.md
 /.claude/skills/architecture-mapper/

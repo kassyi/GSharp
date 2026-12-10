@@ -94,8 +94,10 @@ internal static class IrExpressionBuilder
         IObjectCreationOperation creation => IrCreationBuilder.BuildStruct(creation, type, category, source,
             context),
         IArrayCreationOperation array => IrCreationBuilder.BuildArray(array, type, category, source, context),
-        IAddressOfOperation address => new IrAddressOf(Build(address.Reference, IrCategory.Location, context), type,
-            source),
+        // The address of a method is a function pointer, not a pointer to a variable (invariant I4)
+        IAddressOfOperation address => type is IPointerTypeSymbol
+            ? new IrAddressOf(Build(address.Reference, IrCategory.Location, context), type, source)
+            : Opaque(operation, IrOpaqueReason.UnsupportedShape, category, context),
         IDefaultValueOperation => operation.ConstantValue.HasValue
             ? new IrConstant(operation.ConstantValue.Value, null, type, source)
             : new IrDefaultValue(type, category, source),

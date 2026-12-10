@@ -52,7 +52,7 @@ To prevent this, the G# Roslyn Analyzer introduces **GSH0005** (`GpuBigIntExpr` 
 // GpuBigIntExpr recipe = (gpuA + gpuB) * gpuC - gpuA;
 // int words = recipe.Node.NumWords;
 
-// ✨ CORRECT: Enforced evaluation
+// ✅ CORRECT: Enforced evaluation
 using var gpuResult = ((gpuA + gpuB) * gpuC - gpuA).Evaluate(workspace);
 ```
 

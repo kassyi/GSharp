@@ -9,7 +9,7 @@ public static partial class Ntt35TablelessKernels
     internal static IntPtr ResolveMultiplyNttTablelessSharedRowResiduesKernel()
     {
         WarmupFunctionPointerMultiplyNttTablelessSharedRowResiduesKernel();
-        return __gsharp_hfunc_MultiplyNttTablelessSharedRowResiduesKernel.Resolve();
+        return __gsharp_host.__gsharp_functions.__gsharp_hfunc_MultiplyNttTablelessSharedRowResiduesKernel.Resolve();
     }
 
     /// <summary>
@@ -19,7 +19,7 @@ public static partial class Ntt35TablelessKernels
     internal static IntPtr ResolveMultiplyNttFusedMiddleSquareRowResiduesKernel()
     {
         WarmupFunctionPointerMultiplyNttFusedMiddleSquareRowResiduesKernel();
-        return __gsharp_hfunc_MultiplyNttFusedMiddleSquareRowResiduesKernel.Resolve();
+        return __gsharp_host.__gsharp_functions.__gsharp_hfunc_MultiplyNttFusedMiddleSquareRowResiduesKernel.Resolve();
     }
 
     /// <summary>
@@ -29,6 +29,6 @@ public static partial class Ntt35TablelessKernels
     internal static IntPtr ResolveMultiplyNttFusedMiddleMultiplyRowResiduesKernel()
     {
         WarmupFunctionPointerMultiplyNttFusedMiddleMultiplyRowResiduesKernel();
-        return __gsharp_hfunc_MultiplyNttFusedMiddleMultiplyRowResiduesKernel.Resolve();
+        return __gsharp_host.__gsharp_functions.__gsharp_hfunc_MultiplyNttFusedMiddleMultiplyRowResiduesKernel.Resolve();
     }
 }

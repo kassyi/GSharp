@@ -178,6 +178,11 @@ export async function checkWait(fixture: QueueFixture, port: number): Promise<vo
   assert.strictEqual(await running.done, 0);
   assert.strictEqual(await waiting.done, 0, "wait exits 0 for a job that succeeded, across a restart");
   assert.deepStrictEqual(JSON.parse(waiting.output()), { id: runningJob.id, outcome: "succeeded" });
+  // That scheduler was started by a client (through WMI on Windows, which hands it no environment): it still samples no
+  // build servers, because the client put --no-memory-watch on its command line
+  const schedulerLog = fs.readFileSync(path.join(dir, "server.log"), "utf8");
+  assert.ok(schedulerLog.includes("scheduler pid"), "a scheduler started by a client logged to server.log");
+  assert.ok(!schedulerLog.includes("memory: sampling"), "and it does not sample the build servers of the machine");
   // A waiting job: a stop is not its end; wait returns when it has run after the restart
   const holdGate = path.join(dir, "gate-12b");
   const queuedGate = path.join(dir, "gate-12c");

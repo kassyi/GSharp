@@ -55,7 +55,40 @@ internal static class PietrzakProofVerifier
         }
 
         var verdict = math.ComputeEndpointVerdict(proof);
+        if (!verdict.IsProbablePrime && IsOrderRuleViolated(proof, verdict, ref math, out var smoothPart))
+        {
+            return FermatPrpVerificationResult.Invalid(
+                math.Squarings,
+                stopwatch.Elapsed,
+                $"The claimed residue a^(N-1) has an order that divides {smoothPart}, the part of (N - 1) / 2 made of " +
+                "primes up to 2^24. Such a proof cannot be told from a forged one; run the test again with another base.");
+        }
+
         return FermatPrpVerificationResult.Valid(verdict, math.Squarings, stopwatch.Elapsed);
+    }
+
+    /// <summary>
+    /// Returns whether a composite verdict rests on a claimed <c>a^(N-1)</c> of small order. A prover who claims
+    /// <c>u_K * h</c> for an element <c>h</c> of odd order <c>q</c> gets its halving checks through with probability
+    /// <c>1 / q</c> per try, so the claim <c>|u_K * a^10| != u_E</c> alone proves nothing. Raising both sides to
+    /// <see cref="HalfOrderSmoothPart"/> removes every <c>h</c> whose order has only prime factors up to <c>2^24</c>:
+    /// when <c>N</c> is prime the two powers are equal, so equal powers mean the verdict cannot be trusted.
+    /// </summary>
+    private static bool IsOrderRuleViolated(
+        FermatPrpProof proof,
+        in PietrzakEndpointVerdict verdict,
+        ref PietrzakArithmetic math,
+        out BigInteger smoothPart)
+    {
+        smoothPart = HalfOrderSmoothPart.Of(proof.E);
+        if (smoothPart.IsOne)
+        {
+            return false;
+        }
+
+        var verdictPower = math.PowAbs(verdict.Residue, smoothPart);
+        var endpointPower = math.PowAbs(proof.ResidueE.Span, smoothPart);
+        return verdictPower.AsSpan().SequenceEqual(endpointPower);
     }
 
     private static string? ValidateMetadata(FermatPrpProof proof)

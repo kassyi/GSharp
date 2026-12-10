@@ -18,11 +18,9 @@ The `GpuBigInt` module provides high-performance multi-precision arithmetic on t
 
 To maximize GPU performance and avoid branching (Warp Divergence), the GSharp runtime separates the concepts of memory allocation and sign evaluation.
 
-1. **[GpuBigUInt](GpuBigUInt.md)**:
-   The unsigned base type. This class manages the actual `IntPtr` to the GPU device memory. It contains no concept of positive or negative. All low-level arithmetic kernels (ripple-carry addition, multiplication) operate strictly on unsigned memory buffers to ensure deterministic execution paths.
+[GpuBigUInt](GpuBigUInt.md) is the unsigned base type. This `readonly struct` holds the handle to the GPU device memory (`Handle`, with the `DevicePointer`) and contains no concept of positive or negative. All low-level arithmetic kernels (ripple-carry addition, multiplication) operate strictly on unsigned memory buffers to ensure deterministic execution paths.
 
-2. **[GpuBigInt](GpuBigInt.md)**:
-   The signed wrapper struct. This lightweight struct simply pairs a `GpuBigUInt` reference with an `IsNegative` boolean flag. When you perform signed arithmetic (e.g., adding a negative number), the host-side operator overloads evaluate the `IsNegative` flags and dispatch the appropriate underlying unsigned kernels (e.g., dispatching a subtraction kernel instead of an addition kernel).
+[GpuBigInt](GpuBigInt.md) is the signed wrapper struct. This lightweight struct simply pairs a `GpuBigUInt` reference with an `IsNegative` boolean flag. When you perform signed arithmetic (e.g., adding a negative number), the host-side operator overloads evaluate the `IsNegative` flags and dispatch the appropriate underlying unsigned kernels. For example, they dispatch a subtraction kernel instead of an addition kernel.
 
 This separation ensures that GPU kernels remain purely mathematical and branchless, leaving the orchestration and sign logic to the Host CPU.
 
@@ -35,7 +33,11 @@ This separation ensures that GPU kernels remain purely mathematical and branchle
 - **[GpuBigUIntView.md](GpuBigUIntView.md)** / **[GpuBigIntView.md](GpuBigIntView.md)** / **[GpuBigUIntArrayView.md](GpuBigUIntArrayView.md)** / **[GpuBigIntArrayView.md](GpuBigIntArrayView.md)**: Borrowed, stack-only views (`ref struct`, like `Span<T>`) of values and array ranges; the operations take them and owned values convert implicitly.
 - **[GpuBigUIntGeneric.md](GpuBigUIntGeneric.md)**: Fixed-size unsigned multi-precision integer struct (`GpuBigUInt<TSize>`) for value-type/kernel execution.
 - **[GpuUInt128.md](GpuUInt128.md)** / **[GpuUInt256.md](GpuUInt256.md)** / **[GpuUInt512.md](GpuUInt512.md)**: Fixed-width 128/256/512-bit unsigned integer structs for GPU device and host execution.
+- **[LimbBuffer4.md](LimbBuffer4.md)** / **[LimbBuffer8.md](LimbBuffer8.md)** / **[LimbBuffer16.md](LimbBuffer16.md)**: Zero-allocation `[InlineArray]` 128/256/512-bit limb buffers backing `GpuUInt128`, `GpuUInt256`, `GpuUInt512`, and `GpuBigUInt<TSize>`.
 - **[GpuBigUIntBuilder.md](GpuBigUIntBuilder.md)**: Factory builder facilitating C# 12 Collection Expression construction for fixed-size `GpuBigUInt<TSize>`.
+- **[GpuBigIntRef.md](GpuBigIntRef.md)**: Stack-only `ref struct` representing a reference to a limb array in GPU device or shared memory inside kernels.
+- **[GpuBigIntMath.md](GpuBigIntMath.md)**: Static mathematical and bitwise operations (`Add`, `Sub`, `Mul`, `Gcd`, `ModInverse`, shifts) for `GpuBigUInt` on the GPU.
+- **[GpuBigIntDivRem.md](GpuBigIntDivRem.md)**: Static arbitrary-precision division, remainder, modulo, Barrett reduction, and root extraction entry points on the GPU.
 - **[IGpuNumber.md](IGpuNumber.md)**: Marker interface (`IGpuNumber<TSelf>`) and `[GenerateGpuNumberOperators]` attribute for source-generated GPU number operators.
 - **[IGpuBigIntArithmetic.md](IGpuBigIntArithmetic.md)**: Handle-based GPU device memory contract for arbitrary-precision integer arithmetic.
 - **[IGpuMemoryManager.md](IGpuMemoryManager.md)**: Memory allocation and scoped temporary buffer lifetime contract (`ScopedBigIntMemory`).
@@ -96,8 +98,17 @@ GSharp includes a vast suite of advanced algorithms designed to leverage the GPU
 - **[BbpAlgorithm.md](algorithms/BbpAlgorithm.md)**: Bailey-Borwein-Plouffe (BBP) spigot algorithm for direct hexadecimal $\pi$ digit extraction.
 - **[PiVerifier.md](algorithms/PiVerifier.md)**: Verifies trailing hexadecimal $\pi$ digits computed on the GPU against `BbpAlgorithm`.
 - **[Hypergeometric.md](algorithms/Hypergeometric.md)**: Binary Splitting primitives (`HypergeometricTerms`) for Hypergeometric Series (Chudnovsky Pi calculation).
+- **[GpuHypergeometricPqt.md](GpuHypergeometricPqt.md)**: `HypergeometricTerms` struct (`(P, Q, T)` intermediate binary-splitting tuple on the GPU).
 - **[Matrix2x2.md](algorithms/Matrix2x2.md)**: 2x2 Matrix arithmetic for $O(\log N)$ linear recurrences (e.g., Fibonacci).
+- **[GpuBigIntMatrix2x2.md](GpuBigIntMatrix2x2.md)**: 2x2 transition matrix of GPU arbitrary-precision integers for Half-GCD and Lehmer's GCD.
 - **[DivRem.md](algorithms/DivRem.md)**: Simultaneous extraction of Quotient and Remainder.
+
+### Kernel Context Structs
+
+- **[BigIntKernelContext.md](contexts/BigIntKernelContext.md)**: Context parameter structs (`GpuBigIntContext`, `OperandContext`, `BufferContext`, `DimensionContext`, `TwiddleFactorContext`, `WorkspaceStateContext`) for BigInt and Newton-Raphson kernels.
+- **[FermatContext.md](contexts/FermatContext.md)**: `Fermat` context struct for Fermat probable-prime sequence kernels.
+- **[NttContext.md](contexts/NttContext.md)**: `Ntt` and `DualNtt` context structs for single-pass and dual-pass NTT kernels.
+- **[NumberTheoreticTransformKernelArgs.md](contexts/NumberTheoreticTransformKernelArgs.md)**: `NumberTheoreticTransform` execution argument struct for NTT kernels.
 
 ### Device Kernels
 

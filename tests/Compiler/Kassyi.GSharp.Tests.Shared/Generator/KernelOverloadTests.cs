@@ -124,8 +124,9 @@ public class KernelOverloadTests
         // Members of every kernel class; the class then gets no host members at all
         { "Generator/KernelOverload_ClassMember.cu.cs", "Cpu", 9, 28, 39, "AotContexts" },
         { "Generator/KernelOverload_ClassMember.cu.cs", "Cuda", 9, 28, 39, "AotContexts" },
-        { "Generator/KernelOverload_ErrorSiteField.cu.cs", "Cpu", 9, 28, 42, "__gsharp_sites" },
-        { "Generator/KernelOverload_ErrorSiteField.cu.cs", "Cuda", 9, 28, 42, "__gsharp_sites" }
+        // The root class of the generated nested classes (the error site table, the function and module fields)
+        { "Generator/KernelOverload_GeneratedRoot.cu.cs", "Cpu", 9, 28, 41, "__gsharp_host" },
+        { "Generator/KernelOverload_GeneratedRoot.cu.cs", "Cuda", 9, 28, 41, "__gsharp_host" }
     };
 
     [Theory]
@@ -147,28 +148,62 @@ public class KernelOverloadTests
         Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
     }
 
-    // __gsharp_sites, the nested class that holds the error site table, has a double underscore, which GSH0055 rejects
-    // in every identifier, so no name without one is reserved besides AotContexts. The name is still reported by
-    // GSH0059 where the class would collide, and by GSH0055 at the same place
+    // The root class __gsharp_host is the one name besides AotContexts that a kernel class reserves for G#. The name has
+    // a double underscore, so GSH0055 rejects it in every identifier as well, at the same place as GSH0059
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    public async Task KernelNamedLikeTheErrorSiteClass_ReportsGSH0059AndGSH0055(string dialect)
+    public async Task KernelNamedLikeTheGeneratedRootClass_ReportsGSH0059AndGSH0055(string dialect)
     {
-        var source = RoslynTestUtility.ReadTestCase("Generator/KernelOverload_ErrorSiteField.cu.cs");
+        var source = RoslynTestUtility.ReadTestCase("Generator/KernelOverload_GeneratedRoot.cu.cs");
         var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
 
         var collision = Assert.Single(diagnostics, d => d.Id == GSharpDiagnostics.IndistinguishableKernelOverloads.Id);
         var reservedIdentifier = Assert.Single(
             diagnostics, d => d.Id == GSharpDiagnostics.DoubleUnderscoreIdentifier.Id);
         Assert.Equal(
-            (9, 28, 9, 42), (collision.StartLine, collision.StartColumn, collision.EndLine, collision.EndColumn));
+            (9, 28, 9, 41), (collision.StartLine, collision.StartColumn, collision.EndLine, collision.EndColumn));
         Assert.Equal(
             (collision.StartLine, collision.StartColumn, collision.EndLine, collision.EndColumn),
             (reservedIdentifier.StartLine, reservedIdentifier.StartColumn, reservedIdentifier.EndLine,
                 reservedIdentifier.EndColumn));
-        Assert.Contains("'__gsharp_sites'", reservedIdentifier.Message, StringComparison.Ordinal);
+        Assert.Contains("'__gsharp_host'", reservedIdentifier.Message, StringComparison.Ordinal);
+
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, dialect);
+        // The reported kernel gets no host members, so the generated code stays valid
+        Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
+    }
+
+    // The leaves of the root (__gsharp_sites, __gsharp_functions, __gsharp_modules) are inside it, not members of the
+    // kernel class: the expectation changed with the reservation (only AotContexts and __gsharp_host are reserved), the
+    // kernel names are still rejected by GSH0055 for their double underscore, and GSH0059 no longer reports them
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Generator/KernelOverload_ErrorSiteField.cu.cs", "Cpu", 9, 28, 42, "__gsharp_sites")]
+    [InlineData("Generator/KernelOverload_ErrorSiteField.cu.cs", "Cuda", 9, 28, 42, "__gsharp_sites")]
+    [InlineData("Generator/KernelOverload_FunctionHolderField.cu.cs", "Cpu", 9, 28, 46, "__gsharp_functions")]
+    [InlineData("Generator/KernelOverload_FunctionHolderField.cu.cs", "Cuda", 9, 28, 46, "__gsharp_functions")]
+    [InlineData("Generator/KernelOverload_ModuleHolderName.cu.cs", "Cpu", 10, 28, 44, "__gsharp_modules")]
+    [InlineData("Generator/KernelOverload_ModuleHolderName.cu.cs", "Cuda", 10, 28, 44, "__gsharp_modules")]
+    public async Task KernelNamedLikeAFormerHolderClass_ReportsGSH0055Only(string testCase, string dialect, int line,
+        int startColumn, int endColumn, string name)
+    {
+        var source = RoslynTestUtility.ReadTestCase(testCase);
+        var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
+
+        var reservedIdentifier = Assert.Single(
+            diagnostics, d => d.Id == GSharpDiagnostics.DoubleUnderscoreIdentifier.Id);
+        Assert.Equal(
+            (line, startColumn, line, endColumn),
+            (reservedIdentifier.StartLine, reservedIdentifier.StartColumn, reservedIdentifier.EndLine,
+                reservedIdentifier.EndColumn));
+        Assert.Contains($"'{name}'", reservedIdentifier.Message, StringComparison.Ordinal);
+        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.IndistinguishableKernelOverloads.Id));
+
+        // The kernel keeps its launchers next to the generated root class, and the generated code compiles
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, dialect);
+        Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
     }
 
     // The error site table was the field s_errorSites, reserved in every kernel class; it no longer is

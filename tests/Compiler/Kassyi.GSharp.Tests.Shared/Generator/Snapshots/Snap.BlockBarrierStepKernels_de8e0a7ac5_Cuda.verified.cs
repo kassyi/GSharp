@@ -80,7 +80,9 @@ namespace Kassyi.GSharp.Tests.Shared.Core
 {
 public partial class BlockBarrierStepKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp_host
+{
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -91,6 +93,13 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1543178587u, "BlockBarrier
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(408860454u, "BlockBarrierStepKernels.cs", 84, 23, "ShuffleBarrierAndGridSyncKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1267106604u, "BlockBarrierStepKernels.cs", 84, 28, "ShuffleBarrierAndGridSyncKernel", "Attempted to divide by zero."),
 };
+}
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ShuffleInLaterWarpKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__BlockBarrierStepKernels__ShuffleInLaterWarpKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ShuffleCountsAcrossBarriersKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__BlockBarrierStepKernels__ShuffleCountsAcrossBarriersKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ShuffleBarrierAndGridSyncKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__BlockBarrierStepKernels__ShuffleBarrierAndGridSyncKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -111,9 +120,8 @@ __syncthreads();
 __gsharp_array_at(__gsharp_id_0_output, __gsharp_add_i32(__gsharp_mul_i32((int)blockIdx.x,64),__gsharp_id_2_tid), 1126812571u)=__gsharp_id_1_s[(__gsharp_add_i32(__gsharp_id_2_tid,32))%64];
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ShuffleInLaterWarpKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__BlockBarrierStepKernels__ShuffleInLaterWarpKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerShuffleInLaterWarpKernel() => global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_hfunc_ShuffleInLaterWarpKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerShuffleInLaterWarpKernel() => global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ShuffleInLaterWarpKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -123,7 +131,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("BlockBarrierStepKernels.ShuffleInLaterWarpKernel", "it reaches SharedMemory<T>, and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_hfunc_ShuffleInLaterWarpKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ShuffleInLaterWarpKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "BlockBarrierStepKernels.ShuffleInLaterWarpKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -187,7 +195,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("BlockBarrierStepKernels.ShuffleInLaterWarpKernel", "LaunchShuffleInLaterWarpKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchShuffleInLaterWarpKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_hfunc_ShuffleInLaterWarpKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ShuffleInLaterWarpKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "BlockBarrierStepKernels.ShuffleInLaterWarpKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -239,9 +247,8 @@ __syncthreads();
 __gsharp_array_at(__gsharp_id_0_output, __gsharp_add_i32(__gsharp_mul_i32((int)blockIdx.x,64),__gsharp_id_2_tid), 522771393u)=__gsharp_id_1_s[(__gsharp_add_i32(__gsharp_id_2_tid,32))%64];
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ShuffleCountsAcrossBarriersKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__BlockBarrierStepKernels__ShuffleCountsAcrossBarriersKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerShuffleCountsAcrossBarriersKernel() => global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_hfunc_ShuffleCountsAcrossBarriersKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerShuffleCountsAcrossBarriersKernel() => global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ShuffleCountsAcrossBarriersKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -251,7 +258,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("BlockBarrierStepKernels.ShuffleCountsAcrossBarriersKernel", "it reaches SharedMemory<T>, and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_hfunc_ShuffleCountsAcrossBarriersKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ShuffleCountsAcrossBarriersKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "BlockBarrierStepKernels.ShuffleCountsAcrossBarriersKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -315,7 +322,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("BlockBarrierStepKernels.ShuffleCountsAcrossBarriersKernel", "LaunchShuffleCountsAcrossBarriersKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchShuffleCountsAcrossBarriersKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_hfunc_ShuffleCountsAcrossBarriersKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ShuffleCountsAcrossBarriersKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "BlockBarrierStepKernels.ShuffleCountsAcrossBarriersKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -367,9 +374,8 @@ __gsharp_grid_sync();
 __gsharp_array_at(__gsharp_id_1_output, __gsharp_id_4_gid, 1543178587u)=__gsharp_array_at(__gsharp_id_0_data, __gsharp_rem_i32(__gsharp_add_i32(__gsharp_id_4_gid,64),__gsharp_id_5_total,1267106604u), 408860454u);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ShuffleBarrierAndGridSyncKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__BlockBarrierStepKernels__ShuffleBarrierAndGridSyncKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerShuffleBarrierAndGridSyncKernel() => global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_hfunc_ShuffleBarrierAndGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerShuffleBarrierAndGridSyncKernel() => global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ShuffleBarrierAndGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -379,7 +385,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("BlockBarrierStepKernels.ShuffleBarrierAndGridSyncKernel", "it reaches SharedMemory<T>, and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_hfunc_ShuffleBarrierAndGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ShuffleBarrierAndGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "BlockBarrierStepKernels.ShuffleBarrierAndGridSyncKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -478,7 +484,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("BlockBarrierStepKernels.ShuffleBarrierAndGridSyncKernel", "LaunchShuffleBarrierAndGridSyncKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchShuffleBarrierAndGridSyncKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_hfunc_ShuffleBarrierAndGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ShuffleBarrierAndGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.BlockBarrierStepKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "BlockBarrierStepKernels.ShuffleBarrierAndGridSyncKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false, __gsharp_hfunc);
 try

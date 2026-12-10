@@ -779,6 +779,15 @@ methods:
         type: out CUstreamCaptureStatus
         description: Returned capture status.
 
+  - name: cuThreadExchangeStreamCaptureMode
+    returnType: CUresult
+    summary: Swaps the stream capture interaction mode of the calling thread.
+    returnDescription: CudaSuccess on success; otherwise, an error code.
+    parameters:
+      - name: mode
+        type: ref CUstreamCaptureMode
+        description: The mode to set; receives the previous mode of the thread.
+
   - name: cuStreamEndCapture
     returnType: CUresult
     summary: Ends graph capture on a stream.

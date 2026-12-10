@@ -150,6 +150,11 @@ function checkPieces(plugins: ShortNameProvider): void {
   assert.strictEqual(fit("日本語の名前", 7), "日本語…", "a wide character takes two cells");
   assert.strictEqual(displayWidth(fit("日本語の名前", 7)), 7);
   assert.strictEqual(fit("日本語の名前", 6), "日本… ", "a wide character that would pass the width is left out");
+  // Emoji a terminal draws in two cells (East Asian Width W): counted as one, a chat line with ✅ wraps the screen
+  assert.strictEqual(displayWidth("☑ と ✅"), 7, "U+2611 is narrow, U+2705 wide");
+  assert.strictEqual(displayWidth("⌚🚀😀"), 6, "wide emoji in and above the Basic Multilingual Plane");
+  assert.strictEqual(displayWidth("🛠ᄀ"), 3, "U+1F6E0 is narrow (no column shift after it), U+1100 wide");
+  assert.strictEqual(fit("ok ✅ done", 5), "ok … ", "a wide emoji that would pass the width is left out");
   // Assignments, export steps and redirections are dropped
   assert.strictEqual(shortCommand("export X=1; node a.js > l 2>&1"), "a.js");
   assert.strictEqual(shortCommand("a=1 b=2", plugins), "a=1 b=2", "nothing left: the command as it is");

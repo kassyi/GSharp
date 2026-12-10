@@ -9,7 +9,8 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// </summary>
 /// <param name="body">The IR body, lowered for the route that is written.</param>
 /// <param name="names">The C++ names of its variables.</param>
-internal sealed class IrCppMethodBody(IrBody body, IrCppNames names)
+/// <param name="returnForm">How a <c>return</c> of the body is spelled: the kind of callable it belongs to.</param>
+internal sealed class IrCppMethodBody(IrBody body, IrCppNames names, IrCppReturnForm returnForm)
 {
     /// <summary>
     /// Writes the statements of the body into the writer of <paramref name="context"/>, inside the braces the caller
@@ -22,7 +23,7 @@ internal sealed class IrCppMethodBody(IrBody body, IrCppNames names)
         var outputs = new IrEmissionOutputs(context.Query.SemanticModel.Compilation, body.Sequenced.Symbol.Name,
             context.Emitter.ErrorSites, context.Emitter.RequiredIncludes, context.Emitter.DisposedStructs,
             context.Emitter.SortComparisons);
-        var writerContext = new IrCppContext(environment, names, outputs, body, IrCppReturnForm.DeviceFunction);
+        var writerContext = new IrCppContext(environment, names, outputs, body, returnForm);
         using (IrBodyProbe.Measure(IrBodyStage.Write))
         {
             IrCppBodyWriter.Write(in writerContext);

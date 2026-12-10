@@ -1,10 +1,10 @@
 // --- C# integer division and remainder (both dialects; IntegerSemantics.cs decides where the transpiler calls them) ---
 
-// x / y and x % y of an integer type throw DivideByZeroException in C# when y is 0 (C# spec §12.10.3, §12.10.4). C++
+// x / y and x % y of an integer type throw DivideByZeroException in C# when y is 0 (C# spec section 12.10.3, section 12.10.4). C++
 // leaves it undefined: x86 div and idiv raise a hardware exception that ends the native process, and PTX gives an
-// unspecified value. Every build tests the divisor, the release CUDA build included (semantics charter §2, §4); the
+// unspecified value. Every build tests the divisor, the release CUDA build included (semantics charter sections 2 and 4); the
 // failing thread stops (the native step ends; a CUDA thread records the error and exits on sm_70 and later).
-// MinValue / -1 and MinValue % -1 are implementation-defined in an unchecked C# context (§12.10.3); G# follows the GPU,
+// MinValue / -1 and MinValue % -1 are implementation-defined in an unchecked C# context (section 12.10.3); G# follows the GPU,
 // which gives MinValue and 0 without an error. x86 idiv raises a hardware exception for them, and nvcc treats the
 // division as undefined behavior and folds a constant MinValue / -1 to 0, so every build tests -1 before it divides.
 // The transpiler calls these only where the divisor may be 0 (or -1, for a dividend that may be MinValue). The place is

@@ -47,8 +47,13 @@ A `StackEnumerable<TEnumerator, TSource>` that contains the specified number of 
 
 ## Examples
 
+> [!NOTE]
+> Requires assemblies: Kassyi.ZeroAlloc.Linq
+
 ```csharp
 using Kassyi.ZeroAlloc.Linq;
+
+// Execution Context: Host (CPU) or G# Kernel (GPU)
 
 int[] numbers = [1, 2, 3, 4, 5];
 var taken = numbers

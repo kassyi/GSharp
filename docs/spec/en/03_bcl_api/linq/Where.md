@@ -128,8 +128,13 @@ Thrown when `predicate` is `null`.
 
 ## Examples
 
+> [!NOTE]
+> Requires assemblies: Kassyi.ZeroAlloc.Linq
+
 ```csharp
 using Kassyi.ZeroAlloc.Linq;
+
+// Execution Context: Host (CPU) or G# Kernel (GPU)
 
 int[] numbers = [1, 2, 3, 4, 5, 6];
 

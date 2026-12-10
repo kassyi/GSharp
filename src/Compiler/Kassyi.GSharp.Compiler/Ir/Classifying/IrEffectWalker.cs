@@ -159,7 +159,8 @@ internal sealed class IrEffectWalker(Compilation compilation)
     }
 
     // The operands of an operator, then the operator itself: an operator macro (the only user-defined operator G#
-    // accepts; a plain one is GSH0060) is taken as writing memory, since what runs is its target, not its body
+    // accepts; a plain one is GSH0060) is a call: it may read anything, and it is taken as writing memory, since what
+    // runs is its target, not its body
     private void AddOperands(IMethodSymbol? userOperator, IrExpression first, IrExpression? second)
     {
         AddValue(first);
@@ -170,6 +171,7 @@ internal sealed class IrEffectWalker(Compilation compilation)
 
         if (userOperator != null)
         {
+            ReadMemory();
             WriteMemory();
         }
     }
@@ -239,6 +241,7 @@ internal sealed class IrEffectWalker(Compilation compilation)
         WriteRoot(root);
         if (userOperator != null)
         {
+            ReadMemory();
             WriteMemory();
         }
 

@@ -105,6 +105,7 @@ public class CudaImportGenerator : IIncrementalGenerator
             GlobalCppNames.GetHintName(containingType, HintNameExtension),
             containingType.ContainingNamespace.GetCsharpNamespaceName(),
             CreateTypeDeclarations(containingType),
+            GetRootReceiverName(containingType),
             GetTopLevelTypeName(containingType),
             CudaImportPlanner.GetMessageName(methodSymbol),
             moduleName,
@@ -129,6 +130,38 @@ public class CudaImportGenerator : IIncrementalGenerator
         var keyword = HostClassHeader.GetKeyword(type);
         declarations.Add($"unsafe {refModifier}partial {keyword} {type.GetDeclaredTypeName()}");
         return declarations.ToImmutable().AsEquatableArray();
+    }
+
+    // The class as its launchers name it to reach the generated root: global::-qualified, or empty when a type
+    // parameter of a containing type is hidden by one of the same name further in (Outer<T>.Inner<T>, CS0693). No name
+    // reaches the class then: the qualified form binds every T to the inner one (CS0453 against a constraint of Outer,
+    // or another instantiation), and a name relative to a containing type can be taken by a nested type of the class
+    // with the same name. The launcher is a member of the class, so the bare root name finds the root of the class
+    // itself; only a launcher parameter named like the root could shadow it, a collision of the same kind as a member
+    // of that name (#916).
+    private static string GetRootReceiverName(INamedTypeSymbol type) =>
+        HidesTypeParameter(type) ? string.Empty : type.GetFullyQualifiedCsharpName();
+
+    // Whether a type parameter of a type around type is hidden by one of the same name further in
+    private static bool HidesTypeParameter(INamedTypeSymbol type)
+    {
+        for (var inner = type; inner is not null; inner = inner.ContainingType)
+        {
+            for (var outer = inner.ContainingType; outer is not null; outer = outer.ContainingType)
+            {
+                if (outer.TypeParameters
+                    .AsStackEnumerable()
+                    .Any(inner, static (p, i) => i.TypeParameters
+                        .AsStackEnumerable()
+                        .Any(p.Name, static (q, name) => q.Name == name)
+                    ))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     // <namespace>.<name> of a class that a YAML binding can also extend (not nested, not generic), keywords not escaped
@@ -174,20 +207,23 @@ public class CudaImportGenerator : IIncrementalGenerator
         }
     }
 
-    // One field per module and class (named by the module, AotModuleNames.GetModuleFieldName), unless a
-    // YAML binding of the class declares it, then the methods
+    // One field per module and class (named by the module, AotModuleNames.GetModuleFieldName) in the nested class
+    // __gsharp_host.__gsharp_modules, unless a YAML binding of the class declares it, then the methods
     private static void WriteMembers(SourceWriter writer, CudaImportClassModel classGroup,
         EquatableArray<YamlModuleClass> yamlModuleClasses)
     {
         var fields = new HashSet<string>(StringComparer.Ordinal);
+        var modules = ImmutableArray.CreateBuilder<(string FieldName, string ModuleName)>();
         foreach (var method in classGroup.Methods)
         {
             var field = AotModuleNames.GetModuleFieldName(method.ModuleName);
             if (fields.Add(field) && !IsDeclaredByYaml(yamlModuleClasses, classGroup.TopLevelTypeName, field))
             {
-                ModuleKernelLaunchEmitter.EmitModuleCacheField(writer, field, method.ModuleName);
+                modules.Add((field, method.ModuleName));
             }
         }
+
+        ModuleKernelLaunchEmitter.EmitModuleHolder(writer, modules.ToImmutable());
 
         for (var i = 0; i < classGroup.Methods.Length; i++)
         {
@@ -224,8 +260,8 @@ public class CudaImportGenerator : IIncrementalGenerator
         {
             if (plan.CanLaunch)
             {
-                ModuleKernelLaunchEmitter.EmitLaunchBody(writer, moduleField, method.EntryPoint, method.MessageName,
-                    plan, contextTypeName);
+                ModuleKernelLaunchEmitter.EmitLaunchBody(writer, method.QualifiedTypeName, moduleField,
+                    method.EntryPoint, method.MessageName, plan, contextTypeName);
             }
             else
             {

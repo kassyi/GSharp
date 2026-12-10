@@ -43,4 +43,11 @@ public struct NumberTheoreticTransform
     /// <c>r + e * ColumnStride</c>.
     /// </summary>
     public int ColumnStride;
+    /// <summary>
+    /// Every index into <see cref="Twiddle"/> is shifted left by this much: 0 when the table is the one of
+    /// <c>Grid.M</c> points, <c>k</c> when it is the table of <c>Grid.M * 2^k</c> points (the powers <c>w^(2^k j)</c>
+    /// of a primitive <c>Grid.M</c>-th root sit at every <c>2^k</c>-th entry). The shift applies to the whole index,
+    /// the start of the residue column included; the data indices do not shift.
+    /// </summary>
+    public int TwiddleShift;
 }

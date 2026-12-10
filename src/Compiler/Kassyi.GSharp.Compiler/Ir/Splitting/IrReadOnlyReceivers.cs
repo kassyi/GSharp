@@ -10,9 +10,9 @@ namespace Kassyi.GSharp.Compiler.Ir.Splitting;
 /// </summary>
 /// <remarks>
 /// The builder makes such a receiver a <see cref="IrCategory.Location"/> (it looks at the member, not at the variable),
-/// so a split in the arguments would make the call see what the split wrote. Until the builder makes it the value that
-/// C# copies, the planner leaves such a call to the syntax-based lowering
-/// (<see cref="IrSpillFallback.ReadOnlyVariableReceiver"/>).
+/// so a split in the arguments would make the call see what the split wrote. The planner spills the receiver as the
+/// value that C# copies, before the arguments; a ref struct receiver, which no temporary can hold, still leaves the call
+/// to the syntax-based lowering (<see cref="IrSpillFallback.ReadOnlyVariableReceiver"/>).
 /// </remarks>
 internal static class IrReadOnlyReceivers
 {

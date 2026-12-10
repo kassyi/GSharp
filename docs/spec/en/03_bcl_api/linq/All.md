@@ -92,6 +92,27 @@ Thrown when `predicate` is `null`.
 
 **Execution Target:** Host-only (CPU) operation. Cannot be transpiled or invoked within GPU kernels.
 
+## Examples
+
+> [!NOTE]
+> Requires assemblies: Kassyi.ZeroAlloc.Linq
+
+```csharp
+using System;
+using Kassyi.ZeroAlloc.Linq;
+
+// Execution Context: Host (CPU) (Console output and state overloads are host-only)
+int[] numbers = [2, 4, 6, 8];
+
+bool allEven = numbers.AsStackEnumerable().All(x => x % 2 == 0);
+
+// Host-only state overload avoids closure allocation with a static lambda
+int minAllowed = 2;
+bool allAtLeastMin = numbers.AsStackEnumerable().All(minAllowed, static (x, min) => x >= min);
+
+Console.WriteLine($"All even: {allEven}, All >= {minAllowed}: {allAtLeastMin}");
+```
+
 ## Remarks
 
 This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the G# Transpiler.

@@ -89,6 +89,27 @@ The final accumulator value.
 `ArgumentNullException`<br>
 `func` is `null`.
 
+## Examples
+
+> [!NOTE]
+> Requires assemblies: Kassyi.ZeroAlloc.Linq
+
+```csharp
+using System;
+using Kassyi.ZeroAlloc.Linq;
+
+// Execution Context: Host (CPU) (Console output and state overloads are host-only)
+int[] values = [1, 2, 3, 4];
+
+// Without seed: combines elements sequentially (1 * 2 * 3 * 4 = 24)
+int product = values.AsStackEnumerable().Aggregate((acc, x) => acc * x);
+
+// With seed: starts from an initial accumulator value (10 + 1 + 2 + 3 + 4 = 20)
+int seededSum = values.AsStackEnumerable().Aggregate(10, (acc, x) => acc + x);
+
+Console.WriteLine($"Product: {product}, Seeded sum: {seededSum}");
+```
+
 ## Remarks
 
 This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the G# Transpiler.

@@ -128,4 +128,65 @@ public static partial class BarrierSplitKernels
         Gpu.SyncGrid();
         a[gid] = 1;
     }
+
+    // Two-dimensional grid and blocks: only the thread (2,1,0) of the blocks of the row 1 waits at the block barrier. The
+    // report must name the coordinates of the lowest such block and of that thread, not the transposed ones
+    [GpuKernel(Cooperative = true)]
+    public static void SplitInOneTwoDimensionalBlockKernel(int[] a)
+    {
+        int block = BlockIndex.Y * GridDimension.X + BlockIndex.X;
+        int gid = block * (BlockDimension.X * BlockDimension.Y) + ThreadIndex.Y * BlockDimension.X + ThreadIndex.X;
+        if (BlockIndex.Y == 1 && ThreadIndex.X == 2 && ThreadIndex.Y == 1) Gpu.SyncThreads();
+        Gpu.SyncGrid();
+        a[gid] = 1;
+    }
+
+    // Block 2 is split while thread 0 of each of the blocks from 4 on finishes and the others wait at the grid sync: with
+    // the blocks running in parallel, the report of any of them could come first, and the lowest block is the one named
+    [GpuKernel(Cooperative = true)]
+    public static void SplitBelowFinishedRepresentativeKernel(int[] a)
+    {
+        int gid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (BlockIndex.X >= 4 && ThreadIndex.X == 0) return;
+        if (BlockIndex.X == 2 && ThreadIndex.X == 0) Gpu.SyncThreads();
+        Gpu.SyncGrid();
+        a[gid] = 1;
+    }
+
+    // The reverse: thread 0 of block 2 finishes while the others wait, and the blocks from 4 on are split
+    [GpuKernel(Cooperative = true)]
+    public static void FinishedRepresentativeBelowSplitKernel(int[] a)
+    {
+        int gid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (BlockIndex.X == 2 && ThreadIndex.X == 0) return;
+        if (BlockIndex.X >= 4 && ThreadIndex.X == 0) Gpu.SyncThreads();
+        Gpu.SyncGrid();
+        a[gid] = 1;
+    }
+
+    // Two block barriers and two grid syncs, and a long name: the report names several candidates of each kind, and with
+    // them it does not fit the error slot of a native launch together with its advice
+    [GpuKernel(Cooperative = true)]
+    public static void SplitWithSeveralBarriersAndGridSyncsInAKernelWithAnUnusuallyLongNameKernel(int[] a)
+    {
+        int gid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (ThreadIndex.X == 0) Gpu.SyncThreads();
+        Gpu.SyncGrid();
+        Gpu.SyncThreads();
+        Gpu.SyncGrid();
+        a[gid] = 1;
+    }
+
+    // Two-dimensional grid and blocks: the threads of the row 0 of block (2,1,0) wait at the block barrier and the others
+    // of that block at the grid sync. The lowest thread of each kind, (0,0,0) and (0,1,0), has x and y that differ in the
+    // second, and the block (2,1,0) in the first, so that a swapped x and y of the grid sync thread or of the block shows
+    [GpuKernel(Cooperative = true)]
+    public static void SplitRowOfOneTwoDimensionalBlockKernel(int[] a)
+    {
+        int block = BlockIndex.Y * GridDimension.X + BlockIndex.X;
+        int gid = block * (BlockDimension.X * BlockDimension.Y) + ThreadIndex.Y * BlockDimension.X + ThreadIndex.X;
+        if (BlockIndex.X == 2 && BlockIndex.Y == 1 && ThreadIndex.Y == 0) Gpu.SyncThreads();
+        Gpu.SyncGrid();
+        a[gid] = 1;
+    }
 }

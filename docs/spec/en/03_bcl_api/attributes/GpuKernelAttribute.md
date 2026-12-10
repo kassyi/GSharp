@@ -35,13 +35,14 @@ Gets or sets a value indicating whether a launch of this kernel may use an overs
 public bool AllowOversizedSharedMemory { get; set; }
 ```
 
-GPUs of compute capability 10.7 can give one block up to 327 KB of shared memory (static plus dynamic) instead of 227 KB, but only for a kernel that asks for it: while such a launch runs, the kernel has only 8 KB of L1 cache. Setting the property is that request. The amount is still the `sharedMemBytes` of each launch:
+GPUs of compute capability 10.7 can give one block up to 327 KB of shared memory (static plus dynamic) instead of 227 KB, but only for a kernel that asks for it: while such a launch runs, the kernel has only 8 KB of L1 cache. Setting the property is that request. The amount is still the `sharedMemBytes` of each launch.
 
-- On CUDA, a launch whose `sharedMemBytes` fits the normal limit of the GPU makes the same driver calls with or without the property. A larger launch on a GPU that has an oversized configuration sets the kernel's shared memory mode (`CU_FUNC_ATTRIBUTE_SHARED_MEMORY_MODE`) once, before its first such launch. On a GPU without one, the property changes nothing.
-- On the CPU paths (native, managed and `KernelExecution.CSharp`), a launch is checked against the smallest limit among the GPUs that the fatbin of `GSharpTargetArchitectures` may run on. For a kernel with the property, a GPU that has an oversized configuration counts with its oversized limit. The property therefore raises the CPU limit only when every target GPU has an oversized configuration:
+On CUDA, a launch whose `sharedMemBytes` fits the normal limit of the GPU makes the same driver calls with or without the property. A larger launch on a GPU that has an oversized configuration sets the kernel's shared memory mode (`CU_FUNC_ATTRIBUTE_SHARED_MEMORY_MODE`) once, before its first such launch. On a GPU without one, the property changes nothing.
+
+On the CPU paths (native, managed and `KernelExecution.CSharp`), a launch is checked against the smallest limit among the GPUs that the fatbin of `GSharpTargetArchitectures` may run on. For a kernel with the property, a GPU that has an oversized configuration counts with its oversized limit. The property therefore raises the CPU limit only when every target GPU has an oversized configuration:
 
 | `GSharpTargetArchitectures` | GPUs it may run on | Without the property | With the property |
-| :- | :- | :- | :- |
+| :--- | :--- | :--- | :--- |
 | default (`compute_86,sm_86;compute_86,compute_86`) | 8.6 to 12.1 | 101376 (sm_86) | 101376 (sm_86) |
 | `compute_86,sm_86` | 8.6, 8.9 | 101376 (sm_86) | 101376 (sm_86), and warning [GSH0116](../diagnostics/GSH0116.md) |
 | `compute_100,sm_100` | 10.0, 10.3, 10.7 | 232448 (sm_100) | 232448 (sm_100) |
@@ -51,6 +52,9 @@ A launch above the limit throws `ArgumentOutOfRangeException` (`ParamName` `shar
 
 > [!NOTE]
 > The CUDA side of this property has not been run on a GPU of compute capability 10.7. It follows the CUDA 13.4 headers and the CUDA Programming Guide; the decision of when to set the mode is covered by tests without a GPU, and a GPU without an oversized configuration (sm_86) is tested to behave as without the property.
+
+> [!NOTE]
+> Future opt-out markers are moving from `bool` properties to enum-argument attributes per the [Semantics Charter](../../01_language/06_semantics.md) (`#2338`).
 
 ## Cooperative
 
@@ -62,36 +66,41 @@ public bool Cooperative { get; set; }
 
 ## Examples
 
-### Usage
+### Defining and Launching a GPU Kernel
 
 > [!NOTE]
 > Requires assemblies: Kassyi.GSharp.Core
 
 ```csharp
 using System;
-using System.Reflection;
 using Kassyi.GSharp.Core;
 
-// Execution Context: Host (CPU) Transpiler Inspection
+// Execution Context: G# Kernel (GPU)
+Console.WriteLine("MathKernels defines VectorAdd as a [GpuKernel].");
 
-Example.Run();
-
-public class Example
+public static partial class MathKernels
 {
     [GpuKernel]
-    public static unsafe void VectorAdd(float* a, float* b, float* c)
+    public static void VectorAdd(float[] a, float[] b, float[] c)
     {
-        // ...
-    }
-
-    public static void Run()
-    {
-        var method = typeof(Example).GetMethod(nameof(VectorAdd));
-        var hasAttr = method.GetCustomAttribute<GpuKernelAttribute>() != null;
-
-        Console.WriteLine($"Method '{method.Name}' has [GpuKernel]: {hasAttr}");
+        int i = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (i < c.Length)
+        {
+            c[i] = a[i] + b[i];
+        }
     }
 }
+```
+
+G# generates `LaunchVectorAdd` into the `partial` class so host code can invoke the kernel directly. This call needs the G# compiler package in the project (the generator writes the launcher), so it is shown as a separate snippet:
+
+```csharp
+// Execution Context: Host (CPU)
+float[] a = [1f, 2f, 3f, 4f];
+float[] b = [10f, 20f, 30f, 40f];
+float[] c = new float[4];
+
+MathKernels.LaunchVectorAdd(a, b, c, gridDimX: 1, blockDimX: 4);
 ```
 
 ## Remarks

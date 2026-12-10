@@ -244,11 +244,13 @@ internal static class LauncherSignatures
     }
 
     /// <summary>
-    /// The members that G# generates in every class with kernels: the class <c>AotContexts</c> and the class that
-    /// holds the error site table.
+    /// The members that G# generates in every class with kernels: the class <c>AotContexts</c> and the root class
+    /// <c>__gsharp_host</c> (<see cref="KernelHostNames.GeneratedRootClassName"/>), which holds the leaf classes of the
+    /// error site table, the CUDA function fields and the module fields. A kernel of either name is GSH0059; the names
+    /// of the leaves are inside the root and reserve nothing.
     /// </summary>
-    public static readonly ImmutableArray<string> ClassMemberNames =
-        ImmutableArray.Create(AotHostNames.AotContextsClassName, KernelHostNames.ErrorSitesClassName);
+    public static readonly ImmutableArray<string> ClassMemberNames = ImmutableArray.Create(
+        AotHostNames.AotContextsClassName, KernelHostNames.GeneratedRootClassName);
 
     private const int MaxMembers = 5;
 

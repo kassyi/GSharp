@@ -80,7 +80,9 @@ namespace Kassyi.GSharp.Tests.Shared.Differential
 {
 public partial class ChainedLabelGotoDifferentialKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp_host
+{
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -88,6 +90,13 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1921877969u, "ChainedLabel
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(291583809u, "ChainedLabelGotoDifferentialKernels.cs", 46, 9, "ChainedShuffleBackOuterKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(388389585u, "ChainedLabelGotoDifferentialKernels.cs", 64, 9, "ChainedSameStateInnerKernel", "G#: a null array is read"),
 };
+}
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_SplitShuffleBackInnerKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__ChainedLabelGotoDifferentialKernels__SplitShuffleBackInnerKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ChainedShuffleBackOuterKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__ChainedLabelGotoDifferentialKernels__ChainedShuffleBackOuterKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ChainedSameStateInnerKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__ChainedLabelGotoDifferentialKernels__ChainedSameStateInnerKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -110,9 +119,8 @@ goto __gsharp_id_5_second;
 __gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 1921877969u)=__gsharp_id_3_v;
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_SplitShuffleBackInnerKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__ChainedLabelGotoDifferentialKernels__SplitShuffleBackInnerKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerSplitShuffleBackInnerKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_hfunc_SplitShuffleBackInnerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerSplitShuffleBackInnerKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_SplitShuffleBackInnerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -122,7 +130,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ChainedLabelGotoDifferentialKernels.SplitShuffleBackInnerKernel", "it reaches Warp.ShuffleXorSync(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_hfunc_SplitShuffleBackInnerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_SplitShuffleBackInnerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ChainedLabelGotoDifferentialKernels.SplitShuffleBackInnerKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -186,7 +194,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ChainedLabelGotoDifferentialKernels.SplitShuffleBackInnerKernel", "LaunchSplitShuffleBackInnerKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSplitShuffleBackInnerKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_hfunc_SplitShuffleBackInnerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_SplitShuffleBackInnerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ChainedLabelGotoDifferentialKernels.SplitShuffleBackInnerKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -231,9 +239,8 @@ goto __gsharp_id_4_first;
 __gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 291583809u)=__gsharp_id_3_v;
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ChainedShuffleBackOuterKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__ChainedLabelGotoDifferentialKernels__ChainedShuffleBackOuterKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerChainedShuffleBackOuterKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_hfunc_ChainedShuffleBackOuterKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerChainedShuffleBackOuterKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ChainedShuffleBackOuterKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -243,7 +250,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ChainedLabelGotoDifferentialKernels.ChainedShuffleBackOuterKernel", "it reaches Warp.ShuffleXorSync(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_hfunc_ChainedShuffleBackOuterKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ChainedShuffleBackOuterKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ChainedLabelGotoDifferentialKernels.ChainedShuffleBackOuterKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -307,7 +314,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ChainedLabelGotoDifferentialKernels.ChainedShuffleBackOuterKernel", "LaunchChainedShuffleBackOuterKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchChainedShuffleBackOuterKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_hfunc_ChainedShuffleBackOuterKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ChainedShuffleBackOuterKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ChainedLabelGotoDifferentialKernels.ChainedShuffleBackOuterKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -352,9 +359,8 @@ __gsharp_id_3_v=__shfl_xor_sync(0xFFFFFFFFu,__gsharp_id_3_v,1,32);
 __gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 388389585u)=__gsharp_id_3_v;
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ChainedSameStateInnerKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__ChainedLabelGotoDifferentialKernels__ChainedSameStateInnerKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerChainedSameStateInnerKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_hfunc_ChainedSameStateInnerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerChainedSameStateInnerKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ChainedSameStateInnerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -364,7 +370,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ChainedLabelGotoDifferentialKernels.ChainedSameStateInnerKernel", "it reaches Warp.ShuffleXorSync(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_hfunc_ChainedSameStateInnerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ChainedSameStateInnerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ChainedLabelGotoDifferentialKernels.ChainedSameStateInnerKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -428,7 +434,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ChainedLabelGotoDifferentialKernels.ChainedSameStateInnerKernel", "LaunchChainedSameStateInnerKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchChainedSameStateInnerKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_hfunc_ChainedSameStateInnerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ChainedSameStateInnerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ChainedLabelGotoDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ChainedLabelGotoDifferentialKernels.ChainedSameStateInnerKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

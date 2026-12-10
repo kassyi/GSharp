@@ -170,6 +170,9 @@ The width of each result follows the bounds in [Result Widths and Domain Errors]
 
 ### Chained Arithmetic (Lazy Evaluation)
 
+> [!NOTE]
+> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+
 ```csharp
 using System;
 using System.Numerics;

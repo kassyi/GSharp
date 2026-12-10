@@ -16,13 +16,13 @@ internal static class IrBodyScan
     public static IrBodyScanResult Scan(IrMethod method, Compilation compilation)
     {
         var collector = new Collector();
-        Walk(method.Body, compilation, collector);
+        Walk(method.Body, compilation, collector, isStatementExpression: false);
         return new IrBodyScanResult(collector.HasStrykerMutant, collector.SplitCalls.ToImmutable(),
             collector.FirstOpaqueDetail ?? "", collector.HasRemovedCall, collector.FirstMacroDetail ?? "",
-            collector.HasSharedMemoryLocal);
+            collector.HasSharedMemoryLocal, collector.InPlaceBarriers, collector.FirstOtherSplit);
     }
 
-    private static void Walk(IrNode node, Compilation compilation, Collector collector)
+    private static void Walk(IrNode node, Compilation compilation, Collector collector, bool isStatementExpression)
     {
         switch (node)
         {
@@ -31,7 +31,7 @@ internal static class IrBodyScan
                 collector.HasRemovedCall = true;
                 return;
             case IrCall call:
-                CheckCall(call, compilation, collector);
+                CheckCall(call, compilation, collector, isStatementExpression);
                 break;
             case IrOpaqueStatement statement:
                 collector.FirstOpaqueDetail ??= statement.Reason + "/" + statement.Syntax.Kind();
@@ -49,11 +49,12 @@ internal static class IrBodyScan
 
         foreach (var child in IrNodeChildren.Of(node))
         {
-            Walk(child, compilation, collector);
+            Walk(child, compilation, collector, isStatementExpression: node is IrExpressionStatement);
         }
     }
 
-    private static void CheckCall(IrCall call, Compilation compilation, Collector collector)
+    private static void CheckCall(IrCall call, Compilation compilation, Collector collector,
+        bool isStatementExpression)
     {
         var method = call.Method;
         if (StrykerSwitchMethods.IsSwitchMethod(method, compilation))
@@ -65,6 +66,14 @@ internal static class IrBodyScan
         if (split.IsSplit)
         {
             collector.SplitCalls.Add(split.Kind);
+            if (isStatementExpression && IrInPlaceBarrier.IsBare(call))
+            {
+                collector.InPlaceBarriers++;
+            }
+            else
+            {
+                collector.FirstOtherSplit ??= split.Kind;
+            }
         }
 
         var macro = GpuMacroClassifier.Classify(method).Kind;
@@ -94,5 +103,7 @@ internal static class IrBodyScan
         public bool HasRemovedCall { get; set; }
         public string? FirstMacroDetail { get; set; }
         public bool HasSharedMemoryLocal { get; set; }
+        public int InPlaceBarriers { get; set; }
+        public IrSplitKind? FirstOtherSplit { get; set; }
     }
 }

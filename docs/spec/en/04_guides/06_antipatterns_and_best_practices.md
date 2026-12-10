@@ -14,7 +14,7 @@ This guide outlines the six most common traps C# developers fall into when writi
 
 On a CPU, each thread operates completely independently. You can write complex `if-else` blocks or `switch` statements, and the CPU's branch predictor will ensure that each thread takes only the path it needs. It feels natural to branch logic aggressively.
 
-### ⚠️ GPU Reality (The Pitfall)
+### GPU Reality (The Pitfall)
 
 GPUs use a **SIMT (Single Instruction, Multiple Threads)** architecture. Threads are grouped into "warps" (typically 32 threads). All 32 threads in a warp **must execute the exact same instruction at the exact same time**.
 If threads within a warp evaluate a condition differently (some take `if`, some take `else`), the GPU cannot execute them simultaneously. Instead, it must execute the `if` path while masking (idling) the `else` threads, and then execute the `else` path while masking the `if` threads.
@@ -60,7 +60,7 @@ result = RunHeavyCalculations(data, id) * mask;
 
 Object-Oriented Programming (OOP) teaches us to group related data into cohesive objects or structures. If you are simulating a particle system, you might create a `struct Particle { float X; float Y; float Z; }` and pass an array of `Particle[]` to your processing loop. This is known as an **Array of Structures (AoS)**.
 
-### ⚠️ GPU Reality (The Pitfall)
+### GPU Reality (The Pitfall)
 
 GPU Global Memory has immense bandwidth, but it only achieves maximum throughput when adjacent threads in a warp access adjacent memory addresses simultaneously—a process called **Memory Coalescing**.
 If thread 0 reads `Particle.X`, thread 1 reads the next `Particle.X`, and so on, they are jumping over `Y` and `Z` in memory. This results in **uncoalesced memory access**, causing the GPU to fetch unnecessary data into the cache, wasting massive amounts of bandwidth and stalling execution.
@@ -92,7 +92,7 @@ public static void ProcessParticles(float[] posX, float[] posY, float[] posZ) { 
 
 In C# (.NET), instantiating objects with `new MyClass()` is the foundation of development. The Garbage Collector (GC) works magically in the background to clean up short-lived objects.
 
-### ⚠️ GPU Reality (The Pitfall)
+### GPU Reality (The Pitfall)
 
 **There is no Garbage Collector on the GPU.** Dynamic heap allocations during kernel execution are prohibitively expensive and architecturally hostile to thousands of concurrent threads.
 For this reason, GSharp strictly enforces a **Zero-Allocation Paradigm** within GPU kernels. Attempting to allocate reference types (`class`) or use LINQ inside a `[GpuKernel]` will result in an immediate compile-time error.
@@ -135,12 +135,13 @@ public static void Process() {
 
 When multiple threads need to modify a shared variable, C# developers reach for `lock (obj)`, `Mutex`, or write manual `while (!Monitor.TryEnter(...))` spin-locks. If a thread can't get the lock, it yields or spins until the lock is released.
 
-### ⚠️ GPU Reality (The Pitfall)
+### GPU Reality (The Pitfall)
 
 First, the C# `lock (obj)` keyword translates to `Monitor.Enter`, which requires reference types and OS-level thread management. Attempting to use `lock` inside a `[GpuKernel]` will result in a **compile-time error**.
 
-When developers realize this, they often try to build a manual spin-lock using `Interlocked` operations. However, because of the SIMT architecture (see Warp Divergence), if Thread 0 acquires a spin-lock, and Thread 1 (in the same warp) tries to acquire it, Thread 1 will spin.
-Because Thread 1 is spinning, the instruction pointer for the _entire warp_ is stuck on the spin loop. Thread 0 will **never** be allowed to execute the unlock instruction. This results in an immediate, unrecoverable **Deadlock**.
+When developers realize this, they often build a spin lock with `Interlocked` operations. On GPUs before Volta (sm_70), the threads of a warp shared one instruction pointer: when Thread 0 held the lock and Thread 1 of the same warp spun on it, Thread 0 never reached the unlock, and the kernel deadlocked.
+
+Since Volta, the GPU schedules the threads of a warp independently, so the holder of the lock does make progress; every architecture G# builds for (sm_75 and newer) behaves this way. A spin lock is still the wrong tool. The waiting threads serialize on one address and keep their warp busy, and a thread that holds the lock across `Gpu.SyncThreads()` deadlocks the block, because the threads spinning on the lock never reach the barrier.
 
 ### ✅ Best Practice in G#
 
@@ -161,11 +162,11 @@ public static void ProcessWithLock(object syncRoot, ref int sharedTotal, int loc
     }
 }
 
-// ❌ Bad: Manual Spin-locks (Deadlock Hazard)
+// ❌ Bad: Manual Spin-locks (serialized, deadlock across barriers)
 [GpuKernel]
 public static void ProcessWithSpinLock(ref int lockValue, ref int sharedTotal, int localValue) {
-    // A spinning thread prevents the lock-holder in the same warp from making progress!
-    while (Interlocked.CompareExchange(ref lockValue, 1, 0) != 0) { } // Deadlock hazard
+    // Waiting threads serialize on lockValue and keep their warp busy.
+    while (Interlocked.CompareExchange(ref lockValue, 1, 0) != 0) { } // Spin
 
     sharedTotal += localValue; // Critical section
 
@@ -177,7 +178,7 @@ public static void ProcessWithSpinLock(ref int lockValue, ref int sharedTotal, i
 [GpuKernel]
 public static void ProcessWithAtomics(ref int sharedTotal, int localValue) {
     // Instead of locking a mutex to safely update, use hardware atomics directly on the data.
-    // G# maps standard .NET Interlocked directly to PTX atomic instructions.
+    // Gpu.AtomicAdd (and Interlocked.Add) compile to one hardware atomic instruction.
     Gpu.AtomicAdd(ref sharedTotal, localValue);
 }
 ```
@@ -186,8 +187,14 @@ public static void ProcessWithAtomics(ref int sharedTotal, int localValue) {
 
 When moving away from CPU `lock` paradigms, it is crucial to understand the distinct purposes of the two primary GPU synchronization primitives:
 
-- **Data Protection (`Interlocked` / `Gpu.AtomicAdd`)**: Use this when multiple threads need to safely update the **same memory address** simultaneously (e.g., incrementing a shared counter or a histogram bin). It ensures the data is not corrupted, but it does _not_ control the order in which threads execute. Think of it as the GPU equivalent of `lock` or `Interlocked`.
-- **Execution Barrier (`Gpu.SyncThreads()`)**: Use this when you need to synchronize **time (execution order)** across all threads in a block. It acts as a barrier where all threads must wait until everyone has arrived. It does _not_ prevent concurrent memory writes. Think of it as the GPU equivalent of `Task.WaitAll()` or a `Barrier`. Use it to prevent Read-After-Write (RAW) hazards, such as waiting for all threads to finish writing to `SharedMemory` before any thread is allowed to read from it.
+|  | Data Protection (`Interlocked` / `Gpu.AtomicAdd`) | Execution Barrier (`Gpu.SyncThreads()`) |
+| :--- | :--- | :--- |
+| Use it when | Multiple threads need to safely update the **same memory address** simultaneously (e.g., a shared counter or a histogram bin). | You need to synchronize **time (execution order)** across all threads in a block. |
+| What it guarantees | The data is not corrupted. | All threads wait until everyone has arrived. |
+| What it does _not_ do | Control the order in which threads execute. | Prevent concurrent memory writes. |
+| CPU equivalent | `lock` or `Interlocked` | `Task.WaitAll()` or a `Barrier` |
+
+Use the barrier to prevent Read-After-Write (RAW) hazards. For example, all threads must finish writing to `SharedMemory` before any thread is allowed to read from it.
 
 ```csharp
 // Execution Context: G# Kernel (GPU)
@@ -212,7 +219,7 @@ public static void SyncVsAtomicExample(int[] data, int[] histogram) {
     var sharedCache = new SharedMemory<int>(256);
     sharedCache[ThreadIndex.X] = localValue;
 
-    // ⚠️ BARRIER: We must wait for ALL threads to finish writing to
+    // BARRIER: We must wait for ALL threads to finish writing to
     // 'sharedCache' before ANY thread is allowed to read from it.
     Gpu.SyncThreads();
 
@@ -230,7 +237,7 @@ public static void SyncVsAtomicExample(int[] data, int[] histogram) {
 
 If you have a complex pipeline, it feels natural to keep the orchestration on the CPU. You might loop through an array on the CPU, sending tiny chunks of data to the GPU, launching a quick kernel, and reading the result back immediately.
 
-### ⚠️ GPU Reality (The Pitfall)
+### GPU Reality (The Pitfall)
 
 The GPU compute cores are incredibly fast, but the PCIe bus connecting the CPU and GPU is relatively slow and has high latency. If you send small amounts of data back and forth, your application will spend 99% of its time waiting for data transfers and 1% of its time actually computing.
 
@@ -238,9 +245,7 @@ The GPU compute cores are incredibly fast, but the PCIe bus connecting the CPU a
 
 **Kernel Fusion & Batching.**
 
-- Send all your data to the GPU in one massive block.
-- Chain your compute operations. If Kernel A produces data needed by Kernel B, do not read it back to the CPU. Leave it in GPU memory and immediately launch Kernel B.
-- Only transfer data back to the CPU when the final, fully processed result is ready for display or disk I/O.
+Send all your data to the GPU in one massive block, and chain your compute operations there. If Kernel A produces data needed by Kernel B, do not read it back to the CPU: leave it in GPU memory and immediately launch Kernel B. Only transfer data back to the CPU when the final, fully processed result is ready for display or disk I/O.
 
 ```csharp
 // Execution Context: Host (CPU)
@@ -279,7 +284,7 @@ public void ExecuteBatchedPipeline(float[] hostData) {
 
 When a CPU calculation produces unexpected results, the first reflex for most C# developers is to sprinkle `Console.WriteLine($"debug: x={x}");` across methods to observe runtime variable states and inspect control flow.
 
-### ⚠️ GPU Reality (The Pitfall)
+### GPU Reality (The Pitfall)
 
 NVIDIA GPU cores do not have standard I/O pipes, consoles, or text streams attached to them. Furthermore, because thousands of GPU threads execute concurrently, attempting to output text synchronously from each thread would completely stall SIMT execution units. Consequently, `Console.WriteLine` and standard .NET I/O streams are completely prohibited inside a `[GpuKernel]`.
 
@@ -288,9 +293,11 @@ NVIDIA GPU cores do not have standard I/O pipes, consoles, or text streams attac
 >
 > If you attempt to invoke `Console.WriteLine`—or **any unmapped third-party library or BCL method**—inside a `[GpuKernel]`, G# will reject the code immediately at **build time (compile time)**. It does *not* wait until runtime to crash on the GPU:
 >
-> - **[GSH0109](../03_bcl_api/diagnostics/GSH0109.md) (A method without a device implementation is called from GPU code)**: Triggered because the method has no device implementation in the target dialect: it is neither a `[GpuDeviceFunction]` nor mapped to a native function. Any unfamiliar method invocation is rejected.
-> - **[GSH0002](../03_bcl_api/diagnostics/GSH0002.md) (String usage not supported in GPU kernels)**: Triggered if string literals or interpolated strings are passed as arguments.
-> - **[RS0030](../03_bcl_api/diagnostics/RS0030.md) (Banned API in GPU kernel)**: Triggered by Roslyn analyzers for prohibited standard .NET runtime APIs.
+> | Diagnostic | Reported when |
+> | :--- | :--- |
+> | [GSH0109](../03_bcl_api/diagnostics/GSH0109.md) (A method without a device implementation is called from GPU code) | The method has no device implementation in the target dialect: it is neither a `[GpuDeviceFunction]` nor mapped to a native function. Any unfamiliar method invocation is rejected. |
+> | [GSH0002](../03_bcl_api/diagnostics/GSH0002.md) (String usage not supported in GPU kernels) | String literals or interpolated strings are passed as arguments. |
+> | [RS0030](../03_bcl_api/diagnostics/RS0030.md) (Banned API in GPU kernel) | Roslyn analyzers find a prohibited standard .NET runtime API. |
 >
 > This enforcement adheres to G#'s **Static Determinism** principle: all code must be fully resolved at compile time, guaranteeing that invalid API calls are highlighted with red squiggles in your IDE before code ever touches the GPU.
 

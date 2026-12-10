@@ -170,6 +170,32 @@ The timer has been disposed.
 
 `SynchronizeAsync` waits for the stream passed to `Stop` to drain. This is a superset of the end event, because the event is the last recorded item on that stream at the time of `Stop`.
 
+## Examples
+
+> [!NOTE]
+> Requires assemblies: Kassyi.GSharp.Runtime
+
+```csharp
+using System;
+using Kassyi.GSharp.Runtime;
+using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.GSharp.Runtime.Interop;
+
+// Execution Context: Host (CPU)
+using (new GpuKernelLoader.CudaContextScope())
+{
+    using var stream = new CudaStream();
+    using var timer = new CudaEventTimer();
+
+    timer.Start(stream.Handle);
+    // Enqueue GPU kernels on stream.Handle here.
+    timer.Stop(stream.Handle);
+
+    timer.Synchronize();
+    Console.WriteLine($"Elapsed: {timer.GetElapsedTimeMilliseconds():F3} ms");
+}
+```
+
 ## See also
 
 ### BCL API > Host Runtime

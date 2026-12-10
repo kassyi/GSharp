@@ -84,8 +84,8 @@ public class GpuBigIntModPowTests
         using var m = new GpuBigUInt(ctx, mArr);
         using var result = new GpuBigUInt(ctx, NumWords);
 
-        // mutant: ModPowZeroSyncController.cs:WalkLadder `e == 0 && i == expWords - 1` -> `e != 0 && ...`
-        // (the last word would stop after its first bit)
+        // mutant: ModPowZeroSyncController.cs:WalkLadder `for (long j = 0; j < top; j++)` -> condition `j < top - 2`
+        // (the top bits would be dropped)
         GpuBigIntDivRem.ModPow(a, e, m, result);
 
         Assert.Equal(BigInteger.ModPow(baseValue, exponent, modulus), result.ToBigInteger());
@@ -133,7 +133,8 @@ public class GpuBigIntModPowTests
         // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.ModPow.cu.cs:InitializeModPowState
         //   `idx == 0 ? oneModulo : 0u` -> `idx == 0 ? 1u : 0u`
         // input: (16, One) (NTT MegaKernel path)
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.ModPow.cu.cs:InitializeOneModuloKernel `result[0] = OneModulo(modulus, numWords);` -> `result[0] = 1u;`
+        // mutant: ModPowZeroSyncController.cs:ExecuteLadder
+        //   `buffers.ReduceFinal();` -> removed (the result 1 stays below M = 2^(32n - 1) and is not reduced to 0)
         // input: (64, One) (ZeroSync path)
         Assert.Equal(BigInteger.ModPow(baseValue, BigInteger.Zero, modulusValue), result.ToBigInteger());
     }
@@ -184,7 +185,8 @@ public class GpuBigIntModPowTests
         GpuBigIntDivRem.ModPow(a, e, m, result);
 
         Assert.Equal(BigInteger.Zero, result.ToBigInteger());
-        Assert.Equal(127L, ctx.ModPowGraphLaunches - launchesBefore);
+        // 64 multiplies + 63 squares = 127 steps, minus the eager first step.
+        Assert.Equal(126L, ctx.ModPowGraphLaunches - launchesBefore);
         ctx.ThrowIfDeviceErrors();
     }
 

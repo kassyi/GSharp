@@ -52,7 +52,11 @@ fallback.
 
 ## Examples
 
+> [!NOTE]
+> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+
 ```csharp
+// Execution Context: Host (CPU)
 // An expression of three nodes, evaluated without the walk
 using var sum = a.AsVectorizedEnumerable().SelectAdd(s).ZipAdd(b.AsVectorizedEnumerable());
 var view = sum.EvaluateOnCallStack(workspace);

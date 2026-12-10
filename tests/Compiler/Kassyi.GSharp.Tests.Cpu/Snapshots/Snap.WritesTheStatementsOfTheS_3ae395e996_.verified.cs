@@ -464,11 +464,12 @@
     cells[i].F = __gsharp_arg_temp_0;
 }
 
-    // => c.Add(Suspend()) -> fallback ReadOnlyVariableReceiver
+    // => c.Add(Suspend()) -> written by the IR
     public void ReadOnlyReceiverOfAMutatingMethod()
 {
-    var __gsharp_call_temp_0 = Suspend();
-    return c.Add(__gsharp_call_temp_0);
+    var __gsharp_arg_temp_0 = c;
+    var __gsharp_call_temp_1 = Suspend();
+    return __gsharp_arg_temp_0.Add(__gsharp_call_temp_1);
 }
 
     // => c.Peek(Suspend()) -> written by the IR

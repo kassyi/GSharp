@@ -1,0 +1,7554 @@
+[
+ {
+  "h": 1,
+  "m": 1,
+  "label": "2^(32h-2), the power of four / best seed",
+  "X": "0x40000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   }
+  ],
+  "s": 46,
+  "x": "0x1ffffffffffff"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "2^(32h-2) + 1 / best seed",
+  "X": "0x40000001",
+  "Y0": "0x7fffffff00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffff00000001",
+    "D": "7"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000002fffffff5",
+    "D": "34359738344"
+   }
+  ],
+  "s": 46,
+  "x": "0x1fffffffc0000"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "top bit only / best seed",
+  "X": "0x80000000",
+  "Y0": "0x5a827999fcef3241",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   }
+  ],
+  "s": 46,
+  "x": "0x16a09e667f3bc"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "top bit only / worst seed",
+  "X": "0x80000000",
+  "Y0": "0x5a827995fcef3243",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef31fd",
+    "D": "97184015866"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "1680670874988"
+   }
+  ],
+  "s": 46,
+  "x": "0x16a09e667f3bc"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "top bit - 1 / best seed",
+  "X": "0x7fffffff",
+  "Y0": "0x5a82799a5771abdc",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a82799a5771abdb",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a82799a5771abdcb171ad82",
+    "D": "41136556500"
+   }
+  ],
+  "s": 46,
+  "x": "0x16a09e6695dc6"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "top bit + 1 / best seed",
+  "X": "0x80000001",
+  "Y0": "0x5a827999a26cb8a8",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999a26cb8a7",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999a26cb8a8b79348fc",
+    "D": "41718453277"
+   }
+  ],
+  "s": 46,
+  "x": "0x16a09e66689b2"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "top bit + 1 / worst seed",
+  "X": "0x80000001",
+  "Y0": "0x5a827995a26cb8aa",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999a26cb863",
+    "D": "97184015886"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999a26cb8a8b79348fc",
+    "D": "1693846725649"
+   }
+  ],
+  "s": 46,
+  "x": "0x16a09e66689b2"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "all ones / best seed",
+  "X": "0xffffffff",
+  "Y0": "0x400000001fffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x400000001fffffff",
+    "D": "8"
+   },
+   {
+    "p": 3,
+    "Y": "0x400000002000000017ffffff",
+    "D": "37580963836"
+   }
+  ],
+  "s": 46,
+  "x": "0x1000000008000"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "0x40000000 then ones / best seed",
+  "X": "0x40000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   }
+  ],
+  "s": 46,
+  "x": "0x1ffffffffffff"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "0x40000000 then ones / worst seed",
+  "X": "0x40000000",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "841813590015"
+   }
+  ],
+  "s": 46,
+  "x": "0x1ffffffffffff"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "0xAAAA... / best seed",
+  "X": "0xaaaaaaaa",
+  "Y0": "0x4e6238504bb5d61c",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x4e6238504bb5d61b",
+    "D": "1"
+   },
+   {
+    "p": 3,
+    "Y": "0x4e6238504bb5d61c3c2d7723",
+    "D": "34649370656"
+   }
+  ],
+  "s": 46,
+  "x": "0x13988e1412ed7"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "0x5555... / best seed",
+  "X": "0x55555555",
+  "Y0": "0x6ed9eba1989f9f9e",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6ed9eba1989f9f9e",
+    "D": "7"
+   },
+   {
+    "p": 3,
+    "Y": "0x6ed9eba1989f9f9fa388189e",
+    "D": "32509774759"
+   }
+  ],
+  "s": 46,
+  "x": "0x1bb67ae86627e"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "0x5555... / worst seed",
+  "X": "0x55555555",
+  "Y0": "0x6ed9eb9d989f9fa0",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6ed9eba1989f9f67",
+    "D": "79350416687"
+   },
+   {
+    "p": 3,
+    "Y": "0x6ed9eba1989f9f9fa388189f",
+    "D": "1123578005415"
+   }
+  ],
+  "s": 46,
+  "x": "0x1bb67ae86627e"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "random top word, zeros below / best seed",
+  "X": "0x4a9609d7",
+  "Y0": "0x7691a7f19dc75aa7",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7691a7f19dc75aa7",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x7691a7f19dc75aa8990ad5f8",
+    "D": "29633780844"
+   }
+  ],
+  "s": 46,
+  "x": "0x1da469fc6771d"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "near square +0 / best seed",
+  "X": "0x40000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   }
+  ],
+  "s": 46,
+  "x": "0x1ffffffffffff"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "near square +0 / worst seed",
+  "X": "0x40000000",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "841813590015"
+   }
+  ],
+  "s": 46,
+  "x": "0x1ffffffffffff"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "near square +1 / best seed",
+  "X": "0x40000001",
+  "Y0": "0x7fffffff00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffff00000001",
+    "D": "7"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000002fffffff5",
+    "D": "34359738344"
+   }
+  ],
+  "s": 46,
+  "x": "0x1fffffffc0000"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "near square -1 / best seed",
+  "X": "0x40010000",
+  "Y0": "0x7fff0002fff60021",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fff0002fff60021",
+    "D": "7"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fff0002fff60022ff8201cc",
+    "D": "34327757623"
+   }
+  ],
+  "s": 46,
+  "x": "0x1fffc000bffd8"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "near square -1 / worst seed",
+  "X": "0x40010000",
+  "Y0": "0x7ffefffefff60023",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fff0002fff5fff1",
+    "D": "68721573791"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fff0002fff60022ff8201cc",
+    "D": "858986643895"
+   }
+  ],
+  "s": 46,
+  "x": "0x1fffc000bffd8"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "random / best seed",
+  "X": "0x4d9d3dcd",
+  "Y0": "0x743ba33cd2ebc557",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x743ba33cd2ebc557",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x743ba33cd2ebc55877334589",
+    "D": "27728330030"
+   }
+  ],
+  "s": 46,
+  "x": "0x1d0ee8cf34baf"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "random / best seed",
+  "X": "0x59233a22",
+  "Y0": "0x6c75c07fe155867c",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6c75c07fe155867b",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x6c75c07fe155867ca617a1e6",
+    "D": "33429341897"
+   }
+  ],
+  "s": 46,
+  "x": "0x1b1d701ff8556"
+ },
+ {
+  "h": 1,
+  "m": 1,
+  "label": "random / worst seed",
+  "X": "0x59233a22",
+  "Y0": "0x6c75c07be155867e",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6c75c07fe1558642",
+    "D": "81099903758"
+   },
+   {
+    "p": 3,
+    "Y": "0x6c75c07fe155867ca617a1e6",
+    "D": "1189102971817"
+   }
+  ],
+  "s": 46,
+  "x": "0x1b1d701ff8556"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "2^(32h-2), the power of four / best seed",
+  "X": "0x40000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   }
+  ],
+  "s": 14,
+  "x": "0x1ffffffffffffffffffff"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "2^(32h-2) + 1 / best seed",
+  "X": "0x40000001",
+  "Y0": "0x7fffffff00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffff00000001",
+    "D": "7"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000002fffffff5",
+    "D": "34359738344"
+   }
+  ],
+  "s": 14,
+  "x": "0x1fffffffc0000000bffff"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "2^(32h-2) + 1 / worst seed",
+  "X": "0x40000001",
+  "Y0": "0x7ffffffb00000003",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffeffffffd1",
+    "D": "68719476703"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000002fffffff4",
+    "D": "858993459559"
+   }
+  ],
+  "s": 14,
+  "x": "0x1fffffffc0000000bffff"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "top bit only / best seed",
+  "X": "0x80000000",
+  "Y0": "0x5a827999fcef3241",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   }
+  ],
+  "s": 14,
+  "x": "0x16a09e667f3bcc908b2fb"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "top bit - 1 / best seed",
+  "X": "0x7fffffff",
+  "Y0": "0x5a82799a5771abdc",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a82799a5771abdb",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a82799a5771abdcb171ad82",
+    "D": "41136556500"
+   }
+  ],
+  "s": 14,
+  "x": "0x16a09e6695dc6af72c5c6"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "top bit - 1 / worst seed",
+  "X": "0x7fffffff",
+  "Y0": "0x5a8279965771abde",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a82799a5771ab97",
+    "D": "97184015841"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a82799a5771abdcb171ad82",
+    "D": "1693264828103"
+   }
+  ],
+  "s": 14,
+  "x": "0x16a09e6695dc6af72c5c6"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "top bit + 1 / best seed",
+  "X": "0x80000001",
+  "Y0": "0x5a827999a26cb8a8",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999a26cb8a7",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999a26cb8a8b79348fc",
+    "D": "41718453277"
+   }
+  ],
+  "s": 14,
+  "x": "0x16a09e66689b2e2a2de4d"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "all ones / best seed",
+  "X": "0xffffffff",
+  "Y0": "0x400000001fffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x400000001fffffff",
+    "D": "8"
+   },
+   {
+    "p": 3,
+    "Y": "0x400000002000000017ffffff",
+    "D": "37580963836"
+   }
+  ],
+  "s": 14,
+  "x": "0x100000000800000005fff"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "all ones / worst seed",
+  "X": "0xffffffff",
+  "Y0": "0x3ffffffc20000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x400000001fffff9f",
+    "D": "137438953192"
+   },
+   {
+    "p": 3,
+    "Y": "0x400000002000000017ffffff",
+    "D": "3336115846780"
+   }
+  ],
+  "s": 14,
+  "x": "0x100000000800000005fff"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "0x40000000 then ones / best seed",
+  "X": "0x40000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   }
+  ],
+  "s": 14,
+  "x": "0x1ffffffffffffffffffff"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "0xAAAA... / best seed",
+  "X": "0xaaaaaaaa",
+  "Y0": "0x4e6238504bb5d61c",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x4e6238504bb5d61b",
+    "D": "1"
+   },
+   {
+    "p": 3,
+    "Y": "0x4e6238504bb5d61c3c2d7723",
+    "D": "34649370656"
+   }
+  ],
+  "s": 14,
+  "x": "0x13988e1412ed75870f0b5"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "0xAAAA... / worst seed",
+  "X": "0xaaaaaaaa",
+  "Y0": "0x4e62384c4bb5d61e",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x4e6238504bb5d5cc",
+    "D": "112218435400"
+   },
+   {
+    "p": 3,
+    "Y": "0x4e6238504bb5d61c3c2d7723",
+    "D": "2250963473423"
+   }
+  ],
+  "s": 14,
+  "x": "0x13988e1412ed75870f0b5"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "0x5555... / best seed",
+  "X": "0x55555555",
+  "Y0": "0x6ed9eba1989f9f9e",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6ed9eba1989f9f9e",
+    "D": "7"
+   },
+   {
+    "p": 3,
+    "Y": "0x6ed9eba1989f9f9fa388189e",
+    "D": "32509774759"
+   }
+  ],
+  "s": 14,
+  "x": "0x1bb67ae86627e7e7e8e20"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "random top word, zeros below / best seed",
+  "X": "0xafbce887",
+  "Y0": "0x4d3e936b96c3a4c7",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x4d3e936b96c3a4c7",
+    "D": "7"
+   },
+   {
+    "p": 3,
+    "Y": "0x4d3e936b96c3a4c81ec9ab0e",
+    "D": "31892110974"
+   }
+  ],
+  "s": 14,
+  "x": "0x134fa4dae5b0e93207b26"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "random top word, zeros below / worst seed",
+  "X": "0xafbce887",
+  "Y0": "0x4d3e936796c3a4c9",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x4d3e936b96c3a477",
+    "D": "113873482090"
+   },
+   {
+    "p": 3,
+    "Y": "0x4d3e936b96c3a4c81ec9ab0e",
+    "D": "2309361756420"
+   }
+  ],
+  "s": 14,
+  "x": "0x134fa4dae5b0e93207b26"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "near square +0 / best seed",
+  "X": "0x40000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   }
+  ],
+  "s": 14,
+  "x": "0x1ffffffffffffffffffff"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "near square +1 / best seed",
+  "X": "0x40000001",
+  "Y0": "0x7fffffff00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffff00000001",
+    "D": "7"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000002fffffff5",
+    "D": "34359738344"
+   }
+  ],
+  "s": 14,
+  "x": "0x1fffffffc0000000bffff"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "near square +1 / worst seed",
+  "X": "0x40000001",
+  "Y0": "0x7ffffffb00000003",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffeffffffd1",
+    "D": "68719476703"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000002fffffff4",
+    "D": "858993459559"
+   }
+  ],
+  "s": 14,
+  "x": "0x1fffffffc0000000bffff"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "near square -1 / best seed",
+  "X": "0x40010000",
+  "Y0": "0x7fff0002fff60021",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fff0002fff60021",
+    "D": "7"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fff0002fff60022ff8201cc",
+    "D": "34327757623"
+   }
+  ],
+  "s": 14,
+  "x": "0x1fffc000bffd8008bfe08"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "random / best seed",
+  "X": "0x972426be",
+  "Y0": "0x534b01ff0504a173",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x534b01ff0504a173",
+    "D": "7"
+   },
+   {
+    "p": 3,
+    "Y": "0x534b01ff0504a1743f0c4a2f",
+    "D": "32903143577"
+   }
+  ],
+  "s": 14,
+  "x": "0x14d2c07fc141285d0fc31"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "random / worst seed",
+  "X": "0x972426be",
+  "Y0": "0x534b01fb0504a175",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x534b01ff0504a129",
+    "D": "105604229560"
+   },
+   {
+    "p": 3,
+    "Y": "0x534b01ff0504a1743f0c4a2e",
+    "D": "1986581393321"
+   }
+  ],
+  "s": 14,
+  "x": "0x14d2c07fc141285d0fc31"
+ },
+ {
+  "h": 1,
+  "m": 2,
+  "label": "random / best seed",
+  "X": "0x5053b47e",
+  "Y0": "0x7240e0f3631acfe5",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7240e0f3631acfe5",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x7240e0f3631acfe668ba27ce",
+    "D": "27120610106"
+   }
+  ],
+  "s": 14,
+  "x": "0x1c90383cd8c6b3f99a2e8"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "2^(32h-2), the power of four / best seed",
+  "X": "0x4000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffff"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "2^(32h-2), the power of four / worst seed",
+  "X": "0x4000000000000000",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "841813590015"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffff"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "2^(32h-2) + 1 / best seed",
+  "X": "0x4000000000000001",
+  "Y0": "0x7ffffffffffffffe",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffd",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffefffffffe",
+    "D": "34359738368"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffffffffffb"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "top bit only / best seed",
+  "X": "0x8000000000000000",
+  "Y0": "0x5a827999fcef3241",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "top bit only / worst seed",
+  "X": "0x8000000000000000",
+  "Y0": "0x5a827995fcef3243",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef31fd",
+    "D": "97184015866"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "1680670874988"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "top bit - 1 / best seed",
+  "X": "0x7fffffffffffffff",
+  "Y0": "0x5a827999fcef3242",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "2"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef324287413e72",
+    "D": "37132537593"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc90a"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "top bit + 1 / best seed",
+  "X": "0x8000000000000001",
+  "Y0": "0x5a827999fcef3241",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3240",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef3241d23c4b3e",
+    "D": "44248672409"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc907"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "top bit + 1 / worst seed",
+  "X": "0x8000000000000001",
+  "Y0": "0x5a827995fcef3243",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef31fc",
+    "D": "97184015864"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef3241d23c4b3e",
+    "D": "1696376944396"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc907"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "all ones / best seed",
+  "X": "0xffffffffffffffff",
+  "Y0": "0x4000000000000000",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x3fffffffffffffff",
+    "D": "1"
+   },
+   {
+    "p": 3,
+    "Y": "0x40000000000000001ffffffe",
+    "D": "38654705663"
+   }
+  ],
+  "s": 30,
+  "x": "0x10000000000000000"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "0x40000000 then ones / best seed",
+  "X": "0x40000000ffffffff",
+  "Y0": "0x7fffffff00000002",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffff00000002",
+    "D": "7"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000003ffffffef",
+    "D": "34359738320"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffc0000000f"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "0x40000000 then ones / worst seed",
+  "X": "0x40000000ffffffff",
+  "Y0": "0x7ffffffb00000004",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffeffffffd2",
+    "D": "68719476703"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000003ffffffee",
+    "D": "858993459535"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffc0000000f"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "0xAAAA... / best seed",
+  "X": "0xaaaaaaaaaaaaaaaa",
+  "Y0": "0x4e6238502484b9f3",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x4e6238502484b9f3",
+    "D": "7"
+   },
+   {
+    "p": 3,
+    "Y": "0x4e6238502484b9f433b76133",
+    "D": "33722114083"
+   }
+  ],
+  "s": 30,
+  "x": "0x13988e1409212e7d0"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "0x5555... / best seed",
+  "X": "0x5555555555555555",
+  "Y0": "0x6ed9eba16132a9ce",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6ed9eba16132a9cd",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x6ed9eba16132a9cf00ca012b",
+    "D": "39736354740"
+   }
+  ],
+  "s": 30,
+  "x": "0x1bb67ae8584caa73c"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "0x5555... / worst seed",
+  "X": "0x5555555555555555",
+  "Y0": "0x6ed9eb9d6132a9d0",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6ed9eba16132a996",
+    "D": "79350416694"
+   },
+   {
+    "p": 3,
+    "Y": "0x6ed9eba16132a9cf00ca012b",
+    "D": "1130804585523"
+   }
+  ],
+  "s": 30,
+  "x": "0x1bb67ae8584caa73c"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "random top word, zeros below / best seed",
+  "X": "0x62428de400000000",
+  "Y0": "0x674d7d05f617d715",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x674d7d05f617d714",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x674d7d05f617d7159b841860",
+    "D": "34218813992"
+   }
+  ],
+  "s": 30,
+  "x": "0x19d35f417d85f5c56"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "near square +0 / best seed",
+  "X": "0x4000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffff"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "near square +0 / worst seed",
+  "X": "0x4000000000000000",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "841813590015"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffff"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "near square +1 / best seed",
+  "X": "0x4000000000000001",
+  "Y0": "0x7ffffffffffffffe",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffd",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffefffffffe",
+    "D": "34359738368"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffffffffffb"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "near square -1 / best seed",
+  "X": "0x4000000100000000",
+  "Y0": "0x7fffffff00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffff00000001",
+    "D": "7"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000002fffffff5",
+    "D": "34359738344"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffc0000000b"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "near square -1 / worst seed",
+  "X": "0x4000000100000000",
+  "Y0": "0x7ffffffb00000003",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffeffffffd1",
+    "D": "68719476703"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000002fffffff4",
+    "D": "858993459559"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffc0000000b"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "random / best seed",
+  "X": "0xcadcfb0182ee5d3f",
+  "Y0": "0x47e51aad1c4ce825",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x47e51aad1c4ce824",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x47e51aad1c4ce825f92db0f0",
+    "D": "60358214550"
+   }
+  ],
+  "s": 30,
+  "x": "0x11f946ab47133a097"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "random / best seed",
+  "X": "0x82b0bb75a44b729b",
+  "Y0": "0x5992be70cca6f2b2",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5992be70cca6f2b2",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x5992be70cca6f2b32d1a9b13",
+    "D": "28875406069"
+   }
+  ],
+  "s": 30,
+  "x": "0x1664af9c3329bcacc"
+ },
+ {
+  "h": 2,
+  "m": 1,
+  "label": "random / worst seed",
+  "X": "0x82b0bb75a44b729b",
+  "Y0": "0x5992be6ccca6f2b4",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5992be70cca6f26d",
+    "D": "98200033088"
+   },
+   {
+    "p": 3,
+    "Y": "0x5992be70cca6f2b32d1a9b13",
+    "D": "1722825979185"
+   }
+  ],
+  "s": 30,
+  "x": "0x1664af9c3329bcacc"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "2^(32h-2), the power of four / best seed",
+  "X": "0x4000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffff"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "2^(32h-2) + 1 / best seed",
+  "X": "0x4000000000000001",
+  "Y0": "0x7ffffffffffffffe",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffd",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffefffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 4,
+    "Y": "0x7fffffffffffffff0000000000000001",
+    "D": "34359738380"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffffffffffc00000000"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "2^(32h-2) + 1 / worst seed",
+  "X": "0x4000000000000001",
+  "Y0": "0x7ffffffc00000000",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffce",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffefffffffe",
+    "D": "841813590015"
+   },
+   {
+    "p": 4,
+    "Y": "0x7fffffffffffffff0000000000000001",
+    "D": "34359738380"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffffffffffc00000000"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "top bit only / best seed",
+  "X": "0x8000000000000000",
+  "Y0": "0x5a827999fcef3241",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908b2fb1366"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "top bit - 1 / best seed",
+  "X": "0x7fffffffffffffff",
+  "Y0": "0x5a827999fcef3242",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "2"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef324287413e72",
+    "D": "37132537593"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef324287413e73b7949191",
+    "D": "41718929103"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc90a1d04f9ce"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "top bit - 1 / worst seed",
+  "X": "0x7fffffffffffffff",
+  "Y0": "0x5a827995fcef3244",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef31fd",
+    "D": "97184015862"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef324287413e72",
+    "D": "1689260809580"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef324287413e73b7949191",
+    "D": "41718929103"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc90a1d04f9ce"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "top bit + 1 / best seed",
+  "X": "0x8000000000000001",
+  "Y0": "0x5a827999fcef3241",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3240",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef3241d23c4b3e",
+    "D": "44248672409"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef3241d23c4b3fbdb62d0c",
+    "D": "42300825871"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc90748f12cfe"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "all ones / best seed",
+  "X": "0xffffffffffffffff",
+  "Y0": "0x4000000000000000",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x3fffffffffffffff",
+    "D": "1"
+   },
+   {
+    "p": 3,
+    "Y": "0x40000000000000001ffffffe",
+    "D": "38654705663"
+   },
+   {
+    "p": 4,
+    "Y": "0x40000000000000001fffffffffffffff",
+    "D": "68719476736"
+   }
+  ],
+  "s": 30,
+  "x": "0x100000000000000007fffffff"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "all ones / worst seed",
+  "X": "0xffffffffffffffff",
+  "Y0": "0x3ffffffc00000002",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x3fffffffffffff9f",
+    "D": "137438953201"
+   },
+   {
+    "p": 3,
+    "Y": "0x40000000000000001ffffffe",
+    "D": "3337189588991"
+   },
+   {
+    "p": 4,
+    "Y": "0x40000000000000001fffffffffffffff",
+    "D": "68719476736"
+   }
+  ],
+  "s": 30,
+  "x": "0x100000000000000007fffffff"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "0x40000000 then ones / best seed",
+  "X": "0x40000000ffffffff",
+  "Y0": "0x7fffffff00000002",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffff00000002",
+    "D": "7"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000003ffffffef",
+    "D": "34359738320"
+   },
+   {
+    "p": 4,
+    "Y": "0x7fffffff00000003fffffff000000042",
+    "D": "17179869463"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffc0000000fffffffc0"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "0xAAAA... / best seed",
+  "X": "0xaaaaaaaaaaaaaaaa",
+  "Y0": "0x4e6238502484b9f3",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x4e6238502484b9f3",
+    "D": "7"
+   },
+   {
+    "p": 3,
+    "Y": "0x4e6238502484b9f433b76133",
+    "D": "33722114083"
+   },
+   {
+    "p": 4,
+    "Y": "0x4e6238502484b9f433b7613498d7b615",
+    "D": "44804374483"
+   }
+  ],
+  "s": 30,
+  "x": "0x13988e1409212e7d0cedd84d2"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "0xAAAA... / worst seed",
+  "X": "0xaaaaaaaaaaaaaaaa",
+  "Y0": "0x4e62384c2484b9f5",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x4e6238502484b9a4",
+    "D": "112218435420"
+   },
+   {
+    "p": 3,
+    "Y": "0x4e6238502484b9f433b76133",
+    "D": "2250036217108"
+   },
+   {
+    "p": 4,
+    "Y": "0x4e6238502484b9f433b7613498d7b615",
+    "D": "44804374483"
+   }
+  ],
+  "s": 30,
+  "x": "0x13988e1409212e7d0cedd84d2"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "0x5555... / best seed",
+  "X": "0x5555555555555555",
+  "Y0": "0x6ed9eba16132a9ce",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6ed9eba16132a9cd",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x6ed9eba16132a9cf00ca012b",
+    "D": "39736354740"
+   },
+   {
+    "p": 4,
+    "Y": "0x6ed9eba16132a9cf00ca012ccec763c8",
+    "D": "35861031179"
+   }
+  ],
+  "s": 30,
+  "x": "0x1bb67ae8584caa73c032804b3"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "random top word, zeros below / best seed",
+  "X": "0xe721e23700000000",
+  "Y0": "0x435adea6359fab8a",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x435adea6359fab89",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x435adea6359fab8acd311aa2",
+    "D": "58816863882"
+   },
+   {
+    "p": 4,
+    "Y": "0x435adea6359fab8acd311aa3add7f28a",
+    "D": "54818946390"
+   }
+  ],
+  "s": 30,
+  "x": "0x10d6b7a98d67eae2b34c46a8e"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "random top word, zeros below / worst seed",
+  "X": "0xe721e23700000000",
+  "Y0": "0x435adea2359fab8c",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x435adea6359fab2e",
+    "D": "130593099967"
+   },
+   {
+    "p": 3,
+    "Y": "0x435adea6359fab8acd311aa2",
+    "D": "3029809893601"
+   },
+   {
+    "p": 4,
+    "Y": "0x435adea6359fab8acd311aa3add7f28a",
+    "D": "54818946390"
+   }
+  ],
+  "s": 30,
+  "x": "0x10d6b7a98d67eae2b34c46a8e"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "near square +0 / best seed",
+  "X": "0x4000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffff"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "near square +1 / best seed",
+  "X": "0x4000000000000001",
+  "Y0": "0x7ffffffffffffffe",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffd",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffefffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 4,
+    "Y": "0x7fffffffffffffff0000000000000001",
+    "D": "34359738380"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffffffffffc00000000"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "near square +1 / worst seed",
+  "X": "0x4000000000000001",
+  "Y0": "0x7ffffffc00000000",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffce",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffefffffffe",
+    "D": "841813590015"
+   },
+   {
+    "p": 4,
+    "Y": "0x7fffffffffffffff0000000000000001",
+    "D": "34359738380"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffffffffffc00000000"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "near square -1 / best seed",
+  "X": "0x4000000100000000",
+  "Y0": "0x7fffffff00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffff00000001",
+    "D": "7"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000002fffffff5",
+    "D": "34359738344"
+   },
+   {
+    "p": 4,
+    "Y": "0x7fffffff00000002fffffff600000021",
+    "D": "17179869331"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffc0000000bffffffd8"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "random / best seed",
+  "X": "0xa144da46db84e914",
+  "Y0": "0x50a29b479e349199",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x50a29b479e349198",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x50a29b479e349199b039c04d",
+    "D": "46044288182"
+   },
+   {
+    "p": 4,
+    "Y": "0x50a29b479e349199b039c04e1ee117eb",
+    "D": "30560781522"
+   }
+  ],
+  "s": 30,
+  "x": "0x1428a6d1e78d24666c0e70138"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "random / worst seed",
+  "X": "0xa144da46db84e914",
+  "Y0": "0x50a29b439e34919b",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x50a29b479e34914c",
+    "D": "109085052000"
+   },
+   {
+    "p": 3,
+    "Y": "0x50a29b479e349199b039c04d",
+    "D": "2118660279406"
+   },
+   {
+    "p": 4,
+    "Y": "0x50a29b479e349199b039c04e1ee117eb",
+    "D": "30560781522"
+   }
+  ],
+  "s": 30,
+  "x": "0x1428a6d1e78d24666c0e70138"
+ },
+ {
+  "h": 2,
+  "m": 2,
+  "label": "random / best seed",
+  "X": "0x8465dcdf20caff51",
+  "Y0": "0x58fe65096f66b2a0",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x58fe65096f66b29f",
+    "D": "5"
+   },
+   {
+    "p": 3,
+    "Y": "0x58fe65096f66b2a0e18209d6",
+    "D": "46476554494"
+   },
+   {
+    "p": 4,
+    "Y": "0x58fe65096f66b2a0e18209d76e2efa1f",
+    "D": "35345101026"
+   }
+  ],
+  "s": 30,
+  "x": "0x163f99425bd9aca838608275d"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "2^(32h-2), the power of four / best seed",
+  "X": "0x400000000000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   }
+  ],
+  "s": 14,
+  "x": "0x1ffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "2^(32h-2), the power of four / worst seed",
+  "X": "0x400000000000000000000000",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "841813590015"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   }
+  ],
+  "s": 14,
+  "x": "0x1ffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "2^(32h-2) + 1 / best seed",
+  "X": "0x400000000000000000000001",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffd",
+    "D": "34359738363"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffefffffffe",
+    "D": "34359738368"
+   }
+  ],
+  "s": 14,
+  "x": "0x1fffffffffffffffffffffffbffff"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "top bit only / best seed",
+  "X": "0x800000000000000000000000",
+  "Y0": "0x5a827999fcef3241",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   }
+  ],
+  "s": 14,
+  "x": "0x16a09e667f3bcc908b2fb1366ea95"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "top bit only / worst seed",
+  "X": "0x800000000000000000000000",
+  "Y0": "0x5a827995fcef3243",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef31fd",
+    "D": "97184015866"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "1680670874988"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   }
+  ],
+  "s": 14,
+  "x": "0x16a09e667f3bcc908b2fb1366ea95"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "top bit - 1 / best seed",
+  "X": "0x7fffffffffffffffffffffff",
+  "Y0": "0x5a827999fcef3242",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "0"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d9",
+    "D": "28542603003"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4da1527d8e8",
+    "D": "26303808076"
+   }
+  ],
+  "s": 14,
+  "x": "0x16a09e667f3bcc908b2fb1368549f"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "top bit + 1 / best seed",
+  "X": "0x800000000000000000000001",
+  "Y0": "0x5a827999fcef3241",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542602999"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d96022e5b4",
+    "D": "33419942892"
+   }
+  ],
+  "s": 14,
+  "x": "0x16a09e667f3bcc908b2fb1365808b"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "top bit + 1 / worst seed",
+  "X": "0x800000000000000000000001",
+  "Y0": "0x5a827995fcef3243",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef31fd",
+    "D": "97184015866"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "1680670874986"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d96022e5b4",
+    "D": "33419942892"
+   }
+  ],
+  "s": 14,
+  "x": "0x16a09e667f3bcc908b2fb1365808b"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "all ones / best seed",
+  "X": "0xffffffffffffffffffffffff",
+  "Y0": "0x4000000000000000",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x3fffffffffffffff",
+    "D": "0"
+   },
+   {
+    "p": 3,
+    "Y": "0x3ffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 4,
+    "Y": "0x4000000000000000000000001ffffffe",
+    "D": "73014444031"
+   }
+  ],
+  "s": 14,
+  "x": "0x10000000000000000000000007fff"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "0x40000000 then ones / best seed",
+  "X": "0x40000000ffffffffffffffff",
+  "Y0": "0x7fffffff00000002",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffff00000001",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000002fffffff6",
+    "D": "34359738348"
+   },
+   {
+    "p": 4,
+    "Y": "0x7fffffff00000002fffffff70000001b",
+    "D": "17179869307"
+   }
+  ],
+  "s": 14,
+  "x": "0x1fffffffc0000000bffffffdc0000"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "0x40000000 then ones / worst seed",
+  "X": "0x40000000ffffffffffffffff",
+  "Y0": "0x7ffffffb00000004",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffeffffffd1",
+    "D": "68719476699"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000002fffffff5",
+    "D": "858993459563"
+   },
+   {
+    "p": 4,
+    "Y": "0x7fffffff00000002fffffff70000001b",
+    "D": "34359738499"
+   }
+  ],
+  "s": 14,
+  "x": "0x1fffffffc0000000bffffffdc0000"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "0xAAAA... / best seed",
+  "X": "0xaaaaaaaaaaaaaaaaaaaaaaaa",
+  "Y0": "0x4e6238502484b9f3",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x4e6238502484b9f2",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x4e6238502484b9f40c86450b",
+    "D": "57481755687"
+   },
+   {
+    "p": 4,
+    "Y": "0x4e6238502484b9f40c86450cadc67543",
+    "D": "47098343378"
+   }
+  ],
+  "s": 14,
+  "x": "0x13988e1409212e7d032191432b719"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "0x5555... / best seed",
+  "X": "0x555555555555555555555555",
+  "Y0": "0x6ed9eba16132a9ce",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6ed9eba16132a9cd",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x6ed9eba16132a9cec95d0b5b",
+    "D": "35441387445"
+   },
+   {
+    "p": 4,
+    "Y": "0x6ed9eba16132a9cec95d0b5c559b04b1",
+    "D": "26471232432"
+   }
+  ],
+  "s": 14,
+  "x": "0x1bb67ae8584caa73b25742d71566c"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "0x5555... / worst seed",
+  "X": "0x555555555555555555555555",
+  "Y0": "0x6ed9eb9d6132a9d0",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6ed9eba16132a996",
+    "D": "79350416693"
+   },
+   {
+    "p": 3,
+    "Y": "0x6ed9eba16132a9cec95d0b5b",
+    "D": "1126509618228"
+   },
+   {
+    "p": 4,
+    "Y": "0x6ed9eba16132a9cec95d0b5c559b04b1",
+    "D": "26471232432"
+   }
+  ],
+  "s": 14,
+  "x": "0x1bb67ae8584caa73b25742d71566c"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "random top word, zeros below / best seed",
+  "X": "0xdca63c7e0000000000000000",
+  "Y0": "0x44efb81eb4cd4d29",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x44efb81eb4cd4d28",
+    "D": "1"
+   },
+   {
+    "p": 3,
+    "Y": "0x44efb81eb4cd4d29292e7847",
+    "D": "37030795414"
+   },
+   {
+    "p": 4,
+    "Y": "0x44efb81eb4cd4d29292e78487c5861af",
+    "D": "47393548077"
+   }
+  ],
+  "s": 14,
+  "x": "0x113bee07ad33534a4a4b9e121f161"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "near square +0 / best seed",
+  "X": "0x400000000000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   }
+  ],
+  "s": 14,
+  "x": "0x1ffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "near square +0 / worst seed",
+  "X": "0x400000000000000000000000",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "841813590015"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   }
+  ],
+  "s": 14,
+  "x": "0x1ffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "near square +1 / best seed",
+  "X": "0x400000000000000000000001",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffd",
+    "D": "34359738363"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffefffffffe",
+    "D": "34359738368"
+   }
+  ],
+  "s": 14,
+  "x": "0x1fffffffffffffffffffffffbffff"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "near square -1 / best seed",
+  "X": "0x400000000001000000000000",
+  "Y0": "0x7ffffffffffeffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffefffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffffffff000000000001",
+    "D": "34359738380"
+   },
+   {
+    "p": 4,
+    "Y": "0x7fffffffffff000000000002fffffffe",
+    "D": "34359738367"
+   }
+  ],
+  "s": 14,
+  "x": "0x1fffffffffffc00000000000bffff"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "near square -1 / worst seed",
+  "X": "0x400000000001000000000000",
+  "Y0": "0x7ffffffbffff0001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffeffce",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffffffff000000000001",
+    "D": "858993459212"
+   },
+   {
+    "p": 4,
+    "Y": "0x7fffffffffff000000000002fffffffe",
+    "D": "34359738367"
+   }
+  ],
+  "s": 14,
+  "x": "0x1fffffffffffc00000000000bffff"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "random / best seed",
+  "X": "0x4f7091d58f6b39464b94b013",
+  "Y0": "0x72e3c348a9e99437",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x72e3c348a9e99436",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x72e3c348a9e99437e56fb16f",
+    "D": "36294516647"
+   },
+   {
+    "p": 4,
+    "Y": "0x72e3c348a9e99437e56fb17090b389bb",
+    "D": "29959153669"
+   }
+  ],
+  "s": 14,
+  "x": "0x1cb8f0d22a7a650df95bec5c242ce"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "random / best seed",
+  "X": "0xfa577b1530ff0b6a806421ab",
+  "Y0": "0x40b81f6ef4afe5ff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x40b81f6ef4afe5fe",
+    "D": "7"
+   },
+   {
+    "p": 3,
+    "Y": "0x40b81f6ef4afe5fffc9d6d78",
+    "D": "67506507605"
+   },
+   {
+    "p": 4,
+    "Y": "0x40b81f6ef4afe5fffc9d6d79989a19f2",
+    "D": "54232167431"
+   }
+  ],
+  "s": 14,
+  "x": "0x102e07dbbd2bf97fff275b5e66268"
+ },
+ {
+  "h": 3,
+  "m": 2,
+  "label": "random / worst seed",
+  "X": "0xfa577b1530ff0b6a806421ab",
+  "Y0": "0x40b81f6af4afe601",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x40b81f6ef4afe59f",
+    "D": "135911583851"
+   },
+   {
+    "p": 3,
+    "Y": "0x40b81f6ef4afe5fffc9d6d78",
+    "D": "3295406630221"
+   },
+   {
+    "p": 4,
+    "Y": "0x40b81f6ef4afe5fffc9d6d79989a19f2",
+    "D": "54232167431"
+   }
+  ],
+  "s": 14,
+  "x": "0x102e07dbbd2bf97fff275b5e66268"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "2^(32h-2), the power of four / best seed",
+  "X": "0x400000000000000000000000000000000000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "2^(32h-2) + 1 / best seed",
+  "X": "0x400000000000000000000000000000000000000000000001",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffd",
+    "D": "147573952589676412924"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "2^(32h-2) + 1 / worst seed",
+  "X": "0x400000000000000000000000000000000000000000000001",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "841813590015"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffd",
+    "D": "147573952589676412924"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "top bit only / best seed",
+  "X": "0x800000000000000000000000000000000000000000000000",
+  "Y0": "0x5a827999fcef3241",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 6,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd425",
+    "D": "162524965263391257732"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec175"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "top bit - 1 / best seed",
+  "X": "0x7fffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x5a827999fcef3242",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "0"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 6,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd425",
+    "D": "162524965263391257734"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec175"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "top bit - 1 / worst seed",
+  "X": "0x7fffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x5a827995fcef3244",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef31fd",
+    "D": "97184015860"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "1680670874988"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 6,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd425",
+    "D": "162524965263391257734"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec175"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "top bit + 1 / best seed",
+  "X": "0x800000000000000000000000000000000000000000000001",
+  "Y0": "0x5a827999fcef3241",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 6,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd425",
+    "D": "162524965263391257730"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec175"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "all ones / best seed",
+  "X": "0xffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x4000000000000000",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x3fffffffffffffff",
+    "D": "0"
+   },
+   {
+    "p": 3,
+    "Y": "0x3ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x3ffffffffffffffffffffffffffffffe",
+    "D": "68719476736"
+   },
+   {
+    "p": 6,
+    "Y": "0x3ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "295147905179352825856"
+   }
+  ],
+  "s": 30,
+  "x": "0xffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "all ones / worst seed",
+  "X": "0xffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x3ffffffc00000002",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x3fffffffffffff9f",
+    "D": "137438953200"
+   },
+   {
+    "p": 3,
+    "Y": "0x3ffffffffffffffffffffffe",
+    "D": "3332894621695"
+   },
+   {
+    "p": 4,
+    "Y": "0x3ffffffffffffffffffffffffffffffe",
+    "D": "68719476736"
+   },
+   {
+    "p": 6,
+    "Y": "0x3ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "295147905179352825856"
+   }
+  ],
+  "s": 30,
+  "x": "0xffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "0x40000000 then ones / best seed",
+  "X": "0x40000000ffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x7fffffff00000002",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffff00000001",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000002fffffff5",
+    "D": "34359738344"
+   },
+   {
+    "p": 4,
+    "Y": "0x7fffffff00000002fffffff600000021",
+    "D": "17179869331"
+   },
+   {
+    "p": 6,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff82000001cd",
+    "D": "147573950493732373307"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffc0000000bffffffd80000008bfffffe08"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "0xAAAA... / best seed",
+  "X": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "Y0": "0x4e6238502484b9f3",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x4e6238502484b9f2",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x4e6238502484b9f40c86450b",
+    "D": "57481755686"
+   },
+   {
+    "p": 4,
+    "Y": "0x4e6238502484b9f40c86450c8695591b",
+    "D": "42803376082"
+   },
+   {
+    "p": 6,
+    "Y": "0x4e6238502484b9f40c86450c8695591cf6c08a1d3ded16f7",
+    "D": "236634473722538865097"
+   }
+  ],
+  "s": 30,
+  "x": "0x13988e1409212e7d0321914321a556473db022874"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "0xAAAA... / worst seed",
+  "X": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "Y0": "0x4e62384c2484b9f5",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x4e6238502484b9a4",
+    "D": "112218435419"
+   },
+   {
+    "p": 3,
+    "Y": "0x4e6238502484b9f40c86450b",
+    "D": "2245741249812"
+   },
+   {
+    "p": 4,
+    "Y": "0x4e6238502484b9f40c86450c8695591b",
+    "D": "42803376082"
+   },
+   {
+    "p": 6,
+    "Y": "0x4e6238502484b9f40c86450c8695591cf6c08a1d3ded16f7",
+    "D": "236634473722538865097"
+   }
+  ],
+  "s": 30,
+  "x": "0x13988e1409212e7d0321914321a556473db022874"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "0x5555... / best seed",
+  "X": "0x555555555555555555555555555555555555555555555555",
+  "Y0": "0x6ed9eba16132a9ce",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6ed9eba16132a9cd",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x6ed9eba16132a9cec95d0b5a",
+    "D": "35441387444"
+   },
+   {
+    "p": 4,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee1",
+    "D": "42013869332"
+   },
+   {
+    "p": 6,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d3314f691e5",
+    "D": "109651180646823077644"
+   }
+  ],
+  "s": 30,
+  "x": "0x1bb67ae8584caa73b25742d7078b83b8925d834cc"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "random top word, zeros below / best seed",
+  "X": "0x940dfab50000000000000000000000000000000000000000",
+  "Y0": "0x542821428e70dbfd",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x542821428e70dbfc",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x542821428e70dbfdc36528f2",
+    "D": "46074195123"
+   },
+   {
+    "p": 4,
+    "Y": "0x542821428e70dbfdc36528f3cafd8da6",
+    "D": "46849450929"
+   },
+   {
+    "p": 6,
+    "Y": "0x542821428e70dbfdc36528f3cafd8da735eca7149b8c040b",
+    "D": "135867795036318744371"
+   }
+  ],
+  "s": 30,
+  "x": "0x150a0850a39c36ff70d94a3cf2bf6369cd7b29c52"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "random top word, zeros below / worst seed",
+  "X": "0x940dfab50000000000000000000000000000000000000000",
+  "Y0": "0x5428213e8e70dbff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x542821428e70dbb3",
+    "D": "104520341202"
+   },
+   {
+    "p": 3,
+    "Y": "0x542821428e70dbfdc36528f2",
+    "D": "1953570424902"
+   },
+   {
+    "p": 4,
+    "Y": "0x542821428e70dbfdc36528f3cafd8da6",
+    "D": "46849450929"
+   },
+   {
+    "p": 6,
+    "Y": "0x542821428e70dbfdc36528f3cafd8da735eca7149b8c040b",
+    "D": "135867795036318744371"
+   }
+  ],
+  "s": 30,
+  "x": "0x150a0850a39c36ff70d94a3cf2bf6369cd7b29c52"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "near square +0 / best seed",
+  "X": "0x400000000000000000000000000000000000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "near square +1 / best seed",
+  "X": "0x400000000000000000000000000000000000000000000001",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffd",
+    "D": "147573952589676412924"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "near square +1 / worst seed",
+  "X": "0x400000000000000000000000000000000000000000000001",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "841813590015"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffd",
+    "D": "147573952589676412924"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "near square -1 / best seed",
+  "X": "0x400000000000000000000001000000000000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffd",
+    "D": "34359738363"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffefffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7fffffffffffffffffffffff000000000000000000000001",
+    "D": "147573952589676412940"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffffffffffffffffffc0000000000000000"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "random / best seed",
+  "X": "0x611febc17f76b77286af665870ea9edc9944b9c41b5ff673",
+  "Y0": "0x67e79974d14b3115",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x67e79974d14b3114",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x67e79974d14b3116022ce99e",
+    "D": "42507547988"
+   },
+   {
+    "p": 4,
+    "Y": "0x67e79974d14b3116022ce99fd885618a",
+    "D": "39063923249"
+   },
+   {
+    "p": 6,
+    "Y": "0x67e79974d14b3116022ce99fd885618b1567a66b2452e364",
+    "D": "98498289429481109392"
+   }
+  ],
+  "s": 30,
+  "x": "0x19f9e65d3452cc45808b3a67f6215862c559e99ac"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "random / worst seed",
+  "X": "0x611febc17f76b77286af665870ea9edc9944b9c41b5ff673",
+  "Y0": "0x67e79970d14b3117",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x67e79974d14b30d9",
+    "D": "84655403031"
+   },
+   {
+    "p": 3,
+    "Y": "0x67e79974d14b3116022ce99e",
+    "D": "1291174744212"
+   },
+   {
+    "p": 4,
+    "Y": "0x67e79974d14b3116022ce99fd885618a",
+    "D": "39063923249"
+   },
+   {
+    "p": 6,
+    "Y": "0x67e79974d14b3116022ce99fd885618b1567a66b2452e364",
+    "D": "98498289429481109392"
+   }
+  ],
+  "s": 30,
+  "x": "0x19f9e65d3452cc45808b3a67f6215862c559e99ac"
+ },
+ {
+  "h": 6,
+  "m": 2,
+  "label": "random / best seed",
+  "X": "0xd114e9b05ace6fe051a0d580f19831c356b999bf672e93aa",
+  "Y0": "0x46d15640b7d93076",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x46d15640b7d93075",
+    "D": "5"
+   },
+   {
+    "p": 3,
+    "Y": "0x46d15640b7d93076baf36b4b",
+    "D": "53728343040"
+   },
+   {
+    "p": 4,
+    "Y": "0x46d15640b7d93076baf36b4c64a14565",
+    "D": "43257929973"
+   },
+   {
+    "p": 6,
+    "Y": "0x46d15640b7d93076baf36b4c64a14566caa28c3d491bba84",
+    "D": "238932326754723341697"
+   }
+  ],
+  "s": 30,
+  "x": "0x11b455902df64c1daebcdad319285159b2a8a30f5"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "2^(32h-2), the power of four / best seed",
+  "X": "0x400000000000000000000000000000000000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 7,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "633825300114114700748351602687"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "2^(32h-2), the power of four / worst seed",
+  "X": "0x400000000000000000000000000000000000000000000000",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "841813590015"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 7,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "633825300114114700748351602687"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "2^(32h-2) + 1 / best seed",
+  "X": "0x400000000000000000000000000000000000000000000001",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 7,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffefffffffe",
+    "D": "633825300114114700731171733503"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffffffffffffffffffffffffffffffffffffffffffb"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "top bit only / best seed",
+  "X": "0x800000000000000000000000000000000000000000000000",
+  "Y0": "0x5a827999fcef3241",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 7,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd641",
+    "D": "698039410589801478012568478613"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "top bit only / worst seed",
+  "X": "0x800000000000000000000000000000000000000000000000",
+  "Y0": "0x5a827995fcef3243",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef31fd",
+    "D": "97184015866"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "1680670874988"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 7,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd641",
+    "D": "698039410589801478012568478613"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "top bit - 1 / best seed",
+  "X": "0x7fffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x5a827999fcef3242",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "0"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 7,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426d10e4fdb",
+    "D": "698039410589801478021158413205"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec1751277509b"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "top bit + 1 / best seed",
+  "X": "0x800000000000000000000000000000000000000000000001",
+  "Y0": "0x5a827999fcef3241",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 7,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd4261c095ca7",
+    "D": "698039410589801478003978544021"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775098"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "top bit + 1 / worst seed",
+  "X": "0x800000000000000000000000000000000000000000000001",
+  "Y0": "0x5a827995fcef3243",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef31fd",
+    "D": "97184015866"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "1680670874988"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 7,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd4261c095ca7",
+    "D": "698039410589801478003978544021"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775098"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "all ones / best seed",
+  "X": "0xffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x4000000000000000",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x3fffffffffffffff",
+    "D": "0"
+   },
+   {
+    "p": 3,
+    "Y": "0x3ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x3ffffffffffffffffffffffffffffffe",
+    "D": "68719476736"
+   },
+   {
+    "p": 7,
+    "Y": "0x4000000000000000000000000000000000000000000000001ffffffe",
+    "D": "1267650600228229401500998172671"
+   }
+  ],
+  "s": 30,
+  "x": "0x1000000000000000000000000000000000000000000000000"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "0x40000000 then ones / best seed",
+  "X": "0x40000000ffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x7fffffff00000002",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffff00000001",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000002fffffff5",
+    "D": "34359738344"
+   },
+   {
+    "p": 4,
+    "Y": "0x7fffffff00000002fffffff600000021",
+    "D": "17179869331"
+   },
+   {
+    "p": 7,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff82000001cefffff945",
+    "D": "633825291112103596334323333024"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffc0000000bffffffd80000008bfffffe080000073b"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "0x40000000 then ones / worst seed",
+  "X": "0x40000000ffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x7ffffffb00000004",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffeffffffd1",
+    "D": "68719476699"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000002fffffff4",
+    "D": "858993459559"
+   },
+   {
+    "p": 4,
+    "Y": "0x7fffffff00000002fffffff600000021",
+    "D": "34359738523"
+   },
+   {
+    "p": 7,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff82000001cefffff945",
+    "D": "633825291112103596334323333024"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffc0000000bffffffd80000008bfffffe080000073b"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "0xAAAA... / best seed",
+  "X": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "Y0": "0x4e6238502484b9f3",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x4e6238502484b9f2",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x4e6238502484b9f40c86450b",
+    "D": "57481755686"
+   },
+   {
+    "p": 4,
+    "Y": "0x4e6238502484b9f40c86450c8695591b",
+    "D": "42803376082"
+   },
+   {
+    "p": 7,
+    "Y": "0x4e6238502484b9f40c86450c8695591cf6c08a1d3ded16f864508099",
+    "D": "1016337325744475803682171975156"
+   }
+  ],
+  "s": 30,
+  "x": "0x13988e1409212e7d0321914321a556473db022874f7b45be1"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "0x5555... / best seed",
+  "X": "0x555555555555555555555555555555555555555555555555",
+  "Y0": "0x6ed9eba16132a9ce",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6ed9eba16132a9cd",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x6ed9eba16132a9cec95d0b5a",
+    "D": "35441387444"
+   },
+   {
+    "p": 4,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee1",
+    "D": "42013869332"
+   },
+   {
+    "p": 7,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d3314f691e669351f61",
+    "D": "470948234845893244782322085215"
+   }
+  ],
+  "s": 30,
+  "x": "0x1bb67ae8584caa73b25742d7078b83b8925d834cc53da4799"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "0x5555... / worst seed",
+  "X": "0x555555555555555555555555555555555555555555555555",
+  "Y0": "0x6ed9eb9d6132a9d0",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6ed9eba16132a996",
+    "D": "79350416693"
+   },
+   {
+    "p": 3,
+    "Y": "0x6ed9eba16132a9cec95d0b5b",
+    "D": "1126509618227"
+   },
+   {
+    "p": 4,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee1",
+    "D": "22176265136"
+   },
+   {
+    "p": 7,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d3314f691e669351f61",
+    "D": "470948234845893244782322085215"
+   }
+  ],
+  "s": 30,
+  "x": "0x1bb67ae8584caa73b25742d7078b83b8925d834cc53da4799"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "random top word, zeros below / best seed",
+  "X": "0x5f18acd30000000000000000000000000000000000000000",
+  "Y0": "0x6901c5f2ac72adf0",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6901c5f2ac72adef",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x6901c5f2ac72adf0fa0fe4eb",
+    "D": "41397652157"
+   },
+   {
+    "p": 4,
+    "Y": "0x6901c5f2ac72adf0fa0fe4ec5fb443f3",
+    "D": "28770632962"
+   },
+   {
+    "p": 7,
+    "Y": "0x6901c5f2ac72adf0fa0fe4ec5fb443f461f40775950b0c18277c4628",
+    "D": "534118378854871464447135715152"
+   }
+  ],
+  "s": 30,
+  "x": "0x1a40717cab1cab7c3e83f93b17ed10fd187d01dd6542c3060"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "near square +0 / best seed",
+  "X": "0x400000000000000000000000000000000000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 7,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "633825300114114700748351602687"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "near square +0 / worst seed",
+  "X": "0x400000000000000000000000000000000000000000000000",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "841813590015"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 7,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "633825300114114700748351602687"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "near square +1 / best seed",
+  "X": "0x400000000000000000000000000000000000000000000001",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 7,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffefffffffe",
+    "D": "633825300114114700731171733503"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffffffffffffffffffffffffffffffffffffffffffb"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "near square -1 / best seed",
+  "X": "0x400000000000000000000001000000000000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffd",
+    "D": "34359738363"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffefffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 7,
+    "Y": "0x7fffffffffffffffffffffff000000000000000000000002fffffffe",
+    "D": "633825300114114700799891210255"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffffffffffffffffffc00000000000000000000000b"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "near square -1 / worst seed",
+  "X": "0x400000000000000000000001000000000000000000000000",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffd",
+    "D": "841813590011"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffefffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 7,
+    "Y": "0x7fffffffffffffffffffffff000000000000000000000002fffffffe",
+    "D": "633825300114114700799891210255"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffffffffffffffffffc00000000000000000000000b"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "random / best seed",
+  "X": "0xb755d2b1e68040099c4c385a2cc86966259d68d05382da9e",
+  "Y0": "0x4ba084385c9ebf19",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x4ba084385c9ebf18",
+    "D": "5"
+   },
+   {
+    "p": 3,
+    "Y": "0x4ba084385c9ebf19cbae5508",
+    "D": "52211890992"
+   },
+   {
+    "p": 4,
+    "Y": "0x4ba084385c9ebf19cbae55096be07dd8",
+    "D": "41330189232"
+   },
+   {
+    "p": 7,
+    "Y": "0x4ba084385c9ebf19cbae55096be07dd9c767f4bef578b3ec35b1677e",
+    "D": "954182459207455643798599584207"
+   }
+  ],
+  "s": 30,
+  "x": "0x12e8210e1727afc672eb95425af81f7671d9fd2fbd5e2cfb0"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "random / best seed",
+  "X": "0xde436d91737d876038cd9d29c86b5714e97607516531cc7d",
+  "Y0": "0x44af8683da301f42",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x44af8683da301f42",
+    "D": "8"
+   },
+   {
+    "p": 3,
+    "Y": "0x44af8683da301f431409406f",
+    "D": "34521512302"
+   },
+   {
+    "p": 4,
+    "Y": "0x44af8683da301f43140940701b1984ee",
+    "D": "35404890340"
+   },
+   {
+    "p": 7,
+    "Y": "0x44af8683da301f43140940701b1984f01c9174602e32652161fe0966",
+    "D": "1247079297905277565293388846719"
+   }
+  ],
+  "s": 30,
+  "x": "0x112be1a0f68c07d0c502501c06c6613c07245d180b8c99485"
+ },
+ {
+  "h": 6,
+  "m": 3,
+  "label": "random / worst seed",
+  "X": "0xde436d91737d876038cd9d29c86b5714e97607516531cc7d",
+  "Y0": "0x44af867fda301f44",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x44af8683da301ee8",
+    "D": "128063044930"
+   },
+   {
+    "p": 3,
+    "Y": "0x44af8683da301f431409406f",
+    "D": "2915940028384"
+   },
+   {
+    "p": 4,
+    "Y": "0x44af8683da301f43140940701b1984ee",
+    "D": "35404890340"
+   },
+   {
+    "p": 7,
+    "Y": "0x44af8683da301f43140940701b1984f01c9174602e32652161fe0966",
+    "D": "1247079297905277565293388846719"
+   }
+  ],
+  "s": 30,
+  "x": "0x112be1a0f68c07d0c502501c06c6613c07245d180b8c99485"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "2^(32h-2), the power of four / best seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 11,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "11692013098647223345629478661730264157247460343807"
+   }
+  ],
+  "s": 14,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "2^(32h-2) + 1 / best seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 11,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "11692013098647223345629478661730264157247460343807"
+   }
+  ],
+  "s": 14,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "2^(32h-2) + 1 / worst seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "841813590015"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 11,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "11692013098647223345629478661730264157247460343807"
+   }
+  ],
+  "s": 14,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "top bit only / best seed",
+  "X": "0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x5a827999fcef3241",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 6,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd425",
+    "D": "162524965263391257732"
+   },
+   {
+    "p": 11,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff36",
+    "D": "12095944055452410210433317086122575525574149019875"
+   }
+  ],
+  "s": 14,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099da2f590b0667322a95f90608757145875163"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "top bit - 1 / best seed",
+  "X": "0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x5a827999fcef3242",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "0"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 6,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd425",
+    "D": "162524965263391257732"
+   },
+   {
+    "p": 11,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff36",
+    "D": "12095944055452410210433317086122575525574149019875"
+   }
+  ],
+  "s": 14,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099da2f590b0667322a95f90608757145875163"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "top bit - 1 / worst seed",
+  "X": "0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x5a827995fcef3244",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef31fd",
+    "D": "97184015860"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "1680670874988"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 6,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd425",
+    "D": "162524965263391257732"
+   },
+   {
+    "p": 11,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff36",
+    "D": "12095944055452410210433317086122575525574149019875"
+   }
+  ],
+  "s": 14,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099da2f590b0667322a95f90608757145875163"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "top bit + 1 / best seed",
+  "X": "0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+  "Y0": "0x5a827999fcef3241",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 6,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd425",
+    "D": "162524965263391257732"
+   },
+   {
+    "p": 11,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff36",
+    "D": "12095944055452410210433317086122575525574149019875"
+   }
+  ],
+  "s": 14,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099da2f590b0667322a95f90608757145875163"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "all ones / best seed",
+  "X": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x4000000000000000",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x3fffffffffffffff",
+    "D": "0"
+   },
+   {
+    "p": 3,
+    "Y": "0x3ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x3ffffffffffffffffffffffffffffffe",
+    "D": "68719476736"
+   },
+   {
+    "p": 6,
+    "Y": "0x3ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "295147905179352825856"
+   },
+   {
+    "p": 11,
+    "Y": "0x3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "23384026197294446691258957323460528314494920687615"
+   }
+  ],
+  "s": 14,
+  "x": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "all ones / worst seed",
+  "X": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x3ffffffc00000002",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x3fffffffffffff9f",
+    "D": "137438953200"
+   },
+   {
+    "p": 3,
+    "Y": "0x3ffffffffffffffffffffffe",
+    "D": "3332894621695"
+   },
+   {
+    "p": 4,
+    "Y": "0x3ffffffffffffffffffffffffffffffe",
+    "D": "68719476736"
+   },
+   {
+    "p": 6,
+    "Y": "0x3ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "295147905179352825856"
+   },
+   {
+    "p": 11,
+    "Y": "0x3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "23384026197294446691258957323460528314494920687615"
+   }
+  ],
+  "s": 14,
+  "x": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "0x40000000 then ones / best seed",
+  "X": "0x40000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x7fffffff00000002",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffff00000001",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000002fffffff5",
+    "D": "34359738344"
+   },
+   {
+    "p": 4,
+    "Y": "0x7fffffff00000002fffffff600000021",
+    "D": "17179869331"
+   },
+   {
+    "p": 6,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff82000001cc",
+    "D": "147573950493732373303"
+   },
+   {
+    "p": 11,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff82000001cdfffff94c00001922ffffa10a000168d9fffa9e33",
+    "D": "11692010768393575621463917795360136290331904398976"
+   }
+  ],
+  "s": 14,
+  "x": "0x1fffffffc0000000bffffffd80000008bfffffe0800000737ffffe5300000648bfffe84280005a367ffea"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "0xAAAA... / best seed",
+  "X": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "Y0": "0x4e6238502484b9f3",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x4e6238502484b9f2",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x4e6238502484b9f40c86450b",
+    "D": "57481755686"
+   },
+   {
+    "p": 4,
+    "Y": "0x4e6238502484b9f40c86450c8695591b",
+    "D": "42803376082"
+   },
+   {
+    "p": 6,
+    "Y": "0x4e6238502484b9f40c86450c8695591cf6c08a1d3ded16f7",
+    "D": "236634473722538865096"
+   },
+   {
+    "p": 11,
+    "Y": "0x4e6238502484b9f40c86450c8695591cf6c08a1d3ded16f83d1f647211b3e0de3ba5ced974d23cb7e19a1ac6",
+    "D": "11825810842968735738214076907825026606013099386248"
+   }
+  ],
+  "s": 14,
+  "x": "0x13988e1409212e7d0321914321a556473db022874f7b45be0f47d91c846cf8378ee973b65d348f2df8668"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "0xAAAA... / worst seed",
+  "X": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "Y0": "0x4e62384c2484b9f5",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x4e6238502484b9a4",
+    "D": "112218435419"
+   },
+   {
+    "p": 3,
+    "Y": "0x4e6238502484b9f40c86450b",
+    "D": "2245741249812"
+   },
+   {
+    "p": 4,
+    "Y": "0x4e6238502484b9f40c86450c8695591b",
+    "D": "42803376082"
+   },
+   {
+    "p": 6,
+    "Y": "0x4e6238502484b9f40c86450c8695591cf6c08a1d3ded16f7",
+    "D": "236634473722538865096"
+   },
+   {
+    "p": 11,
+    "Y": "0x4e6238502484b9f40c86450c8695591cf6c08a1d3ded16f83d1f647211b3e0de3ba5ced974d23cb7e19a1ac6",
+    "D": "11825810842968735738214076907825026606013099386248"
+   }
+  ],
+  "s": 14,
+  "x": "0x13988e1409212e7d0321914321a556473db022874f7b45be0f47d91c846cf8378ee973b65d348f2df8668"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "0x5555... / best seed",
+  "X": "0x5555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555",
+  "Y0": "0x6ed9eba16132a9ce",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6ed9eba16132a9cd",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x6ed9eba16132a9cec95d0b5a",
+    "D": "35441387444"
+   },
+   {
+    "p": 4,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee1",
+    "D": "42013869332"
+   },
+   {
+    "p": 6,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d3314f691e5",
+    "D": "109651180646823077643"
+   },
+   {
+    "p": 11,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d3314f691e631c829921b9169b89242f3f657bc576f6a64c2aa",
+    "D": "8063070426497981707923698259696062849944994065714"
+   }
+  ],
+  "s": 14,
+  "x": "0x1bb67ae8584caa73b25742d7078b83b8925d834cc53da4798c720a6486e45a6e2490bcfd95ef15dbda993"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "random top word, zeros below / best seed",
+  "X": "0x7954276700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x5cf6f77f20f5d368",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5cf6f77f20f5d367",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x5cf6f77f20f5d368ad85692c",
+    "D": "39687729962"
+   },
+   {
+    "p": 4,
+    "Y": "0x5cf6f77f20f5d368ad85692d50ac10f6",
+    "D": "31108487133"
+   },
+   {
+    "p": 6,
+    "Y": "0x5cf6f77f20f5d368ad85692d50ac10f7df354515e3ab3373",
+    "D": "190176003979048670115"
+   },
+   {
+    "p": 11,
+    "Y": "0x5cf6f77f20f5d368ad85692d50ac10f7df354515e3ab33743538ed34bf891e3748a9de3b18cb9244d4394d8a",
+    "D": "9722592150350781710934507682751832495279229581526"
+   }
+  ],
+  "s": 14,
+  "x": "0x173dbddfc83d74da2b615a4b542b043df7cd514578eaccdd0d4e3b4d2fe2478dd22a778ec632e491350e5"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "random top word, zeros below / worst seed",
+  "X": "0x7954276700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x5cf6f77b20f5d36a",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5cf6f77f20f5d325",
+    "D": "94617545001"
+   },
+   {
+    "p": 3,
+    "Y": "0x5cf6f77f20f5d368ad85692c",
+    "D": "1600877224602"
+   },
+   {
+    "p": 4,
+    "Y": "0x5cf6f77f20f5d368ad85692d50ac10f6",
+    "D": "31108487133"
+   },
+   {
+    "p": 6,
+    "Y": "0x5cf6f77f20f5d368ad85692d50ac10f7df354515e3ab3373",
+    "D": "190176003979048670115"
+   },
+   {
+    "p": 11,
+    "Y": "0x5cf6f77f20f5d368ad85692d50ac10f7df354515e3ab33743538ed34bf891e3748a9de3b18cb9244d4394d8a",
+    "D": "9722592150350781710934507682751832495279229581526"
+   }
+  ],
+  "s": 14,
+  "x": "0x173dbddfc83d74da2b615a4b542b043df7cd514578eaccdd0d4e3b4d2fe2478dd22a778ec632e491350e5"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "near square +0 / best seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 11,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "11692013098647223345629478661730264157247460343807"
+   }
+  ],
+  "s": 14,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "near square +1 / best seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 11,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "11692013098647223345629478661730264157247460343807"
+   }
+  ],
+  "s": 14,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "near square +1 / worst seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "841813590015"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 11,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "11692013098647223345629478661730264157247460343807"
+   }
+  ],
+  "s": 14,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "near square -1 / best seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 11,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffffffffffffffffe",
+    "D": "11692013098647223345629473826026985698730761519103"
+   }
+  ],
+  "s": 14,
+  "x": "0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbffffffffffffffff"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "random / best seed",
+  "X": "0x4b458dbc0bb7fd4de66758dddefc2eea7094d51d221e6fa87bdc512529e6b1d552aba70cb761bb7772c98ab75164d73f687204c4550fbda4b59a503fb7298299a01d246f",
+  "Y0": "0x76071a55534a47af",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x76071a55534a47ae",
+    "D": "1"
+   },
+   {
+    "p": 3,
+    "Y": "0x76071a55534a47af4bff26de",
+    "D": "24162368025"
+   },
+   {
+    "p": 4,
+    "Y": "0x76071a55534a47af4bff26dff9d3285e",
+    "D": "36813396929"
+   },
+   {
+    "p": 6,
+    "Y": "0x76071a55534a47af4bff26dff9d3286016f1fbb6efdfea03",
+    "D": "167214886969239990168"
+   },
+   {
+    "p": 11,
+    "Y": "0x76071a55534a47af4bff26dff9d3286016f1fbb6efdfea04974196a8e876efdff3363afff89c22dc4caf1590",
+    "D": "10085859181225372136487307264019097420067617383447"
+   }
+  ],
+  "s": 14,
+  "x": "0x1d81c69554d291ebd2ffc9b7fe74ca1805bc7eedbbf7fa8125d065aa3a1dbbf7fccd8ebffe2708b7132bc"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "random / worst seed",
+  "X": "0x4b458dbc0bb7fd4de66758dddefc2eea7094d51d221e6fa87bdc512529e6b1d552aba70cb761bb7772c98ab75164d73f687204c4550fbda4b59a503fb7298299a01d246f",
+  "Y0": "0x76071a51534a47b1",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x76071a55534a477a",
+    "D": "74525637767"
+   },
+   {
+    "p": 3,
+    "Y": "0x76071a55534a47af4bff26de",
+    "D": "992995660078"
+   },
+   {
+    "p": 4,
+    "Y": "0x76071a55534a47af4bff26dff9d3285e",
+    "D": "36813396929"
+   },
+   {
+    "p": 6,
+    "Y": "0x76071a55534a47af4bff26dff9d3286016f1fbb6efdfea03",
+    "D": "167214886969239990168"
+   },
+   {
+    "p": 11,
+    "Y": "0x76071a55534a47af4bff26dff9d3286016f1fbb6efdfea04974196a8e876efdff3363afff89c22dc4caf1590",
+    "D": "10085859181225372136487307264019097420067617383447"
+   }
+  ],
+  "s": 14,
+  "x": "0x1d81c69554d291ebd2ffc9b7fe74ca1805bc7eedbbf7fa8125d065aa3a1dbbf7fccd8ebffe2708b7132bc"
+ },
+ {
+  "h": 17,
+  "m": 2,
+  "label": "random / best seed",
+  "X": "0x6fa5a6d60ddd2561eec2bc5c89c4059974192ecf7be0c7ae1e3654e6cc293264c788dc1530f3c933095ec1281c15f026704f6c929b6d12a97bc77541fb4da1b0b7de48d3",
+  "Y0": "0x60e96623332f588b",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x60e96623332f588a",
+    "D": "0"
+   },
+   {
+    "p": 3,
+    "Y": "0x60e96623332f588b2a308d56",
+    "D": "26430547162"
+   },
+   {
+    "p": 4,
+    "Y": "0x60e96623332f588b2a308d57a16af167",
+    "D": "36998531560"
+   },
+   {
+    "p": 6,
+    "Y": "0x60e96623332f588b2a308d57a16af168a537aa483895d126",
+    "D": "160353995868049167754"
+   },
+   {
+    "p": 11,
+    "Y": "0x60e96623332f588b2a308d57a16af168a537aa483895d127641cd79fe635f581f13c6a61a753e4764b5d51be",
+    "D": "10740894320002404212370501414783618081668526750356"
+   }
+  ],
+  "s": 14,
+  "x": "0x183a5988cccbd622ca8c2355e85abc5a294dea920e257449d90735e7f98d7d607c4f1a9869d4f91d92d75"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "2^(32h-2), the power of four / best seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 10,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691648"
+   },
+   {
+    "p": 18,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "926336713898529563388567880069503262826159877325124512315660672063305037119488"
+   }
+  ],
+  "s": 14,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "2^(32h-2), the power of four / worst seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "841813590015"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 10,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691648"
+   },
+   {
+    "p": 18,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "926336713898529563388567880069503262826159877325124512315660672063305037119488"
+   }
+  ],
+  "s": 14,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "2^(32h-2) + 1 / best seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 10,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691648"
+   },
+   {
+    "p": 18,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffffe",
+    "D": "926336713898529563388567880069503262826159877325124512315660672063287857250304"
+   }
+  ],
+  "s": 14,
+  "x": "0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbffff"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "top bit only / best seed",
+  "X": "0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x5a827999fcef3241",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 6,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd425",
+    "D": "162524965263391257732"
+   },
+   {
+    "p": 10,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5160",
+    "D": "2816306440032182776004382662037987151549"
+   },
+   {
+    "p": 18,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff37ee41ed9c87ba542f21ce3da53c02439b1efd13b469101743a1578fa6",
+    "D": "1198346064657462192406719759523097553666628573819564002291196784534291253050747"
+   }
+  ],
+  "s": 14,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099da2f590b0667322a95f90608757145875163fcdfb907b6721ee950bc8738f694f0090e6c7bf44ed1a4405d0e855e"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "top bit only / worst seed",
+  "X": "0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x5a827995fcef3243",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef31fd",
+    "D": "97184015866"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "1680670874988"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 6,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd425",
+    "D": "162524965263391257732"
+   },
+   {
+    "p": 10,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5160",
+    "D": "2816306440032182776004382662037987151549"
+   },
+   {
+    "p": 18,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff37ee41ed9c87ba542f21ce3da53c02439b1efd13b469101743a1578fa6",
+    "D": "1198346064657462192406719759523097553666628573819564002291196784534291253050747"
+   }
+  ],
+  "s": 14,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099da2f590b0667322a95f90608757145875163fcdfb907b6721ee950bc8738f694f0090e6c7bf44ed1a4405d0e855e"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "top bit - 1 / best seed",
+  "X": "0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x5a827999fcef3242",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "0"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 6,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd425",
+    "D": "162524965263391257732"
+   },
+   {
+    "p": 10,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5160",
+    "D": "2816306440032182776004382662037987151549"
+   },
+   {
+    "p": 18,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff37ee41ed9c87ba542f21ce3da53c02439b1efd13b469101743fbda0940",
+    "D": "1198346064657462192406719759523097553666628573819564002291196784534299842985339"
+   }
+  ],
+  "s": 14,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099da2f590b0667322a95f90608757145875163fcdfb907b6721ee950bc8738f694f0090e6c7bf44ed1a4405d0fef68"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "top bit + 1 / best seed",
+  "X": "0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+  "Y0": "0x5a827999fcef3241",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 6,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd425",
+    "D": "162524965263391257732"
+   },
+   {
+    "p": 10,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5160",
+    "D": "2816306440032182776004382662037987151549"
+   },
+   {
+    "p": 18,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff37ee41ed9c87ba542f21ce3da53c02439b1efd13b46910174346d5160c",
+    "D": "1198346064657462192406719759523097553666628573819564002291196784534282663116155"
+   }
+  ],
+  "s": 14,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099da2f590b0667322a95f90608757145875163fcdfb907b6721ee950bc8738f694f0090e6c7bf44ed1a4405d0d1b54"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "top bit + 1 / worst seed",
+  "X": "0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+  "Y0": "0x5a827995fcef3243",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef31fd",
+    "D": "97184015866"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "1680670874988"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 6,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd425",
+    "D": "162524965263391257732"
+   },
+   {
+    "p": 10,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5160",
+    "D": "2816306440032182776004382662037987151549"
+   },
+   {
+    "p": 18,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff37ee41ed9c87ba542f21ce3da53c02439b1efd13b46910174346d5160c",
+    "D": "1198346064657462192406719759523097553666628573819564002291196784534282663116155"
+   }
+  ],
+  "s": 14,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099da2f590b0667322a95f90608757145875163fcdfb907b6721ee950bc8738f694f0090e6c7bf44ed1a4405d0d1b54"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "all ones / best seed",
+  "X": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x4000000000000000",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x3fffffffffffffff",
+    "D": "0"
+   },
+   {
+    "p": 3,
+    "Y": "0x3ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x3ffffffffffffffffffffffffffffffe",
+    "D": "68719476736"
+   },
+   {
+    "p": 6,
+    "Y": "0x3ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "295147905179352825856"
+   },
+   {
+    "p": 10,
+    "Y": "0x3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "5444517870735015415413993718908291383296"
+   },
+   {
+    "p": 18,
+    "Y": "0x40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001ffffffe",
+    "D": "1852673427797059126777135760139006525652319754650249024631321344126614369206271"
+   }
+  ],
+  "s": 14,
+  "x": "0x100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007fff"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "0x40000000 then ones / best seed",
+  "X": "0x40000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x7fffffff00000002",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffff00000001",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000002fffffff5",
+    "D": "34359738344"
+   },
+   {
+    "p": 4,
+    "Y": "0x7fffffff00000002fffffff600000021",
+    "D": "17179869331"
+   },
+   {
+    "p": 6,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff82000001cc",
+    "D": "147573950493732373303"
+   },
+   {
+    "p": 10,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff82000001cdfffff94c00001922ffffa10a000168d8",
+    "D": "2722258392813051031311954789646001600271"
+   },
+   {
+    "p": 18,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff82000001cdfffff94c00001922ffffa10a000168d9fffa9e340014a18dffb0a654013210bbfb608c1811e9e122ba73ff5c0e75c996",
+    "D": "926298677511710343393185880889387368853572703074075058030910787550065385763421"
+   }
+  ],
+  "s": 14,
+  "x": "0x1fffffffc0000000bffffffd80000008bfffffe0800000737ffffe5300000648bfffe84280005a367ffea78d000528637fec2995004c842efed82306047a7848ae9cffd7039d7"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "0x40000000 then ones / worst seed",
+  "X": "0x40000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x7ffffffb00000004",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffeffffffd1",
+    "D": "68719476699"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000002fffffff4",
+    "D": "858993459559"
+   },
+   {
+    "p": 4,
+    "Y": "0x7fffffff00000002fffffff600000021",
+    "D": "34359738523"
+   },
+   {
+    "p": 6,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff82000001cc",
+    "D": "147573950493732373303"
+   },
+   {
+    "p": 10,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff82000001cdfffff94c00001922ffffa10a000168d8",
+    "D": "2722258392813051031311954789646001600271"
+   },
+   {
+    "p": 18,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff82000001cdfffff94c00001922ffffa10a000168d9fffa9e340014a18dffb0a654013210bbfb608c1811e9e122ba73ff5c0e75c996",
+    "D": "926298677511710343393185880889387368853572703074075058030910787550065385763421"
+   }
+  ],
+  "s": 14,
+  "x": "0x1fffffffc0000000bffffffd80000008bfffffe0800000737ffffe5300000648bfffe84280005a367ffea78d000528637fec2995004c842efed82306047a7848ae9cffd7039d7"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "0xAAAA... / best seed",
+  "X": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "Y0": "0x4e6238502484b9f3",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x4e6238502484b9f2",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x4e6238502484b9f40c86450b",
+    "D": "57481755686"
+   },
+   {
+    "p": 4,
+    "Y": "0x4e6238502484b9f40c86450c8695591b",
+    "D": "42803376082"
+   },
+   {
+    "p": 6,
+    "Y": "0x4e6238502484b9f40c86450c8695591cf6c08a1d3ded16f7",
+    "D": "236634473722538865096"
+   },
+   {
+    "p": 10,
+    "Y": "0x4e6238502484b9f40c86450c8695591cf6c08a1d3ded16f83d1f647211b3e0de3ba5ced974d23cb6",
+    "D": "2753411150297321318232937927317113291009"
+   },
+   {
+    "p": 18,
+    "Y": "0x4e6238502484b9f40c86450c8695591cf6c08a1d3ded16f83d1f647211b3e0de3ba5ced974d23cb7e19a1ac76586178823f199ed0460b1f14a9cbdab711c6eeba95a2555e87ec82d",
+    "D": "1422890690304459724094443191441305857287718188973229535446050936574496474498733"
+   }
+  ],
+  "s": 14,
+  "x": "0x13988e1409212e7d0321914321a556473db022874f7b45be0f47d91c846cf8378ee973b65d348f2df86686b1d96185e208fc667b41182c7c52a72f6adc471bbaea5689557a1fb"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "0x5555... / best seed",
+  "X": "0x5555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555",
+  "Y0": "0x6ed9eba16132a9ce",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6ed9eba16132a9cd",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x6ed9eba16132a9cec95d0b5a",
+    "D": "35441387444"
+   },
+   {
+    "p": 4,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee1",
+    "D": "42013869332"
+   },
+   {
+    "p": 6,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d3314f691e5",
+    "D": "109651180646823077643"
+   },
+   {
+    "p": 10,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d3314f691e631c829921b9169b89242f3f657bc576e",
+    "D": "1877329877228006186877307076867684454178"
+   },
+   {
+    "p": 18,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d3314f691e631c829921b9169b89242f3f657bc576f6a64c2ab8488a3e1f3133c9368e87b1a34334ce806b668e0ee7848b9bc500489",
+    "D": "757092245748115808090925362639637112411251766686590460073103701713883203695174"
+   }
+  ],
+  "s": 14,
+  "x": "0x1bb67ae8584caa73b25742d7078b83b8925d834cc53da4798c720a6486e45a6e2490bcfd95ef15dbda9930aae12228f87cc4cf24da3a1ec68d0cd33a01ad9a383b9e122e6f140"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "0x5555... / worst seed",
+  "X": "0x5555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555",
+  "Y0": "0x6ed9eb9d6132a9d0",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6ed9eba16132a996",
+    "D": "79350416693"
+   },
+   {
+    "p": 3,
+    "Y": "0x6ed9eba16132a9cec95d0b5b",
+    "D": "1126509618227"
+   },
+   {
+    "p": 4,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee1",
+    "D": "22176265136"
+   },
+   {
+    "p": 6,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d3314f691e5",
+    "D": "109651180646823077643"
+   },
+   {
+    "p": 10,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d3314f691e631c829921b9169b89242f3f657bc576e",
+    "D": "1877329877228006186877307076867684454178"
+   },
+   {
+    "p": 18,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d3314f691e631c829921b9169b89242f3f657bc576f6a64c2ab8488a3e1f3133c9368e87b1a34334ce806b668e0ee7848b9bc500489",
+    "D": "757092245748115808090925362639637112411251766686590460073103701713883203695174"
+   }
+  ],
+  "s": 14,
+  "x": "0x1bb67ae8584caa73b25742d7078b83b8925d834cc53da4798c720a6486e45a6e2490bcfd95ef15dbda9930aae12228f87cc4cf24da3a1ec68d0cd33a01ad9a383b9e122e6f140"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "random top word, zeros below / best seed",
+  "X": "0xc65e880700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x48b46a4a2356c2cb",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x48b46a4a2356c2ca",
+    "D": "5"
+   },
+   {
+    "p": 3,
+    "Y": "0x48b46a4a2356c2cbd51868dd",
+    "D": "55422768798"
+   },
+   {
+    "p": 4,
+    "Y": "0x48b46a4a2356c2cbd51868de2e974b69",
+    "D": "35750579758"
+   },
+   {
+    "p": 6,
+    "Y": "0x48b46a4a2356c2cbd51868de2e974b6ae0e53e49e8c6cd36",
+    "D": "244026869259451433078"
+   },
+   {
+    "p": 10,
+    "Y": "0x48b46a4a2356c2cbd51868de2e974b6ae0e53e49e8c6cd37e92feaa595922559f428f12cd5187d5d",
+    "D": "4579116954717835354001290976950508231960"
+   },
+   {
+    "p": 18,
+    "Y": "0x48b46a4a2356c2cbd51868de2e974b6ae0e53e49e8c6cd37e92feaa595922559f428f12cd5187d5e9c41605aae9f5ce574cd4a7206ec3b3b0cce85bc0feaa4d0ffd45ed2fe0c7f52",
+    "D": "1313144283197881911776914397567601015740222165771082354981777960932884077594228"
+   }
+  ],
+  "s": 14,
+  "x": "0x122d1a9288d5b0b2f5461a378ba5d2dab8394f927a31b34dfa4bfaa9656489567d0a3c4b35461f57a7105816aba7d7395d33529c81bb0ecec333a16f03faa9343ff517b4bf831"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "near square +0 / best seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 10,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691648"
+   },
+   {
+    "p": 18,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "926336713898529563388567880069503262826159877325124512315660672063305037119488"
+   }
+  ],
+  "s": 14,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "near square +0 / worst seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "841813590015"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 10,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691648"
+   },
+   {
+    "p": 18,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "926336713898529563388567880069503262826159877325124512315660672063305037119488"
+   }
+  ],
+  "s": 14,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "near square +1 / best seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 10,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691648"
+   },
+   {
+    "p": 18,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffffe",
+    "D": "926336713898529563388567880069503262826159877325124512315660672063287857250304"
+   }
+  ],
+  "s": 14,
+  "x": "0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbffff"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "near square -1 / best seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 10,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffffffffe",
+    "D": "2722258935367507707706995733554238849024"
+   },
+   {
+    "p": 18,
+    "Y": "0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000000000000000000000000000000000000002fffffffe",
+    "D": "926336713898529563388567880069503262826159877325124512315660672063356576727040"
+   }
+  ],
+  "s": 14,
+  "x": "0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc0000000000000000000000000000000000000000000000000000000000000000000bffff"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "near square -1 / worst seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "841813590015"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 10,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffffffffe",
+    "D": "2722258935367507707706995733554238849024"
+   },
+   {
+    "p": 18,
+    "Y": "0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000000000000000000000000000000000000002fffffffe",
+    "D": "926336713898529563388567880069503262826159877325124512315660672063356576727040"
+   }
+  ],
+  "s": 14,
+  "x": "0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc0000000000000000000000000000000000000000000000000000000000000000000bffff"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "random / best seed",
+  "X": "0x75ce45c38ea9a65abaccf85b882f11e2f793c1f1b118dc007f25641a93688c7681ebedabc8c075a869140c5709857e5447a4e3507216f8135efc81692d7f9cbfd9ae0ef0",
+  "Y0": "0x5e5832e1b3ae2944",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5e5832e1b3ae2943",
+    "D": "2"
+   },
+   {
+    "p": 3,
+    "Y": "0x5e5832e1b3ae29447178bd7f",
+    "D": "33639866093"
+   },
+   {
+    "p": 4,
+    "Y": "0x5e5832e1b3ae29447178bd80155cee5e",
+    "D": "25253506747"
+   },
+   {
+    "p": 6,
+    "Y": "0x5e5832e1b3ae29447178bd80155cee5fba8bc673c2cb3491",
+    "D": "173057898696286115703"
+   },
+   {
+    "p": 10,
+    "Y": "0x5e5832e1b3ae29447178bd80155cee5fba8bc673c2cb3492ba7a8305195f2642c5b74ff62c116717",
+    "D": "3191868315978674583009499393405116757327"
+   },
+   {
+    "p": 18,
+    "Y": "0x5e5832e1b3ae29447178bd80155cee5fba8bc673c2cb3492ba7a8305195f2642c5b74ff62c116718b424d8125547e752e98d65ed12aca45a900cf664f9ec3208cb34e5e26e6feefe",
+    "D": "1070587088974340262096200061039508164656339801975044073381288194605287359223476"
+   }
+  ],
+  "s": 14,
+  "x": "0x17960cb86ceb8a511c5e2f6005573b97eea2f19cf0b2cd24ae9ea0c14657c990b16dd3fd8b0459c62d0936049551f9d4ba63597b44ab2916a4033d993e7b0c8232cd39789b9bf"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "random / best seed",
+  "X": "0x4ef203f8a09cb95e5214cf480edd9bcab9af50aa19bc43007324d76ddd8521cf35ec3832e42e0ef8ce67df1ab63c0f9562969a0e6689ae08d0778eb2564da8c9da77c171",
+  "Y0": "0x733fb4e687f0108a",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x733fb4e687f01089",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x733fb4e687f0108b12a40a78",
+    "D": "39550672066"
+   },
+   {
+    "p": 4,
+    "Y": "0x733fb4e687f0108b12a40a794cea9669",
+    "D": "24813519927"
+   },
+   {
+    "p": 6,
+    "Y": "0x733fb4e687f0108b12a40a794cea966afab643ca1deec6ce",
+    "D": "162208746276382748159"
+   },
+   {
+    "p": 10,
+    "Y": "0x733fb4e687f0108b12a40a794cea966afab643ca1deec6cff4f23dee2fb4ea78e7aa6f688a5873bb",
+    "D": "2958175672427026100484778051948876371990"
+   },
+   {
+    "p": 18,
+    "Y": "0x733fb4e687f0108b12a40a794cea966afab643ca1deec6cff4f23dee2fb4ea78e7aa6f688a5873bc3ff186eb8a1de87e7f3052207b61245e0e2a2b48be20aecda5c6285b89a53b09",
+    "D": "642903090784182902896224810790390750821214845508630510200528045292431723365578"
+   }
+  ],
+  "s": 14,
+  "x": "0x1ccfed39a1fc0422c4a9029e533aa59abead90f2877bb1b3fd3c8f7b8bed3a9e39ea9bda22961cef0ffc61bae2877a1f9fcc14881ed84917838a8ad22f882bb369718a16e2694"
+ },
+ {
+  "h": 17,
+  "m": 9,
+  "label": "random / worst seed",
+  "X": "0x4ef203f8a09cb95e5214cf480edd9bcab9af50aa19bc43007324d76ddd8521cf35ec3832e42e0ef8ce67df1ab63c0f9562969a0e6689ae08d0778eb2564da8c9da77c171",
+  "Y0": "0x733fb4e287f0108c",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x733fb4e687f01054",
+    "D": "76322607139"
+   },
+   {
+    "p": 3,
+    "Y": "0x733fb4e687f0108b12a40a78",
+    "D": "1050825217760"
+   },
+   {
+    "p": 4,
+    "Y": "0x733fb4e687f0108b12a40a794cea9669",
+    "D": "24813519927"
+   },
+   {
+    "p": 6,
+    "Y": "0x733fb4e687f0108b12a40a794cea966afab643ca1deec6ce",
+    "D": "162208746276382748159"
+   },
+   {
+    "p": 10,
+    "Y": "0x733fb4e687f0108b12a40a794cea966afab643ca1deec6cff4f23dee2fb4ea78e7aa6f688a5873bb",
+    "D": "2958175672427026100484778051948876371990"
+   },
+   {
+    "p": 18,
+    "Y": "0x733fb4e687f0108b12a40a794cea966afab643ca1deec6cff4f23dee2fb4ea78e7aa6f688a5873bc3ff186eb8a1de87e7f3052207b61245e0e2a2b48be20aecda5c6285b89a53b09",
+    "D": "642903090784182902896224810790390750821214845508630510200528045292431723365578"
+   }
+  ],
+  "s": 14,
+  "x": "0x1ccfed39a1fc0422c4a9029e533aa59abead90f2877bb1b3fd3c8f7b8bed3a9e39ea9bda22961cef0ffc61bae2877a1f9fcc14881ed84917838a8ad22f882bb369718a16e2694"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "2^(32h-2), the power of four / best seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 10,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691648"
+   },
+   {
+    "p": 19,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "3978585891278293137243057985174566720803649206378781739523711815145275976100267004264447"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "2^(32h-2) + 1 / best seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 10,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691648"
+   },
+   {
+    "p": 19,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "3978585891278293137243057985174566720803649206378781739523711815145275976100267004264447"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "2^(32h-2) + 1 / worst seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "841813590015"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 10,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691648"
+   },
+   {
+    "p": 19,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "3978585891278293137243057985174566720803649206378781739523711815145275976100267004264447"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "top bit only / best seed",
+  "X": "0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x5a827999fcef3241",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 6,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd425",
+    "D": "162524965263391257732"
+   },
+   {
+    "p": 10,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5160",
+    "D": "2816306440032182776004382662037987151549"
+   },
+   {
+    "p": 19,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff37ee41ed9c87ba542f21ce3da53c02439b1efd13b469101743a1578fa72982ce2e",
+    "D": "5146857156994101558743320897788688549615774611134149194819559258275139522391820613219885"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099da2f590b0667322a95f90608757145875163fcdfb907b6721ee950bc8738f694f0090e6c7bf44ed1a4405d0e855e3e9c"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "top bit - 1 / best seed",
+  "X": "0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x5a827999fcef3242",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "0"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 6,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd425",
+    "D": "162524965263391257732"
+   },
+   {
+    "p": 10,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5160",
+    "D": "2816306440032182776004382662037987151549"
+   },
+   {
+    "p": 19,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff37ee41ed9c87ba542f21ce3da53c02439b1efd13b469101743a1578fa72982ce2e",
+    "D": "5146857156994101558743320897788688549615774611134149194819559258275139522391820613219885"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099da2f590b0667322a95f90608757145875163fcdfb907b6721ee950bc8738f694f0090e6c7bf44ed1a4405d0e855e3e9c"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "top bit - 1 / worst seed",
+  "X": "0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x5a827995fcef3244",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef31fd",
+    "D": "97184015860"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "1680670874988"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 6,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd425",
+    "D": "162524965263391257732"
+   },
+   {
+    "p": 10,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5160",
+    "D": "2816306440032182776004382662037987151549"
+   },
+   {
+    "p": 19,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff37ee41ed9c87ba542f21ce3da53c02439b1efd13b469101743a1578fa72982ce2e",
+    "D": "5146857156994101558743320897788688549615774611134149194819559258275139522391820613219885"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099da2f590b0667322a95f90608757145875163fcdfb907b6721ee950bc8738f694f0090e6c7bf44ed1a4405d0e855e3e9c"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "top bit + 1 / best seed",
+  "X": "0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+  "Y0": "0x5a827999fcef3241",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   },
+   {
+    "p": 4,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4e",
+    "D": "42009877484"
+   },
+   {
+    "p": 6,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd425",
+    "D": "162524965263391257732"
+   },
+   {
+    "p": 10,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5160",
+    "D": "2816306440032182776004382662037987151549"
+   },
+   {
+    "p": 19,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff37ee41ed9c87ba542f21ce3da53c02439b1efd13b469101743a1578fa72982ce2e",
+    "D": "5146857156994101558743320897788688549615774611134149194819559258275139522391820613219885"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099da2f590b0667322a95f90608757145875163fcdfb907b6721ee950bc8738f694f0090e6c7bf44ed1a4405d0e855e3e9c"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "all ones / best seed",
+  "X": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x4000000000000000",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x3fffffffffffffff",
+    "D": "0"
+   },
+   {
+    "p": 3,
+    "Y": "0x3ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x3ffffffffffffffffffffffffffffffe",
+    "D": "68719476736"
+   },
+   {
+    "p": 6,
+    "Y": "0x3ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "295147905179352825856"
+   },
+   {
+    "p": 10,
+    "Y": "0x3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "5444517870735015415413993718908291383296"
+   },
+   {
+    "p": 19,
+    "Y": "0x3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "7957171782556586274486115970349133441607298412757563479047423630290551952200534008528895"
+   }
+  ],
+  "s": 30,
+  "x": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "all ones / worst seed",
+  "X": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x3ffffffc00000002",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x3fffffffffffff9f",
+    "D": "137438953200"
+   },
+   {
+    "p": 3,
+    "Y": "0x3ffffffffffffffffffffffe",
+    "D": "3332894621695"
+   },
+   {
+    "p": 4,
+    "Y": "0x3ffffffffffffffffffffffffffffffe",
+    "D": "68719476736"
+   },
+   {
+    "p": 6,
+    "Y": "0x3ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "295147905179352825856"
+   },
+   {
+    "p": 10,
+    "Y": "0x3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "5444517870735015415413993718908291383296"
+   },
+   {
+    "p": 19,
+    "Y": "0x3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "7957171782556586274486115970349133441607298412757563479047423630290551952200534008528895"
+   }
+  ],
+  "s": 30,
+  "x": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "0x40000000 then ones / best seed",
+  "X": "0x40000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x7fffffff00000002",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffff00000001",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000002fffffff5",
+    "D": "34359738344"
+   },
+   {
+    "p": 4,
+    "Y": "0x7fffffff00000002fffffff600000021",
+    "D": "17179869331"
+   },
+   {
+    "p": 6,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff82000001cc",
+    "D": "147573950493732373303"
+   },
+   {
+    "p": 10,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff82000001cdfffff94c00001922ffffa10a000168d8",
+    "D": "2722258392813051031311954789646001600271"
+   },
+   {
+    "p": 19,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff82000001cdfffff94c00001922ffffa10a000168d9fffa9e340014a18dffb0a654013210bbfb608c1811e9e122ba73ff5b0e75c99de2a109b2",
+    "D": "3978422526240846581898663027668870142701583772461471039692063989621061007539293441852744"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffc0000000bffffffd80000008bfffffe0800000737ffffe5300000648bfffe84280005a367ffea78d000528637fec2995004c842efed82306047a7848ae9cffd6c39d72677"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "0xAAAA... / best seed",
+  "X": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "Y0": "0x4e6238502484b9f3",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x4e6238502484b9f2",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x4e6238502484b9f40c86450b",
+    "D": "57481755686"
+   },
+   {
+    "p": 4,
+    "Y": "0x4e6238502484b9f40c86450c8695591b",
+    "D": "42803376082"
+   },
+   {
+    "p": 6,
+    "Y": "0x4e6238502484b9f40c86450c8695591cf6c08a1d3ded16f7",
+    "D": "236634473722538865096"
+   },
+   {
+    "p": 10,
+    "Y": "0x4e6238502484b9f40c86450c8695591cf6c08a1d3ded16f83d1f647211b3e0de3ba5ced974d23cb6",
+    "D": "2753411150297321318232937927317113291009"
+   },
+   {
+    "p": 19,
+    "Y": "0x4e6238502484b9f40c86450c8695591cf6c08a1d3ded16f83d1f647211b3e0de3ba5ced974d23cb7e19a1ac76586178823f199ed0460b1f14a9cbdab711c6eeba95a2555c14dac0627cfe2d6",
+    "D": "6111268980640518797934816722570275760583992884104368674242061544937614178895283584914169"
+   }
+  ],
+  "s": 30,
+  "x": "0x13988e1409212e7d0321914321a556473db022874f7b45be0f47d91c846cf8378ee973b65d348f2df86686b1d96185e208fc667b41182c7c52a72f6adc471bbaea56895570536b018"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "0xAAAA... / worst seed",
+  "X": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "Y0": "0x4e62384c2484b9f5",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x4e6238502484b9a4",
+    "D": "112218435419"
+   },
+   {
+    "p": 3,
+    "Y": "0x4e6238502484b9f40c86450b",
+    "D": "2245741249812"
+   },
+   {
+    "p": 4,
+    "Y": "0x4e6238502484b9f40c86450c8695591b",
+    "D": "42803376082"
+   },
+   {
+    "p": 6,
+    "Y": "0x4e6238502484b9f40c86450c8695591cf6c08a1d3ded16f7",
+    "D": "236634473722538865096"
+   },
+   {
+    "p": 10,
+    "Y": "0x4e6238502484b9f40c86450c8695591cf6c08a1d3ded16f83d1f647211b3e0de3ba5ced974d23cb6",
+    "D": "2753411150297321318232937927317113291009"
+   },
+   {
+    "p": 19,
+    "Y": "0x4e6238502484b9f40c86450c8695591cf6c08a1d3ded16f83d1f647211b3e0de3ba5ced974d23cb7e19a1ac76586178823f199ed0460b1f14a9cbdab711c6eeba95a2555c14dac0627cfe2d6",
+    "D": "6111268980640518797934816722570275760583992884104368674242061544937614178895283584914169"
+   }
+  ],
+  "s": 30,
+  "x": "0x13988e1409212e7d0321914321a556473db022874f7b45be0f47d91c846cf8378ee973b65d348f2df86686b1d96185e208fc667b41182c7c52a72f6adc471bbaea56895570536b018"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "0x5555... / best seed",
+  "X": "0x5555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555",
+  "Y0": "0x6ed9eba16132a9ce",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6ed9eba16132a9cd",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x6ed9eba16132a9cec95d0b5a",
+    "D": "35441387444"
+   },
+   {
+    "p": 4,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee1",
+    "D": "42013869332"
+   },
+   {
+    "p": 6,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d3314f691e5",
+    "D": "109651180646823077643"
+   },
+   {
+    "p": 10,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d3314f691e631c829921b9169b89242f3f657bc576e",
+    "D": "1877329877228006186877307076867684454178"
+   },
+   {
+    "p": 19,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d3314f691e631c829921b9169b89242f3f657bc576f6a64c2ab8488a3e1f3133c9368e87b1a34334ce806b668e0ee7848b984e30eb9b797b78d",
+    "D": "3251686435543352449371136626914181631114202040341128307759574168077649062290405802408078"
+   }
+  ],
+  "s": 30,
+  "x": "0x1bb67ae8584caa73b25742d7078b83b8925d834cc53da4798c720a6486e45a6e2490bcfd95ef15dbda9930aae12228f87cc4cf24da3a1ec68d0cd33a01ad9a383b9e122e6138c3ae6"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "random top word, zeros below / best seed",
+  "X": "0x59730e6800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x6c454fe74720fc6a",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6c454fe74720fc69",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x6c454fe74720fc6afbaade32",
+    "D": "40277084964"
+   },
+   {
+    "p": 4,
+    "Y": "0x6c454fe74720fc6afbaade3412377e39",
+    "D": "42066092203"
+   },
+   {
+    "p": 6,
+    "Y": "0x6c454fe74720fc6afbaade3412377e3a9f0a2272c91b846e",
+    "D": "141425621028309023429"
+   },
+   {
+    "p": 10,
+    "Y": "0x6c454fe74720fc6afbaade3412377e3a9f0a2272c91b846fc872789b1abe2ba74372ee47ebc6e542",
+    "D": "2869120549012745438006686617497806965052"
+   },
+   {
+    "p": 19,
+    "Y": "0x6c454fe74720fc6afbaade3412377e3a9f0a2272c91b846fc872789b1abe2ba74372ee47ebc6e543f56ed523e371e1d88446cc87b20e26c4171bdbc0ebb1d51cf2ae4f08298ca0dba202a136",
+    "D": "4606493468271724359348490103985693004273896834757070907270698747303028063785853522187477"
+   }
+  ],
+  "s": 30,
+  "x": "0x1b1153f9d1c83f1abeeab78d048ddf8ea7c2889cb246e11bf21c9e26c6af8ae9d0dcbb91faf1b950fd5bb548f8dc78762111b321ec8389b105c6f6f03aec75473cab93c20a632836e"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "random top word, zeros below / worst seed",
+  "X": "0x59730e6800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x6c454fe34720fc6c",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6c454fe74720fc31",
+    "D": "81241637035"
+   },
+   {
+    "p": 3,
+    "Y": "0x6c454fe74720fc6afbaade32",
+    "D": "1177660004778"
+   },
+   {
+    "p": 4,
+    "Y": "0x6c454fe74720fc6afbaade3412377e39",
+    "D": "42066092203"
+   },
+   {
+    "p": 6,
+    "Y": "0x6c454fe74720fc6afbaade3412377e3a9f0a2272c91b846e",
+    "D": "141425621028309023429"
+   },
+   {
+    "p": 10,
+    "Y": "0x6c454fe74720fc6afbaade3412377e3a9f0a2272c91b846fc872789b1abe2ba74372ee47ebc6e542",
+    "D": "2869120549012745438006686617497806965052"
+   },
+   {
+    "p": 19,
+    "Y": "0x6c454fe74720fc6afbaade3412377e3a9f0a2272c91b846fc872789b1abe2ba74372ee47ebc6e543f56ed523e371e1d88446cc87b20e26c4171bdbc0ebb1d51cf2ae4f08298ca0dba202a136",
+    "D": "4606493468271724359348490103985693004273896834757070907270698747303028063785853522187477"
+   }
+  ],
+  "s": 30,
+  "x": "0x1b1153f9d1c83f1abeeab78d048ddf8ea7c2889cb246e11bf21c9e26c6af8ae9d0dcbb91faf1b950fd5bb548f8dc78762111b321ec8389b105c6f6f03aec75473cab93c20a632836e"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "near square +0 / best seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 10,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691648"
+   },
+   {
+    "p": 19,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "3978585891278293137243057985174566720803649206378781739523711815145275976100267004264447"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "near square +1 / best seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 10,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691648"
+   },
+   {
+    "p": 19,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "3978585891278293137243057985174566720803649206378781739523711815145275976100267004264447"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "near square +1 / worst seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "841813590015"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 10,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691648"
+   },
+   {
+    "p": 19,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "3978585891278293137243057985174566720803649206378781739523711815145275976100267004264447"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "near square -1 / best seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 4,
+    "Y": "0x7ffffffffffffffffffffffffffffffe",
+    "D": "34359738368"
+   },
+   {
+    "p": 6,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412928"
+   },
+   {
+    "p": 10,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691648"
+   },
+   {
+    "p": 19,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffffffffffffffffffffe",
+    "D": "3978585891278293137243057985174566720803649206378781739523394902495218918749892828463103"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbffffffffffffffff"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "random / best seed",
+  "X": "0x549e0004217a52d14b1a6c3dc9cc4cba269c4b29da225736175974b87ceabbf1904b0f327e330c4976d579623732f78d432d976ea5adca3936f7dd4df7872e99f9b1d8f1d6b5387ccf3dcad177331951bd72fca185a853712aa831f937c65e431c09bebcd75fe5eac07c11214eddcb7ac34aa3cc5e811788d0e5109310044c90",
+  "Y0": "0x6f51c0f0ba057a28",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6f51c0f0ba057a28",
+    "D": "5"
+   },
+   {
+    "p": 3,
+    "Y": "0x6f51c0f0ba057a2931595bc6",
+    "D": "23562196672"
+   },
+   {
+    "p": 4,
+    "Y": "0x6f51c0f0ba057a2931595bc7f269d48a",
+    "D": "38459966662"
+   },
+   {
+    "p": 6,
+    "Y": "0x6f51c0f0ba057a2931595bc7f269d48b724452ea34eab441",
+    "D": "122713949454153874431"
+   },
+   {
+    "p": 10,
+    "Y": "0x6f51c0f0ba057a2931595bc7f269d48b724452ea34eab442c8f56465452b8d293ffe5f0cb394672a",
+    "D": "2793673176482120549322771782088437032213"
+   },
+   {
+    "p": 19,
+    "Y": "0x6f51c0f0ba057a2931595bc7f269d48b724452ea34eab442c8f56465452b8d293ffe5f0cb394672b37581467b2d44b412ffa9d23bd820d9442cfb8789e7ea97b88ff648987a56bae45e76863",
+    "D": "2781881781256772662516506829368545683621550464581892220727646966463600491145413339893448"
+   }
+  ],
+  "s": 30,
+  "x": "0x1bd4703c2e815e8a4c5656f1fc9a7522dc9114ba8d3aad10b23d5919514ae34a4fff97c32ce519cacdd60519ecb512d04bfea748ef60836510b3ee1e279faa5ee23fd92261e95aeb9"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "random / worst seed",
+  "X": "0x549e0004217a52d14b1a6c3dc9cc4cba269c4b29da225736175974b87ceabbf1904b0f327e330c4976d579623732f78d432d976ea5adca3936f7dd4df7872e99f9b1d8f1d6b5387ccf3dcad177331951bd72fca185a853712aa831f937c65e431c09bebcd75fe5eac07c11214eddcb7ac34aa3cc5e811788d0e5109310044c90",
+  "Y0": "0x6f51c0ecba057a2a",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6f51c0f0ba0579f0",
+    "D": "79016747670"
+   },
+   {
+    "p": 3,
+    "Y": "0x6f51c0f0ba057a2931595bc6",
+    "D": "1129796665294"
+   },
+   {
+    "p": 4,
+    "Y": "0x6f51c0f0ba057a2931595bc7f269d48a",
+    "D": "38459966662"
+   },
+   {
+    "p": 6,
+    "Y": "0x6f51c0f0ba057a2931595bc7f269d48b724452ea34eab441",
+    "D": "122713949454153874431"
+   },
+   {
+    "p": 10,
+    "Y": "0x6f51c0f0ba057a2931595bc7f269d48b724452ea34eab442c8f56465452b8d293ffe5f0cb394672a",
+    "D": "2793673176482120549322771782088437032213"
+   },
+   {
+    "p": 19,
+    "Y": "0x6f51c0f0ba057a2931595bc7f269d48b724452ea34eab442c8f56465452b8d293ffe5f0cb394672b37581467b2d44b412ffa9d23bd820d9442cfb8789e7ea97b88ff648987a56bae45e76863",
+    "D": "2781881781256772662516506829368545683621550464581892220727646966463600491145413339893448"
+   }
+  ],
+  "s": 30,
+  "x": "0x1bd4703c2e815e8a4c5656f1fc9a7522dc9114ba8d3aad10b23d5919514ae34a4fff97c32ce519cacdd60519ecb512d04bfea748ef60836510b3ee1e279faa5ee23fd92261e95aeb9"
+ },
+ {
+  "h": 32,
+  "m": 2,
+  "label": "random / best seed",
+  "X": "0x78f35758928d5c35e88f13feb282c9e9e9e1d5a0f176c74edbac86844674678bff6599242840accfbd672e029b23e4d91fa9516eb38ef724160b04f024d4b87c0f56e1feb3d60aaec49bb08522299fb954fa3a6c51f3dae832671ef6be6e9d9a22b74be989dcbb5a61637b60f8bd317233ebb06768885bc6653b4f896cc315a3",
+  "Y0": "0x5d1c24cb069a3773",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5d1c24cb069a3772",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x5d1c24cb069a3773e6c5b927",
+    "D": "44907588437"
+   },
+   {
+    "p": 4,
+    "Y": "0x5d1c24cb069a3773e6c5b928fa7bc490",
+    "D": "46726053423"
+   },
+   {
+    "p": 6,
+    "Y": "0x5d1c24cb069a3773e6c5b928fa7bc491891c32eb86e4808d",
+    "D": "155764307125805093361"
+   },
+   {
+    "p": 10,
+    "Y": "0x5d1c24cb069a3773e6c5b928fa7bc491891c32eb86e4808e65e0f9741a7f235d71b963dab5922d20",
+    "D": "2615829244095051130439469690355087846016"
+   },
+   {
+    "p": 19,
+    "Y": "0x5d1c24cb069a3773e6c5b928fa7bc491891c32eb86e4808e65e0f9741a7f235d71b963dab5922d21dfd48d115f1befd50f4688d52c39b55fbe300b881c0c256af95558bc067f7e7008707307",
+    "D": "5125784759974386891726873592260841486867152794072814910974681620700543264552077286434556"
+   }
+  ],
+  "s": 30,
+  "x": "0x17470932c1a68ddcf9b16e4a3e9ef12462470cbae1b9202399783e5d069fc8d75c6e58f6ad648b4877f5234457c6fbf543d1a2354b0e6d57ef8c02e20703095abe55562f019fdf9c0"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "2^(32h-2), the power of four / best seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 5,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412927"
+   },
+   {
+    "p": 9,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691647"
+   },
+   {
+    "p": 17,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "926336713898529563388567880069503262826159877325124512315660672063305037119487"
+   },
+   {
+    "p": 33,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "107262463439540776796592199985646769019834926564739147021788491549774112240588375814414994385335227421520254865491888406830031062495572559571469192048672767"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "2^(32h-2), the power of four / worst seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "841813590015"
+   },
+   {
+    "p": 5,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412927"
+   },
+   {
+    "p": 9,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691647"
+   },
+   {
+    "p": 17,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "926336713898529563388567880069503262826159877325124512315660672063305037119487"
+   },
+   {
+    "p": 33,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "107262463439540776796592199985646769019834926564739147021788491549774112240588375814414994385335227421520254865491888406830031062495572559571469192048672767"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "2^(32h-2) + 1 / best seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 5,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412927"
+   },
+   {
+    "p": 9,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691647"
+   },
+   {
+    "p": 17,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "926336713898529563388567880069503262826159877325124512315660672063305037119487"
+   },
+   {
+    "p": 33,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffffe",
+    "D": "107262463439540776796592199985646769019834926564739147021788491549774112240588375814414994385335227421520254865491888406830031062495572559571469174868803583"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffb"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "top bit only / best seed",
+  "X": "0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x5a827999fcef3241",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   },
+   {
+    "p": 5,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05c",
+    "D": "180431049905647122023"
+   },
+   {
+    "p": 9,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e4181",
+    "D": "2440872443255285179925417825376785440290"
+   },
+   {
+    "p": 17,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff37ee41ed9c87ba542f21ce3da53c02439b1efd13b469101742",
+    "D": "730143038586250931577946202943450275025186270598054711776658851553516721164729"
+   },
+   {
+    "p": 33,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff37ee41ed9c87ba542f21ce3da53c02439b1efd13b469101743a1578fa72982ce3008de19bde558de488b4422c523055e3917be2719e36ad451c5dbf4ee659531a198f9e426fa978907c1b72c1775525044c8206525409ca55a",
+    "D": "123647384421596158746060657096805533218904137958252374898590368931297350620641659263465441224320715708890365361949832450480317808076232929468287175891769543"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099da2f590b0667322a95f90608757145875163fcdfb907b6721ee950bc8738f694f0090e6c7bf44ed1a4405d0e855e3e9ca60b38c0237866f7956379222d108b148c1578e45ef89c678dab5147176fd3b99654c68663e7909bea5e241f06dcb05dd549411320819495"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "top bit only / worst seed",
+  "X": "0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x5a827995fcef3243",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef31fd",
+    "D": "97184015866"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "1680670874988"
+   },
+   {
+    "p": 5,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05c",
+    "D": "180431049905647122023"
+   },
+   {
+    "p": 9,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e4181",
+    "D": "2440872443255285179925417825376785440290"
+   },
+   {
+    "p": 17,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff37ee41ed9c87ba542f21ce3da53c02439b1efd13b469101742",
+    "D": "730143038586250931577946202943450275025186270598054711776658851553516721164729"
+   },
+   {
+    "p": 33,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff37ee41ed9c87ba542f21ce3da53c02439b1efd13b469101743a1578fa72982ce3008de19bde558de488b4422c523055e3917be2719e36ad451c5dbf4ee659531a198f9e426fa978907c1b72c1775525044c8206525409ca55a",
+    "D": "123647384421596158746060657096805533218904137958252374898590368931297350620641659263465441224320715708890365361949832450480317808076232929468287175891769543"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099da2f590b0667322a95f90608757145875163fcdfb907b6721ee950bc8738f694f0090e6c7bf44ed1a4405d0e855e3e9ca60b38c0237866f7956379222d108b148c1578e45ef89c678dab5147176fd3b99654c68663e7909bea5e241f06dcb05dd549411320819495"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "top bit - 1 / best seed",
+  "X": "0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x5a827999fcef3242",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "0"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   },
+   {
+    "p": 5,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05c",
+    "D": "180431049905647122023"
+   },
+   {
+    "p": 9,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e4181",
+    "D": "2440872443255285179925417825376785440290"
+   },
+   {
+    "p": 17,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff37ee41ed9c87ba542f21ce3da53c02439b1efd13b469101742",
+    "D": "730143038586250931577946202943450275025186270598054711776658851553516721164729"
+   },
+   {
+    "p": 33,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff37ee41ed9c87ba542f21ce3da53c02439b1efd13b469101743a1578fa72982ce3008de19bde558de488b4422c523055e3917be2719e36ad451c5dbf4ee659531a198f9e426fa978907c1b72c1775525044c82065259b1f1ef4",
+    "D": "123647384421596158746060657096805533218904137958252374898590368931297350620641659263465441224320715708890365361949832450480317808076232929468287184481704135"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099da2f590b0667322a95f90608757145875163fcdfb907b6721ee950bc8738f694f0090e6c7bf44ed1a4405d0e855e3e9ca60b38c0237866f7956379222d108b148c1578e45ef89c678dab5147176fd3b99654c68663e7909bea5e241f06dcb05dd549411320819496"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "top bit + 1 / best seed",
+  "X": "0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+  "Y0": "0x5a827999fcef3241",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef3241",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "28542603001"
+   },
+   {
+    "p": 5,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05c",
+    "D": "180431049905647122023"
+   },
+   {
+    "p": 9,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e4181",
+    "D": "2440872443255285179925417825376785440290"
+   },
+   {
+    "p": 17,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff37ee41ed9c87ba542f21ce3da53c02439b1efd13b469101742",
+    "D": "730143038586250931577946202943450275025186270598054711776658851553516721164729"
+   },
+   {
+    "p": 33,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff37ee41ed9c87ba542f21ce3da53c02439b1efd13b469101743a1578fa72982ce3008de19bde558de488b4422c523055e3917be2719e36ad451c5dbf4ee659531a198f9e426fa978907c1b72c1775525044c8206524e61a2bc0",
+    "D": "123647384421596158746060657096805533218904137958252374898590368931297350620641659263465441224320715708890365361949832450480317808076232929468287167301834951"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099da2f590b0667322a95f90608757145875163fcdfb907b6721ee950bc8738f694f0090e6c7bf44ed1a4405d0e855e3e9ca60b38c0237866f7956379222d108b148c1578e45ef89c678dab5147176fd3b99654c68663e7909bea5e241f06dcb05dd549411320819493"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "top bit + 1 / worst seed",
+  "X": "0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+  "Y0": "0x5a827995fcef3243",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x5a827999fcef31fd",
+    "D": "97184015866"
+   },
+   {
+    "p": 3,
+    "Y": "0x5a827999fcef32422cbec4d8",
+    "D": "1680670874988"
+   },
+   {
+    "p": 5,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05c",
+    "D": "180431049905647122023"
+   },
+   {
+    "p": 9,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e4181",
+    "D": "2440872443255285179925417825376785440290"
+   },
+   {
+    "p": 17,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff37ee41ed9c87ba542f21ce3da53c02439b1efd13b469101742",
+    "D": "730143038586250931577946202943450275025186270598054711776658851553516721164729"
+   },
+   {
+    "p": 33,
+    "Y": "0x5a827999fcef32422cbec4d9baa55f4f8eb7b05d449dd426768bd642c199cc8aa57e41821d5c5161d458ff37ee41ed9c87ba542f21ce3da53c02439b1efd13b469101743a1578fa72982ce3008de19bde558de488b4422c523055e3917be2719e36ad451c5dbf4ee659531a198f9e426fa978907c1b72c1775525044c8206524e61a2bc0",
+    "D": "123647384421596158746060657096805533218904137958252374898590368931297350620641659263465441224320715708890365361949832450480317808076232929468287167301834951"
+   }
+  ],
+  "s": 30,
+  "x": "0x16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099da2f590b0667322a95f90608757145875163fcdfb907b6721ee950bc8738f694f0090e6c7bf44ed1a4405d0e855e3e9ca60b38c0237866f7956379222d108b148c1578e45ef89c678dab5147176fd3b99654c68663e7909bea5e241f06dcb05dd549411320819493"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "all ones / best seed",
+  "X": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x4000000000000000",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x3fffffffffffffff",
+    "D": "0"
+   },
+   {
+    "p": 3,
+    "Y": "0x3ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 5,
+    "Y": "0x3ffffffffffffffffffffffffffffffffffffffe",
+    "D": "295147905179352825855"
+   },
+   {
+    "p": 9,
+    "Y": "0x3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "5444517870735015415413993718908291383295"
+   },
+   {
+    "p": 17,
+    "Y": "0x3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "1852673427797059126777135760139006525652319754650249024631321344126610074238975"
+   },
+   {
+    "p": 33,
+    "Y": "0x40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001ffffffe",
+    "D": "214524926879081553593184399971293538039669853129478294043576983099548224481176751628829988770670454843040509730983776813660062124991145119142938388392312831"
+   }
+  ],
+  "s": 30,
+  "x": "0x10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "0x40000000 then ones / best seed",
+  "X": "0x40000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x7fffffff00000002",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffff00000001",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000002fffffff5",
+    "D": "34359738344"
+   },
+   {
+    "p": 5,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff81",
+    "D": "73786976930493366040"
+   },
+   {
+    "p": 9,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff82000001cdfffff94c00001922ffffa109",
+    "D": "1361129614731223421741249861028776222616"
+   },
+   {
+    "p": 17,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff82000001cdfffff94c00001922ffffa10a000168d9fffa9e340014a18dffb0a654013210bbfb608c1811e9e122ba73ff59",
+    "D": "463178319188753009940456849554815924189034757896008560904008216537935995548696"
+   },
+   {
+    "p": 33,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff82000001cdfffff94c00001922ffffa10a000168d9fffa9e340014a18dffb0a654013210bbfb608c1811e9e122ba73ff5b0e75c99de2a109b40c258d5b56aa51f0f3091cc580a4b0d21d7af611de5b6ec883fbc2e66b9edf40c6eb41397f48d8694f9cc1a884a10328f5bfd93037fc4e2c",
+    "D": "110291812653141377475150370809592334775295395131558271214266691762198767135453016342939592910295101521777936170329558109893172378074464503604615615918790531"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffc0000000bffffffd80000008bfffffe0800000737ffffe5300000648bfffe84280005a367ffea78d000528637fec2995004c842efed82306047a7848ae9cffd6c39d726778a8426d03096356d5aa947c3cc2473160292c34875ebd847796dbb220fef0b99ae7b7d031bad04e5fd2361a53e7306a212840ca3d6ff64c0"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "0x40000000 then ones / worst seed",
+  "X": "0x40000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "Y0": "0x7ffffffb00000004",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffeffffffd1",
+    "D": "68719476699"
+   },
+   {
+    "p": 3,
+    "Y": "0x7fffffff00000002fffffff4",
+    "D": "858993459559"
+   },
+   {
+    "p": 5,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff81",
+    "D": "147573953259691310864"
+   },
+   {
+    "p": 9,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff82000001cdfffff94c00001922ffffa109",
+    "D": "1361129614731223421741249861028776222616"
+   },
+   {
+    "p": 17,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff82000001cdfffff94c00001922ffffa10a000168d9fffa9e340014a18dffb0a654013210bbfb608c1811e9e122ba73ff59",
+    "D": "463178319188753009940456849554815924189034757896008560904008216537935995548696"
+   },
+   {
+    "p": 33,
+    "Y": "0x7fffffff00000002fffffff600000022ffffff82000001cdfffff94c00001922ffffa10a000168d9fffa9e340014a18dffb0a654013210bbfb608c1811e9e122ba73ff5b0e75c99de2a109b40c258d5b56aa51f0f3091cc580a4b0d21d7af611de5b6ec883fbc2e66b9edf40c6eb41397f48d8694f9cc1a884a10328f5bfd93037fc4e2c",
+    "D": "110291812653141377475150370809592334775295395131558271214266691762198767135453016342939592910295101521777936170329558109893172378074464503604615615918790531"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffc0000000bffffffd80000008bfffffe0800000737ffffe5300000648bfffe84280005a367ffea78d000528637fec2995004c842efed82306047a7848ae9cffd6c39d726778a8426d03096356d5aa947c3cc2473160292c34875ebd847796dbb220fef0b99ae7b7d031bad04e5fd2361a53e7306a212840ca3d6ff64c0"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "0xAAAA... / best seed",
+  "X": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "Y0": "0x4e6238502484b9f3",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x4e6238502484b9f2",
+    "D": "6"
+   },
+   {
+    "p": 3,
+    "Y": "0x4e6238502484b9f40c86450b",
+    "D": "57481755686"
+   },
+   {
+    "p": 5,
+    "Y": "0x4e6238502484b9f40c86450c8695591cf6c08a1c",
+    "D": "183839100434212017862"
+   },
+   {
+    "p": 9,
+    "Y": "0x4e6238502484b9f40c86450c8695591cf6c08a1d3ded16f83d1f647211b3e0de3ba5ced8",
+    "D": "2760387569826767706768307182270798429213"
+   },
+   {
+    "p": 17,
+    "Y": "0x4e6238502484b9f40c86450c8695591cf6c08a1d3ded16f83d1f647211b3e0de3ba5ced974d23cb7e19a1ac76586178823f199ed0460b1f14a9cbdab711c6eeba95a2554",
+    "D": "1101498544278428217053191478467278411293642718159550719782360559010709446264534"
+   },
+   {
+    "p": 33,
+    "Y": "0x4e6238502484b9f40c86450c8695591cf6c08a1d3ded16f83d1f647211b3e0de3ba5ced974d23cb7e19a1ac76586178823f199ed0460b1f14a9cbdab711c6eeba95a2555c14dac0627cfe2d7710445c1b15f0ce3a7f6a185932b5a22f17a4b86390f183ba09896c6676e40cd8f42aa5581ade6a44c63dff971661da5d32ad8d42dc590fe",
+    "D": "153709915233117207139373916989806758722098220400353346051939190059393429316472892789566163200652544152652374757400699475354959147056600499324090559217365683"
+   }
+  ],
+  "s": 30,
+  "x": "0x13988e1409212e7d0321914321a556473db022874f7b45be0f47d91c846cf8378ee973b65d348f2df86686b1d96185e208fc667b41182c7c52a72f6adc471bbaea56895570536b0189f3f8b5dc4111706c57c338e9fda86164cad688bc5e92e18e43c60ee82625b199db903363d0aa95606b79a91318f7fe5c59876974cab6350"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "0x5555... / best seed",
+  "X": "0x5555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555",
+  "Y0": "0x6ed9eba16132a9ce",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6ed9eba16132a9cd",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x6ed9eba16132a9cec95d0b5a",
+    "D": "35441387444"
+   },
+   {
+    "p": 5,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d32",
+    "D": "180448194761122351122"
+   },
+   {
+    "p": 9,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d3314f691e631c829921b9169b89242f3f5",
+    "D": "1700399038838117421838985127814957872135"
+   },
+   {
+    "p": 17,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d3314f691e631c829921b9169b89242f3f657bc576f6a64c2ab8488a3e1f3133c9368e87b1a34334ce806b668e0ee7848b8",
+    "D": "718113242814890345880497366300956231108708356004399763055338080210812844777524"
+   },
+   {
+    "p": 33,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d3314f691e631c829921b9169b89242f3f657bc576f6a64c2ab8488a3e1f3133c9368e87b1a34334ce806b668e0ee7848b984e30eb9b797b78ef50b6dcc06dafd54ebdec27f5bafbccea6a7f95dca509bcc39624aad5ca05b33bf16264d57dfc470f893cdda2971f2e43554c0944ee8fb01",
+    "D": "94074200605078514413513095659253301858254401465639551173737661431141445205524090509709074305925304066802824464523374817779357315907897246483440184217521181"
+   }
+  ],
+  "s": 30,
+  "x": "0x1bb67ae8584caa73b25742d7078b83b8925d834cc53da4798c720a6486e45a6e2490bcfd95ef15dbda9930aae12228f87cc4cf24da3a1ec68d0cd33a01ad9a383b9e122e6138c3ae6de5ede3bd42db7301b6bf553af7b09fd6ebef33a9a9fe57729426f30e5892ab572816ccefc5899355f7f11c3e24f3768a5c7cb90d5530251"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "0x5555... / worst seed",
+  "X": "0x5555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555",
+  "Y0": "0x6ed9eb9d6132a9d0",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x6ed9eba16132a996",
+    "D": "79350416693"
+   },
+   {
+    "p": 3,
+    "Y": "0x6ed9eba16132a9cec95d0b5b",
+    "D": "1126509618227"
+   },
+   {
+    "p": 5,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d31",
+    "D": "95246333508095603913"
+   },
+   {
+    "p": 9,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d3314f691e631c829921b9169b89242f3f5",
+    "D": "3272095967976412042554118224805715617823"
+   },
+   {
+    "p": 17,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d3314f691e631c829921b9169b89242f3f657bc576f6a64c2ab8488a3e1f3133c9368e87b1a34334ce806b668e0ee7848b8",
+    "D": "718113242814890345880497366300956231108708356004399763055338080210812844777524"
+   },
+   {
+    "p": 33,
+    "Y": "0x6ed9eba16132a9cec95d0b5c1e2e0ee249760d3314f691e631c829921b9169b89242f3f657bc576f6a64c2ab8488a3e1f3133c9368e87b1a34334ce806b668e0ee7848b984e30eb9b797b78ef50b6dcc06dafd54ebdec27f5bafbccea6a7f95dca509bcc39624aad5ca05b33bf16264d57dfc470f893cdda2971f2e43554c0944ee8fb01",
+    "D": "94074200605078514413513095659253301858254401465639551173737661431141445205524090509709074305925304066802824464523374817779357315907897246483440184217521181"
+   }
+  ],
+  "s": 30,
+  "x": "0x1bb67ae8584caa73b25742d7078b83b8925d834cc53da4798c720a6486e45a6e2490bcfd95ef15dbda9930aae12228f87cc4cf24da3a1ec68d0cd33a01ad9a383b9e122e6138c3ae6de5ede3bd42db7301b6bf553af7b09fd6ebef33a9a9fe57729426f30e5892ab572816ccefc5899355f7f11c3e24f3768a5c7cb90d5530251"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "random top word, zeros below / best seed",
+  "X": "0xcd417af800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x477985055dd8b03c",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x477985055dd8b03b",
+    "D": "3"
+   },
+   {
+    "p": 3,
+    "Y": "0x477985055dd8b03c6f38d780",
+    "D": "44133293441"
+   },
+   {
+    "p": 5,
+    "Y": "0x477985055dd8b03c6f38d781b7af870cf485c8c4",
+    "D": "226955001717675262753"
+   },
+   {
+    "p": 9,
+    "Y": "0x477985055dd8b03c6f38d781b7af870cf485c8c5716a22535bd60f075ccf97e91fbae01b",
+    "D": "3517476657675792684761805635634267513956"
+   },
+   {
+    "p": 17,
+    "Y": "0x477985055dd8b03c6f38d781b7af870cf485c8c5716a22535bd60f075ccf97e91fbae01c67bfe94bfb5d8d646e2d809c5a35ef64215b24eb946fa8e705ae9d5abd827cab",
+    "D": "1165620062928748366023113007400545707843531965663514034723234865591515381673306"
+   },
+   {
+    "p": 33,
+    "Y": "0x477985055dd8b03c6f38d781b7af870cf485c8c5716a22535bd60f075ccf97e91fbae01c67bfe94bfb5d8d646e2d809c5a35ef64215b24eb946fa8e705ae9d5abd827cac4ad6a13fc62d3eaa4b1d4910067161065e38c2d890d07c0d0740e73712d396398769cee1d31c1100fc9133354761071261ad02dc5dd1fc5ba1d15d53e9895d82",
+    "D": "124122761350098711497939837137983667728945749061130846195255194873615732503845684032980430346423466070776247364484825908824144946537828251428785604418280696"
+   }
+  ],
+  "s": 30,
+  "x": "0x11de614157762c0f1bce35e06debe1c33d2172315c5a8894d6f583c1d733e5fa47eeb80719effa52fed763591b8b6027168d7bd90856c93ae51bea39c16ba756af609f2b12b5a84ff18b4faa92c75244019c5841978e30b624341f0341d039cdc4b4e58e61da73b874c704403f244ccd51d841c4986b40b717747f16e8745754f"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "near square +0 / best seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 5,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412927"
+   },
+   {
+    "p": 9,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691647"
+   },
+   {
+    "p": 17,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "926336713898529563388567880069503262826159877325124512315660672063305037119487"
+   },
+   {
+    "p": 33,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "107262463439540776796592199985646769019834926564739147021788491549774112240588375814414994385335227421520254865491888406830031062495572559571469192048672767"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "near square +0 / worst seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "841813590015"
+   },
+   {
+    "p": 5,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412927"
+   },
+   {
+    "p": 9,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691647"
+   },
+   {
+    "p": 17,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "926336713898529563388567880069503262826159877325124512315660672063305037119487"
+   },
+   {
+    "p": 33,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "107262463439540776796592199985646769019834926564739147021788491549774112240588375814414994385335227421520254865491888406830031062495572559571469192048672767"
+   }
+  ],
+  "s": 30,
+  "x": "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "near square +1 / best seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 5,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412927"
+   },
+   {
+    "p": 9,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691647"
+   },
+   {
+    "p": 17,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "926336713898529563388567880069503262826159877325124512315660672063305037119487"
+   },
+   {
+    "p": 33,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffffe",
+    "D": "107262463439540776796592199985646769019834926564739147021788491549774112240588375814414994385335227421520254865491888406830031062495572559571469174868803583"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffb"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "near square -1 / best seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x7fffffffffffffff",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7ffffffffffffffe",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "34359738367"
+   },
+   {
+    "p": 5,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412927"
+   },
+   {
+    "p": 9,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691647"
+   },
+   {
+    "p": 17,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffffe",
+    "D": "926336713898529563388567880069503262826159877325124512315660672063287857250303"
+   },
+   {
+    "p": 33,
+    "Y": "0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002fffffffe",
+    "D": "107262463439540776796592199985646769019834926564739147021788491549774112240588375814414994385335227421520254865491888406830031062495572559571469243588280335"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "near square -1 / worst seed",
+  "X": "0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "Y0": "0x7ffffffc00000001",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x7fffffffffffffcf",
+    "D": "68719476668"
+   },
+   {
+    "p": 3,
+    "Y": "0x7ffffffffffffffffffffffe",
+    "D": "841813590015"
+   },
+   {
+    "p": 5,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffe",
+    "D": "147573952589676412927"
+   },
+   {
+    "p": 9,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+    "D": "2722258935367507707706996859454145691647"
+   },
+   {
+    "p": 17,
+    "Y": "0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffffe",
+    "D": "926336713898529563388567880069503262826159877325124512315660672063287857250303"
+   },
+   {
+    "p": 33,
+    "Y": "0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002fffffffe",
+    "D": "107262463439540776796592199985646769019834926564739147021788491549774112240588375814414994385335227421520254865491888406830031062495572559571469243588280335"
+   }
+  ],
+  "s": 30,
+  "x": "0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "random / best seed",
+  "X": "0xccb98a4f942e1f9be758b84c72dff8e3617deea8d7217f68d325be9be06c292578d7d8b214556f3f0b953aea6d7ac9f24e4dcad17569b2df602f862f46ba45b8aeff284ccacc2a24cd23677a51696579cb7c05383080f495448931e9c432b6e33ae7032db27a2ca46675a61fbbb4664c1beba8d2592853c9204e60f74264133d",
+  "Y0": "0x47913bfd521c671b",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x47913bfd521c671a",
+    "D": "4"
+   },
+   {
+    "p": 3,
+    "Y": "0x47913bfd521c671ba6fd3e58",
+    "D": "50769677548"
+   },
+   {
+    "p": 5,
+    "Y": "0x47913bfd521c671ba6fd3e59d0ff40182a0a68bb",
+    "D": "239709459115292301462"
+   },
+   {
+    "p": 9,
+    "Y": "0x47913bfd521c671ba6fd3e59d0ff40182a0a68bc17b751f3c2ebbcccd75fecf701d4321a",
+    "D": "2659941785241094134436132291533226277451"
+   },
+   {
+    "p": 17,
+    "Y": "0x47913bfd521c671ba6fd3e59d0ff40182a0a68bc17b751f3c2ebbcccd75fecf701d4321bb130b9233e71be00c7274ce5449734f532ee1e5be0369a10ccaf9751d6966f7d",
+    "D": "1401757439922764157670490421057640803054953486896498893594953153072939134359142"
+   },
+   {
+    "p": 33,
+    "Y": "0x47913bfd521c671ba6fd3e59d0ff40182a0a68bc17b751f3c2ebbcccd75fecf701d4321bb130b9233e71be00c7274ce5449734f532ee1e5be0369a10ccaf9751d6966f7eb18a661ee0c6a8e657847e60033f20ecf1a4480761615b0c38d6cbdce86d1c43f5883dadaef8de44d8e9a60ef74d928bb7a5fd478e144ac1e5576def2a8d12ac",
+    "D": "162443675165729384543702685893056983095143626469699215064587289894220533769666960536847512327502821075835629017032842069820889181526698227696149681865993304"
+   }
+  ],
+  "s": 30,
+  "x": "0x11e44eff548719c6e9bf4f96743fd0060a829a2f05edd47cf0baef3335d7fb3dc0750c86ec4c2e48cf9c6f8031c9d3395125cd3d4cbb8796f80da684332be5d475a59bdfac629987b831aa3995e11f9800cfc83b3c691201d85856c30e35b2f73a1b4710fd620f6b6bbe3791363a6983bdd364a2ede97f51e38512b07955db7bc"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "random / best seed",
+  "X": "0xc1660d49d20c842cac132d6cf3976527bef2450077836979007d4a82c8f906766c9217080a279d741689f62e47695cbcea7a5bdd0cca8a2ca99d6a29456054b142f0ed024ce14e1824c56c73bb8d8bf3b7f332b4b42a8959a912ab2e5fc19f8dfd492572c4135f97d0baff80a3f2960530b8ae4620ef31fd259e6cf5cef5fe82",
+  "Y0": "0x49a214a89f984b80",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x49a214a89f984b7f",
+    "D": "5"
+   },
+   {
+    "p": 3,
+    "Y": "0x49a214a89f984b80c0a4b9c8",
+    "D": "52338099639"
+   },
+   {
+    "p": 5,
+    "Y": "0x49a214a89f984b80c0a4b9c9d657fffaf2e6a073",
+    "D": "235663241403776347924"
+   },
+   {
+    "p": 9,
+    "Y": "0x49a214a89f984b80c0a4b9c9d657fffaf2e6a07480cad5e1912b9c1143da76eca718a086",
+    "D": "3556498210245226023760543608874674652695"
+   },
+   {
+    "p": 17,
+    "Y": "0x49a214a89f984b80c0a4b9c9d657fffaf2e6a07480cad5e1912b9c1143da76eca718a087e1ebd1d55d58ea16f653097eb7f39cbaddf63f8fc272aedfdcb3cccba7a74253",
+    "D": "1515694386728952738636523374326144421620163817206839094684996698621756652335967"
+   },
+   {
+    "p": 33,
+    "Y": "0x49a214a89f984b80c0a4b9c9d657fffaf2e6a07480cad5e1912b9c1143da76eca718a087e1ebd1d55d58ea16f653097eb7f39cbaddf63f8fc272aedfdcb3cccba7a74254ad66a6c34e1efb141dd84c87a903e6f39d752745b045d8eda66ab9a531e086703286c069abef44989e5246c17bf58779045b7adde40708b0df69587653c42db8",
+    "D": "156378686351876529303430052898586542177031445040538028132300249537790110398146672590555646707727916226423585117463635935863982418231642845049061240646402934"
+   }
+  ],
+  "s": 30,
+  "x": "0x1268852a27e612e030292e727595fffebcb9a81d2032b578644ae70450f69dbb29c62821f87af47557563a85bd94c25fadfce72eb77d8fe3f09cabb7f72cf332e9e9d0952b59a9b0d387bec507761321ea40f9bce75d49d16c11763b699aae694c78219c0ca1b01a6afbd126279491b05efd61de4116deb77901c22c37da561d9"
+ },
+ {
+  "h": 32,
+  "m": 16,
+  "label": "random / worst seed",
+  "X": "0xc1660d49d20c842cac132d6cf3976527bef2450077836979007d4a82c8f906766c9217080a279d741689f62e47695cbcea7a5bdd0cca8a2ca99d6a29456054b142f0ed024ce14e1824c56c73bb8d8bf3b7f332b4b42a8959a912ab2e5fc19f8dfd492572c4135f97d0baff80a3f2960530b8ae4620ef31fd259e6cf5cef5fe82",
+  "Y0": "0x49a214a49f984b82",
+  "levels": [
+   {
+    "p": 2,
+    "Y": "0x49a214a89f984b2c",
+    "D": "119458364447"
+   },
+   {
+    "p": 3,
+    "Y": "0x49a214a89f984b80c0a4b9c8",
+    "D": "2531099166108"
+   },
+   {
+    "p": 5,
+    "Y": "0x49a214a89f984b80c0a4b9c9d657fffaf2e6a073",
+    "D": "235663241403776347924"
+   },
+   {
+    "p": 9,
+    "Y": "0x49a214a89f984b80c0a4b9c9d657fffaf2e6a07480cad5e1912b9c1143da76eca718a086",
+    "D": "3556498210245226023760543608874674652695"
+   },
+   {
+    "p": 17,
+    "Y": "0x49a214a89f984b80c0a4b9c9d657fffaf2e6a07480cad5e1912b9c1143da76eca718a087e1ebd1d55d58ea16f653097eb7f39cbaddf63f8fc272aedfdcb3cccba7a74253",
+    "D": "1515694386728952738636523374326144421620163817206839094684996698621756652335967"
+   },
+   {
+    "p": 33,
+    "Y": "0x49a214a89f984b80c0a4b9c9d657fffaf2e6a07480cad5e1912b9c1143da76eca718a087e1ebd1d55d58ea16f653097eb7f39cbaddf63f8fc272aedfdcb3cccba7a74254ad66a6c34e1efb141dd84c87a903e6f39d752745b045d8eda66ab9a531e086703286c069abef44989e5246c17bf58779045b7adde40708b0df69587653c42db8",
+    "D": "156378686351876529303430052898586542177031445040538028132300249537790110398146672590555646707727916226423585117463635935863982418231642845049061240646402934"
+   }
+  ],
+  "s": 30,
+  "x": "0x1268852a27e612e030292e727595fffebcb9a81d2032b578644ae70450f69dbb29c62821f87af47557563a85bd94c25fadfce72eb77d8fe3f09cabb7f72cf332e9e9d0952b59a9b0d387bec507761321ea40f9bce75d49d16c11763b699aae694c78219c0ca1b01a6afbd126279491b05efd61de4116deb77901c22c37da561d9"
+ }
+]

@@ -311,7 +311,9 @@ internal sealed class InstanceSymbolMap
             return named;
         }
 
-        var definition = named.OriginalDefinition;
+        // ConstructedFrom keeps the arguments of an unchanged containing type (Outer<int>.Inner<U>); OriginalDefinition
+        // would drop them (Outer<T>.Inner<U>).
+        var definition = named.ConstructedFrom;
         if (containing is not null && !ReferenceEquals(containing, named.ContainingType))
         {
             definition = containing.GetTypeMembers(named.Name, named.Arity)

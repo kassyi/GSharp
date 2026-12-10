@@ -116,6 +116,28 @@ Thrown when `predicate` is `null`.
 
 **Execution Target:** Host-only (CPU) operation. Cannot be transpiled or invoked within GPU kernels.
 
+## Examples
+
+> [!NOTE]
+> Requires assemblies: Kassyi.ZeroAlloc.Linq
+
+```csharp
+using System;
+using Kassyi.ZeroAlloc.Linq;
+
+// Execution Context: Host (CPU) (Console output and state overloads are host-only)
+int[] scores = [12, 45, 78, 30];
+
+bool hasItems = scores.AsStackEnumerable().Any();
+bool hasHigh = scores.AsStackEnumerable().Any(x => x >= 75);
+
+// Host-only state overload avoids closure allocation with a static lambda
+int threshold = 90;
+bool exceedsThreshold = scores.AsStackEnumerable().Any(threshold, static (x, limit) => x > limit);
+
+Console.WriteLine($"Has items: {hasItems}, High: {hasHigh}, Over {threshold}: {exceedsThreshold}");
+```
+
 ## Remarks
 
 This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the G# Transpiler.

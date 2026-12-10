@@ -78,12 +78,19 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax
 {
 public partial class ContextualKeywordTypeKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp_host
+{
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1990605082u, "ContextualKeywordTypeKernels.cs", 24, 9, "KeywordTypesKernel", "G#: a null array is read"),
 };
+}
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_KeywordTypesKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ContextualKeywordTypeKernels__KeywordTypesKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -125,9 +132,8 @@ __syncthreads();
 __gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1990605082u)=__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_2_u.__gsharp_mb_V,__gsharp_id_3_c.__gsharp_mb_W),1);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_KeywordTypesKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ContextualKeywordTypeKernels__KeywordTypesKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerKeywordTypesKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.ContextualKeywordTypeKernels.__gsharp_hfunc_KeywordTypesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ContextualKeywordTypeKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerKeywordTypesKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.ContextualKeywordTypeKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_KeywordTypesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ContextualKeywordTypeKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -137,7 +143,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ContextualKeywordTypeKernels.KeywordTypesKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ContextualKeywordTypeKernels.__gsharp_hfunc_KeywordTypesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ContextualKeywordTypeKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ContextualKeywordTypeKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_KeywordTypesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ContextualKeywordTypeKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ContextualKeywordTypeKernels.KeywordTypesKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -201,7 +207,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ContextualKeywordTypeKernels.KeywordTypesKernel", "LaunchKeywordTypesKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchKeywordTypesKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ContextualKeywordTypeKernels.__gsharp_hfunc_KeywordTypesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ContextualKeywordTypeKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ContextualKeywordTypeKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_KeywordTypesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ContextualKeywordTypeKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ContextualKeywordTypeKernels.KeywordTypesKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

@@ -154,11 +154,32 @@ internal static class WrapperEmitter
         return writer.ToString();
     }
 
-    // The error site table, AotContexts and the host members of each kernel
+    /// <summary>
+    /// Whether the class gets the launchers of <paramref name="kernel"/>: not when the analyzer reports the overload
+    /// or reserved launch parameter name (GSH0059 / GSH0106; the wrappers would not compile) or the field type that the
+    /// launcher cannot name (GSH0108; the launcher then only throws).
+    /// </summary>
+    internal static bool GetsLauncher(in KernelEmission kernel) =>
+        !kernel.IsIndistinguishable && !kernel.Host.HasReservedLaunchParameterName &&
+        kernel.Host.LauncherUnavailableReason is null;
+
+    // The root class with the error site table and the function fields (CUDA), AotContexts and the host members of each kernel
     private static void WriteClassMembers(SourceWriter writer, in KernelClassModel model, GeneratorConfig config,
         string moduleName)
     {
-        WriteErrorSiteTableField(writer, model.ErrorSites);
+        var hasFunctions = config.IsCuda && CudaHostLaunchEmitter.HasFunctionFields(model.Kernels);
+        if (!model.ErrorSites.IsDefaultOrEmpty || hasFunctions)
+        {
+            using (KernelHostNames.OpenRoot(writer))
+            {
+                WriteErrorSiteTableField(writer, model.ErrorSites);
+                if (hasFunctions)
+                {
+                    CudaHostLaunchEmitter.WriteFunctionHolder(writer, model.Kernels, moduleName);
+                }
+            }
+        }
+
         writer.AppendGeneratedCodeAttributes();
         var aotContexts = GeneratedMemberAccessibility.ToKeyword(model.AotContextsAccessibility);
         writer.AppendLine($"{aotContexts} static partial class {AotHostNames.AotContextsClassName}");
@@ -189,8 +210,8 @@ internal static class WrapperEmitter
 
             if (config.IsCuda)
             {
-                CudaHostLaunchEmitter.WriteKernelMembers(writer, kernel, accessibilities, moduleName,
-                    config.IsCheckedBuild, config.TargetLimits);
+                CudaHostLaunchEmitter.WriteKernelMembers(writer, kernel, accessibilities, config.IsCheckedBuild,
+                    config.TargetLimits);
             }
             else
             {
@@ -457,10 +478,10 @@ internal static class WrapperEmitter
         // [WHY] A class of its own, not a field of the user's class: C# runs the static field initializers of a partial
         // type in syntax tree order and the generated tree comes after the user's, so a static initializer of the
         // user's that calls a launcher would read a null table. A nested class without a static constructor is
-        // initialized when its field is first read (ECMA-335 II.10.5.3.1, beforefieldinit), by an initializer that
+        // initialized when its field is first read (ECMA-335 II.10.5.3.2, beforefieldinit), by an initializer that
         // names nothing of the outer class.
         const string ErrorSiteType = "global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite";
-        writer.AppendLine($"private static class {KernelHostNames.ErrorSitesClassName}");
+        writer.AppendLine($"internal static class {KernelHostNames.ErrorSitesClassName}");
         using (writer.Scope())
         {
             writer.AppendLine(

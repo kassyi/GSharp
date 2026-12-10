@@ -79,7 +79,9 @@ namespace Kassyi.GSharp.Tests.Shared.Core
 {
 public partial class WarpLevelConcurrencyKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp_host
+{
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -88,6 +90,12 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(642169761u, "WarpLevelConc
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(30659443u, "WarpLevelConcurrencyKernels.cs", 38, 19, "WarpPrimitivesKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1771590492u, "WarpLevelConcurrencyKernels.cs", 48, 9, "WarpPrimitivesKernel", "G#: a null array is read"),
 };
+}
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_WarpReduceSumKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__WarpLevelConcurrencyKernels__WarpReduceSumKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_WarpPrimitivesKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__WarpLevelConcurrencyKernels__WarpPrimitivesKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -112,9 +120,8 @@ __gsharp_array_at(__gsharp_id_1_output, __gsharp_id_4_warpId, 642169761u)=__gsha
 }
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_WarpReduceSumKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__WarpLevelConcurrencyKernels__WarpReduceSumKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerWarpReduceSumKernel() => global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_hfunc_WarpReduceSumKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerWarpReduceSumKernel() => global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WarpReduceSumKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -124,7 +131,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("WarpLevelConcurrencyKernels.WarpReduceSumKernel", "it reaches Warp.ShuffleDownSync(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_hfunc_WarpReduceSumKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WarpReduceSumKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "WarpLevelConcurrencyKernels.WarpReduceSumKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -224,7 +231,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("WarpLevelConcurrencyKernels.WarpReduceSumKernel", "LaunchWarpReduceSumKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchWarpReduceSumKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_hfunc_WarpReduceSumKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WarpReduceSumKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "WarpLevelConcurrencyKernels.WarpReduceSumKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -273,9 +280,8 @@ __gsharp_id_4_val=__shfl_xor_sync(__gsharp_id_3_mask,__gsharp_id_4_val,1,32);
 __gsharp_array_at(__gsharp_id_1_output, __gsharp_id_2_tid, 1771590492u)=__gsharp_id_4_val;
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_WarpPrimitivesKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__WarpLevelConcurrencyKernels__WarpPrimitivesKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerWarpPrimitivesKernel() => global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_hfunc_WarpPrimitivesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerWarpPrimitivesKernel() => global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WarpPrimitivesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -285,7 +291,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("WarpLevelConcurrencyKernels.WarpPrimitivesKernel", "it reaches Warp.ActiveMask(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_hfunc_WarpPrimitivesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WarpPrimitivesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "WarpLevelConcurrencyKernels.WarpPrimitivesKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -385,7 +391,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("WarpLevelConcurrencyKernels.WarpPrimitivesKernel", "LaunchWarpPrimitivesKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchWarpPrimitivesKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_hfunc_WarpPrimitivesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WarpPrimitivesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.WarpLevelConcurrencyKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "WarpLevelConcurrencyKernels.WarpPrimitivesKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

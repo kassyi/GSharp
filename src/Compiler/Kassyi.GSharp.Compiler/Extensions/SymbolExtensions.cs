@@ -17,6 +17,14 @@ internal static class SymbolExtensions
         return symbol;
     }
 
+    /// <summary>
+    /// Whether <paramref name="method"/> carries <c>[GpuDeviceFunction]</c>: on its original definition (the reduced
+    /// form of an extension method and a construction both resolve to it). Either part of a partial method answers for
+    /// both, because Roslyn returns the attributes of both parts from each.
+    /// </summary>
+    public static bool HasDeviceFunctionAttribute(this IMethodSymbol method) =>
+        (method.ReducedFrom ?? method).OriginalDefinition.HasAttribute(KnownAttributes.GpuDeviceFunction);
+
     public static bool IsSystemNamespace(this INamespaceSymbol? ns) =>
         ns is { Name: TypeConstants.SystemNamespace, ContainingNamespace.IsGlobalNamespace: true };
 

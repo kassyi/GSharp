@@ -149,6 +149,25 @@ Thrown when `predicate` is `null`.
 
 **Execution Target:** Host-only (CPU) operation. Cannot be transpiled or invoked within GPU kernels.
 
+## Examples
+
+> [!NOTE]
+> Requires assemblies: Kassyi.ZeroAlloc.Linq
+
+```csharp
+using System;
+using Kassyi.ZeroAlloc.Linq;
+
+// Execution Context: Host (CPU) (Console output and state overloads are host-only)
+int[] values = [3, 6, 9, 12, 15];
+
+int total = values.AsStackEnumerable().Count();
+int evens = values.AsStackEnumerable().Count(x => x % 2 == 0);
+int evenAtOddIndex = values.AsStackEnumerable().Count((x, idx) => x % 2 == 0 && idx % 2 != 0);
+
+Console.WriteLine($"Total: {total}, Evens: {evens}, Even at odd index: {evenAtOddIndex}");
+```
+
 ## Remarks
 
 This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the G# Transpiler.

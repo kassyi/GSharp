@@ -84,8 +84,12 @@ internal static class HostLauncherTranspiler
             traits |= KernelStepTraits.ReachesWarpShuffle;
         }
 
+        // The places that the report of a block split between Gpu.SyncThreads and Gpu.SyncGrid names (#2421)
+        var (blockBarrierPlaces, gridSyncPlaces) = (traits & KernelStepTraits.Cooperative) != 0
+            ? BarrierSitePlaces.DescribeKernel(methodSymbol, context.Query.SemanticModel.Compilation)
+            : (string.Empty, string.Empty);
         var step = new KernelStep(method, GlobalCppNames.GetKernelName(methodSymbol),
-            KernelHostNames.GetMessageName(methodSymbol), traits);
+            KernelHostNames.GetMessageName(methodSymbol), traits, blockBarrierPlaces, gridSyncPlaces);
         WriteLauncherBody(GlobalCppNames.GetKernelDerivedName(ContextPrefix, methodSymbol), step, structArguments,
             ref context);
     }
@@ -345,7 +349,7 @@ internal static class HostLauncherTranspiler
 
         if (step.HasContext)
         {
-            WriteBlockBarrierRelease(ref context);
+            WriteBlockBarrierRelease(step, ref context);
         }
     }
 
@@ -438,22 +442,49 @@ internal static class HostLauncherTranspiler
     // until every thread that has not finished waits at a barrier: only then does the block barrier let them all pass,
     // as on the GPU. A thread that stopped at a shuffle can run, so a warp that is still in a shuffle reaches the barrier
     // first (#664 review).
-    // if (!__gsharp_any_active) { for (<thread>) { if (<thread waits at the block barrier>) { <release it>; __gsharp_any_active = true; } } }
-    private static void WriteBlockBarrierRelease(ref TranspileContext context)
+    // In a cooperative kernel, a block whose threads wait at Gpu.SyncThreads and at Gpu.SyncGrid at once is not released:
+    // it is marked, and the launcher reports it after the phase (#2421).
+    // if (!__gsharp_any_active) { if (<some wait at the block barrier and others at the grid sync>) {
+    // __gsharp_barrier_split = true; } else { for (<thread>) { if (<thread waits at the block barrier>) { <release it>;
+    // __gsharp_any_active = true; } } } }
+    private static void WriteBlockBarrierRelease(in KernelStep step, ref TranspileContext context)
     {
         context.Emitter.Writer.AppendLine($"if (!{AnyActive})");
         using (context.Emitter.Writer.Scope())
         {
+            if (!step.IsCooperative)
+            {
+                WriteBarrierReleaseLoop(ref context);
+                return;
+            }
+
             context.Emitter.Writer.AppendLine(
-                $"for (int32_t {ThreadLoopIndex} = 0; {ThreadLoopIndex} < {ThreadsPerBlock}; {ThreadLoopIndex}++)");
+                $"if ({BlockBarrierMeetsGridSync}({Contexts}, {ThreadsPerBlock}))");
             using (context.Emitter.Writer.Scope())
             {
-                context.Emitter.Writer.AppendLine($"if ({Contexts}[{ThreadLoopIndex}].{YieldedForBlockBarrier})");
-                using (context.Emitter.Writer.Scope())
-                {
-                    context.Emitter.Writer.AppendLine($"{Contexts}[{ThreadLoopIndex}].{YieldedForBlockBarrier} = false;");
-                    context.Emitter.Writer.AppendLine($"{AnyActive} = true;");
-                }
+                context.Emitter.Writer.AppendLine($"{BarrierSplit} = true;");
+            }
+
+            context.Emitter.Writer.AppendLine("else");
+            using (context.Emitter.Writer.Scope())
+            {
+                WriteBarrierReleaseLoop(ref context);
+            }
+        }
+    }
+
+    // for (<thread>) { if (<thread waits at the block barrier>) { <release it>; __gsharp_any_active = true; } }
+    private static void WriteBarrierReleaseLoop(ref TranspileContext context)
+    {
+        context.Emitter.Writer.AppendLine(
+            $"for (int32_t {ThreadLoopIndex} = 0; {ThreadLoopIndex} < {ThreadsPerBlock}; {ThreadLoopIndex}++)");
+        using (context.Emitter.Writer.Scope())
+        {
+            context.Emitter.Writer.AppendLine($"if ({Contexts}[{ThreadLoopIndex}].{YieldedForBlockBarrier})");
+            using (context.Emitter.Writer.Scope())
+            {
+                context.Emitter.Writer.AppendLine($"{Contexts}[{ThreadLoopIndex}].{YieldedForBlockBarrier} = false;");
+                context.Emitter.Writer.AppendLine($"{AnyActive} = true;");
             }
         }
     }
@@ -558,13 +589,21 @@ internal static class HostLauncherTranspiler
         MethodDeclarationSyntax method,
         string methodName,
         string messageName,
-        KernelStepTraits traits)
+        KernelStepTraits traits,
+        string blockBarrierPlaces,
+        string gridSyncPlaces)
     {
         public MethodDeclarationSyntax Method { get; } = method;
 
         public string MethodName { get; } = methodName;
 
         public string MessageName { get; } = messageName;
+
+        // How the report of a block split between Gpu.SyncThreads and Gpu.SyncGrid names the places of the two calls
+        // that the kernel reaches (BarrierSitePlaces.Describe); empty unless the kernel is cooperative
+        public string BlockBarrierPlaces { get; } = blockBarrierPlaces;
+
+        public string GridSyncPlaces { get; } = gridSyncPlaces;
 
         public bool HasContext => (traits & KernelStepTraits.HasContext) != 0;
 

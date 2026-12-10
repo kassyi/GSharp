@@ -37,7 +37,7 @@ internal sealed class CppBodyProfile
 
         if (dialect.RunsThreadsOnOwnStacks())
         {
-            return new CppBodyProfile(IrBodyRoute.NativeStack, dialect, IrSplitPolicy.ExcludeEverySplit);
+            return new CppBodyProfile(IrBodyRoute.NativeStack, dialect, IrSplitPolicy.BlockBarrierInPlace);
         }
 
         if (dialect.EmulatesThreadsWithStateMachine())

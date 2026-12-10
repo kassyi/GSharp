@@ -22,34 +22,30 @@ internal static class IrCppBinaryWriter
 
         var writer = context.Environment.Writer;
         var decided = binary.Decided;
-        if (decided.Folded is { } folded)
+        switch (IrCppBinaryShapes.Of(binary))
         {
-            writer.Append(ConstexprLiteral.FormatCppConstant(folded.Type, folded.Value));
-        }
-        else if (IsStringComparisonFoldedToBool(binary, out var truth))
-        {
-            writer.Append(ConstexprLiteral.FormatCppConstant(binary.Type, truth));
-        }
-        else if (IsFloatingDivisionByConstantZero(binary))
-        {
-            throw new InvalidOperationException(
-                "A division by a constant zero is written as the value C# folds it to.");
-        }
-        else if (decided.FloatingRemainder is { } remainder)
-        {
-            WriteRemainder(binary, remainder, in context);
-        }
-        else if (decided.Helper is { } helper)
-        {
-            WriteHelperCall(binary, helper, in context);
-        }
-        else if (decided.ShiftMask != 0)
-        {
-            WriteShift(binary, decided.ShiftMask, in context);
-        }
-        else
-        {
-            WriteOperator(binary, in context);
+            case IrCppBinaryShape.Folded when decided.Folded is { } folded:
+                writer.Append(ConstexprLiteral.FormatCppConstant(folded.Type, folded.Value));
+                break;
+            case IrCppBinaryShape.FoldedBool:
+                IsStringComparisonFoldedToBool(binary, out var truth);
+                writer.Append(ConstexprLiteral.FormatCppConstant(binary.Type, truth));
+                break;
+            case IrCppBinaryShape.Unsupported:
+                throw new InvalidOperationException(
+                    "A division by a constant zero is written as the value C# folds it to.");
+            case IrCppBinaryShape.Remainder when decided.FloatingRemainder is { } remainder:
+                WriteRemainder(binary, remainder, in context);
+                break;
+            case IrCppBinaryShape.Helper when decided.Helper is { } helper:
+                WriteHelperCall(binary, helper, in context);
+                break;
+            case IrCppBinaryShape.Shift:
+                IrCppShift.Write(binary, decided.ShiftMask, in context);
+                break;
+            default:
+                WriteOperator(binary, in context);
+                break;
         }
     }
 
@@ -117,71 +113,6 @@ internal static class IrCppBinaryWriter
 
     private static bool ConvertsTo(IrExpression operand, ITypeSymbol type) =>
         ArithmeticConversions.IsConverted(IrNumericFacts.SourceType(operand), type);
-
-    /// <summary>
-    /// Whether the shift <paramref name="binary"/> can be written as the C++ operator <c>&lt;&lt;</c> or
-    /// <c>&gt;&gt;</c>:
-    /// not a <c>&gt;&gt;&gt;</c> of a signed type, which is a logical shift and not the arithmetic one.
-    /// </summary>
-    public static bool IsShiftOperator(IrBinary binary) =>
-        binary.Operator.Kind != BinaryOperatorKind.UnsignedRightShift ||
-        IrNumericFacts.SourceType(binary.Left)?.SpecialType is
-            SpecialType.System_Byte or SpecialType.System_UInt16 or SpecialType.System_UInt32 or
-            SpecialType.System_UInt64 or SpecialType.System_UIntPtr or SpecialType.System_Char;
-
-    // <left><<|>><count>: a shift that stays a C++ operator uses the low bits of its count (C# spec section 12.11)
-    private static void WriteShift(IrBinary binary, int mask, in IrCppContext context)
-    {
-        var writer = context.Environment.Writer;
-        IrCppExpressionWriter.Write(binary.Left, in context);
-        if (!IsShiftOperator(binary))
-        {
-            throw new InvalidOperationException("A signed >>> is a logical shift, which no C++ shift operator is.");
-        }
-
-        writer.Append(IrCppOperatorText.Of(binary.Operator.Kind == BinaryOperatorKind.LeftShift
-            ? BinaryOperatorKind.LeftShift
-            : BinaryOperatorKind.RightShift));
-        if (binary.Right.ConstantValue is { HasValue: true, Value: int constant })
-        {
-            if ((constant & mask) == constant)
-            {
-                IrCppExpressionWriter.Write(binary.Right, in context);
-            }
-            else
-            {
-                writer.Append(constant & mask);
-            }
-
-            return;
-        }
-
-        using (writer.Parentheses())
-        {
-            WriteShiftCount(binary.Right, in context);
-            writer.Append($"&{mask}");
-        }
-    }
-
-    // The left operand of &: parenthesized when its C++ binds more loosely
-    private static void WriteShiftCount(IrExpression count, in IrCppContext context)
-    {
-        var writer = context.Environment.Writer;
-        if (!BindsLooserThanBitwiseAnd(IrCppOperand.Unconverted(count)))
-        {
-            IrCppExpressionWriter.WriteUnwrapped(count, in context);
-            return;
-        }
-
-        using (writer.Parentheses())
-        {
-            IrCppExpressionWriter.WriteUnwrapped(count, in context);
-        }
-    }
-
-    private static bool BindsLooserThanBitwiseAnd(IrExpression expression) => expression is
-        IrAssignment or IrCompoundAssignment or IrLogical or IrCoalesce or
-        IrBinary { Operator.Kind: BinaryOperatorKind.Or or BinaryOperatorKind.ExclusiveOr };
 
     // <left><op><right>, in the form the decision gives: cast back to a narrow enum, operands converted, or plain
     private static void WriteOperator(IrBinary binary, in IrCppContext context)
