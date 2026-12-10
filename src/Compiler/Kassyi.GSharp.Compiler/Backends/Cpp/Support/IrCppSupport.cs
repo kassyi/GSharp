@@ -14,7 +14,8 @@ internal static class IrCppSupport
         IrCppSupportBarriers.TryOf,
         IrCppSupportStatements.TryOf,
         IrCppSupportLeaves.TryOf,
-        IrCppSupportOperators.TryOf
+        IrCppSupportOperators.TryOf,
+        IrCppSupportSequences.TryOf
     ];
 
     /// <summary>
