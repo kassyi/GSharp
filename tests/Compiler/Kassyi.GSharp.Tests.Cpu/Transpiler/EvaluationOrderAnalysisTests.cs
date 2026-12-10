@@ -162,6 +162,157 @@ public class EvaluationOrderAnalysisTests
         Assert.True(ExpressionEffects.OfAssignmentTarget(ulongIndex, ulongModel).MayThrow);
     }
 
+    // Two operands that each run a check the emitted C++ writes keep the C# order, with no data or memory-write
+    // interference between them
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("ElementPlusElement")]
+    [InlineData("ElementThenDivision")]
+    [InlineData("DivisionThenElement")]
+    [InlineData("CallPlusCall")]
+    public void LastSequencedOperand_BothOperandsRunACheck_SpillsBoth(string method)
+    {
+        var operands = GetOperandEffects(method);
+
+        // mutant: removing "|| CheckInterferesWith" from LastSequencedOperand leaves both operands in place
+        Assert.True(operands[0].EmitsCheck);
+        Assert.True(operands[1].EmitsCheck);
+        Assert.False(operands[0].DataInterferesWith(operands[1]));
+        Assert.False(operands[0].ThrowInterferesWith(operands[1]));
+        Assert.Equal(1, EvaluationOrder.LastSequencedOperand(operands));
+        Assert.Equal(-1, EvaluationOrder.LastSpilledOperand(operands));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void LastSequencedOperand_CallsOfFunctionsThatCannotThrow_IsNone()
+    {
+        var operands = GetOperandEffects("PureCallPlusPureCall");
+
+        // mutant: DeviceFunctionTraps.CallMayThrow always true turns the operands into two checks
+        Assert.False(operands[0].EmitsCheck);
+        Assert.False(operands[1].EmitsCheck);
+        Assert.Equal(-1, EvaluationOrder.LastSequencedOperand(operands));
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("ElementPlusLocal", true)]
+    [InlineData("NullableValuePlusElement", false)]
+    [InlineData("NullableConversionPlusElement", false)]
+    [InlineData("ParenthesizedNullableValuePlusElement", false)]
+    public void LastSequencedOperand_OnlyOneOperandRunsACheck_IsNone(string method, bool leftEmitsCheck)
+    {
+        var operands = GetOperandEffects(method);
+
+        // mutant: ExpressionTraps.IsUnchecked always false, or CheckInterferesWith reading MayThrow, turns the
+        // Nullable rows to 1; the parenthesized row also fails when MayTrapUnresolved drops "written"
+        Assert.Equal(leftEmitsCheck, operands[0].EmitsCheck);
+        Assert.True(operands[0].MayThrow);
+        Assert.Equal(-1, EvaluationOrder.LastSequencedOperand(operands));
+    }
+
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("LocalThenRefWrite")]
+    [InlineData("IncrementThenRead")]
+    public void LastSequencedOperand_InterferingOperands_IsAsLastSpilledOperand(string method)
+    {
+        var operands = GetOperandEffects(method);
+
+        // mutant: removing "InterferesWith ||" from LastSequencedOperand leaves these operands in place
+        Assert.Equal(1, EvaluationOrder.LastSpilledOperand(operands));
+        Assert.Equal(1, EvaluationOrder.LastSequencedOperand(operands));
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("NullableValueRead")]
+    [InlineData("NullableConversionRead")]
+    [InlineData("NullableHasValueRead")]
+    public void EffectsOf_NullableMember_EmitsNoCheck(string method)
+    {
+        var effects = GetEffects(method);
+
+        // mutant: removing the property line (or the conversion line) of ExpressionTraps.IsUnchecked makes EmitsCheck
+        // true here; MayThrow of HasValue is asserted as it is
+        Assert.True(effects.MayThrow);
+        Assert.False(effects.EmitsCheck);
+    }
+
+    // The access through a pointer and the index of a SharedMemory<T> may fail in C#, and no writer checks them yet
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("PointerRead")]
+    [InlineData("PointerElementRead")]
+    [InlineData("SharedMemoryElementRead")]
+    public void EffectsOf_PointerOrSharedMemoryAccess_EmitsNoCheck(string method)
+    {
+        var effects = GetEffects(method);
+
+        // mutant: removing the pointer line or the SharedMemory line of ExpressionTraps.IsUnchecked makes EmitsCheck
+        // true here
+        Assert.True(effects.MayThrow);
+        Assert.False(effects.EmitsCheck);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("PointerReadPlusElement")]
+    [InlineData("SharedMemoryElementPlusElement")]
+    public void LastSequencedOperand_UncheckedAccessThenElement_IsNone(string method)
+    {
+        var operands = GetOperandEffects(method);
+
+        // mutant: removing the pointer line or the SharedMemory line of ExpressionTraps.IsUnchecked turns this to 1
+        Assert.False(operands[0].EmitsCheck);
+        Assert.True(operands[1].EmitsCheck);
+        Assert.Equal(-1, EvaluationOrder.LastSequencedOperand(operands));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void EffectsOf_ValueOfANullableElement_EmitsTheElementCheck()
+    {
+        // mutant: a leaf condition that returns false for an unchecked node without walking its children
+        Assert.True(GetEffects("ValueOfNullableElement").EmitsCheck);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void WithThrow_AddedToAnUncheckedError_EmitsACheck()
+    {
+        var effects = GetEffects("NullableValueRead");
+
+        // mutant: WithThrow(bool) testing "mayThrow && !MayThrow" leaves EmitsCheck false
+        Assert.True(effects.WithThrow(true).EmitsCheck);
+        Assert.False(effects.WithThrow(false).EmitsCheck);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void OfAssignmentTarget_FieldOfAnElement_EmitsTheElementCheckBeforeTheStore()
+    {
+        var (field, fieldModel) = GetResult("FieldOfElementTarget");
+        var (element, elementModel) = GetResult("ElementTarget");
+
+        // mutant: EmitsCheckBeforeStore returning false for a target that is not an element itself
+        Assert.True(ExpressionEffects.OfAssignmentTarget(field, fieldModel).EmitsCheck);
+        Assert.False(ExpressionEffects.OfAssignmentTarget(element, elementModel).EmitsCheck);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void EmitsCheck_WithoutMayThrow_IsNeverSet()
+    {
+        var effects = new ExpressionEffects(default, default, mayThrow: false, emitsCheck: true);
+
+        // mutant: removing "mayThrow &&" from the initializer of EmitsCheck
+        Assert.False(effects.EmitsCheck);
+        Assert.False(effects.Union(effects).EmitsCheck);
+        Assert.False(effects.WithThrow(false, true).EmitsCheck);
+    }
+
     // Only a C# array element access with a ulong index emits __gsharp_array_index_u64 (#1988)
     [Theory]
     [Scenario(TestScenario.Boundary)]

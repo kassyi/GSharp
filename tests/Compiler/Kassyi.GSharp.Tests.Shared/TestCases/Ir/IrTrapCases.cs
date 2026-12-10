@@ -12,6 +12,8 @@ public static class Traps
     public static void ElementRead(int[] data, int i) { var result = data[i]; }
     public static void LengthRead(int[] data) { var result = data.Length; }
     public static void UnwrapNullable(int? n) { var result = (int)n; }
+    public static void NullableValue(int? n) { var result = n.Value; }
+    public static void ElementAtNullableValue(int[] data, int? n) { var result = data[n.Value]; }
     public static void FloatMath(float x) { var result = MathF.Sqrt(x); }
     public static void IsNullTest(int[] data) { var result = data is null; }
     public static void QuietCall(int x) { var result = Quiet(x); }
