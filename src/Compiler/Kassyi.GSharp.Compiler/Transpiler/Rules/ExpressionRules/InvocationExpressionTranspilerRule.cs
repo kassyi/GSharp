@@ -151,12 +151,22 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
 
         using (context.Emitter.Writer.Parentheses())
         {
+            // [WHY] The scope argument of Warp.ActiveMask(ActiveMaskScope) names what the call gives up on the GPU: the
+            // CPU returns the value of Warp.ActiveMask(), and the prelude entry has no parameter for it (the CUDA rule
+            // drops it too)
+            var dropsScope = stackWarp.Kind == StackWarpCallKind.Collective &&
+                             SyncIntrinsicClassifier.IsWarpActiveMask(symbol);
             if (stackWarp.Kind == StackWarpCallKind.Collective)
             {
-                StackWarpEmitter.AppendCollectivePrefix(in stackWarp, symbol.Parameters.Length > 0, ref context);
+                StackWarpEmitter.AppendCollectivePrefix(in stackWarp, !dropsScope && symbol.Parameters.Length > 0,
+                    ref context);
             }
 
-            TranspileArguments(symbol, node, in sequence, ref context, convertArguments, checks);
+            if (!dropsScope)
+            {
+                TranspileArguments(symbol, node, in sequence, ref context, convertArguments, checks);
+            }
+
             DynamicSharedMemoryEmitter.AppendTableArgument(node, symbol, ref context);
             IterationMaskEmitter.AppendArgument(node, symbol,
                 symbol.Parameters.Length > 0 ||

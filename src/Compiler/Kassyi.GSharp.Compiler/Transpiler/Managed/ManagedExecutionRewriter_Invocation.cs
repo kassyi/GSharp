@@ -67,7 +67,11 @@ internal sealed partial class ManagedExecutionRewriter
         var shape = WarpShuffleShape.ForKind(intrinsic.Shuffle);
         var site = layout.GetSite(node);
         var place = SourcePlace.Format(semanticModel, node);
-        var visited = Visit(node.ArgumentList) as ArgumentListSyntax ?? node.ArgumentList;
+        // [WHY] The scope argument of Warp.ActiveMask(ActiveMaskScope) names what the call gives up on the GPU: the CPU
+        // returns the value of Warp.ActiveMask(), and the entry has no parameter for it (the CUDA rule drops it too)
+        var visited = SyncIntrinsicClassifier.IsWarpActiveMask(method)
+            ? SyntaxFactory.ArgumentList()
+            : Visit(node.ArgumentList) as ArgumentListSyntax ?? node.ArgumentList;
         var arguments = visited.Arguments
             .Insert(0, SyntaxFactory.Argument(SyntaxFactory.IdentifierName(GSharpInternalNames.StackWarp.Frame)))
             .Insert(1, SyntaxFactory.Argument(
