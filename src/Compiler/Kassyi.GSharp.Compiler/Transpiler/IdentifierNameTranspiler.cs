@@ -21,7 +21,10 @@ internal static class IdentifierNameTranspiler
             return;
         }
 
-        if (TryAppendUnqualifiedIntrinsic(symbol, ref context))
+        // A Math method named as a method group (using static System.Math) is the lambda that carries its place, as the
+        // qualified form is; the intrinsic below would write the function name alone, which converts to no delegate
+        if (MathMethodGroupEmitter.TryAppend(node, symbol, ref context) ||
+            TryAppendUnqualifiedIntrinsic(symbol, ref context))
         {
             return;
         }
@@ -94,8 +97,7 @@ internal static class IdentifierNameTranspiler
     {
         // [WHY] Lowering rewrites hoisted locals into references that carry the declarator's original span.
         symbol ??= context.Query.SemanticModel.GetDeclaredSymbol<ISymbol>(node);
-        if (CallTargetEmitter.TryFailMethodGroup(node, symbol, ref context) ||
-            MathMethodGroupEmitter.TryAppend(node, symbol, ref context))
+        if (CallTargetEmitter.TryFailMethodGroup(node, symbol, ref context))
         {
             return;
         }

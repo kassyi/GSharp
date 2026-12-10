@@ -204,6 +204,41 @@ public class MathMethodGroupTests : TranspilerTestBase
         Assert.StartsWith("Attempted to divide by zero.", exception.Message);
     }
 
+    // mutant: IdentifierNameTranspiler trying TryAppendUnqualifiedIntrinsic before MathMethodGroupEmitter (the native
+    // build stops: the function name alone converts to no delegate)
+    [SkippableTheory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Sign_GroupNamedThroughUsingStatic_GivesTheSign(bool forceManaged)
+    {
+        double[] values = [-2.5, 0.0, 3.0];
+        var result = new int[values.Length];
+
+        Run(forceManaged,
+            () => MathMethodGroupSimpleNameKernels.LaunchSignDoubleSimpleNameKernel(values, result, blockDimX: 3));
+
+        Assert.Equal([-1, 0, 1], result);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DivRem_GroupNamedThroughUsingStatic_GivesTheGpuResult(bool forceManaged)
+    {
+        int[] a = [int.MinValue, 7, -7];
+        int[] b = [-1, 2, 2];
+        var quotient = new int[3];
+        var remainder = new int[3];
+
+        Run(forceManaged, () => MathMethodGroupSimpleNameKernels.LaunchDivRemSimpleNameKernel(a, b, quotient,
+            remainder, blockDimX: 3));
+
+        Assert.Equal([int.MinValue, 3, -3], quotient);
+        Assert.Equal([0, 1, -1], remainder);
+    }
+
     private void Run(bool forceManaged, Action launch)
     {
         Skip.If(forceManaged && IsCudaDialect, "The managed execution path exists only on the CPU dialects.");
