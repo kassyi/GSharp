@@ -122,7 +122,7 @@ internal static class StructPropertyEmitter
         }
     }
 
-    // __device__ inline void <property name>(<type> <value parameter>) { <setter body> }
+    // __device__ inline void <property name>(<type> <value parameter>) [const] { <setter body> }
     // [WHY] The setter overloads the C++ name of the property with one parameter, so assignments and object / `with`
     // initializers call it by appending `(<rhs>)` after the member name (PropertyAccessorCall).
     private static void WriteSetter(IPropertySymbol property, in StructPropertyPlan plan, StructBodyPlacement placement,
@@ -148,6 +148,8 @@ internal static class StructPropertyEmitter
             CppNameResolver.AppendSymbolName(valueParameter, ref context);
         }
 
+        // [WHY] C# calls a readonly setter on a readonly receiver (an in parameter) without a copy, so it is const
+        context.Emitter.Writer.AppendIf(property.SetMethod is { IsReadOnly: true }, " const");
         if (placement == StructBodyPlacement.Declaration)
         {
             context.Emitter.Writer.AppendLine(";");

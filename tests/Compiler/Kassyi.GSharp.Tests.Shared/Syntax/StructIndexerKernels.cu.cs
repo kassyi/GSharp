@@ -175,6 +175,19 @@ public struct IndexUnusedValueTypes
     public decimal this[long i] => V;
 }
 
+// A readonly indexer whose setter writes memory that the struct only points to: C# calls it on an in receiver
+public struct IndexReadonlySetterCell
+{
+    public int[] Data;
+    public int Base;
+
+    public readonly int this[int i]
+    {
+        get => Data[Base + i];
+        set => Data[Base + i] = value;
+    }
+}
+
 /// <summary>
 /// Indexers of structs. Each thread <c>t</c> builds its structs from its index and writes its results to
 /// <c>output</c>; <see cref="StructIndexerTests"/> holds the expected values.
@@ -364,5 +377,21 @@ public static partial class StructIndexerKernels
         output[8 * t + 5] = cell.A;
         output[8 * t + 6] = cellPointer[0][1];
         output[8 * t + 7] = cell.A;
+    }
+
+    [GpuDeviceFunction]
+    public static void WriteThroughIn(in IndexReadonlySetterCell cell, int value)
+    {
+        cell[1] = value;
+    }
+
+    [GpuKernel]
+    public static void IndexReadonlySetterInReceiverKernel(int[] data, int[] output)
+    {
+        int t = ThreadIndex.X;
+        var cell = new IndexReadonlySetterCell { Data = data, Base = 2 * t };
+        // The setter is readonly, so C# calls it on the in parameter itself; it writes the array the cell points to
+        WriteThroughIn(in cell, 50 + t);
+        output[t] = cell[1] + cell[0];
     }
 }

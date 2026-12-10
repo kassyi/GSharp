@@ -224,6 +224,27 @@ public partial class StructIndexerTests
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
+    public void IndexReadonlySetterInReceiverKernel_ReadonlySetterOnAnInParameter_WritesThePointedArray() =>
+        OnEveryPathAgainstCSharp(static () =>
+        {
+            var data = new int[2 * Count];
+            for (var t = 0; t < Count; t++)
+            {
+                data[2 * t] = t;
+            }
+
+            var output = new int[Count];
+
+            StructIndexerKernels.LaunchIndexReadonlySetterInReceiverKernel(data, output, blockDimX: Count);
+
+            // The readonly setter runs on the in parameter and writes Data[Base + 1] = 50 + t; the kernel then reads
+            // it back with Data[Base] = t
+            Assert.Equal([50, 52, 54, 56], output);
+            Assert.Equal([0, 50, 1, 51, 2, 52, 3, 53], data);
+        });
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
     public void IndexUnusedValueTypesKernel_IndexersOfDeviceLessTypes_DoNotStopTheStructFromCompiling() =>
         OnEveryPathAgainstCSharp(static () =>
         {
