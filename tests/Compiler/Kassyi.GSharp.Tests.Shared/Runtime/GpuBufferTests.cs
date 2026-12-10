@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Runtime;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -20,6 +21,9 @@ public class GpuBufferTests : TranspilerTestBase
     private const int LargeBlockCount = (int)((1L << 31) / PageBlock.ByteSize) + 1;
     // The 2 GiB host copy and the 2 GiB buffer (device or fallback host memory), plus a margin
     private const long LargeRequiredFreeMemory = 5L << 30;
+    // What the two copies add to the budgeted memory of the host: both buffers, plus the 8 MiB the CPU fallback test
+    // grew beyond them when measured, with room to spare
+    private const long LargeBudgetGrowth = 2 * (long)LargeBlockCount * PageBlock.ByteSize + (256L << 20);
     private static readonly TimeSpan CompletionTimeout = TimeSpan.FromSeconds(10);
 
     public GpuBufferTests()
@@ -278,6 +282,7 @@ public class GpuBufferTests : TranspilerTestBase
     {
         CudaCapability.EnsureGpuAvailable();
         SkipUnlessLargeMemoryAvailable();
+        SkipUnlessTheBudgetHoldsBothCopies();
 
         using var buffer = CudaTestEnvironment.InContext(static () => new GpuBuffer<PageBlock>(LargeBlockCount));
         AssertLargeRoundTrip(buffer);
@@ -292,6 +297,7 @@ public class GpuBufferTests : TranspilerTestBase
     public void CopyToDeviceAndCopyToHost_BufferOf2GiBOrMoreInCpuFallbackMode_RoundTrip()
     {
         SkipUnlessLargeMemoryAvailable();
+        SkipUnlessTheBudgetHoldsBothCopies();
 
         // ForceCpuFallback is AsyncLocal, so the override cannot leak into other tests.
         GpuKernelLoader.ForceCpuFallback = true;
@@ -317,6 +323,43 @@ public class GpuBufferTests : TranspilerTestBase
             $"A copy of 2 GiB or more needs about 5 GiB of free memory; {freeBytes >> 20} MiB is free."
         );
     }
+
+    private static void SkipUnlessTheBudgetHoldsBothCopies()
+    {
+        // Each test adds about two copies of over 2 GiB to what the host already holds: the host copy, and the "device"
+        // buffer, which is native memory of this process in CPU fallback mode (the CUDA test grew the peak by 3.5 GB). The
+        // large budget is sized for a host that runs the LargeMemory tests alone, as CI does; after every other test of
+        // the assembly the host holds about 2.6 GB more and the budget breaks.
+        if (MemoryBudget.Current is not { BudgetBytes: > 0 } watchdog)
+        {
+            return;
+        }
+
+        // The same collection as the watchdog's, so that garbage of earlier tests does not count as held memory
+        GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+        GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
+        var neededBytes = ProcessMemory.ReadCurrentBytes() + LargeBudgetGrowth;
+        if (neededBytes <= watchdog.BudgetBytes)
+        {
+            return;
+        }
+
+        var reason = $"Both copies would take this host to {neededBytes >> 20} MiB, over its {watchdog.Profile} memory "
+            + $"budget of {watchdog.BudgetBytes >> 20} MiB: run the LargeMemory tests in a host of their own "
+            + "(--filter \"Category=LargeMemory\").";
+
+        // CI runs these tests in a step of their own: a skip there would leave the copies of 2 GiB or more untested
+        // while the job stays green, so it fails instead
+        if (IsContinuousIntegration())
+        {
+            Assert.Fail(reason);
+        }
+
+        Skip.If(true, reason);
+    }
+
+    private static bool IsContinuousIntegration() =>
+        string.Equals(Environment.GetEnvironmentVariable("CI"), "true", StringComparison.OrdinalIgnoreCase);
 
     private static unsafe void AssertLargeRoundTrip(GpuBuffer<PageBlock> buffer)
     {
