@@ -22,14 +22,16 @@ internal static class StructConversionEmitter
                 return new StrongBox<bool>(true);
             }
 
-            return new StrongBox<bool>(DeviceExportTable.HasAnyConversion(comp));
+            return new StrongBox<bool>(
+                DeviceExportTable.HasAnyConversion(comp) || ImportedStructMembers.HasImportedRefStructConversions(comp));
         }).Value;
 
     /// <summary>
     /// Whether <paramref name="conversion"/> is a user-defined struct conversion operator (<c>implicit operator</c> or
     /// <c>explicit operator</c>) emitted as a value-returning device function (<c>__gsharp_fn_...__op_Implicit</c> /
-    /// <c>__op_Explicit</c>). A <c>ref struct</c> (such as <c>GpuBigIntRef</c>) keeps its inline C++ member conversion
-    /// operators for <c>[GpuOperatorMacro]</c> buffer forwarding.
+    /// <c>__op_Explicit</c>). A <c>ref struct</c> is no such function: its C++ members call the function emitted from
+    /// the body (<see cref="HasRefStructConversionBody"/>), or are the first-field form of an operator macro
+    /// conversion.
     /// </summary>
     public static bool IsEmittedStructConversion(IMethodSymbol? conversion, Compilation compilation) =>
         conversion is { MethodKind: MethodKind.Conversion, IsImplicitlyDeclared: false } &&
@@ -55,8 +57,8 @@ internal static class StructConversionEmitter
     /// Whether <paramref name="conversion"/> is a conversion operator of a <c>ref struct</c> with a body in
     /// <paramref name="compilation"/>. It is emitted as a device function like the conversion of any other struct, and
     /// the C++ conversion members of the struct (a converting constructor, a conversion operator) call it
-    /// (<see cref="WriteStructConversionOperators"/>). A conversion from another assembly has no body here and keeps
-    /// the members that read or write the first field (<c>GpuBigIntRef</c>).
+    /// (<see cref="WriteStructConversionOperators"/>). A conversion from another assembly has no body here: the
+    /// record of that assembly brings the members (<see cref="ImportedStructMembers"/>).
     /// </summary>
     public static bool HasRefStructConversionBody(IMethodSymbol conversion, Compilation compilation) =>
         conversion is { MethodKind: MethodKind.Conversion, IsImplicitlyDeclared: false } &&
@@ -109,9 +111,11 @@ internal static class StructConversionEmitter
     /// <summary>
     /// Declares, inside the definition of the ref struct <paramref name="structSym"/>, the C++ member that carries
     /// <paramref name="conversion"/>: the declaration of a member defined after the struct for a conversion with a body
-    /// here (<see cref="HasRefStructConversionBody"/>), or, for any other <c>implicit operator</c>, an inline member
-    /// that reads or writes the first field. A converting constructor first declares the default constructor once
-    /// (<paramref name="hasDefaultConstructor"/>).
+    /// here (<see cref="HasRefStructConversionBody"/>), or, for an <c>implicit operator</c> that is an operator macro
+    /// or is declared here without a body, an inline member that reads or writes the first field. A conversion of
+    /// another assembly writes nothing: its record has the members, and a use without a usable record fails
+    /// (<see cref="ImportedStructMembers.TryFailUnusableConversion"/>). A converting constructor first declares the
+    /// default constructor once (<paramref name="hasDefaultConstructor"/>).
     /// </summary>
     public static void WriteRefStructConversionMember(INamedTypeSymbol structSym, IMethodSymbol conversion,
         ref bool hasDefaultConstructor, ref TranspileContext context)
@@ -120,7 +124,8 @@ internal static class StructConversionEmitter
         {
             WriteRefStructConversionDeclaration(structSym, ref context, conversion, ref hasDefaultConstructor);
         }
-        else if (conversion.Name == WellKnownMemberNames.ImplicitConversionName)
+        else if (conversion.Name == WellKnownMemberNames.ImplicitConversionName &&
+                 !ImportedStructMembers.IsImportedRefStructConversion(conversion, context.Query.SemanticModel.Compilation))
         {
             WriteImplicitConversionOperator(structSym, ref context, conversion, ref hasDefaultConstructor);
         }

@@ -13,10 +13,15 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// The bodies of a struct of a cycle (<see cref="StructEmissionGroup.DefersBodies"/>), which follow the definitions of
 /// the whole cycle, or an empty string: <paramref name="Text"/> then only declares them.
 /// </param>
+/// <param name="CycleGroup">
+/// The C++ names of the structs of the cycle that this struct is in (itself included, in the order they are defined),
+/// or empty for a struct outside a cycle: a record of one of them holds the text of all of them.
+/// </param>
 internal readonly record struct StructSourcePart(
     INamedTypeSymbol Type,
     string Text,
     EquatableArray<string> Includes,
     bool Failed,
     string InternalError,
-    string DeferredText = "");
+    string DeferredText = "",
+    EquatableArray<string> CycleGroup = default);

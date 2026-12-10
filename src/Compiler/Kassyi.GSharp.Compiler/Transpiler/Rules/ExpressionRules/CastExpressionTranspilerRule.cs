@@ -40,6 +40,9 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
         }
             ? opMethod
             : model.GetSymbol(node) as IMethodSymbol;
+        // A ref struct conversion of another assembly is a C++ member of the struct that its record defines
+        _ = ImportedStructMembers.TryFailUnusableConversion(conversionMethod, node, viaMacroArgument: false,
+            ref context);
         if (StructConversionEmitter.IsEmittedStructConversion(conversionMethod, model.Compilation) &&
             conversionMethod != null)
         {

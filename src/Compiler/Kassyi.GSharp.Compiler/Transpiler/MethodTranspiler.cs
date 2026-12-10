@@ -279,35 +279,9 @@ public static class MethodTranspiler
             return;
         }
 
-        // [WHY] The forward declarations belong to the text of each recorded struct, so that the parts add up to the text
-        // written in front of the method (the function record cuts that prefix off)
-        using var forwards = new SourceWriter();
-        foreach (var structSym in group.Structs)
+        foreach (var part in StructTranspiler.WriteDeferredGroupParts(group, ref context, isolate: false))
         {
-            forwards.Append("struct ").AppendFullyQualifiedCppName(structSym).AppendLine(";");
-        }
-
-        var definitions = new List<StructSourcePart>(group.Structs.Length);
-        foreach (var structSym in group.Structs)
-        {
-            var part = StructTranspiler.WriteDefinitionPart(structSym, ref context, isolate: false,
-                StructBodyPlacement.Declaration);
-            part = part with { Text = forwards.ToString() + part.Text };
-            writer.Append(part.Text);
-            definitions.Add(part);
-        }
-
-        foreach (var part in definitions)
-        {
-            var bodies = StructTranspiler.WriteDefinitionPart(part.Type, ref context, isolate: false,
-                StructBodyPlacement.Definition);
-            writer.Append(bodies.Text);
-            structSources.Definitions.Add(part with
-            {
-                DeferredText = bodies.Text,
-                Failed = part.Failed || bodies.Failed,
-                InternalError = part.InternalError.Length > 0 ? part.InternalError : bodies.InternalError
-            });
+            structSources.Definitions.Add(part);
         }
     }
 

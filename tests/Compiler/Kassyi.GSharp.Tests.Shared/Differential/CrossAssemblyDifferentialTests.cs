@@ -173,6 +173,75 @@ public class CrossAssemblyDifferentialTests
         OracleIsLaunch = true,
     };
 
+    // The conversions of the library's ref struct compute their result (2x, 2x + 1), which only its body gives; the
+    // consumer's getter and constructor use the conversion too (a place that the analyzer's walk of the kernel misses)
+    internal static readonly DifferentialCase s_refStructConversion = DiffCases.Create(
+        CrossAssemblyDifferentialKernels.LaunchCrossAssemblyRefStructConversionKernel,
+        inputs: static (rng, rows) =>
+        {
+            var (xs, ys) = DiffValues.Int32Pairs(rng, rows);
+            return new DiffBuffers()
+                .In("xs", xs)
+                .In("ys", ys)
+                .Out<int>("r", rows, CrossAssemblyDifferentialKernels.RefStructConversionColumns, OutputPolicy.Exact);
+        },
+        shape: LaunchShape.ForRows(Rows, blockX: 64),
+        firstInputName: "xs",
+        secondInputName: "ys",
+        outputName: "r",
+        reference: static (b, _) =>
+        {
+            var xs = b.Get<int>("xs");
+            var ys = b.Get<int>("ys");
+            var r = b.Get<int>("r");
+            for (int tid = 0; tid < xs.Length; tid++)
+            {
+                int x = xs[tid] & 0x3FF;
+                int y = ys[tid] & 0x3FF;
+                int o = tid * 4;
+                r[o + 0] = x * 2;
+                r[o + 1] = (x * 2) + 1;
+                r[o + 2] = x * 2;
+                r[o + 3] = y * 2;
+            }
+        });
+
+    // Library structs whose getters create each other: one that a library function uses, one that none uses (the form of
+    // the issue), one with a field of another recorded struct, a cycle of three, one with a private nested member, and one
+    // whose half alone holds a struct that has no record
+    internal static readonly DifferentialCase s_structCycle = DiffCases.Create(
+        CrossAssemblyDifferentialKernels.LaunchCrossAssemblyStructCycleKernel,
+        inputs: static (rng, rows) =>
+        {
+            var (xs, ys) = DiffValues.Int32Pairs(rng, rows);
+            return new DiffBuffers()
+                .In("xs", xs)
+                .In("ys", ys)
+                .Out<int>("r", rows, CrossAssemblyDifferentialKernels.StructCycleColumns, OutputPolicy.Exact);
+        },
+        shape: LaunchShape.ForRows(Rows, blockX: 64),
+        firstInputName: "xs",
+        secondInputName: "ys",
+        outputName: "r",
+        reference: static (b, _) =>
+        {
+            var xs = b.Get<int>("xs");
+            var ys = b.Get<int>("ys");
+            var r = b.Get<int>("r");
+            for (int tid = 0; tid < xs.Length; tid++)
+            {
+                int x = xs[tid] & 0x3FF;
+                int y = ys[tid] & 0x3FF;
+                int o = tid * 6;
+                r[o + 0] = x + 2;
+                r[o + 1] = (x * 2) + 3;
+                r[o + 2] = x + (y * 2);
+                r[o + 3] = x + 7;
+                r[o + 4] = (x * 2) + 2;
+                r[o + 5] = (x + 4) * 3;
+            }
+        });
+
     internal static readonly DifferentialCase s_barrierExchange = DiffCases.Create(
         CrossAssemblyDifferentialKernels.LaunchCrossAssemblyBarrierExchangeKernel,
         inputs: static (rng, shape) =>
@@ -241,6 +310,14 @@ public class CrossAssemblyDifferentialTests
     [SkippableFact]
     public void CrossAssembly_ExplicitLayoutArray_MatchesTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_explicitLayoutArrays);
+
+    [SkippableFact]
+    public void CrossAssembly_RefStructConversion_MatchesTheReferenceOnEveryPath() =>
+        DifferentialRunner.Run(s_refStructConversion);
+
+    [SkippableFact]
+    public void CrossAssembly_StructCycle_MatchesTheReferenceOnEveryPath() =>
+        DifferentialRunner.Run(s_structCycle);
 
     [SkippableFact]
     public void CrossAssembly_BarrierExchange_MatchesTheReferenceOnEveryPath() =>
