@@ -31,6 +31,7 @@ public sealed class ReadOnlyOverlapGroupingTests
     [Scenario(TestScenario.SadPath)]
     public void Launch_InConvertedViewsOffElementBoundaries_ThrowsNotElementBoundaries()
     {
+        CudaCapability.EnsureGpuAvailable();
         float[] backing = FloatBacking(8);
         var observed = new float[1];
 
@@ -50,6 +51,7 @@ public sealed class ReadOnlyOverlapGroupingTests
     [Scenario(TestScenario.SadPath)]
     public void Launch_WritableConvertedViewReachingTwoReadOnlyViews_ThrowsNotElementBoundaries()
     {
+        CudaCapability.EnsureGpuAvailable();
         float[] backing = FloatBacking(8);
         var observed = new float[2];
 
@@ -71,6 +73,7 @@ public sealed class ReadOnlyOverlapGroupingTests
     [Scenario(TestScenario.Boundary)]
     public void Launch_PinnedHeldReadOnlyMemory_WriteIsReadThroughTheOverlappingReadOnlySpan()
     {
+        CudaCapability.EnsureGpuAvailable();
         int[] backing = [1, 2, 3, 4, 5, 6];
         var bag = new DiffReadOnlyIntMemoryBag { Data = backing.AsMemory(1, 4) };
         var observed = new int[2];
@@ -87,6 +90,7 @@ public sealed class ReadOnlyOverlapGroupingTests
     [Scenario(TestScenario.Boundary)]
     public void Launch_HeldReadOnlyMemoryPinnedByAPropertyGetter_WriteIsReadThroughTheOverlappingReadOnlySpan()
     {
+        CudaCapability.EnsureGpuAvailable();
         int[] backing = [1, 2, 3, 4, 5, 6];
         var bag = new DiffPinningMemoryBag { Data = backing.AsMemory(1, 4) };
         var observed = new int[2];
@@ -102,6 +106,7 @@ public sealed class ReadOnlyOverlapGroupingTests
     [Scenario(TestScenario.Boundary)]
     public void Launch_HeldReadOnlyMemoryPinnedByAPartialPropertyGetter_WriteIsReadThroughTheOverlappingReadOnlySpan()
     {
+        CudaCapability.EnsureGpuAvailable();
         int[] backing = [1, 2, 3, 4, 5, 6];
         var bag = new DiffPartialPinningMemoryBag { Data = backing.AsMemory(1, 4) };
         var observed = new int[2];
