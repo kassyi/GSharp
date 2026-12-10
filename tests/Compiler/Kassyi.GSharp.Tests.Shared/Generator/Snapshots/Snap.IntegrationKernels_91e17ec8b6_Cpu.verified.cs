@@ -516,7 +516,7 @@ for(auto __gsharp_id_28_val : __gsharp_id_26_stackBuf)
 __gsharp_id_27_stackSum+=__gsharp_id_28_val;
 }
 __gsharp_id_19_sum+=__gsharp_id_27_stackSum+4;
-System_Func<float, float, float> __gsharp_id_29_multiplier = [&](float __gsharp_id_30_x, float __gsharp_id_31_m) {
+std::function<float(float, float)> __gsharp_id_29_multiplier = [&](float __gsharp_id_30_x, float __gsharp_id_31_m) {
 return __gsharp_id_30_x*__gsharp_id_31_m;
 }
 ;

@@ -991,7 +991,7 @@ case 1:
 __gsharp_switch_1_state_1:
 {
 auto __gsharp_warp_temp_0 = __gsharp_warp_active_mask_read(__gsharp_root,__gsharp_ctx,0,""WarpActiveMaskDifferentialKernels.cs(4256,40)"");
-System_Func<unsigned int> __gsharp_id_0_read = [&]() {
+std::function<unsigned int()> __gsharp_id_0_read = [&]() {
 return __gsharp_warp_temp_0;
 }
 ;

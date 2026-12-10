@@ -253,8 +253,8 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
         }
         else
         {
-            // Implicitly typed parameter
-            Context.Emitter.Writer.Append("auto");
+            // Implicitly typed parameter of a lambda
+            Rules.ExpressionRules.LambdaExpressionTranspilerRule.AppendImplicitParameterType(node, ref Context);
         }
 
         Context.Emitter.Writer.Append(' ');
@@ -450,16 +450,25 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
     {
         if (node.IsKind(SyntaxKind.DefaultLiteralExpression))
         {
-            DefaultValue.Append(node, ref Context);
+            if (!LiteralTranspiler.TryAppendDelegateDefault(node, ref Context))
+            {
+                DefaultValue.Append(node, ref Context);
+            }
         }
-        else if (!LiteralTranspiler.TryAppendArrayNull(node, ref Context))
+        else if (!LiteralTranspiler.TryAppendArrayNull(node, ref Context) &&
+                 !LiteralTranspiler.TryAppendDelegateNull(node, ref Context))
         {
             LiteralTranspiler.Transpile(node, Context.Emitter.Writer);
         }
     }
 
-    public override void VisitDefaultExpression(DefaultExpressionSyntax node) =>
-        DefaultValue.Append(node, ref Context);
+    public override void VisitDefaultExpression(DefaultExpressionSyntax node)
+    {
+        if (!LiteralTranspiler.TryAppendDelegateDefault(node, ref Context))
+        {
+            DefaultValue.Append(node, ref Context);
+        }
+    }
 
     public override void VisitDeclarationExpression(DeclarationExpressionSyntax node)
         => Visit(node.Designation);
