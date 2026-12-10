@@ -116,14 +116,14 @@ __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_4_o,1), 21095959
 }
 // [GpuUnroll] start=0, count=2
 {
-System_Func<int, int> __gsharp_id_9_twice = [&](auto __gsharp_id_10_i) {
+std::function<int(int)> __gsharp_id_9_twice = [&](auto __gsharp_id_10_i) {
 return __gsharp_mul_i32(__gsharp_id_10_i,2);
 }
 ;
 __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_add_i32(__gsharp_id_4_o,2),0), 1416160348u)=__gsharp_add_i32(__gsharp_id_9_twice(__gsharp_add_i32(__gsharp_id_3_x,5)),0);
 }
 {
-System_Func<int, int> __gsharp_id_9_twice = [&](auto __gsharp_id_10_i) {
+std::function<int(int)> __gsharp_id_9_twice = [&](auto __gsharp_id_10_i) {
 return __gsharp_mul_i32(__gsharp_id_10_i,2);
 }
 ;
