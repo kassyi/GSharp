@@ -48,3 +48,27 @@ The rules of [`GpuBigUIntView`](GpuBigUIntView.md) apply: the view lives only in
 | Name | Description |
 | --- | --- |
 | `implicit operator GpuBigUIntArrayView(GpuBigUIntArray)` | Converts an owned `GpuBigUIntArray` to a view of its buffer without copying. |
+
+## Examples
+
+> [!NOTE]
+> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+
+```csharp
+using System;
+using Kassyi.GSharp.Stdlib.GpuMath;
+using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+
+// Execution Context: Host (CPU)
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var array = new GpuBigUIntArray(workspace, length: 4, wordsPerElement: 2);
+using var seed = new GpuBigUInt(workspace, [77u]);
+
+array.GetElement(2).CopyFrom(seed);
+
+// Slice elements [2..4) and read back an element via the borrowed view
+GpuBigUIntArrayView slice = array.Slice(elementOffset: 2, elementCount: 2);
+GpuBigUIntView firstInSlice = slice.GetElement(0);
+
+Console.WriteLine($"Slice length: {slice.Length}, Total words: {slice.TotalWords}, First: {firstInSlice.ToBigInteger()}");
+```

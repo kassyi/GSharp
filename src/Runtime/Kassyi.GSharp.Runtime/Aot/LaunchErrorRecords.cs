@@ -578,8 +578,15 @@ public static unsafe class LaunchErrorRecords
             return null;
         }
 
-        CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
-        return TakeLaunchError(launchEpoch, stream, function, kernel);
+        // [WHY] The calling thread may be capturing another stream in global or thread-local mode (or another thread
+        // may capture in global mode), where the driver refuses this synchronization as a potentially unsafe call and
+        // invalidates that capture; the release launcher, which does not synchronize, leaves the capture alone. The
+        // synchronization and the read touch only this stream, which is not being captured, so they run in relaxed mode
+        using (RelaxedCaptureMode.Enter())
+        {
+            CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
+            return TakeLaunchError(launchEpoch, stream, function, kernel);
+        }
     }
 
     /// <summary>

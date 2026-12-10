@@ -1999,8 +1999,8 @@ public partial class ReadOnlyMembersKernels
 public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ReadOnlyMembersKernels__ReadIn(in global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.RoMember s) => s.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__RoMember__Twice() + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ReadOnlyMembersKernels__ReadIn).Plus1 * 3 + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ReadOnlyMembersKernels__ReadIn + 1).Q * 5;
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ReadOnlyMembersKernels__ReadIn = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 137, 60, "ReadIn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 137, 74, "ReadIn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 137, 60, "ReadIn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 137, 74, "ReadIn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ReadOnlyMembersKernels__ReadIn = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ReadOnlyMembersKernels__ReadIn);
 

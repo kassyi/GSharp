@@ -405,7 +405,7 @@ internal static class SuspensionAnalysis
         callees
             .AsStackEnumerable()
             .Any(compilation, static (site, c) =>
-                !HasDeviceFunctionAttribute(site.Callee) &&
+                !site.Callee.HasDeviceFunctionAttribute() &&
                 IsEmittedStructMember(site.Callee) &&
                 !DirectCallees.IsMethodGroupSite(
                     site.Site,
@@ -630,7 +630,7 @@ internal static class SuspensionAnalysis
                 continue;
             }
 
-            if (HasDeviceFunctionAttribute(definition) ||
+            if (definition.HasDeviceFunctionAttribute() ||
                 IsUnrecordedImportedStructMember(definition))
             {
                 return true;
@@ -726,7 +726,7 @@ internal static class SuspensionAnalysis
                DeviceExportTable.TryFindFunction(definition, compilation, out _);
     }
 
-    private static bool IsFollowedCallee(IMethodSymbol callee, Compilation compilation) =>
+    internal static bool IsFollowedCallee(IMethodSymbol callee, Compilation compilation) =>
         callee.MethodKind != MethodKind.LocalFunction &&
         (IsDeviceFunctionCallee(callee, compilation) ||
          (IsEmittedStructMember(callee) &&
@@ -740,7 +740,7 @@ internal static class SuspensionAnalysis
         method.ContainingType is { } type &&
         EmittedUserTypes.IsEmittedUserType(type);
 
-    private static bool TryGetReachableBodies(IMethodSymbol method, bool alsoKernels, Compilation compilation,
+    internal static bool TryGetReachableBodies(IMethodSymbol method, bool alsoKernels, Compilation compilation,
         out ImmutableArray<SyntaxNode> bodies)
     {
         var definition = DeviceFunctionEffects.GetDefinition(method);
@@ -782,17 +782,7 @@ internal static class SuspensionAnalysis
     /// </summary>
     internal static bool TryGetDeviceFunctionBody(IMethodSymbol method, Compilation compilation,
         [NotNullWhen(true)] out MethodDeclarationSyntax? declaration) =>
-        TryGetBody(method, HasDeviceFunctionAttribute(method), compilation, out declaration);
-
-    internal static bool HasDeviceFunctionAttribute(IMethodSymbol method)
-    {
-        var original = (method.ReducedFrom ?? method).OriginalDefinition;
-        return original.HasAttribute(KnownAttributes.GpuDeviceFunction) ||
-               (original.PartialImplementationPart is { } implementation &&
-                implementation.HasAttribute(KnownAttributes.GpuDeviceFunction)) ||
-               (original.PartialDefinitionPart is { } definition &&
-                definition.HasAttribute(KnownAttributes.GpuDeviceFunction));
-    }
+        TryGetBody(method, method.HasDeviceFunctionAttribute(), compilation, out declaration);
 
     private static bool IsGpuMethod(IMethodSymbol method)
     {

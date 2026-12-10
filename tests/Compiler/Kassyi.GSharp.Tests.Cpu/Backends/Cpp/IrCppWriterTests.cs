@@ -163,6 +163,115 @@ public class IrCppWriterTests
         return new IrBody(front, s_plain, decided, sequenced, context);
     }
 
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Write_Barrier_UsesTheNameOfTheStackDialect()
+    {
+        var written = WriteStackKernel("StackBarrierOnly", IrCppReturnForm.KernelVoid);
+
+        var barrier = IrNodeChildren.DescendantsAndSelf(written.Body.Sequenced.Body).OfType<IrCall>().Single();
+        Assert.True(new StackCppDialect().TryMapIntrinsic(barrier.Method, out var mapped));
+        Assert.Equal(mapped + "();\n", written.Text);
+        Assert.Equal(GSharpInternalNames.NativeStack.Barrier + "();\n", written.Text);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Write_BarrierWithoutTheInPlacePolicy_Throws()
+    {
+        var body = StackBody("StackBarrierOnly");
+        var barrier = IrNodeChildren.DescendantsAndSelf(body.Sequenced.Body).OfType<IrCall>().Single();
+        using var environment = new RecordingCppEnvironment(s_plain);
+        var context = StackContextOf(environment, body, IrCppReturnForm.KernelVoid);
+
+        Assert.Throws<InvalidOperationException>(() => IrCppBarrierWriter.Write(barrier, in context));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Write_BarrierInLoop_StaysInsideTheLoop()
+    {
+        var written = WriteStackKernel("StackBarrierInLoop", IrCppReturnForm.KernelVoid);
+
+        var flag = written.NameOf("flag");
+        var a = written.NameOf("a");
+        var b = written.NameOf("b");
+        Assert.Equal(
+            $"while({flag})\n{{\nInt32 {a} = 1;\n{GSharpInternalNames.NativeStack.Barrier}();\nInt32 {b} = {a};\n}}\n",
+            written.Text);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Write_BarrierInIf_StaysInsideTheBranch()
+    {
+        var written = WriteStackKernel("StackBarrierInIf", IrCppReturnForm.KernelVoid);
+
+        var flag = written.NameOf("flag");
+        var v = written.NameOf("v");
+        var a = written.NameOf("a");
+        var b = written.NameOf("b");
+        var w = written.NameOf("w");
+        Assert.Equal(
+            $"Int32 {v} = 1;\nif({flag})\n{{\nInt32 {a} = {v};\n{GSharpInternalNames.NativeStack.Barrier}();\n" +
+            $"Int32 {b} = {a};\n}}\nInt32 {w} = {v};\n",
+            written.Text);
+    }
+
+    // A kernel that returns nothing spells return;, one that returns a value stores it in the result buffer of its
+    // thread first; a form that does not fit the return stops the writer
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Write_KernelReturnForms_FollowTheForm()
+    {
+        const string Barrier = GSharpInternalNames.NativeStack.Barrier;
+        const string Store = GSharpInternalNames.ReturnValue.Buffer + "[" +
+                             GSharpInternalNames.ReturnValue.GlobalThreadIndex + "] = ";
+
+        var early = WriteStackKernel("StackEarlyReturn", IrCppReturnForm.KernelVoid);
+        Assert.Equal(
+            $"if({early.NameOf("flag")})\n{{\nreturn;\n}}\n{Barrier}();\nInt32 {early.NameOf("y")} = {early.NameOf("n")};\n",
+            early.Text);
+
+        var result = WriteStackKernel("StackResult", IrCppReturnForm.KernelResultBuffer);
+        Assert.Equal($"{Barrier}();\n{Store}7;\nreturn;\n", result.Text);
+
+        var branch = WriteStackKernel("StackResultInBranch", IrCppReturnForm.KernelResultBuffer);
+        Assert.Equal(
+            $"{Barrier}();\nif({branch.NameOf("flag")})\n{{\n{Store}1;\nreturn;\n}}\n{Store}2;\nreturn;\n",
+            branch.Text);
+
+        Assert.Throws<InvalidOperationException>(() => WriteStackKernel("StackResult", IrCppReturnForm.KernelVoid));
+        Assert.Throws<InvalidOperationException>(
+            () => WriteStackKernel("StackEarlyReturn", IrCppReturnForm.KernelResultBuffer));
+    }
+
+    // The body of a kernel of the stack input lowered for the stack route
+    private static IrBody StackBody(string name) =>
+        Assert.IsType<IrBody>(Lower(IrSplitPolicyTests.StackKernelCases, IrSplitPolicyTests.StackKernelType, name,
+            new StackCppDialect()).Body);
+
+    private static Written WriteStackKernel(string name, IrCppReturnForm form)
+    {
+        var body = StackBody(name);
+        using var environment = new RecordingCppEnvironment(CppBodyProfile.For(new StackCppDialect()));
+        var context = StackContextOf(environment, body, form);
+
+        IrCppBodyWriter.Write(in context);
+
+        return new Written(environment.Text, context.Names, body,
+            [.. environment.RegisteredTypes.Select(static type => type?.Name ?? "")],
+            [.. environment.AppendedTypes.Select(static type => type?.Name ?? "")]);
+    }
+
+    private static IrCppContext StackContextOf(RecordingCppEnvironment environment, IrBody body, IrCppReturnForm form)
+    {
+        var outputs = new IrEmissionOutputs(IrTestCases.Compile(IrSplitPolicyTests.StackKernelCases), "Method", null,
+            [], ImmutableArray.CreateBuilder<INamedTypeSymbol>(), ImmutableArray.CreateBuilder<IMethodSymbol>());
+        return new IrCppContext(environment, IrCppNames.Create(body, new TranspilerCppNameSource()), outputs, body,
+            form);
+    }
+
     // What the writer wrote, the plan of names it wrote from, and the types it asked the environment for
     private sealed record Written(string Text, IrCppNames Names, IrBody Body, string[] Registered,
         string[] Appended)
