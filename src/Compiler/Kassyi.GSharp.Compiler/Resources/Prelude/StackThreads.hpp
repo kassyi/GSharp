@@ -620,24 +620,25 @@ inline __gsharp_stack_free_entry __gsharp_stack_pool::acquire(size_t reserveByte
     if (page <= 0 || __gsharp_stack_guard_bytes >= reserveBytes) {
         throw std::bad_alloc();
     }
-    void* base = ::mmap(
-        nullptr,
-        reserveBytes,
-        PROT_READ | PROT_WRITE,
-        MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE,
-        -1,
-        0);
-    if (base == MAP_FAILED && __gsharp_stack_kept.free != nullptr && !__gsharp_stack_kept.free->empty()) {
-        // The kept stacks left here are of another size; near the process mapping limit they can be what makes this
-        // mapping fail, so give them back and try once more, as a launch without kept stacks would have room
-        __gsharp_stack_drop_kept();
+    // The kept stacks left here are of another size; near the process mapping limit they can be what makes the
+    // mapping or the guard (which splits the mapping in two) fail, so give them back and try once more, as a launch
+    // without kept stacks would have room
+    void* base = MAP_FAILED;
+    for (int attempt = 0; attempt < 2; ++attempt) {
         base = ::mmap(nullptr, reserveBytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+        if (base != MAP_FAILED) {
+            if (::mprotect(base, __gsharp_stack_guard_bytes, PROT_NONE) == 0) {
+                break;
+            }
+            ::munmap(base, reserveBytes);
+            base = MAP_FAILED;
+        }
+        if (attempt != 0 || __gsharp_stack_kept.free == nullptr || __gsharp_stack_kept.free->empty()) {
+            throw std::bad_alloc();
+        }
+        __gsharp_stack_drop_kept();
     }
     if (base == MAP_FAILED) {
-        throw std::bad_alloc();
-    }
-    if (::mprotect(base, __gsharp_stack_guard_bytes, PROT_NONE) != 0) {
-        ::munmap(base, reserveBytes);
         throw std::bad_alloc();
     }
     ++__gsharp_stack_created_count;
