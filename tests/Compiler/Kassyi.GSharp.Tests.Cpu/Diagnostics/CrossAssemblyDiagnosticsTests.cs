@@ -697,6 +697,39 @@ public class CrossAssemblyDiagnosticsTests
             diagnostics.Ranges(GSharpDiagnostics.DeviceFunctionNotExported.Id).Order());
     }
 
+    // The record of the ref struct failed for one dialect only: the consumer of the other dialect uses its conversions,
+    // in a getter and through an operator macro's argument as well as in a kernel, and the consumer of that dialect
+    // reports each one
+    [Theory]
+    [InlineData("Cpu", "CppFailed", "RefStructConversionKernelConsumer.cs", 2)]
+    [InlineData("Cpu", "CppFailed", "RefStructConversionMemberConsumer.cs", 2)]
+    [InlineData("Cpu", "CppFailed", "RefStructConversionMacroConsumer.cs", 2)]
+    [InlineData("Cpu", "CudaFailed", "RefStructConversionKernelConsumer.cs", 0)]
+    [InlineData("Cpu", "CudaFailed", "RefStructConversionMemberConsumer.cs", 0)]
+    [InlineData("Cpu", "CudaFailed", "RefStructConversionMacroConsumer.cs", 0)]
+    [InlineData("Cuda", "CudaFailed", "RefStructConversionKernelConsumer.cs", 2)]
+    [InlineData("Cuda", "CudaFailed", "RefStructConversionMemberConsumer.cs", 2)]
+    [InlineData("Cuda", "CudaFailed", "RefStructConversionMacroConsumer.cs", 2)]
+    [InlineData("Cuda", "CppFailed", "RefStructConversionKernelConsumer.cs", 0)]
+    [InlineData("Cuda", "CppFailed", "RefStructConversionMemberConsumer.cs", 0)]
+    [InlineData("Cuda", "CppFailed", "RefStructConversionMacroConsumer.cs", 0)]
+    [Scenario(TestScenario.SadPath)]
+    public async Task RecordThatFailedInOneDialect_RefStructConversion_ReportsGsh0089InThatDialectOnly(
+        string dialect,
+        string failedProperty,
+        string consumer,
+        int expected)
+    {
+        var library = DeviceLibraryBuilder.BuildWithFailedRecord("XasmLib", "T:XasmLib.Scaled", failedProperty,
+            s_refStructLibrary);
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + consumer), library);
+
+        Assert.Equal(expected,
+            diagnostics.Ranges(GSharpDiagnostics.DeviceExportUnusable.Id, "could not transpile it").Count);
+        Assert.Empty(diagnostics.Where(static d => d.Id is "GSH0088" or "GSH0090"));
+    }
+
     [Theory]
     [InlineData("Cpu", "RefStructConversionKernelConsumer.cs")]
     [InlineData("Cuda", "RefStructConversionKernelConsumer.cs")]

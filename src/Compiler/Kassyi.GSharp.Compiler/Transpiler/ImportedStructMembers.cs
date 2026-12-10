@@ -114,8 +114,9 @@ internal static class ImportedStructMembers
         }
 
         var failed = false;
+        // For the project's dialect: the analyzer transpiles for CUDA on behalf of a C++ project as well
         foreach (var problem in ImportedDeviceCodeRule.FindProblems(conversion, conversion, compilation,
-                     context.Emitter.Dialect.IsCuda))
+                     context.Emitter.ChecksImportsForCuda))
         {
             if (problem.Descriptor == null)
             {

@@ -64,9 +64,13 @@ public static class MethodTranspiler
     /// The table for the <c>throw</c> statements of a device function, which has no <paramref name="errorSites"/>, or
     /// null.
     /// </param>
+    /// <param name="checksImportsForCuda">
+    /// Whether the records of other assemblies are checked for the CUDA dialect (<see cref="Emitter.ChecksImportsForCuda"/>);
+    /// null: for <paramref name="dialect"/>.
+    /// </param>
     internal static string GenerateCudaSource(in MethodEmissionPlan plan, Action<TranspileFailure>? reportFailure,
         ITranspilerDialect dialect, out HashSet<string> requiredIncludes, StructSourceCollector? structSources = null,
-        ErrorSiteTable? errorSites = null, ErrorSiteTable? throwSites = null)
+        ErrorSiteTable? errorSites = null, ErrorSiteTable? throwSites = null, bool? checksImportsForCuda = null)
     {
         if (plan.Kind == MethodEmissionKind.Iterator)
         {
@@ -85,6 +89,7 @@ public static class MethodTranspiler
         ref var context = ref session.Context;
         context.Emitter.ErrorSites = errorSites;
         context.Emitter.ThrowSites = throwSites;
+        context.Emitter.ChecksImportsForCuda = checksImportsForCuda ?? dialect.IsCuda;
         context.Emitter.CurrentMemberName = plan.Symbol?.Name;
         requiredIncludes = context.Emitter.RequiredIncludes;
         context.Emitter.IsSuspendingDeviceFunction = plan.IsSuspendingOn(dialect);
