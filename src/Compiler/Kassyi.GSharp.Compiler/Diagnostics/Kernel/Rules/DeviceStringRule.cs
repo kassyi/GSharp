@@ -3,7 +3,8 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
 /// <summary>
 /// Reports each string expression that device code uses as a string value and cannot make (GSH0002): the argument of a
 /// string parameter of a device function, an operand of <c>==</c> or <c>!=</c> that compares two strings, and the string
-/// that <c>Length</c>, an element or <c>foreach</c> reads. The device makes a constant, <c>null</c>, a string parameter,
+/// that <c>Length</c>, an element or <c>foreach</c> reads, and the string that <c>fixed (char* p = text)</c> pins (the
+/// pointer is that of the view). The device makes a constant, <c>null</c>, a string parameter,
 /// and a <c>?:</c> or <c>??</c> of those (<see cref="DeviceStringValue"/>); <c>"n" + x</c>, <c>x.ToString()</c> and
 /// <c>$"{x}"</c> have no value on it, and the report is at the expression, so no C++ pointer arithmetic is written for
 /// them.
@@ -14,6 +15,7 @@ internal sealed class DeviceStringRule :
     ISyntaxValidationRule<MemberAccessExpressionSyntax>,
     ISyntaxValidationRule<ElementAccessExpressionSyntax>,
     ISyntaxValidationRule<ForEachStatementSyntax>,
+    ISyntaxValidationRule<VariableDeclaratorSyntax>,
     ISyntaxValidationRule<InvocationExpressionSyntax>,
     ISyntaxValidationRule<IsPatternExpressionSyntax>
 {
@@ -94,6 +96,17 @@ internal sealed class DeviceStringRule :
         if (GpuCodeConstraints.IsString(context.SemanticModel.GetTypeSymbol(node.Expression)))
         {
             ReportUnsupported(node.Expression, ref context);
+        }
+    }
+
+    // fixed (char* p = <value>)
+    public void Analyze(VariableDeclaratorSyntax node, ref ValidationContext context)
+    {
+        if (node.Parent?.Parent is FixedStatementSyntax &&
+            node.Initializer?.Value is { } value &&
+            GpuCodeConstraints.IsString(context.SemanticModel.GetTypeSymbol(value)))
+        {
+            ReportUnsupported(value, ref context);
         }
     }
 
