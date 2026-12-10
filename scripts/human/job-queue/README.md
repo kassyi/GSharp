@@ -183,7 +183,7 @@ sequenceDiagram
 -   **Pause**: `Scheduler.paused` is read in one place, `grant()`, right after the order is set: a paused scheduler grants
     only what is granted at once (GPU holders and `start <id>`: a turn started by hand is granted when its resource has
     room, `turnVerdict`, and `order()` puts it before every other turn of that resource, so its place, the result of a
-    `move` and the grant agree (several started turns keep their waiting order, so a later start is not next); it keeps the mark while it runs, so that a downgrade queues it as started again, and
+    `move` and the grant agree (several started turns follow their waiting order, not the order of the starts); it keeps the mark while it runs, so that a downgrade queues it as started again, and
     `move --reset` takes the mark off), so no slot and no other GPU turn goes to a waiting job and backfilling does
     nothing; the places are still ordered and told. `pause` and `resume` set the flag and the settle that
     follows saves it (`paused` and `pausedAt` in `jobs-<port>.json`, restored by `JobStore.restore`), and a paused
