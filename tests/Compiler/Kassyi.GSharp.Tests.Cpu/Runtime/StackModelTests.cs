@@ -117,7 +117,7 @@ public class StackModelTests
             StackModelKernels.LaunchRefOutKernel(
                 buffers: new StackModelRefOutBuffers { Input = input, Output = output },
                 refTotal: ref refTotal,
-                outValue: out outValue,
+                outValue: ref outValue,
                 n: n,
                 blockDimX: n));
 

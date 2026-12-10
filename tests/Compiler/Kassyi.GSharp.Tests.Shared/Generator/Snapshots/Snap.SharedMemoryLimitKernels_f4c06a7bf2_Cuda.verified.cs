@@ -197,8 +197,8 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(136283176u, "SharedMemoryL
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1140780048u, "SharedMemoryLimitKernels.cs", 79, 9, "HoistedCountKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1886881654u, "SharedMemoryLimitKernels.cs", 79, 69, "HoistedCountKernel", "Attempted to divide by zero."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(862661164u, "SharedMemoryLimitKernels.cs", 109, 9, "RegionOrderKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1021033428u, "SharedMemoryLimitKernels.cs", 261, 9, "ManyStaticDeclarationsKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1045154764u, "SharedMemoryLimitKernels.cs", 276, 9, "PerBlockCountKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1141667284u, "SharedMemoryLimitKernels.cs", 472, 9, "ManyStaticDeclarationsKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(697733828u, "SharedMemoryLimitKernels.cs", 487, 9, "PerBlockCountKernel", "G#: a null array is read"),
 };
 }
 internal static partial class __gsharp_functions
@@ -898,148 +898,358 @@ __gsharp_dsmem_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__Ma
 __gsharp_dsmem_init(__gsharp_dsmem);
 int __gsharp_id_2_tid = (int)threadIdx.x;
 __shared__ int __gsharp_id_3_s00[4];
-__gsharp_id_3_s00[__gsharp_id_2_tid%4]=0;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_3_s00[__gsharp_id_2_tid]=0;
+}
 __shared__ int __gsharp_id_4_s01[4];
-__gsharp_id_4_s01[__gsharp_id_2_tid%4]=1;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_4_s01[__gsharp_id_2_tid]=1;
+}
 __shared__ int __gsharp_id_5_s02[4];
-__gsharp_id_5_s02[__gsharp_id_2_tid%4]=2;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_5_s02[__gsharp_id_2_tid]=2;
+}
 __shared__ int __gsharp_id_6_s03[4];
-__gsharp_id_6_s03[__gsharp_id_2_tid%4]=3;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_6_s03[__gsharp_id_2_tid]=3;
+}
 __shared__ int __gsharp_id_7_s04[4];
-__gsharp_id_7_s04[__gsharp_id_2_tid%4]=4;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_7_s04[__gsharp_id_2_tid]=4;
+}
 __shared__ int __gsharp_id_8_s05[4];
-__gsharp_id_8_s05[__gsharp_id_2_tid%4]=5;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_8_s05[__gsharp_id_2_tid]=5;
+}
 __shared__ int __gsharp_id_9_s06[4];
-__gsharp_id_9_s06[__gsharp_id_2_tid%4]=6;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_9_s06[__gsharp_id_2_tid]=6;
+}
 __shared__ int __gsharp_id_10_s07[4];
-__gsharp_id_10_s07[__gsharp_id_2_tid%4]=7;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_10_s07[__gsharp_id_2_tid]=7;
+}
 __shared__ int __gsharp_id_11_s08[4];
-__gsharp_id_11_s08[__gsharp_id_2_tid%4]=8;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_11_s08[__gsharp_id_2_tid]=8;
+}
 __shared__ int __gsharp_id_12_s09[4];
-__gsharp_id_12_s09[__gsharp_id_2_tid%4]=9;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_12_s09[__gsharp_id_2_tid]=9;
+}
 __shared__ int __gsharp_id_13_s10[4];
-__gsharp_id_13_s10[__gsharp_id_2_tid%4]=10;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_13_s10[__gsharp_id_2_tid]=10;
+}
 __shared__ int __gsharp_id_14_s11[4];
-__gsharp_id_14_s11[__gsharp_id_2_tid%4]=11;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_14_s11[__gsharp_id_2_tid]=11;
+}
 __shared__ int __gsharp_id_15_s12[4];
-__gsharp_id_15_s12[__gsharp_id_2_tid%4]=12;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_15_s12[__gsharp_id_2_tid]=12;
+}
 __shared__ int __gsharp_id_16_s13[4];
-__gsharp_id_16_s13[__gsharp_id_2_tid%4]=13;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_16_s13[__gsharp_id_2_tid]=13;
+}
 __shared__ int __gsharp_id_17_s14[4];
-__gsharp_id_17_s14[__gsharp_id_2_tid%4]=14;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_17_s14[__gsharp_id_2_tid]=14;
+}
 __shared__ int __gsharp_id_18_s15[4];
-__gsharp_id_18_s15[__gsharp_id_2_tid%4]=15;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_18_s15[__gsharp_id_2_tid]=15;
+}
 __shared__ int __gsharp_id_19_s16[4];
-__gsharp_id_19_s16[__gsharp_id_2_tid%4]=16;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_19_s16[__gsharp_id_2_tid]=16;
+}
 __shared__ int __gsharp_id_20_s17[4];
-__gsharp_id_20_s17[__gsharp_id_2_tid%4]=17;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_20_s17[__gsharp_id_2_tid]=17;
+}
 __shared__ int __gsharp_id_21_s18[4];
-__gsharp_id_21_s18[__gsharp_id_2_tid%4]=18;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_21_s18[__gsharp_id_2_tid]=18;
+}
 __shared__ int __gsharp_id_22_s19[4];
-__gsharp_id_22_s19[__gsharp_id_2_tid%4]=19;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_22_s19[__gsharp_id_2_tid]=19;
+}
 __shared__ int __gsharp_id_23_s20[4];
-__gsharp_id_23_s20[__gsharp_id_2_tid%4]=20;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_23_s20[__gsharp_id_2_tid]=20;
+}
 __shared__ int __gsharp_id_24_s21[4];
-__gsharp_id_24_s21[__gsharp_id_2_tid%4]=21;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_24_s21[__gsharp_id_2_tid]=21;
+}
 __shared__ int __gsharp_id_25_s22[4];
-__gsharp_id_25_s22[__gsharp_id_2_tid%4]=22;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_25_s22[__gsharp_id_2_tid]=22;
+}
 __shared__ int __gsharp_id_26_s23[4];
-__gsharp_id_26_s23[__gsharp_id_2_tid%4]=23;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_26_s23[__gsharp_id_2_tid]=23;
+}
 __shared__ int __gsharp_id_27_s24[4];
-__gsharp_id_27_s24[__gsharp_id_2_tid%4]=24;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_27_s24[__gsharp_id_2_tid]=24;
+}
 __shared__ int __gsharp_id_28_s25[4];
-__gsharp_id_28_s25[__gsharp_id_2_tid%4]=25;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_28_s25[__gsharp_id_2_tid]=25;
+}
 __shared__ int __gsharp_id_29_s26[4];
-__gsharp_id_29_s26[__gsharp_id_2_tid%4]=26;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_29_s26[__gsharp_id_2_tid]=26;
+}
 __shared__ int __gsharp_id_30_s27[4];
-__gsharp_id_30_s27[__gsharp_id_2_tid%4]=27;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_30_s27[__gsharp_id_2_tid]=27;
+}
 __shared__ int __gsharp_id_31_s28[4];
-__gsharp_id_31_s28[__gsharp_id_2_tid%4]=28;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_31_s28[__gsharp_id_2_tid]=28;
+}
 __shared__ int __gsharp_id_32_s29[4];
-__gsharp_id_32_s29[__gsharp_id_2_tid%4]=29;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_32_s29[__gsharp_id_2_tid]=29;
+}
 __shared__ int __gsharp_id_33_s30[4];
-__gsharp_id_33_s30[__gsharp_id_2_tid%4]=30;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_33_s30[__gsharp_id_2_tid]=30;
+}
 __shared__ int __gsharp_id_34_s31[4];
-__gsharp_id_34_s31[__gsharp_id_2_tid%4]=31;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_34_s31[__gsharp_id_2_tid]=31;
+}
 __shared__ int __gsharp_id_35_s32[4];
-__gsharp_id_35_s32[__gsharp_id_2_tid%4]=32;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_35_s32[__gsharp_id_2_tid]=32;
+}
 __shared__ int __gsharp_id_36_s33[4];
-__gsharp_id_36_s33[__gsharp_id_2_tid%4]=33;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_36_s33[__gsharp_id_2_tid]=33;
+}
 __shared__ int __gsharp_id_37_s34[4];
-__gsharp_id_37_s34[__gsharp_id_2_tid%4]=34;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_37_s34[__gsharp_id_2_tid]=34;
+}
 __shared__ int __gsharp_id_38_s35[4];
-__gsharp_id_38_s35[__gsharp_id_2_tid%4]=35;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_38_s35[__gsharp_id_2_tid]=35;
+}
 __shared__ int __gsharp_id_39_s36[4];
-__gsharp_id_39_s36[__gsharp_id_2_tid%4]=36;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_39_s36[__gsharp_id_2_tid]=36;
+}
 __shared__ int __gsharp_id_40_s37[4];
-__gsharp_id_40_s37[__gsharp_id_2_tid%4]=37;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_40_s37[__gsharp_id_2_tid]=37;
+}
 __shared__ int __gsharp_id_41_s38[4];
-__gsharp_id_41_s38[__gsharp_id_2_tid%4]=38;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_41_s38[__gsharp_id_2_tid]=38;
+}
 __shared__ int __gsharp_id_42_s39[4];
-__gsharp_id_42_s39[__gsharp_id_2_tid%4]=39;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_42_s39[__gsharp_id_2_tid]=39;
+}
 __shared__ int __gsharp_id_43_s40[4];
-__gsharp_id_43_s40[__gsharp_id_2_tid%4]=40;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_43_s40[__gsharp_id_2_tid]=40;
+}
 __shared__ int __gsharp_id_44_s41[4];
-__gsharp_id_44_s41[__gsharp_id_2_tid%4]=41;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_44_s41[__gsharp_id_2_tid]=41;
+}
 __shared__ int __gsharp_id_45_s42[4];
-__gsharp_id_45_s42[__gsharp_id_2_tid%4]=42;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_45_s42[__gsharp_id_2_tid]=42;
+}
 __shared__ int __gsharp_id_46_s43[4];
-__gsharp_id_46_s43[__gsharp_id_2_tid%4]=43;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_46_s43[__gsharp_id_2_tid]=43;
+}
 __shared__ int __gsharp_id_47_s44[4];
-__gsharp_id_47_s44[__gsharp_id_2_tid%4]=44;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_47_s44[__gsharp_id_2_tid]=44;
+}
 __shared__ int __gsharp_id_48_s45[4];
-__gsharp_id_48_s45[__gsharp_id_2_tid%4]=45;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_48_s45[__gsharp_id_2_tid]=45;
+}
 __shared__ int __gsharp_id_49_s46[4];
-__gsharp_id_49_s46[__gsharp_id_2_tid%4]=46;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_49_s46[__gsharp_id_2_tid]=46;
+}
 __shared__ int __gsharp_id_50_s47[4];
-__gsharp_id_50_s47[__gsharp_id_2_tid%4]=47;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_50_s47[__gsharp_id_2_tid]=47;
+}
 __shared__ int __gsharp_id_51_s48[4];
-__gsharp_id_51_s48[__gsharp_id_2_tid%4]=48;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_51_s48[__gsharp_id_2_tid]=48;
+}
 __shared__ int __gsharp_id_52_s49[4];
-__gsharp_id_52_s49[__gsharp_id_2_tid%4]=49;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_52_s49[__gsharp_id_2_tid]=49;
+}
 __shared__ int __gsharp_id_53_s50[4];
-__gsharp_id_53_s50[__gsharp_id_2_tid%4]=50;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_53_s50[__gsharp_id_2_tid]=50;
+}
 __shared__ int __gsharp_id_54_s51[4];
-__gsharp_id_54_s51[__gsharp_id_2_tid%4]=51;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_54_s51[__gsharp_id_2_tid]=51;
+}
 __shared__ int __gsharp_id_55_s52[4];
-__gsharp_id_55_s52[__gsharp_id_2_tid%4]=52;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_55_s52[__gsharp_id_2_tid]=52;
+}
 __shared__ int __gsharp_id_56_s53[4];
-__gsharp_id_56_s53[__gsharp_id_2_tid%4]=53;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_56_s53[__gsharp_id_2_tid]=53;
+}
 __shared__ int __gsharp_id_57_s54[4];
-__gsharp_id_57_s54[__gsharp_id_2_tid%4]=54;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_57_s54[__gsharp_id_2_tid]=54;
+}
 __shared__ int __gsharp_id_58_s55[4];
-__gsharp_id_58_s55[__gsharp_id_2_tid%4]=55;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_58_s55[__gsharp_id_2_tid]=55;
+}
 __shared__ int __gsharp_id_59_s56[4];
-__gsharp_id_59_s56[__gsharp_id_2_tid%4]=56;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_59_s56[__gsharp_id_2_tid]=56;
+}
 __shared__ int __gsharp_id_60_s57[4];
-__gsharp_id_60_s57[__gsharp_id_2_tid%4]=57;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_60_s57[__gsharp_id_2_tid]=57;
+}
 __shared__ int __gsharp_id_61_s58[4];
-__gsharp_id_61_s58[__gsharp_id_2_tid%4]=58;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_61_s58[__gsharp_id_2_tid]=58;
+}
 __shared__ int __gsharp_id_62_s59[4];
-__gsharp_id_62_s59[__gsharp_id_2_tid%4]=59;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_62_s59[__gsharp_id_2_tid]=59;
+}
 __shared__ int __gsharp_id_63_s60[4];
-__gsharp_id_63_s60[__gsharp_id_2_tid%4]=60;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_63_s60[__gsharp_id_2_tid]=60;
+}
 __shared__ int __gsharp_id_64_s61[4];
-__gsharp_id_64_s61[__gsharp_id_2_tid%4]=61;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_64_s61[__gsharp_id_2_tid]=61;
+}
 __shared__ int __gsharp_id_65_s62[4];
-__gsharp_id_65_s62[__gsharp_id_2_tid%4]=62;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_65_s62[__gsharp_id_2_tid]=62;
+}
 __shared__ int __gsharp_id_66_s63[4];
-__gsharp_id_66_s63[__gsharp_id_2_tid%4]=63;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_66_s63[__gsharp_id_2_tid]=63;
+}
 __shared__ int __gsharp_id_67_s64[4];
-__gsharp_id_67_s64[__gsharp_id_2_tid%4]=64;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_67_s64[__gsharp_id_2_tid]=64;
+}
 __shared__ int __gsharp_id_68_s65[4];
-__gsharp_id_68_s65[__gsharp_id_2_tid%4]=65;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_68_s65[__gsharp_id_2_tid]=65;
+}
 __shared__ int __gsharp_id_69_s66[4];
-__gsharp_id_69_s66[__gsharp_id_2_tid%4]=66;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_69_s66[__gsharp_id_2_tid]=66;
+}
 __shared__ int __gsharp_id_70_s67[4];
-__gsharp_id_70_s67[__gsharp_id_2_tid%4]=67;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_70_s67[__gsharp_id_2_tid]=67;
+}
 __shared__ int __gsharp_id_71_s68[4];
-__gsharp_id_71_s68[__gsharp_id_2_tid%4]=68;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_71_s68[__gsharp_id_2_tid]=68;
+}
 __shared__ int __gsharp_id_72_s69[4];
-__gsharp_id_72_s69[__gsharp_id_2_tid%4]=69;
+if(__gsharp_id_2_tid<4)
+{
+__gsharp_id_72_s69[__gsharp_id_2_tid]=69;
+}
 int* __gsharp_id_73_d = (int*)__gsharp_dsmem_place<__gsharp_dsmem_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel::Slot<0xc7a7c0ee4805580full>>(__gsharp_dsmem, (unsigned long long)(long long)(__gsharp_id_1_n) * sizeof(int), __GSHARP_DSMEM_ALIGN(int));
 __gsharp_id_73_d[__gsharp_id_2_tid]=__gsharp_id_2_tid;
-__gsharp_array_at(__gsharp_id_0_output, __gsharp_id_2_tid, 1021033428u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_73_d[__gsharp_id_2_tid],__gsharp_id_3_s00[__gsharp_id_2_tid%4]),__gsharp_id_4_s01[__gsharp_id_2_tid%4]),__gsharp_id_5_s02[__gsharp_id_2_tid%4]),__gsharp_id_6_s03[__gsharp_id_2_tid%4]),__gsharp_id_7_s04[__gsharp_id_2_tid%4]),__gsharp_id_8_s05[__gsharp_id_2_tid%4]),__gsharp_id_9_s06[__gsharp_id_2_tid%4]),__gsharp_id_10_s07[__gsharp_id_2_tid%4]),__gsharp_id_11_s08[__gsharp_id_2_tid%4]),__gsharp_id_12_s09[__gsharp_id_2_tid%4]),__gsharp_id_13_s10[__gsharp_id_2_tid%4]),__gsharp_id_14_s11[__gsharp_id_2_tid%4]),__gsharp_id_15_s12[__gsharp_id_2_tid%4]),__gsharp_id_16_s13[__gsharp_id_2_tid%4]),__gsharp_id_17_s14[__gsharp_id_2_tid%4]),__gsharp_id_18_s15[__gsharp_id_2_tid%4]),__gsharp_id_19_s16[__gsharp_id_2_tid%4]),__gsharp_id_20_s17[__gsharp_id_2_tid%4]),__gsharp_id_21_s18[__gsharp_id_2_tid%4]),__gsharp_id_22_s19[__gsharp_id_2_tid%4]),__gsharp_id_23_s20[__gsharp_id_2_tid%4]),__gsharp_id_24_s21[__gsharp_id_2_tid%4]),__gsharp_id_25_s22[__gsharp_id_2_tid%4]),__gsharp_id_26_s23[__gsharp_id_2_tid%4]),__gsharp_id_27_s24[__gsharp_id_2_tid%4]),__gsharp_id_28_s25[__gsharp_id_2_tid%4]),__gsharp_id_29_s26[__gsharp_id_2_tid%4]),__gsharp_id_30_s27[__gsharp_id_2_tid%4]),__gsharp_id_31_s28[__gsharp_id_2_tid%4]),__gsharp_id_32_s29[__gsharp_id_2_tid%4]),__gsharp_id_33_s30[__gsharp_id_2_tid%4]),__gsharp_id_34_s31[__gsharp_id_2_tid%4]),__gsharp_id_35_s32[__gsharp_id_2_tid%4]),__gsharp_id_36_s33[__gsharp_id_2_tid%4]),__gsharp_id_37_s34[__gsharp_id_2_tid%4]),__gsharp_id_38_s35[__gsharp_id_2_tid%4]),__gsharp_id_39_s36[__gsharp_id_2_tid%4]),__gsharp_id_40_s37[__gsharp_id_2_tid%4]),__gsharp_id_41_s38[__gsharp_id_2_tid%4]),__gsharp_id_42_s39[__gsharp_id_2_tid%4]),__gsharp_id_43_s40[__gsharp_id_2_tid%4]),__gsharp_id_44_s41[__gsharp_id_2_tid%4]),__gsharp_id_45_s42[__gsharp_id_2_tid%4]),__gsharp_id_46_s43[__gsharp_id_2_tid%4]),__gsharp_id_47_s44[__gsharp_id_2_tid%4]),__gsharp_id_48_s45[__gsharp_id_2_tid%4]),__gsharp_id_49_s46[__gsharp_id_2_tid%4]),__gsharp_id_50_s47[__gsharp_id_2_tid%4]),__gsharp_id_51_s48[__gsharp_id_2_tid%4]),__gsharp_id_52_s49[__gsharp_id_2_tid%4]),__gsharp_id_53_s50[__gsharp_id_2_tid%4]),__gsharp_id_54_s51[__gsharp_id_2_tid%4]),__gsharp_id_55_s52[__gsharp_id_2_tid%4]),__gsharp_id_56_s53[__gsharp_id_2_tid%4]),__gsharp_id_57_s54[__gsharp_id_2_tid%4]),__gsharp_id_58_s55[__gsharp_id_2_tid%4]),__gsharp_id_59_s56[__gsharp_id_2_tid%4]),__gsharp_id_60_s57[__gsharp_id_2_tid%4]),__gsharp_id_61_s58[__gsharp_id_2_tid%4]),__gsharp_id_62_s59[__gsharp_id_2_tid%4]),__gsharp_id_63_s60[__gsharp_id_2_tid%4]),__gsharp_id_64_s61[__gsharp_id_2_tid%4]),__gsharp_id_65_s62[__gsharp_id_2_tid%4]),__gsharp_id_66_s63[__gsharp_id_2_tid%4]),__gsharp_id_67_s64[__gsharp_id_2_tid%4]),__gsharp_id_68_s65[__gsharp_id_2_tid%4]),__gsharp_id_69_s66[__gsharp_id_2_tid%4]),__gsharp_id_70_s67[__gsharp_id_2_tid%4]),__gsharp_id_71_s68[__gsharp_id_2_tid%4]),__gsharp_id_72_s69[__gsharp_id_2_tid%4]);
+__gsharp_array_at(__gsharp_id_0_output, __gsharp_id_2_tid, 1141667284u)=__gsharp_add_i32(__gsharp_id_73_d[__gsharp_id_2_tid],(__gsharp_id_2_tid<4?__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_3_s00[__gsharp_id_2_tid],__gsharp_id_4_s01[__gsharp_id_2_tid]),__gsharp_id_5_s02[__gsharp_id_2_tid]),__gsharp_id_6_s03[__gsharp_id_2_tid]),__gsharp_id_7_s04[__gsharp_id_2_tid]),__gsharp_id_8_s05[__gsharp_id_2_tid]),__gsharp_id_9_s06[__gsharp_id_2_tid]),__gsharp_id_10_s07[__gsharp_id_2_tid]),__gsharp_id_11_s08[__gsharp_id_2_tid]),__gsharp_id_12_s09[__gsharp_id_2_tid]),__gsharp_id_13_s10[__gsharp_id_2_tid]),__gsharp_id_14_s11[__gsharp_id_2_tid]),__gsharp_id_15_s12[__gsharp_id_2_tid]),__gsharp_id_16_s13[__gsharp_id_2_tid]),__gsharp_id_17_s14[__gsharp_id_2_tid]),__gsharp_id_18_s15[__gsharp_id_2_tid]),__gsharp_id_19_s16[__gsharp_id_2_tid]),__gsharp_id_20_s17[__gsharp_id_2_tid]),__gsharp_id_21_s18[__gsharp_id_2_tid]),__gsharp_id_22_s19[__gsharp_id_2_tid]),__gsharp_id_23_s20[__gsharp_id_2_tid]),__gsharp_id_24_s21[__gsharp_id_2_tid]),__gsharp_id_25_s22[__gsharp_id_2_tid]),__gsharp_id_26_s23[__gsharp_id_2_tid]),__gsharp_id_27_s24[__gsharp_id_2_tid]),__gsharp_id_28_s25[__gsharp_id_2_tid]),__gsharp_id_29_s26[__gsharp_id_2_tid]),__gsharp_id_30_s27[__gsharp_id_2_tid]),__gsharp_id_31_s28[__gsharp_id_2_tid]),__gsharp_id_32_s29[__gsharp_id_2_tid]),__gsharp_id_33_s30[__gsharp_id_2_tid]),__gsharp_id_34_s31[__gsharp_id_2_tid]),__gsharp_id_35_s32[__gsharp_id_2_tid]),__gsharp_id_36_s33[__gsharp_id_2_tid]),__gsharp_id_37_s34[__gsharp_id_2_tid]),__gsharp_id_38_s35[__gsharp_id_2_tid]),__gsharp_id_39_s36[__gsharp_id_2_tid]),__gsharp_id_40_s37[__gsharp_id_2_tid]),__gsharp_id_41_s38[__gsharp_id_2_tid]),__gsharp_id_42_s39[__gsharp_id_2_tid]),__gsharp_id_43_s40[__gsharp_id_2_tid]),__gsharp_id_44_s41[__gsharp_id_2_tid]),__gsharp_id_45_s42[__gsharp_id_2_tid]),__gsharp_id_46_s43[__gsharp_id_2_tid]),__gsharp_id_47_s44[__gsharp_id_2_tid]),__gsharp_id_48_s45[__gsharp_id_2_tid]),__gsharp_id_49_s46[__gsharp_id_2_tid]),__gsharp_id_50_s47[__gsharp_id_2_tid]),__gsharp_id_51_s48[__gsharp_id_2_tid]),__gsharp_id_52_s49[__gsharp_id_2_tid]),__gsharp_id_53_s50[__gsharp_id_2_tid]),__gsharp_id_54_s51[__gsharp_id_2_tid]),__gsharp_id_55_s52[__gsharp_id_2_tid]),__gsharp_id_56_s53[__gsharp_id_2_tid]),__gsharp_id_57_s54[__gsharp_id_2_tid]),__gsharp_id_58_s55[__gsharp_id_2_tid]),__gsharp_id_59_s56[__gsharp_id_2_tid]),__gsharp_id_60_s57[__gsharp_id_2_tid]),__gsharp_id_61_s58[__gsharp_id_2_tid]),__gsharp_id_62_s59[__gsharp_id_2_tid]),__gsharp_id_63_s60[__gsharp_id_2_tid]),__gsharp_id_64_s61[__gsharp_id_2_tid]),__gsharp_id_65_s62[__gsharp_id_2_tid]),__gsharp_id_66_s63[__gsharp_id_2_tid]),__gsharp_id_67_s64[__gsharp_id_2_tid]),__gsharp_id_68_s65[__gsharp_id_2_tid]),__gsharp_id_69_s66[__gsharp_id_2_tid]),__gsharp_id_70_s67[__gsharp_id_2_tid]),__gsharp_id_71_s68[__gsharp_id_2_tid]),__gsharp_id_72_s69[__gsharp_id_2_tid]):0));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1169,7 +1379,7 @@ int __gsharp_id_4_tid = (int)threadIdx.x;
 __gsharp_id_2_first[__gsharp_id_4_tid]=__gsharp_add_i32(__gsharp_id_4_tid,(int)blockIdx.x);
 __gsharp_id_3_second[__gsharp_id_4_tid]=__gsharp_mul_i32(2,__gsharp_id_4_tid);
 __syncthreads();
-__gsharp_array_at(__gsharp_id_0_output, __gsharp_add_i32(__gsharp_mul_i32((int)blockIdx.x,(int)blockDim.x),__gsharp_id_4_tid), 1045154764u)=__gsharp_add_i32(__gsharp_id_2_first[__gsharp_id_4_tid],__gsharp_id_3_second[(__gsharp_add_i32(__gsharp_id_4_tid,1))%(int)blockDim.x]);
+__gsharp_array_at(__gsharp_id_0_output, __gsharp_add_i32(__gsharp_mul_i32((int)blockIdx.x,(int)blockDim.x),__gsharp_id_4_tid), 697733828u)=__gsharp_add_i32(__gsharp_id_2_first[__gsharp_id_4_tid],__gsharp_id_3_second[(__gsharp_add_i32(__gsharp_id_4_tid,1))%(int)blockDim.x]);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

@@ -16,6 +16,8 @@ namespace Kassyi.GSharp.Compiler.Lowering;
 /// <list type="bullet">
 /// <item><description><c>var t = &lt;copy&gt;;</c>, as <see cref="WarpInstructionRewriter"/> declares a temporary (the
 /// temporary of an operand carries <see cref="LoweringAnnotations.ArgumentTempAnnotationKind"/>);</description></item>
+/// <item><description><c>ref var t = ref &lt;copy&gt;;</c> (<c>ref readonly var</c>), the reference a stack keeps to a
+/// location, declared with its initializer where the location is selected;</description></item>
 /// <item><description><c>var t = default;</c> / <c>var t = &lt;left&gt;;</c>, <c>if (...) { ...; t = ...; }</c>, as
 /// <see cref="ConditionalEvaluationRewriter"/> writes a conditional;</description></item>
 /// <item><description><c>&lt;type&gt; x;</c> before the first statement written for the statement, for each
@@ -173,6 +175,13 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
             return false;
         }
 
+        if (made.Kind == IrTemporaryKind.Reference)
+        {
+            output.Add(DeclareReference(Name(declaration.Variable, made.Kind, origin), value.WithoutTrivia(),
+                declaration.Variable.RefKind == RefKind.RefReadOnly, origin));
+            return true;
+        }
+
         if (made.Kind != IrTemporaryKind.Argument && value is InvocationExpressionSyntax call)
         {
             value = DeclareOutArguments(call, ref head);
@@ -187,6 +196,25 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
             : LoweringSyntax.DeclareTemporary(name, value.WithSpilledTypeSpanFrom(origin, compilation), origin,
                 compilation));
         return true;
+    }
+
+    // ref var t = ref <value>;     (ref readonly var for a read-only reference). The declarator carries the spilled type
+    // span of the location, as the declarator of a value does
+    private LocalDeclarationStatementSyntax DeclareReference(string name, ExpressionSyntax value, bool isReadOnly,
+        SyntaxNode origin)
+    {
+        var declarator = SyntaxFactory.VariableDeclarator(SyntaxFactory.Identifier(name))
+            .WithInitializer(SyntaxFactory.EqualsValueClause(SyntaxFactory.RefExpression(value)))
+            .WithSpilledTypeSpanFrom(origin, compilation)
+            .WithAdditionalAnnotations(new SyntaxAnnotation(LoweringAnnotations.RefTempAnnotationKind));
+        var type = SyntaxFactory.RefType(
+            SyntaxFactory.Token(SyntaxKind.RefKeyword),
+            isReadOnly ? SyntaxFactory.Token(SyntaxKind.ReadOnlyKeyword) : default,
+            SyntaxFactory.IdentifierName("var")
+        );
+        return SyntaxFactory.LocalDeclarationStatement(
+            SyntaxFactory.VariableDeclaration(type, SyntaxFactory.SingletonSeparatedList(declarator))
+        ).NormalizeWhitespace();
     }
 
     // var t = default; (?:, the default carries the span of the conditional, which gives it its type) or
@@ -309,7 +337,12 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
             return false;
         }
 
-        output.Add(Assign(SyntaxFactory.IdentifierName(temporary.Name), value));
+        // [WHY] The store back into a reference temporary names it as a read does: the C++ writer finds the marker on the
+        // name to write the pointed-to value
+        ExpressionSyntax name = temporary.Kind == IrTemporaryKind.Reference
+            ? Reference(temporary)
+            : SyntaxFactory.IdentifierName(temporary.Name);
+        output.Add(Assign(name, value));
         return true;
     }
 
@@ -375,7 +408,7 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
     }
 
     // <name> = <value>;
-    private static ExpressionStatementSyntax Assign(IdentifierNameSyntax name, ExpressionSyntax value) =>
+    private static ExpressionStatementSyntax Assign(ExpressionSyntax name, ExpressionSyntax value) =>
         SyntaxFactory.ExpressionStatement(
             SyntaxFactory.AssignmentExpression(SyntaxKind.SimpleAssignmentExpression, name, value.WithoutTrivia())
         );
@@ -499,9 +532,14 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
     private ExpressionSyntax Reference(Temporary temporary)
     {
         var name = SyntaxFactory.IdentifierName(temporary.Name);
-        return temporary.Kind == IrTemporaryKind.Condition
-            ? name
-            : name.WithSpilledTypeSpanFrom(temporary.Origin, compilation);
+        return temporary.Kind switch
+        {
+            IrTemporaryKind.Condition => name,
+            IrTemporaryKind.Reference => name
+                .WithSpilledTypeSpanFrom(temporary.Origin, compilation)
+                .WithAdditionalAnnotations(new SyntaxAnnotation(LoweringAnnotations.RefTempAnnotationKind)),
+            _ => name.WithSpilledTypeSpanFrom(temporary.Origin, compilation)
+        };
     }
 
     private string Name(IrVariable variable, IrTemporaryKind kind, SyntaxNode origin)

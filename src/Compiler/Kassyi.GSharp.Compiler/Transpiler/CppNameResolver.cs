@@ -117,20 +117,32 @@ internal static class CppNameResolver
         constructor.ContainingType is { } type &&
         GlobalCppNames.IsEncodedUserType(type, context.Emitter.Dialect);
 
+    /// <summary>
+    /// Writes <paramref name="name"/>. A name that contains a character outside ASCII is written in the escaped family
+    /// of its kind (<see cref="GSharpInternalNames.Renamed.EscapedIdentifierPrefix"/> and the others) with its body
+    /// escaped, because the code page that MSVC and nvcc read a source file in is not UTF-8 on every machine; a name of
+    /// ASCII characters only is written as it always was.
+    /// </summary>
     public static ref readonly SourceWriter AppendCppName(this in SourceWriter writer, in CppName name)
     {
+        var escaped = name.Kind is CppNameKind.FunctionScope or CppNameKind.Member or CppNameKind.BackingField &&
+                      !IsAscii(name.Name);
         switch (name.Kind)
         {
             case CppNameKind.FunctionScope:
                 if (name.Region > 0)
                 {
-                    writer.Append(GSharpInternalNames.Renamed.InlinedIdentifierPrefix)
+                    writer.Append(escaped
+                            ? GSharpInternalNames.Renamed.EscapedInlinedIdentifierPrefix
+                            : GSharpInternalNames.Renamed.InlinedIdentifierPrefix)
                         .Append(name.Region)
                         .Append('_');
                 }
                 else
                 {
-                    writer.Append(GSharpInternalNames.Renamed.IdentifierPrefix);
+                    writer.Append(escaped
+                        ? GSharpInternalNames.Renamed.EscapedIdentifierPrefix
+                        : GSharpInternalNames.Renamed.IdentifierPrefix);
                 }
 
                 if (name.Ordinal >= 0)
@@ -140,15 +152,40 @@ internal static class CppNameResolver
 
                 break;
             case CppNameKind.Member:
-                writer.Append(GSharpInternalNames.Renamed.MemberPrefix);
+                writer.Append(escaped
+                    ? GSharpInternalNames.Renamed.EscapedMemberPrefix
+                    : GSharpInternalNames.Renamed.MemberPrefix);
                 break;
             case CppNameKind.BackingField:
-                writer.Append(GSharpInternalNames.Renamed.BackingFieldPrefix);
+                writer.Append(escaped
+                    ? GSharpInternalNames.Renamed.EscapedBackingFieldPrefix
+                    : GSharpInternalNames.Renamed.BackingFieldPrefix);
                 break;
         }
 
-        writer.Append(name.Name);
+        if (escaped)
+        {
+            GSharpNameEncoding.AppendEscapedName(writer, name.Name);
+        }
+        else
+        {
+            writer.Append(name.Name);
+        }
+
         return ref writer;
+    }
+
+    private static bool IsAscii(string name)
+    {
+        foreach (var c in name)
+        {
+            if (c > 0x7F)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>

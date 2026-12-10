@@ -17,6 +17,15 @@ public static partial class ManagedGpuContext
         public int ByteLength { get; set; }
 
         public byte[] Bytes { get; set; } = [];
+
+        // What the race detector was told of the region: the block run it was registered in, and where and how long
+        public int RaceRun { get; set; }
+
+        public nint RaceStart { get; set; }
+
+        public int RaceLength { get; set; }
+
+        public int RaceGranule { get; set; }
     }
 
     private const ulong DynamicRegionAlignment = 16;
@@ -39,6 +48,12 @@ public static partial class ManagedGpuContext
         public ulong SiteKey;
         public ulong Offset;
         public ulong Size;
+
+        // What the race detector was told of the region: the block run it was registered in, and where and how long
+        public int RaceRun;
+        public nint RaceStart;
+        public ulong RaceLength;
+        public int RaceGranule;
     }
 
     // CUDA gives every template instantiation of a device function its own __shared__ array, so the element type is part
@@ -173,7 +188,24 @@ public static partial class ManagedGpuContext
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     // ReSharper disable once UnusedMember.Global -- Public API for code generators
-    public static void EndGrid() => BlockState.PerBlockDynamic = null;
+    public static void EndGrid()
+    {
+        var state = BlockState;
+        state.PerBlockDynamic = null;
+        try
+        {
+            EndRaceLaunch(state);
+        }
+        finally
+        {
+            // The launch that this one interrupted gets its state back whatever the teardown of the detector did
+            if (state.SwappedOut is { } outer)
+            {
+                state.SwappedOut = null;
+                t_blockState = outer;
+            }
+        }
+    }
 
     /// <summary>
     /// Initializes or resets the shared memory arrays for a grid without dynamic shared memory (a launch with
@@ -212,9 +244,32 @@ public static partial class ManagedGpuContext
     /// for the grid; otherwise each block runs to its end, and the blocks use one array in turn.
     /// </param>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static void InitializeGrid(int totalBlocks, uint sharedMemBytes, bool blocksRunInPhases)
+    public static void InitializeGrid(int totalBlocks, uint sharedMemBytes, bool blocksRunInPhases) =>
+        InitializeGrid(totalBlocks, sharedMemBytes, blocksRunInPhases, ranges: default);
+
+    /// <summary>
+    /// Initializes or resets the shared memory arrays for the entire grid execution, and hands the memory ranges that the
+    /// launch has pinned for its run to the race detector of the managed path.
+    /// For generated code only.
+    /// </summary>
+    /// <param name="totalBlocks">The total number of blocks in the grid.</param>
+    /// <param name="sharedMemBytes">
+    /// The dynamic shared memory of each block, the <c>sharedMemBytes</c> of the launch, in which the dynamic declarations
+    /// are placed.
+    /// </param>
+    /// <param name="blocksRunInPhases">
+    /// Whether the blocks run in grid phases (a cooperative kernel), so that every block keeps its dynamic shared memory
+    /// for the grid; otherwise each block runs to its end, and the blocks use one array in turn.
+    /// </param>
+    /// <param name="ranges">The pinned ranges of the arguments, which stay where they are until the grid ends.</param>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static void InitializeGrid(int totalBlocks, uint sharedMemBytes, bool blocksRunInPhases,
+        ReadOnlySpan<ManagedRaceRange> ranges)
     {
-        var state = BlockState;
+        // [WHY] A launch that begins while another of this thread is running (a wait of the scheduler that runs it) gets a
+        // state of its own, so that it leaves the shared memory and the detector of the waiting launch untouched
+        var outer = BlockState;
+        var state = outer.Race is { Active: true } ? new ManagedBlockState { SwappedOut = outer } : outer;
         s_currentTypeKeySalt = 0;
         state.SharedMemBytes = sharedMemBytes;
         state.BlocksRunInPhases = blocksRunInPhases;
@@ -250,6 +305,13 @@ public static partial class ManagedGpuContext
             Array.Clear(state.PerBlockRegionCount, 0, totalBlocks);
             // The regions themselves are reused by the next grid, so they are not cleared
         }
+
+        // [WHY] Last, so that nothing can throw after them: the state and the detector stay in place until EndGrid ends
+        // the launch, and a launch that fails to initialize the grid leaves both as they were for the next one
+        t_blockState = state;
+        BeginRaceLaunch(state, ranges);
+        // A grid that was rejected above is not one the capture counts
+        ManagedRaceTally.Current?.RecordRanges(ranges);
     }
 
     /// <summary>
@@ -321,6 +383,7 @@ public static partial class ManagedGpuContext
                 GrowRegion(region, byteCount);
             }
 
+            RegisterSharedRegion(state, region, Unsafe.SizeOf<T>());
             return MemoryMarshal.Cast<byte, T>(region.Bytes.AsSpan(0, byteCount));
         }
 
@@ -341,6 +404,7 @@ public static partial class ManagedGpuContext
         created.ByteLength = byteCount;
         state.PerBlockRegionCount[blockId] = regionCount + 1;
 
+        RegisterSharedRegion(state, created, Unsafe.SizeOf<T>());
         return MemoryMarshal.Cast<byte, T>(created.Bytes.AsSpan(0, byteCount));
     }
 
@@ -426,6 +490,7 @@ public static partial class ManagedGpuContext
             block.Cursor = region.Offset + bytes;
         }
 
+        RegisterDynamicRegion(state, block.Bytes, ref region, Unsafe.SizeOf<T>());
         return MemoryMarshal.Cast<byte, T>(block.Bytes.AsSpan((int)region.Offset, (int)bytes));
     }
 

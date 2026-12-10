@@ -62,8 +62,9 @@ internal sealed class LegacyCopyOnCapture : IDisposable
 }
 
 /// <summary>
-/// Starts <see cref="LegacyCopyOnCapture"/>'s copy when the first buffer is leased while the workspace is capturing,
-/// and waits for the copy to end before the capture goes on.
+/// Starts <see cref="LegacyCopyOnCapture"/>'s copy when the first buffer is leased while the workspace is capturing (or
+/// when the capturing code calls <see cref="CopyIfCapturing"/>), and waits for the copy to end before the capture goes
+/// on.
 /// </summary>
 internal sealed class LegacyCopyOnCaptureObserver(
     GpuWorkspace workspace,
@@ -75,7 +76,10 @@ internal sealed class LegacyCopyOnCaptureObserver(
     /// <summary>Gets a value indicating whether a capture was observed (the copy ran during it).</summary>
     internal bool Fired => Volatile.Read(ref _fired);
 
-    public void Leased(IntPtr pointer, int numWords)
+    public void Leased(IntPtr pointer, int numWords) => CopyIfCapturing();
+
+    /// <summary>Runs the copy once, the first time this is called while the workspace is capturing.</summary>
+    internal void CopyIfCapturing()
     {
         if (!_fired && CaptureChecks.IsCapturing(workspace))
         {
