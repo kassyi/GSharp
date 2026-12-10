@@ -2203,6 +2203,9 @@
 - {file: "Differential/MathDifferentialKernels.cu.cs", method: "MathDifferentialKernels.SingleTranscendentalMatrixKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MathDifferentialKernels.cu.cs", method: "MathDifferentialKernels.SubnormalIeeeExactMatrixKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MathDifferentialKernels.cu.cs", method: "MathDifferentialKernels.TranscendentalSpecialValuesKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MathMagnitudeDifferentialKernels.cu.cs", method: "MathMagnitudeDifferentialKernels.DoubleMagnitudeKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MathMagnitudeDifferentialKernels.cu.cs", method: "MathMagnitudeDifferentialKernels.ILogBKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MathMagnitudeDifferentialKernels.cu.cs", method: "MathMagnitudeDifferentialKernels.SingleMagnitudeKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MethodGroupCastDifferentialKernels.cu.cs", method: "MethodGroupCastDifferentialKernels.Accumulate", kind: "DeviceFunction", count: 1}
 - {file: "Differential/MethodGroupCastDifferentialKernels.cu.cs", method: "MethodGroupCastDifferentialKernels.Accumulate", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/MethodGroupCastDifferentialKernels.cu.cs", method: "MethodGroupCastDifferentialKernels.Accumulate", unsupported: "NativePlain:IrAssignment/-", count: 1}
@@ -4781,6 +4784,47 @@
 - {file: "Runtime/IntegerDivisionCheckKernels.cu.cs", method: "IntegerDivisionCheckKernels.StructQuotientKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/IntegerDivisionCheckKernels.cu.cs", method: "IntegerDivisionCheckKernels.StructShapesQuotientKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/IntegerDivisionCheckKernels.cu.cs", method: "IntegerDivisionCheckKernels.ValueWritingCompoundKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathBigMulKernels.cu.cs", method: "MathBigMulKernels.BigMulInt32Kernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathBigMulKernels.cu.cs", method: "MathBigMulKernels.BigMulInt64Kernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathBigMulKernels.cu.cs", method: "MathBigMulKernels.BigMulNativeIntKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathBigMulKernels.cu.cs", method: "MathBigMulKernels.BigMulNativeUIntKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathBigMulKernels.cu.cs", method: "MathBigMulKernels.BigMulUInt32Kernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathBigMulKernels.cu.cs", method: "MathBigMulKernels.BigMulUInt64Kernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.DivRemConstantDivisorKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.DivRemEvaluationOrderKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.DivRemInt32Kernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.DivRemInt64Kernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.DivRemIntoElementKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.DivRemIntoOperandKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.DivRemNamedDivisorKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.DivRemNamedMinusOneKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", kind: "DeviceFunction", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "NativePlain:IrElementReference/None", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.AlwaysMinusOne", kind: "DeviceFunction", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.AlwaysMinusOne", reason: "None", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.DivRemGroupInDeviceFunctionKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.DivRemInt32GroupKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.DivRemInt64GroupKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.DivideThroughGroup", kind: "DeviceFunction", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.DivideThroughGroup", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleMemberAccessExpression", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.SignConditionalGroupsKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.SignDoubleFuncKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.SignDoubleGroupKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.SignMixedGroupsKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.SignReassignedGroupKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.SignSingleGroupKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.SignStackLinqKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupSimpleNameKernels.cu.cs", method: "MathMethodGroupSimpleNameKernels.DivRemSimpleNameKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupSimpleNameKernels.cu.cs", method: "MathMethodGroupSimpleNameKernels.SignDoubleSimpleNameKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathSignFloatKernels.cu.cs", method: "MathSignFloatKernels.SignDoubleKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathSignFloatKernels.cu.cs", method: "MathSignFloatKernels.SignInDeviceFunctionKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathSignFloatKernels.cu.cs", method: "MathSignFloatKernels.SignOf", kind: "DeviceFunction", count: 1}
+- {file: "Runtime/MathSignFloatKernels.cu.cs", method: "MathSignFloatKernels.SignOf", reason: "UnsupportedForm", detail: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "Runtime/MathSignFloatKernels.cu.cs", method: "MathSignFloatKernels.SignOf", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "Runtime/MathSignFloatKernels.cu.cs", method: "MathSignFloatKernels.SignSingleKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/NestedVectorAlignmentKernels.cu.cs", method: "NestedVectorAlignmentKernels.RoundtripKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/NestedVectorAlignmentKernels.cu.cs", method: "NestedVectorAlignmentKernels.WriteExpectedOffsetsKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/NonAsciiIdentifierKernels.cu.cs", method: "NonAsciiIdentifierKernels.NonAsciiNamesKernel", kind: "Kernel", count: 1}
@@ -5581,6 +5625,10 @@
 - {file: "Syntax/MathFloorCeilingKernels.cu.cs", method: "MathFloorCeilingKernels.FloorCeilingKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/MathFloorCeilingKernels.cu.cs", method: "MathFloorCeilingKernels.PowKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/MathFloorCeilingKernels.cu.cs", method: "MathFloorCeilingKernels.RoundKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/MathMagnitudeKernels.cu.cs", method: "MathMagnitudeKernels.DoubleILogBKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/MathMagnitudeKernels.cu.cs", method: "MathMagnitudeKernels.DoubleMagnitudeKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/MathMagnitudeKernels.cu.cs", method: "MathMagnitudeKernels.SingleILogBKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/MathMagnitudeKernels.cu.cs", method: "MathMagnitudeKernels.SingleMagnitudeKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/MathMaxMinKernels.cu.cs", method: "MathMaxMinKernels.DoubleClampKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/MathMaxMinKernels.cu.cs", method: "MathMaxMinKernels.DoubleMaxMinKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/MathMaxMinKernels.cu.cs", method: "MathMaxMinKernels.MixedOperandMaxKernel", kind: "Kernel", count: 1}
@@ -9772,6 +9820,11 @@
 - {file: "TestCases/Diagnostics/MathClampInvertedBounds.cu.cs", method: "MathClampInvertedBoundsKernels.InvertedInDevice", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/MathClampInvertedBounds.cu.cs", method: "MathClampInvertedBoundsKernels.InvertedInDevice", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/MathClampInvertedBounds.cu.cs", method: "MathClampInvertedBoundsKernels.InvertedInDevice", unsupported: "NativePlain:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/MathMembers.cu.cs", method: "MathMemberKernels.Int128BigMulKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/MathMembers.cu.cs", method: "MathMemberKernels.MappedBigMulKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/MathMembers.cu.cs", method: "MathMemberKernels.MappedFloatingPointKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/MathMethodGroups.cu.cs", method: "MathMethodGroupDiagnosticKernels.OtherGroupsKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/MathMethodGroups.cu.cs", method: "MathMethodGroupDiagnosticKernels.WritableGroupsKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/MultidimensionalParameterDiagnostics.cs", method: "MultidimensionalParameterDiagnostics.MatrixParamKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/NameofString.cu.cs", method: "NameofStringKernels.NameofStringKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/NameofString.cu.cs", method: "NameofStringKernels.NullConstantLengthKernel", kind: "Kernel", count: 1}
