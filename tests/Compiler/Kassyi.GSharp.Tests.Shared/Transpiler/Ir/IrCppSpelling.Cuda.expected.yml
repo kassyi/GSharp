@@ -21249,6 +21249,9 @@
   "Traps.LocalsOnly":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
+  "Traps.NarrowsEachElement":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
   "Traps.Ping":
     "IrBinary/Helper": {matched: 1}
     "IrBinary/Plain": {matched: 1}
@@ -21284,6 +21287,9 @@
     "IrVariableReference/Parameter": {matched: 2}
   "Traps.UnwrapsNullable":
     "IrVariableReference/Parameter": {matched: 1}
+  "Traps.WidensEachElement":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
 "TestCases/Analysis/ExpressionTrapCases.cs":
   "Traps.Divide":
     "IrBinary/Helper": {matched: 1}

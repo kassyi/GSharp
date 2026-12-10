@@ -213,6 +213,36 @@ public static class Traps
     [GpuDeviceFunction]
     public static int CoalescesThroughTheOperator(Celsius? c) => c ?? 5;
 
+    // Each element is narrowed to int in a checked context, which throws for a value out of range
+    [GpuDeviceFunction]
+    public static int NarrowsEachElement(long[] data)
+    {
+        int total = 0;
+        checked
+        {
+            // ^ cannot overflow: the conversion of the element is the only check
+            foreach (int value in data)
+            {
+                total ^= value;
+            }
+        }
+
+        return total;
+    }
+
+    // Each element is widened to long, which raises nothing
+    [GpuDeviceFunction]
+    public static long WidensEachElement(int[] data)
+    {
+        long total = 0;
+        foreach (long value in data)
+        {
+            total += value;
+        }
+
+        return total;
+    }
+
     // The array is non-nullable: the call checks it, so reading it raises nothing here
     [GpuDeviceFunction]
     public static int Sum(int[] data)

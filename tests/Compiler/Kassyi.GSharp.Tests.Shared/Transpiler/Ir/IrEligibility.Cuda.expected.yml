@@ -3285,6 +3285,7 @@
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LocalFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LocalFunctionThrows", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LocalsOnly", reason: "OpaqueNode", detail: "UnsupportedOperation/ForStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.NarrowsEachElement", reason: "OpaqueNode", detail: "UnsupportedShape/CheckedStatement", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Ping", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Ping", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Pong", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
@@ -3317,6 +3318,7 @@
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Throws", reason: "OpaqueNode", detail: "UnsupportedOperation/ThrowStatement", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.UnwrapsNullable", reason: "UnsupportedForm", detail: "Cuda:IrConversion/Unsupported", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.UnwrapsNullable", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.WidensEachElement", reason: "OpaqueNode", detail: "UnsupportedOperation/ForEachStatement", count: 1}
 - {file: "TestCases/Analysis/ExpressionTrapCases.cs", method: "Traps.Divide", reason: "None", count: 1}
 - {file: "TestCases/Analysis/ExpressionTrapCases.cs", method: "Traps.Quiet", reason: "None", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.ActiveMaskDeviceWait", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}

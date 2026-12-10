@@ -176,8 +176,16 @@ internal static class DeviceFunctionTraps
         }
 
         return collection is not { Type: IArrayTypeSymbol, Syntax: ExpressionSyntax source, SemanticModel: { } model } ||
-               ArrayNullCheck.NeedsCheck(source, model);
+               ArrayNullCheck.NeedsCheck(source, model) ||
+               ElementConversionMayThrow(loop, model);
     }
+
+    // Each element is converted to the type of the loop variable by a conversion that is no child operation: an
+    // explicit one (a checked narrowing, the value of a Nullable<T>) or a user-defined one may throw
+    private static bool ElementConversionMayThrow(IForEachLoopOperation loop, SemanticModel model) =>
+        loop.Syntax is not CommonForEachStatementSyntax statement ||
+        (model.GetForEachStatementInfo(statement).ElementConversion is { IsIdentity: false } conversion &&
+         (!conversion.IsImplicit || conversion.IsUserDefined));
 
     // A switch expression raises when no arm matches (the trap after its last arm); an arm without a guard that
     // matches everything (_ , var x) leaves nothing to miss

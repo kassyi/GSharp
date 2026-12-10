@@ -35,6 +35,7 @@ public class DeviceFunctionTrapsTests
     [InlineData("LambdaNotCalled")]
     [InlineData("LocalFunction")]
     [InlineData("Sum")]
+    [InlineData("WidensEachElement")]
     [InlineData("ReadsLiteralLength")]
     [InlineData("ReadsConstantStatic")]
     public void MayThrow_FunctionWithoutAnyCheck_IsFalse(string name) =>
@@ -61,6 +62,7 @@ public class DeviceFunctionTrapsTests
     [InlineData("ConvertsAtTheRoot")]
     [InlineData("ConvertsInAReturn")]
     [InlineData("CoalescesThroughTheOperator")]
+    [InlineData("NarrowsEachElement")]
     public void MayThrow_FunctionWithACheck_IsTrue(string name) =>
         Assert.True(DeviceFunctionTraps.MayThrow(GetMethod("TrapCases.Traps", name), s_compilation));
 
