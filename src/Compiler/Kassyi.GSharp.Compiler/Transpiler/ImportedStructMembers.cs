@@ -42,7 +42,10 @@ internal static class ImportedStructMembers
     /// </summary>
     /// <remarks>
     /// [WHY] A library that exported nothing (<c>GSharpExportDeviceCode=false</c>, or a version before the records)
-    /// leaves no record to find, and the use still has to fail with GSH0088 instead of a C++ build error.
+    /// leaves no record to find, and the use still has to fail with GSH0088 instead of a C++ build error. A library
+    /// built without G# is not scanned (every build would pay for the framework assemblies); a use of its conversion is
+    /// failed by <see cref="ImportedDeviceCodeRule"/> in a kernel or device function and by
+    /// <see cref="FailUnusableBodyConversions"/> in a struct's emitted body.
     /// </remarks>
     public static bool HasImportedRefStructConversions(Compilation compilation)
     {
@@ -107,27 +110,70 @@ internal static class ImportedStructMembers
     public static bool TryFailUnusableConversion(IMethodSymbol? conversion, SyntaxNode node, bool viaMacroArgument,
         ref TranspileContext context)
     {
-        var compilation = context.Query.SemanticModel.Compilation;
-        if (conversion == null || !IsImportedRefStructConversion(conversion, compilation))
-        {
-            return false;
-        }
-
         var failed = false;
-        // For the project's dialect: the analyzer transpiles for CUDA on behalf of a C++ project as well
-        foreach (var problem in ImportedDeviceCodeRule.FindProblems(conversion, conversion, compilation,
-                     context.Emitter.ChecksImportsForCuda))
+        foreach (var (descriptor, problemArguments) in FindUnusable(conversion, ref context))
         {
-            if (problem.Descriptor == null)
-            {
-                continue;
-            }
-
-            object[] arguments = viaMacroArgument ? [.. problem.Arguments, ViaMacroArgument] : problem.Arguments;
-            context.Reporter.Fail(problem.Descriptor, node, arguments);
+            object[] arguments = viaMacroArgument ? [.. problemArguments, ViaMacroArgument] : problemArguments;
+            context.Reporter.Fail(descriptor, node, arguments);
             failed = true;
         }
 
         return failed;
+    }
+
+    /// <summary>
+    /// Fails the transpilation at each implicit <see cref="IsImportedRefStructConversion">imported ref struct
+    /// conversion</see> with no usable record in the bodies that the device definition of <paramref name="structSym"/>
+    /// emits, when the transpilation does not look for a conversion at each expression
+    /// (<see cref="StructConversionEmitter.HasEmittedStructConversions"/>).
+    /// </summary>
+    /// <remarks>
+    /// [WHY] The analyzer's <see cref="ImportedDeviceCodeRule"/> walks the conversions of a kernel or device function,
+    /// not these bodies, and a library that does not reference Kassyi.GSharp.Core leaves the expression check closed
+    /// (<see cref="HasImportedRefStructConversions"/>). The conversions come from the walk that
+    /// <see cref="StructBodyDependencies"/> makes of the same bodies anyway, so a compilation pays for them in proportion
+    /// to the bodies it writes, not to the assemblies it references.
+    /// </remarks>
+    /// <param name="structSym">The struct whose bodies are written.</param>
+    /// <param name="context">The transpilation.</param>
+    public static void FailUnusableBodyConversions(INamedTypeSymbol structSym, ref TranspileContext context)
+    {
+        var compilation = context.Query.SemanticModel.Compilation;
+        if (StructConversionEmitter.HasEmittedStructConversions(compilation))
+        {
+            return;
+        }
+
+        foreach (var (conversion, use) in StructBodyDependencies.GetImportedRefStructConversions(structSym, compilation))
+        {
+            foreach (var (descriptor, arguments) in FindUnusable(conversion, ref context))
+            {
+                context.Reporter.Fail(descriptor, use, arguments);
+            }
+        }
+    }
+
+    // The problems of the record of an imported ref struct conversion; empty for another conversion or a usable record
+    private static ImmutableArray<(DiagnosticDescriptor Descriptor, object[] Arguments)> FindUnusable(
+        IMethodSymbol? conversion, ref TranspileContext context)
+    {
+        var compilation = context.Query.SemanticModel.Compilation;
+        if (conversion == null || !IsImportedRefStructConversion(conversion, compilation))
+        {
+            return [];
+        }
+
+        var problems = ImmutableArray.CreateBuilder<(DiagnosticDescriptor Descriptor, object[] Arguments)>();
+        // For the project's dialect: the analyzer transpiles for CUDA on behalf of a C++ project as well
+        foreach (var problem in ImportedDeviceCodeRule.FindProblems(conversion, conversion, compilation,
+                     context.Emitter.ChecksImportsForCuda))
+        {
+            if (problem.Descriptor is { } descriptor)
+            {
+                problems.Add((descriptor, problem.Arguments));
+            }
+        }
+
+        return problems.ToImmutable();
     }
 }
