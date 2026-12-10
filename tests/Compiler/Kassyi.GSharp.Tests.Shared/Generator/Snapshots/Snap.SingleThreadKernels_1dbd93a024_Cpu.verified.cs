@@ -2566,7 +2566,7 @@ if (stop == 0)
 goto __gsharp_st_end_0;
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(a, 0, Twice(stop), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Transpiler__SingleThreadKernels__ReturnInBodyWithLocalFunctionKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref a[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Transpiler__SingleThreadKernels__ReturnInBodyWithLocalFunctionKernel) = Twice(stop);
 }
 
 __gsharp_st_end_0:

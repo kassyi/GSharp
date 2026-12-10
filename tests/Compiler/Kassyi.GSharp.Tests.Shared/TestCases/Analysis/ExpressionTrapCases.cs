@@ -1,5 +1,6 @@
 // The body of each method of Traps is the expression that ExpressionTrapsTests classifies; the bodies of Chains are the
 // fused StackLinq chains whose range stages it counts
+using Kassyi.GSharp.Core;
 using Kassyi.ZeroAlloc.Linq;
 
 namespace ExpressionTrapCases;
@@ -11,9 +12,23 @@ public struct Pair
     public int Sum => X + 1;
 }
 
+public struct Statics
+{
+    public static int Bad
+    {
+        get { throw null; }
+    }
+}
+
 public static class Traps
 {
     private static int Twice(int x) => x * 2;
+
+    [GpuDeviceFunction]
+    private static int Quiet(int x) => x * 2;
+
+    [GpuDeviceFunction]
+    private static int Divide(int a, int b) => a / b;
 
     // --- Trap free ---
 
@@ -34,6 +49,9 @@ public static class Traps
     public static int Field(Pair p) => p.X;
 
     public static int SpanLength(System.Span<int> data) => data.Length;
+
+    // A string literal is not null
+    public static int LiteralLength() => "abc".Length;
 
     public static int Increment(int x) => x++;
 
@@ -69,9 +87,22 @@ public static class Traps
 
     public static int Call(int x) => Twice(x);
 
+    public static int CallOfFunctionThatCannotThrow(int x) => Quiet(x) + Quiet(x + 1);
+
+    public static int CallOfFunctionThatMayThrow(int a, int b) => Divide(a, b);
+
     public static int IntegerMath(int x) => System.Math.Abs(x);
 
     public static int ComputedProperty(Pair p) => p.Sum;
+
+    // NullReferenceException for a null string
+    public static int StringLength(string text) => text.Length;
+
+    // Clamp throws ArgumentException when min is greater than max
+    public static double ClampedValue(double x) => System.Math.Clamp(x, 0.0, 1.0);
+
+    // A static property with a body runs its getter
+    public static int StaticComputedProperty() => Statics.Bad;
 
     public static int Throw(int x) => x > 0 ? x : throw new System.InvalidOperationException();
 }

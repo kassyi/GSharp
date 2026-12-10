@@ -82,11 +82,13 @@ internal readonly record struct DeviceExportRecord(
         bool ReachesActiveMask = false,
         bool ReachesGridBarrier = false,
         bool ManagedStackForm = false,
-        bool StackOnly = false)
+        bool StackOnly = false,
+        bool MayThrow = true)
     {
         /// <summary>
         /// The traits of a record that is not a transpiled function (a struct, or a function that failed): no frame, no
-        /// barrier, no dynamic shared memory, the <c>Memory</c> effect (the attribute's default).
+        /// barrier, no dynamic shared memory, the <c>Memory</c> effect and a function that may throw (the attribute's
+        /// defaults).
         /// </summary>
         public static FunctionTraits None => new(
             FrameName: "",

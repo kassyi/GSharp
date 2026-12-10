@@ -27,7 +27,9 @@ internal sealed class IrCall(IMethodSymbol method, IrExpression? receiver, Immut
     /// <summary>The arguments in parameter order, one per parameter.</summary>
     public ImmutableArray<IrArgument> Arguments { get; } = arguments;
 
-    /// <summary>What the classify pass decided: whether the call splits and what it may write.</summary>
+    /// <summary>
+    /// What the classify pass decided: whether the call splits, what it may write and whether it may throw.
+    /// </summary>
     public IrCallClassification Classification { get; } = classification;
 
     /// <summary>

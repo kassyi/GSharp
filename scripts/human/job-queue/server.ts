@@ -292,7 +292,7 @@ export class JobServer {
     return {
       type: "queued",
       id: job.id,
-      ...(scheduler.paused ? { paused: true } : {}),
+      ...(scheduler.paused && !scheduler.isStartedTurn(job) ? { paused: true } : {}),
       ...this.outlook(job, scheduler.forecast()),
     };
   }
