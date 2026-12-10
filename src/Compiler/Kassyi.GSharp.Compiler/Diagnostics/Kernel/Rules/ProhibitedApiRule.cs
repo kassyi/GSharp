@@ -101,10 +101,12 @@ internal sealed class ProhibitedApiRule :
         }
     }
 
-    // A mapped member (the dialect YAML decides per overload) named without a call; an unmapped one is GSH0109
+    // A mapped member (the dialect YAML decides per overload) named without a call; an unmapped one is GSH0109. The
+    // members that MathMethodGroupEmitter writes as a lambda (Math.DivRem, Sign of a float or double) are allowed
     private static void AnalyzeMathMember(IMethodSymbol method, SyntaxNode locationNode, ref ValidationContext context)
     {
-        if (!IsInvoked(locationNode) && context.Dialect.TryMapIntrinsic(method, out _))
+        if (!IsInvoked(locationNode) && !MathMethodGroupEmitter.CanWrite(method) &&
+            context.Dialect.TryMapIntrinsic(method, out _))
         {
             ReportMethodGroup(method, locationNode, ref context);
         }

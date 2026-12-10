@@ -37,6 +37,29 @@ internal static class ArgumentMatchingHelper
     }
 
     /// <summary>
+    /// Whether the call writes every parameter's argument, in parameter order (<paramref name="matched"/> is the result
+    /// of <see cref="MatchArgumentsToParameters"/>): no named argument moves one and no optional parameter is omitted.
+    /// A call that is not in order spills its arguments to keep the C# evaluation order.
+    /// </summary>
+    public static bool IsInParameterOrder(SeparatedSyntaxList<ArgumentSyntax> arguments, ArgumentSyntax?[] matched)
+    {
+        if (arguments.Count != matched.Length)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < matched.Length; i++)
+        {
+            if (matched[i] != arguments[i])
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
     /// The argument of a call that <paramref name="parameter"/> receives, or <c>null</c> when the call omits it. An
     /// argument is matched by its name when it has one and by its position otherwise, so a call with reordered named
     /// arguments finds the same argument as one with positional arguments.
