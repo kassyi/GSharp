@@ -43,7 +43,7 @@ internal sealed class MathDivRemTranspilerRule : IInvocationTranspilerRule
             : ArrayNullCheckEmitter.PlanSite(node, null, DivisorCheck.Message, DivisorCheck.TrapKind, ref context);
 
         using var sequence = EvaluationOrder.BeginCall(ref context, arguments, symbol, receiver: null,
-            spillAll: !IsInParameterOrder(arguments, matched));
+            spillAll: !ArgumentMatchingHelper.IsInParameterOrder(arguments, matched));
         var writer = context.Emitter.Writer;
         if (site is null)
         {
@@ -83,22 +83,4 @@ internal sealed class MathDivRemTranspilerRule : IInvocationTranspilerRule
         call is IInvocationOperation { Arguments: [var dividend, var divisor, _], TargetMethod: { } method }
             ? IntegerSemantics.DecideDivision(dividend.Value, divisor.Value, method.Parameters[0].Type.SpecialType)
             : DivisionCheck.Divisor;
-
-    private static bool IsInParameterOrder(SeparatedSyntaxList<ArgumentSyntax> arguments, ArgumentSyntax?[] matched)
-    {
-        if (arguments.Count != matched.Length)
-        {
-            return false;
-        }
-
-        for (var i = 0; i < matched.Length; i++)
-        {
-            if (matched[i] != arguments[i])
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
 }
