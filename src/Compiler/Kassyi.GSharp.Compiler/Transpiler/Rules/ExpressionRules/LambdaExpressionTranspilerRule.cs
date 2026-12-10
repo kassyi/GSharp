@@ -29,16 +29,15 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         switch (node)
         {
             case SimpleLambdaExpressionSyntax simpleLambda:
-                TranspileLambda(simpleLambda.Parameter, simpleLambda.Block, simpleLambda.ExpressionBody, simpleLambda,
-                    ref context);
+                TranspileLambda(simpleLambda.Parameter, simpleLambda.Block, simpleLambda.ExpressionBody, ref context);
                 break;
             case ParenthesizedLambdaExpressionSyntax parenthesizedLambda:
                 TranspileLambda(parenthesizedLambda.ParameterList, parenthesizedLambda.Block,
-                    parenthesizedLambda.ExpressionBody, parenthesizedLambda, ref context);
+                    parenthesizedLambda.ExpressionBody, ref context);
                 break;
             case AnonymousMethodExpressionSyntax anonymousMethod:
                 TranspileLambda(anonymousMethod.ParameterList, anonymousMethod.Block, anonymousMethod.ExpressionBody,
-                    anonymousMethod, ref context);
+                    ref context);
                 break;
         }
     }
@@ -47,7 +46,6 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         SyntaxNode? parameterOrList,
         BlockSyntax? block,
         ExpressionSyntax? expressionBody,
-        AnonymousFunctionExpressionSyntax lambda,
         ref TranspileContext context)
     {
         var plan = LambdaCapture.Create(block, expressionBody);
@@ -75,10 +73,6 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
 
         context.Emitter.Writer.Append(' ');
 
-        LambdaTranspilerHelper.TranspileLambdaBody(
-            ref context,
-            block,
-            expressionBody,
-            keepsDefinitionGuards: LambdaCallSites.KeepsDefinitionGuards(lambda, context.Query.SemanticModel));
+        LambdaTranspilerHelper.TranspileLambdaBody(ref context, block, expressionBody);
     }
 }

@@ -118,7 +118,7 @@ internal static class SortComparisonMembers
         {
             WriteParameters(method, ref context);
             context.Emitter.Writer.Append(' ');
-            LambdaTranspilerHelper.TranspileLambdaBody(ref context, block, expression);
+            LambdaTranspilerHelper.TranspileLambdaBody(ref context, block, expression, isFunctionOfItsOwn: true);
         }
         finally
         {

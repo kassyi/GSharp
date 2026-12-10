@@ -453,6 +453,7 @@ public class UsingFailureTests
 
     // The call of a lambda in a deeper using disposes the resources around the call, the inner one first. The call
     // chain that tells the lambda's body which ones those are is PR-X2b's (#1770): until then the CUDA path is left out
+    // here and has the tests below
     private const DiffPath CallerChainPaths = CpuPaths;
 
     [SkippableTheory]
@@ -465,6 +466,40 @@ public class UsingFailureTests
             (log, source, outs) =>
                 UsingFailureKernels.LaunchLambdaUnderDeeperUsingKernel(log, source, outs, mode),
             CallerChainPaths);
+
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(0, null, new[] { 3, -3, 2, -2, 1, -1 }, 5, 9, 3)]
+    [InlineData(2, typeof(SwitchExpressionException), new[] { 3, -3, 2, -2, 1, -1 }, 0, 0, 0)]
+    public void LambdaWithOwnUsingCalledUnderDeeperUsing_SwitchFails_DisposesEveryResourceInnerFirst(int mode,
+        Type? exception, int[] order, int out0, int out1, int out2) =>
+        AssertUsing(exception, order, [out0, out1, out2],
+            (log, source, outs) =>
+                UsingFailureKernels.LaunchLambdaOwnUsingUnderDeeperUsingKernel(log, source, outs, mode),
+            CallerChainPaths);
+
+    // [WHY] What the CUDA build disposes until PR-X2b passes the call's resources to the lambda: the resources of the
+    // lambda itself and those around its definition, which C# disposes too, in C#'s order; the resource of the deeper
+    // using around the call is left out. A lambda never disposes less than this
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(2, typeof(SwitchExpressionException), new[] { 1, -1 }, 0, 0, 0)]
+    public void Cuda_LambdaCalledUnderDeeperUsing_SwitchFails_DisposesTheResourceAroundTheDefinition(int mode,
+        Type? exception, int[] order, int out0, int out1, int out2) =>
+        AssertUsing(exception, order, [out0, out1, out2],
+            (log, source, outs) =>
+                UsingFailureKernels.LaunchLambdaUnderDeeperUsingKernel(log, source, outs, mode),
+            DiffPath.Cuda);
+
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(2, typeof(SwitchExpressionException), new[] { 3, -3, 1, -1 }, 0, 0, 0)]
+    public void Cuda_LambdaWithOwnUsingCalledUnderDeeperUsing_SwitchFails_DisposesItsOwnAndTheDefinitionResources(
+        int mode, Type? exception, int[] order, int out0, int out1, int out2) =>
+        AssertUsing(exception, order, [out0, out1, out2],
+            (log, source, outs) =>
+                UsingFailureKernels.LaunchLambdaOwnUsingUnderDeeperUsingKernel(log, source, outs, mode),
+            DiffPath.Cuda);
 
     // Runs the launch on each CPU path of this build and checks the exception, the Dispose order and outs
     private static void AssertUsing(Type? exception, int[] order, int[] outs, Action<int[], int[], int[]> launch,

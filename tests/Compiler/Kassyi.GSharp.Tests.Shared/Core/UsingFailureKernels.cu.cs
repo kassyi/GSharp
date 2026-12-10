@@ -795,4 +795,30 @@ public static partial class UsingFailureKernels
 
         outs[2] = 3;
     }
+
+    // K4: a lambda with a using of its own, defined under one using and called under a deeper one (C# disposes the
+    // lambda's resource, then the deeper one, then the one around the definition)
+    [GpuKernel]
+    public static void LambdaOwnUsingUnderDeeperUsingKernel(int[] log, int[] source, int[] outs, int mode)
+    {
+        using var a = new FailingResource { Log = log, Source = source, Id = 1, Fail = 0 };
+#pragma warning disable CS8509
+        Func<int, int> pick = v =>
+        {
+            using var c = new FailingResource { Log = log, Source = source, Id = 3, Fail = 0 };
+            return v switch
+            {
+                0 => 5,
+                1 => 6,
+            };
+        };
+#pragma warning restore CS8509
+        using (var b = new FailingResource { Log = log, Source = source, Id = 2, Fail = 0 })
+        {
+            outs[0] = pick(mode);
+            outs[1] = 9;
+        }
+
+        outs[2] = 3;
+    }
 }

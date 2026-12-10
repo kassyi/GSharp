@@ -48,8 +48,8 @@ public static partial class UsingUnwindShapeKernels
         }
     }
 
-    // A lambda that is only called, in a deeper using than the one that holds it: the guard around its definition
-    // is not the set that C# disposes, so its body disposes none
+    // A lambda that is only called, in a deeper using than the one that holds it: it keeps the guard around its
+    // definition, which C# disposes too; the guard of the deeper using is not known to it
     [GpuKernel]
     public static void DeeperCallKernel(int[] log, int[] outs, int divisor)
     {
@@ -58,6 +58,22 @@ public static partial class UsingUnwindShapeKernels
         using (var b = new UnwindShapeResource { Log = log, Id = 2 })
         {
             outs[0] = divide(1);
+        }
+    }
+
+    // A lambda with a using of its own, called in a deeper using: its own guard first, then the one around its definition
+    [GpuKernel]
+    public static void OwnUsingDeeperKernel(int[] log, int[] outs, int divisor)
+    {
+        using var a = new UnwindShapeResource { Log = log, Id = 1 };
+        Func<int, int> pick = v =>
+        {
+            using var c = new UnwindShapeResource { Log = log, Id = 3 };
+            return v switch { 0 => 5, 1 => 6 };
+        };
+        using (var b = new UnwindShapeResource { Log = log, Id = 2 })
+        {
+            outs[0] = pick(divisor);
         }
     }
 
