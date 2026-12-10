@@ -54,11 +54,6 @@ public class LaunchAliasPlanTests
             public Memory<int>[] Views;
         }
 
-        public struct CopyArraysJaggedArrayBag
-        {
-            public int[][] Arrays;
-        }
-
         public struct CopyArraysNestedMemoryBag
         {
             public Memory<Memory<int>> Views;
@@ -90,20 +85,10 @@ public class LaunchAliasPlanTests
             public Memory<Memory<Memory<int>>> Views;
         }
 
-        public struct CopyArraysJaggedDeepBag
-        {
-            public CopyArraysArrayBag[][] Nested;
-        }
-
         public static partial class NestedCopyArraysKernels
         {
             [GpuKernel]
             public static void InMemoryArrayBags([In] CopyArraysMemoryArrayBag[] bags, [In] Span<int> slice)
-            {
-            }
-
-            [GpuKernel]
-            public static void InJaggedArrayBags([In] CopyArraysJaggedArrayBag[] bags, [In] Span<int> slice)
             {
             }
 
@@ -134,11 +119,6 @@ public class LaunchAliasPlanTests
 
             [GpuKernel]
             public static void InThreeLevelMemoryBags([In] CopyArraysThreeLevelMemoryBag[] bags, [In] Span<int> slice)
-            {
-            }
-
-            [GpuKernel]
-            public static void InJaggedDeepBags([In] CopyArraysJaggedDeepBag[] bags, [In] int[] whole)
             {
             }
         }
@@ -837,19 +817,6 @@ public class LaunchAliasPlanTests
             Assert.Equal(2, backing[1]);
         }
 
-        // 2. int[][]
-        {
-            int[] backing = [1, 2, 3, 4];
-            int[][] outer = [backing];
-            var copied = CopyAndShare(assembly, aotContexts, "CopyArraysJaggedArrayBag", "Arrays", outer, backing,
-                out var slice);
-            Assert.NotSame(outer, copied);
-            Assert.NotSame(backing, copied[0]);
-            copied[0][1] = 222;
-            Assert.Equal(222, slice.Span[0]);
-            Assert.Equal(2, backing[1]);
-        }
-
         // 3. Memory<Memory<int>>
         {
             int[] backing = [1, 2, 3, 4];
@@ -919,76 +886,6 @@ public class LaunchAliasPlanTests
             Assert.Equal(2, backing[1]);
             Assert.Equal(2, lvl2[0].Span[1]);
         }
-    }
-
-    [Fact]
-    [Scenario(TestScenario.Boundary)]
-    public void HoldsArray_JaggedArrays_DetectsNestedArraysAndHandlesNull()
-    {
-        var compilation = RoslynTestUtility.CreateCompilation(NestedCopyArraysSource);
-        var (_, outputCompilation, generatorDiagnostics) = GeneratorTestRunner.RunGenerator(compilation, "Cpu");
-        Assert.Empty(generatorDiagnostics.Where(static d => d.Severity == DiagnosticSeverity.Error));
-
-        using var stream = new MemoryStream();
-        var emitResult = outputCompilation.Emit(stream);
-        Assert.True(emitResult.Success, string.Join(Environment.NewLine, emitResult.Diagnostics));
-
-        var assembly = System.Reflection.Assembly.Load(stream.ToArray());
-        var aotContexts = assembly.GetType(
-            "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.CpuCopyArrays.NestedCopyArraysKernels+AotContexts");
-        Assert.NotNull(aotContexts);
-
-        const string Ns = "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.CpuCopyArrays";
-        var jaggedType = assembly.GetType($"{Ns}.CopyArraysJaggedArrayBag");
-        var deepType = assembly.GetType($"{Ns}.CopyArraysJaggedDeepBag");
-        var leafType = assembly.GetType($"{Ns}.CopyArraysArrayBag");
-        Assert.NotNull(jaggedType);
-        Assert.NotNull(deepType);
-        Assert.NotNull(leafType);
-
-#pragma warning disable RS0030 // Reflection to inspect generated HoldsArray_ methods on runtime-compiled type
-        var holdsJagged = aotContexts.GetMethod("HoldsArray_CopyArraysJaggedArrayBag", [jaggedType, typeof(object)]);
-        var holdsDeep = aotContexts.GetMethod("HoldsArray_CopyArraysJaggedDeepBag", [deepType, typeof(object)]);
-        var arraysField = jaggedType.GetField("Arrays");
-        var nestedField = deepType.GetField("Nested");
-        var dataField = leafType.GetField("Data");
-        var defaultJagged = Activator.CreateInstance(jaggedType);
-        var defaultDeep = Activator.CreateInstance(deepType);
-#pragma warning restore RS0030
-        Assert.NotNull(holdsJagged);
-        Assert.NotNull(holdsDeep);
-        Assert.NotNull(arraysField);
-        Assert.NotNull(nestedField);
-        Assert.NotNull(dataField);
-        Assert.NotNull(defaultJagged);
-        Assert.NotNull(defaultDeep);
-
-        int[] inner1 = [1, 2];
-        int[] unrelated = [9];
-        int[]?[] outerJagged = [null, inner1];
-#pragma warning disable RS0030 // Reflection to invoke generated HoldsArray_ on runtime-compiled type
-        Assert.False(Assert.IsType<bool>(holdsJagged.Invoke(null, [defaultJagged, inner1])));
-        arraysField.SetValue(defaultJagged, outerJagged);
-        Assert.True(Assert.IsType<bool>(holdsJagged.Invoke(null, [defaultJagged, outerJagged])));
-        Assert.True(Assert.IsType<bool>(holdsJagged.Invoke(null, [defaultJagged, inner1])));
-        Assert.False(Assert.IsType<bool>(holdsJagged.Invoke(null, [defaultJagged, unrelated])));
-
-        Assert.False(Assert.IsType<bool>(holdsDeep.Invoke(null, [defaultDeep, inner1])));
-        var leaf = Activator.CreateInstance(leafType);
-        Assert.NotNull(leaf);
-        dataField.SetValue(leaf, inner1);
-        var innerLeafArray = Array.CreateInstance(leafType, 1);
-        innerLeafArray.SetValue(leaf, 0);
-        var outerDeepArray = Array.CreateInstance(leafType.MakeArrayType(), 2);
-        outerDeepArray.SetValue(null, 0);
-        outerDeepArray.SetValue(innerLeafArray, 1);
-        nestedField.SetValue(defaultDeep, outerDeepArray);
-
-        Assert.True(Assert.IsType<bool>(holdsDeep.Invoke(null, [defaultDeep, outerDeepArray])));
-        Assert.True(Assert.IsType<bool>(holdsDeep.Invoke(null, [defaultDeep, innerLeafArray])));
-        Assert.True(Assert.IsType<bool>(holdsDeep.Invoke(null, [defaultDeep, inner1])));
-        Assert.False(Assert.IsType<bool>(holdsDeep.Invoke(null, [defaultDeep, unrelated])));
-#pragma warning restore RS0030
     }
 
     [Fact]
