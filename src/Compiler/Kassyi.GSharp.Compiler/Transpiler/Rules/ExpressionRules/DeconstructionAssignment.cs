@@ -41,7 +41,10 @@ internal static class DeconstructionAssignment
     public const string UndeclarableElementType = "deconstruction of a conditional whose element type is generic";
 
     // A target of the flattened left side: an expression or a designation that names the location, or null for a discard
-    private readonly record struct Target(SyntaxNode? Node, ExpressionEffects Location, VariableSet Root);
+    // IsRefProperty: the target is a property that returns a ref; naming its location runs the getter, which the
+    // effects of the location do not show
+    private readonly record struct Target(
+        SyntaxNode? Node, ExpressionEffects Location, VariableSet Root, bool IsRefProperty = false);
 
     // The right side, paired with the shape of the left side
     private abstract record Value;
@@ -206,7 +209,7 @@ internal static class DeconstructionAssignment
         // C# names every target location (an array element with its null and bounds check, ldelema) before it evaluates
         // the values, unlike a simple assignment, which checks its element when it stores
         ExpressionSyntax expression => new Target(expression, ExpressionEffects.OfLocation(expression, model),
-            ExpressionEffects.RootOf(expression, model)),
+            ExpressionEffects.RootOf(expression, model), MemberEffects.IsRefPropertyAccess(expression, model)),
         _ => default
     };
 
@@ -476,6 +479,12 @@ internal static class DeconstructionAssignment
     private static bool NeedsBinding(int index, ImmutableArray<Target> targets,
         ImmutableArray<ExpressionEffects>.Builder values)
     {
+        // C# names the location of a ref property (runs its getter) before it evaluates the values
+        if (targets[index].IsRefProperty)
+        {
+            return true;
+        }
+
         var current = targets[index].Location;
         if (current.IsEmpty)
         {

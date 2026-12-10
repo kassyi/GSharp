@@ -1,3 +1,4 @@
+using Kassyi.GSharp.Compiler.Backends.Cpp;
 using Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
 
 namespace Kassyi.GSharp.Compiler.Transpiler;
@@ -36,7 +37,13 @@ internal static class StructPropertyEmitter
         }
 
         context.Emitter.Writer.Append("__device__ inline ");
+        CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, property.ReturnsByRefReadonly, property.Type);
         context.Emitter.Dialect.AppendType(ref context, property.Type);
+        CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, property.ReturnsByRefReadonly, property.Type);
+
+        // [WHY] A ref-returning getter hands out the location itself, so a write through it (holder.Current += 1) is an
+        // ordinary C++ write to the returned reference and there is no setter
+        context.Emitter.Writer.AppendIf(property.ReturnsByRef || property.ReturnsByRefReadonly, "&");
         context.Emitter.Writer.Append(' ');
         AppendQualifier(property, placement, ref context);
         context.Emitter.Writer

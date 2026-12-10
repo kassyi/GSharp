@@ -29,6 +29,14 @@ public sealed class ElementAccessExpressionTranspilerRule : SyntaxNodeTranspiler
             return;
         }
 
+        // A vector has no C++ subscript (GSH0109)
+        if (UnmappedVectorIndexer.Classify(node, context.Query.SemanticModel, context.Emitter.Dialect) is { } plan)
+        {
+            context.Reporter.Fail(plan.Descriptor, node, plan.MessageArgs);
+            context.Visitor.AppendUnsupportedPlaceholder(node);
+            return;
+        }
+
         // A string exists on the device only as a constant, null or a parameter; C# indexes it by UTF-16 code unit
         if (ConstantStringElement.TryAppend(node, ref context) ||
             DeviceStringEmitter.TryAppendElement(node, ref context))
