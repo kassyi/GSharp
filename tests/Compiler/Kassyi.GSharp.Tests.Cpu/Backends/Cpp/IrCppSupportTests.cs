@@ -64,7 +64,9 @@ public class IrCppSupportTests
         AssertSupported(references.Single(static r => r.Variable.Kind == IrVariableKind.Parameter), "Parameter");
         AssertSupported(Read(temporary, isDeclaration: false), "Temporary");
         AssertUnsupported(Read(temporary, isDeclaration: true), "Declaration");
-        AssertUnsupported(Read(reference, isDeclaration: false), "Ref");
+        // A temporary that refers to a location (auto&& of a sequence) is read by its name; a declaration of it
+        // outside a sequence is not spelled
+        AssertSupported(Read(reference, isDeclaration: false), "Temporary");
         AssertUnsupported(new IrLocalDeclaration(reference, null, source), "Ref");
         Assert.All(Nodes<IrConstant>(Decided(ReasonCases, ReasonType, "DefaultConstant")),
             static constant => AssertUnsupported(constant, "Unwritten"));
@@ -96,7 +98,9 @@ public class IrCppSupportTests
             node.Decided.Form == IrConversionForm.Unsupported);
         var property = Nodes<IrPropertyReference>(shapes).Single();
         var call = Nodes<IrCall>(shapes).Single();
+        // A sequence has a row: it is spelled, and what is below it (the call) is counted on its own
         var sequence = Nodes<IrSequence>(Sequenced(ReasonCases, ReasonType, "UnsupportedSequence")).First();
+        AssertSupported(sequence, "Plain");
 
         // The conversion has a row: an implicit widening is spelled and keeps the name of its form as its shape, and
         // a form the decision does not support is the one that is reported, with that form as its shape
@@ -106,7 +110,7 @@ public class IrCppSupportTests
         Assert.Equal("NativePlain:IrConversion/Unsupported", Key(unsupportedConversion));
         Assert.Equal("NativePlain:IrPropertyReference/" + property.Decided.Form, Key(property));
         Assert.Equal("NativePlain:IrCall/" + (call.Decided.Target?.ToString() ?? "TargetNull"), Key(call));
-        Assert.Equal("NativePlain:IrSequence/-", Key(sequence));
+        Assert.Equal("NativePlain:IrSequence/Plain", Key(sequence));
     }
 
     [Fact]

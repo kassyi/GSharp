@@ -63,10 +63,11 @@ public class IrBodyLoweringTests
         Assert.Equal(result.Reason == IrBodyIneligibility.None, result.Body is not null);
     }
 
-    // A call and a sequence have no row of the C++ writer yet: their keys are listed
+    // A call has no row of the C++ writer yet: its key is listed, also where the call is an operand of a sequence
+    // (a sequence is spelled itself, so the call under it is the first form left)
     [Theory]
     [InlineData("UnsupportedCall", "NativePlain:IrCall/")]
-    [InlineData("UnsupportedSequence", "NativePlain:IrSequence/-")]
+    [InlineData("UnsupportedSequence", "NativePlain:IrCall/")]
     [Scenario(TestScenario.SadPath)]
     public void TryLower_FormsWithoutARow_ListTheirKeys(string name, string key)
     {
@@ -77,6 +78,17 @@ public class IrBodyLoweringTests
         Assert.Contains(result.Unsupported, unsupported => unsupported.ToString().StartsWith(key,
             StringComparison.Ordinal));
         Assert.Equal(result.Unsupported[0].ToString(), result.Detail);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void TryLower_SequenceOfACall_ListsTheCallAndNotTheSequence()
+    {
+        var result = Lower(ReasonCases, ReasonType, "UnsupportedSequence");
+
+        Assert.NotEmpty(result.Unsupported);
+        Assert.DoesNotContain(result.Unsupported,
+            static unsupported => unsupported.Kind == "IrSequence");
     }
 
     // The three constants the syntax route spells by their position; the conversion of the default literal is spelled
