@@ -1012,6 +1012,9 @@ export class Scheduler<J extends SchedulerJob> {
     }
     const take = (job: J): void => {
       this.waiting.splice(this.waiting.indexOf(job), 1);
+      // A grant ends the wait for headroom, also in a paused pass, which never reaches noteHeadroomWaits: a job that
+      // waits again (a downgrade) must not come back with the old wait
+      this.headroomSince.delete(job);
       job.grantedAt = now;
       this.start(job);
       granted.push(job);

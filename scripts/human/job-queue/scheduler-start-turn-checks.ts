@@ -10,6 +10,7 @@ import * as path from "node:path";
 import { formatJobId } from "./job-id.ts";
 import type { ProbeResult, ResourceSpec } from "./resources.ts";
 import { Scheduler, type MemoryHeadroom, type SchedulerJob } from "./scheduler.ts";
+import { HeadroomDrainMs } from "./constants.ts";
 import { job } from "./scheduler-checks.ts";
 import { until } from "./self-test-client.ts";
 import { connectRaw, registration, removeDirectory, type RawClient } from "./self-test-support.ts";
@@ -257,14 +258,16 @@ interface Charged extends SchedulerJob {
   charge?: number;
 }
 
+/** A machine with 10000 MB free and a reserve of 1000: a job is charged its `charge`, and owes all of it while it runs. */
+const headroom: MemoryHeadroom<Charged> = {
+  availableMb: () => 10000,
+  chargeMb: (j) => j.charge ?? 0,
+  outstandingMb: (j) => j.charge ?? 0,
+  reserveMb: 1000,
+};
+
 /** The memory headroom does not hold a started turn: it is granted on a GPU that is free, over what is left. */
 export function checkStartedTurnOverHeadroom(assert: AssertModule): void {
-  const headroom: MemoryHeadroom<Charged> = {
-    availableMb: () => 10000,
-    chargeMb: (j) => j.charge ?? 0,
-    outstandingMb: (j) => j.charge ?? 0,
-    reserveMb: 1000,
-  };
   const make = (extra: Partial<Charged>): Charged => ({ ...turn(2), ...extra }) as Charged;
   for (const paused of [false, true]) {
     const s = new Scheduler<Charged>(4, 0, "fifo", Infinity, undefined, undefined, headroom);
@@ -282,6 +285,37 @@ export function checkStartedTurnOverHeadroom(assert: AssertModule): void {
     assert.strictEqual(s.waitFor(plain), undefined, "started: nothing but the GPU holds it");
     assert.deepStrictEqual(ids(s.grant()), [2], `started (paused ${paused}): granted over the headroom`);
   }
+}
+
+/**
+ * A turn that waited for the machine's free memory and was then started and granted during a pause leaves no wait
+ * behind: when it is queued again (a downgrade) and the queue resumes, it does not own a drain that holds the jobs
+ * that need no memory.
+ */
+export function checkStartedTurnLeavesNoHeadroomWait(assert: AssertModule): void {
+  const spec: ResourceSpec = { name: "gpu", slots: 2, probe: null };
+  const s = new Scheduler<Charged>(4, 0, "fifo", Infinity, [spec], undefined, headroom);
+  const running = Object.assign(turn(1, "shared"), { charge: 6000 });
+  assert.deepStrictEqual(ids(s.enqueue(running, 1000)), [1]);
+  // 10000 - 6000 - 1000 = 3000 is left, and the second shared turn compiles 4000: it waits for the headroom
+  const compiling = Object.assign(turn(2, "shared"), { charge: 4000 });
+  assert.deepStrictEqual(s.enqueue(compiling, 1000), []);
+  assert.strictEqual(s.waitFor(compiling, 1000), "headroom");
+  const late = 1000 + HeadroomDrainMs;
+  s.setPaused(true, late);
+  compiling.startNow = true;
+  assert.deepStrictEqual(ids(s.grant(late)), [2], "started during the pause: granted over the headroom");
+  // The downgrade: the same object waits again, exclusive, behind the running shared turn
+  s.detach(compiling);
+  compiling.share = "exclusive";
+  s.add(compiling);
+  s.setPaused(false, late);
+  const cpu = Object.assign(job(3, 1, 3), { charge: 0 });
+  assert.deepStrictEqual(
+    ids(s.enqueue(cpu, late + 1)),
+    [3],
+    "the turn waits for the running shared turn, not for the headroom: nothing drains for it",
+  );
 }
 
 interface Running {
@@ -491,6 +525,7 @@ export const StartTurnChecks: Record<string, (assert: AssertModule) => void> = {
   checkStartedSharedTurnsJoin,
   checkStartedTurnStaysBlocked,
   checkStartedTurnOverHeadroom,
+  checkStartedTurnLeavesNoHeadroomWait,
   checkStartedTurnWaitsForTheOtherKind,
   checkStartedTurnBehindAHolder,
   checkStartedTurnKeepsFirstPlace,
