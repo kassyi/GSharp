@@ -157,6 +157,10 @@ public class IrSequenceFormsTests
         Assert.Equal([0], written.Firsts.ToArray());
         Assert.Equal(0, written.OtherLambdas);
         Assert.Equal([0, 1, 2, 3], written.Declarations.Select(static d => d.Number).ToArray());
+        Assert.Equal([0, 1, 2, 3], written.WrittenOrder.ToArray());
+
+        // the third declaration is the sum of the first two, and it comes before the operand on the right
+        Assert.Equal([[], [], [0, 1], []], written.WrittenReads.Select(static r => r.ToArray()).ToArray());
     }
 
     [Fact]
