@@ -10,7 +10,7 @@ namespace Kassyi.GSharp.Compiler.Lowering;
 /// A temporary without a symbol is identified by its name alone (<see cref="DeclarationKey"/>): two temporaries of one
 /// name would become one frame field and, in C++, one variable declared twice. The temporaries of a conditional
 /// expression written as an <see langword="if"/> are numbered by one counter; the operands, warp operations and calls
-/// that suspend share the other.
+/// that suspend share the other, and so do the references a stack keeps.
 /// </remarks>
 public sealed class LoweringTempNames
 {
@@ -33,6 +33,9 @@ public sealed class LoweringTempNames
     /// <summary>The next name of the temporary of an operand evaluated before a split.</summary>
     public string NextArgument() => $"{GSharpInternalNames.Lowering.ArgumentTempPrefix}{_values++}";
 
+    /// <summary>The next name of the temporary that holds a reference a stack keeps across a split.</summary>
+    public string NextReference() => $"{GSharpInternalNames.Lowering.ReferenceTempPrefix}{_values++}";
+
     /// <summary>The next name of a temporary that holds <paramref name="kind"/>.</summary>
     internal string Next(IrTemporaryKind kind) => kind switch
     {
@@ -40,6 +43,7 @@ public sealed class LoweringTempNames
         IrTemporaryKind.Warp => NextWarp(),
         IrTemporaryKind.Call => NextCall(),
         IrTemporaryKind.Condition => NextCondition(),
+        IrTemporaryKind.Reference => NextReference(),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown temporary kind.")
     };
 

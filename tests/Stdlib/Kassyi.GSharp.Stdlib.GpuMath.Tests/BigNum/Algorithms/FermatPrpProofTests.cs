@@ -15,7 +15,8 @@ using static FermatTestMath;
 /// <item><description><b>P-completeness</b>: honest runs across host (<c>E &lt;= 31</c>), GPU (<c>E &gt;= 32</c>) and CPU
 /// fallback stages, for both <c>r_0 = E mod 2^k == 0</c> and <c>r_0 &gt; 0</c>, and for both probable-prime and composite
 /// exponents, emit proofs accepted by <see cref="FermatAlgorithm.VerifyProof"/> in exactly
-/// <c>2 * r_0 + 1 + floor(E / 2^k) + 254 * (k + 1)</c> modular squarings while leaving <c>u_K'</c> in
+/// <c>2 * r_0 + 1 + floor(E / 2^k) + 254 * (k + 1)</c> modular squarings (plus <c>2 * (bitLength(L) - 1)</c> for a composite
+/// verdict, see <see cref="FermatPrpProofSmallOrderTests"/>) while leaving <c>u_K'</c> in
 /// <see cref="FermatAlgorithm.GetState"/>.</description></item>
 /// <item><description><b>P-rollback-invariance</b>: Gerbicz-Li rollbacks across leaf boundaries and checkpoint restores
 /// (in-memory and disk-backed via <see cref="FermatPrpOptions.ProofLeafFile"/>) produce the exact same canonical proof
@@ -68,7 +69,7 @@ public class FermatPrpProofTests
         var proof = runner.LastProof;
 
         // P-completeness: proof exists, matches canonical u_E and u_K, preserves final chain state u_K', and verifies in
-        // 2 * r_0 + 1 + d + 254 * (k + 1) squarings.
+        // 2 * r_0 + 1 + d + 254 * (k + 1) squarings (plus 2 * (bitLength(L) - 1) for a composite verdict).
         // mutant: SquaringChainDriver.cs RunAsync initial `ProofSession?.RecordIfLeaf(k)` at k = 0 removed (fails E = 32, k = 3 where r_0 = 0)
         // mutant: PietrzakProofVerifier.cs Verify `1 + schedule.Remainder` -> `schedule.Remainder` (wrong B_0 exponent)
         Assert.NotNull(proof);
@@ -91,6 +92,11 @@ public class FermatPrpProofTests
         var stepSize = e / leafCount;
         var remainder = e - leafCount * stepSize;
         var expectedVerifySquarings = 2L * remainder + 1 + stepSize + 254L * (proofPower + 1);
+        if (!expected.IsProbablePrime)
+        {
+            // A composite verdict raises |u_K * a^10| and u_E to L, the part of (N - 1) / 2 made of primes up to 2^24.
+            expectedVerifySquarings += 2 * ((long)SmoothPartOfHalfOrder(e).GetBitLength() - 1);
+        }
 
         Assert.True(verification.IsValid, verification.FailureReason);
         Assert.Null(verification.FailureReason);

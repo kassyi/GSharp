@@ -3,7 +3,13 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
 /// <summary>The outcome of <see cref="FermatAlgorithm.VerifyProof"/>.</summary>
 public readonly record struct FermatPrpVerificationResult
 {
-    /// <summary>Gets whether the Pietrzak proof passed every domain guard and final squaring check.</summary>
+    /// <summary>
+    /// Gets whether the Pietrzak proof passed every domain guard and final squaring check, and, when it reports a
+    /// composite <c>N</c>, the order rule: the claimed <c>a^(N-1)</c> must not have an order that divides <c>L</c>, the
+    /// part of <c>(N - 1) / 2</c> made of primes up to <c>2^24</c>. A prover who claims a residue off by an element of
+    /// such a small order can pass the halving checks of a prime <c>N</c> in about as many tries as the order, so a
+    /// proof that could be one of those is reported as invalid and the test is to be repeated with another base.
+    /// </summary>
     public bool IsValid { get; init; }
 
     /// <summary>
