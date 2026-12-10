@@ -18,7 +18,12 @@ internal static class IrCppMethodBodies
 
         var profile = CppBodyProfile.For(dialect);
         return plan.GetIrBodyFor(profile) is { } body
-            ? new IrCppMethodBody(body, IrCppNames.Create(body, new TranspilerCppNameSource()))
+            ? new IrCppMethodBody(body, IrCppNames.Create(body, new TranspilerCppNameSource()), ReturnFormOf(in plan))
             : null;
     }
+
+    private static IrCppReturnForm ReturnFormOf(in MethodEmissionPlan plan) =>
+        plan.Kind == MethodEmissionKind.Kernel
+            ? plan.HasAutoResult ? IrCppReturnForm.KernelResultBuffer : IrCppReturnForm.KernelVoid
+            : IrCppReturnForm.DeviceFunction;
 }

@@ -3,6 +3,8 @@
 - ["Analysis/AliasedVariables.cs:AliasedVariables.IsDeclaredIn", "Analysis/Flow/LivenessFrames.cs:LivenessFrames.IsDeclaredIn", "Analysis/Uniformity/UniformitySolver.cs:UniformitySolver.IsDeclaredIn"]
 - ["Analysis/Flow/ParameterChanges.cs:ParameterChanges.IsDeconstructionTarget", "Diagnostics/Host/OperationCallees.cs:OperationCallees.IsDeconstructionTarget"]
 - ["Analysis/Uniformity/UniformitySolver.cs:UniformitySolver.WriteCompound", "Analysis/Uniformity/UniformitySolver.cs:UniformitySolver.WriteIncrement"]
+- ["Backends/Cpp/Support/IrCppSupport.cs:IrCppSupport.Check", "Backends/Managed/Support/IrManagedSupport.cs:IrManagedSupport.Check"]
+- ["Backends/Cpp/Support/IrCppSupport.cs:IrCppSupport.Of", "Backends/Managed/Support/IrManagedSupport.cs:IrManagedSupport.Of"]
 - ["Diagnostics/Kernel/Rules/CppReservedIdentifierRule.cs:CppReservedIdentifierRule.Analyze", "Diagnostics/Kernel/Rules/CppReservedIdentifierRule.cs:CppReservedIdentifierRule.Analyze", "Diagnostics/Kernel/Rules/CppReservedIdentifierRule.cs:CppReservedIdentifierRule.Analyze"]
 - ["Extensions/DictionaryEnumerator.cs:DictionaryEnumerator.TryGetNext", "Extensions/HashSetEnumerator.cs:HashSetEnumerator.TryGetNext"]
 - ["Extensions/ReadOnlyListEnumerator.cs:ReadOnlyListEnumerator.TryGetNext", "Extensions/SeparatedSyntaxListEnumerator.cs:SeparatedSyntaxListEnumerator.TryGetNext", "Extensions/SyntaxListEnumerator.cs:SyntaxListEnumerator.TryGetNext", "Extensions/SyntaxTokenListEnumerator.cs:SyntaxTokenListEnumerator.TryGetNext"]
