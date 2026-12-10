@@ -4548,6 +4548,25 @@
 - {file: "TestCases/Diagnostics/CSharp14And15UnsupportedForms.cs", method: "Scaled3Builder.Create", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharp14And15UnsupportedForms.cs", method: "Scaled3Builder.Create", unsupported: "Cuda:IrPropertyReference/Other", count: 3}
 - {file: "TestCases/Diagnostics/CSharp14And15UnsupportedForms.cs", method: "Scaled3Builder.Create", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "Cuda:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "Cuda:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.Count", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.ReturnsList", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.Total", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", unsupported: "Cuda:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", unsupported: "Cuda:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", unsupported: "Cuda:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", unsupported: "Cuda:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "SpanBagBuilder.Create", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "SpanBagBuilder.Create", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "SpanBagBuilder.Create", unsupported: "Cuda:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "SpanBagBuilder.Create", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Diagnostics/CollectionInitializerSuspendingElement.cs", method: "SuspendingElementKernels.Exchange", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/CollectionInitializerSuspendingElement.cs", method: "SuspendingElementKernels.Exchange", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/CollectionInitializerSuspendingElement.cs", method: "SuspendingElementKernels.Exchange", unsupported: "Cuda:IrConstant/Unwritten", count: 1}

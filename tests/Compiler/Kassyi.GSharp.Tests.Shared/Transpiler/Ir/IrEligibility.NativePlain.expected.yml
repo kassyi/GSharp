@@ -8764,6 +8764,40 @@
 - {file: "TestCases/Diagnostics/CSharp14And15UnsupportedForms.cs", method: "Scaled3Builder.Create", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharp14And15UnsupportedForms.cs", method: "Scaled3Builder.Create", unsupported: "NativePlain:IrPropertyReference/Other", count: 3}
 - {file: "TestCases/Diagnostics/CSharp14And15UnsupportedForms.cs", method: "Scaled3Builder.Create", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.Count", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.Count", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.EmptyHeapTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.EnumerableLocalKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.HeapTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.ImmutableArrayKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.NullableHeapTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.ReturnsList", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.ReturnsList", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.StorageAndBuilderKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.StructWithAddKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.Total", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.Total", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.WithElementKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "SpanBagBuilder.Create", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "SpanBagBuilder.Create", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "SpanBagBuilder.Create", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "SpanBagBuilder.Create", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "SpanBagBuilder.Create", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Diagnostics/CollectionInitializerGenericAdd.cs", method: "GenericAddKernels.GenericAddKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CollectionInitializerGenericAdd.cs", method: "GenericBagExtensions.Add", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/CollectionInitializerSuspendingElement.cs", method: "SuspendingElementKernels.Exchange", kind: "SuspendingDeviceFunction", count: 1}
