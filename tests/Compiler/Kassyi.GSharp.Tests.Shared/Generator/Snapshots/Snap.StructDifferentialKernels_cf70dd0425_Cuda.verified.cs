@@ -221,7 +221,7 @@ return byValue.Value;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__StructDifferentialKernels__MutateLocalAndReturn = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("StructDifferentialKernels.cs", 217, 9, "MutateLocalAndReturn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructDifferentialKernels.cs", 217, 9, "MutateLocalAndReturn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__StructDifferentialKernels__MutateLocalAndReturn = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__StructDifferentialKernels__MutateLocalAndReturn);
 
@@ -236,7 +236,7 @@ private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_ra
 {
 new global::Kassyi.GSharp.Core.ManagedRaceSite("StructDifferentialKernels.cs", 224, 39, "ReadInCopyMutatedLocally", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 new global::Kassyi.GSharp.Core.ManagedRaceSite("StructDifferentialKernels.cs", 226, 34, "ReadInCopyMutatedLocally", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("StructDifferentialKernels.cs", 226, 52, "ReadInCopyMutatedLocally", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructDifferentialKernels.cs", 226, 52, "ReadInCopyMutatedLocally", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__StructDifferentialKernels__ReadInCopyMutatedLocally = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__StructDifferentialKernels__ReadInCopyMutatedLocally);
 
@@ -251,7 +251,7 @@ return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inSnap
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__StructDifferentialKernels__ReadInAfterMutatingPropHolder = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("StructDifferentialKernels.cs", 232, 9, "ReadInAfterMutatingPropHolder", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructDifferentialKernels.cs", 232, 9, "ReadInAfterMutatingPropHolder", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver),
 new global::Kassyi.GSharp.Core.ManagedRaceSite("StructDifferentialKernels.cs", 233, 16, "ReadInAfterMutatingPropHolder", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__StructDifferentialKernels__ReadInAfterMutatingPropHolder = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__StructDifferentialKernels__ReadInAfterMutatingPropHolder);

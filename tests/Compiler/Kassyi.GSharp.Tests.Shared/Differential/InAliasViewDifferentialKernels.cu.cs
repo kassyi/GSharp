@@ -138,6 +138,8 @@ public static partial class InAliasViewDifferentialKernels
     {
         int tid = (BlockIndex.X * BlockDimension.X) + ThreadIndex.X;
         allReads[tid] = bits;
+        // The write below changes the variable that bits views; the barrier orders it after the reads of block 0 only
+        Gpu.SyncThreads();
         if (BlockIndex.X == 0 && ThreadIndex.X == 0)
         {
             observed[0] = bits;
