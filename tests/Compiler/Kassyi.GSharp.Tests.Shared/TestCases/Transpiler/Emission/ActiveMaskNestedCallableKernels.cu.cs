@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Kassyi.GSharp.Core;
 
 namespace Kassyi.GSharp.Tests.TestCases.Emission;
@@ -356,5 +357,85 @@ public static partial class ActiveMaskNestedCallableKernels
         }
 
         Run();
+    }
+
+    [GpuDeviceFunction]
+    public static IEnumerable<int> YieldOnce()
+    {
+        yield return 0;
+    }
+
+    // The body of a foreach over an iterator is a copy that the compiler inlines, and its labels carry a region of their own;
+    // the goto loop of the Gpu.ForUnroll body in it still gets its counter, its reset and its increment after the label
+    [GpuKernel]
+    public static void GotoLoopInForUnrollBodyInForEachBodyKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        foreach (var k in YieldOnce())
+        {
+            Gpu.ForUnroll(0, 1, _ =>
+            {
+                int p = -1;
+            L1:
+                p++;
+                result[t + 32 * p] = Warp.ActiveMask();
+                if (p < 1 && (t & 3) == 1)
+                {
+                    goto L1;
+                }
+            });
+        }
+    }
+
+    // The same through a lambda that the body of the foreach makes and calls
+    [GpuKernel]
+    public static void GotoLoopInLambdaInForEachBodyKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        foreach (var k in YieldOnce())
+        {
+            Action run = () =>
+            {
+                int p = -1;
+            L1:
+                p++;
+                result[t + 32 * p] = Warp.ActiveMask();
+                if (p < 1 && (t & 3) == 1)
+                {
+                    goto L1;
+                }
+            };
+            run();
+        }
+    }
+
+    // A goto loop of the kernel (counter 0) around a foreach whose body holds a Gpu.ForUnroll with a goto loop (counter 1):
+    // the read carries both keys, and the counters are told apart in the inlined copy as well
+    [GpuKernel]
+    public static void ForUnrollBodyLoopInLoopInForEachBodyKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int p = -1;
+    L1:
+        p++;
+        foreach (var k in YieldOnce())
+        {
+            Gpu.ForUnroll(0, 1, _ =>
+            {
+                int q = -1;
+            L2:
+                q++;
+                result[t + 32 * (2 * p + q)] = Warp.ActiveMask();
+                if (q < 1 && (t & 3) == 2)
+                {
+                    goto L2;
+                }
+            });
+        }
+
+        if (p < 1 && (t & 3) == 1)
+        {
+            goto L1;
+        }
     }
 }

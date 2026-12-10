@@ -276,4 +276,51 @@ public partial class EmissionShapeTests
         Assert.Fail("No definition of " + name);
         return string.Empty;
     }
+
+    // The goto loop in the Gpu.ForUnroll body of a foreach over an iterator: the label of the inlined copy carries a region, and
+    // the counter is still reset before the label and incremented after it
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMaskIterations_GotoLoopInForUnrollBodyInForEachBody_CountsAfterTheLabel()
+    {
+        var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "GotoLoopInForUnrollBodyInForEachBodyKernel");
+
+        AssertGotoLoopCounted(kernel);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMaskIterations_GotoLoopInLambdaInForEachBody_CountsAfterTheLabel()
+    {
+        var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "GotoLoopInLambdaInForEachBodyKernel");
+
+        AssertGotoLoopCounted(kernel);
+    }
+
+    private static void AssertGotoLoopCounted(string kernel)
+    {
+        Assert.True(CountOccurrences(kernel, "unsigned long long __gsharp_iteration_0 = 0ull;") == 1, kernel);
+        Assert.True(CountOccurrences(kernel, "++__gsharp_iteration_0;") == 1, kernel);
+        Assert.Contains(":\n++__gsharp_iteration_0;", kernel, StringComparison.Ordinal);
+        Assert.Contains("__gsharp_iteration_0=0ull;\n", kernel, StringComparison.Ordinal);
+        Assert.Contains("__match_any_sync(__activemask(),__gsharp_iteration_0)", kernel, StringComparison.Ordinal);
+    }
+
+    // Two goto loops, one in the kernel and one in the body of a Gpu.ForUnroll inside a foreach body: the counters 0 and 1
+    // are declared once each, both labels are counted, and the read carries the keys of both
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMaskIterations_LoopInForUnrollBodyInForEachBodyInLoop_NestsTheKeysOfBothLoops()
+    {
+        var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "ForUnrollBodyLoopInLoopInForEachBodyKernel");
+
+        Assert.Equal(1, CountOccurrences(kernel, "unsigned long long __gsharp_iteration_0 = 0ull;"));
+        Assert.Equal(1, CountOccurrences(kernel, "unsigned long long __gsharp_iteration_1 = 0ull;"));
+        Assert.Equal(1, CountOccurrences(kernel, "++__gsharp_iteration_0;"));
+        Assert.Equal(1, CountOccurrences(kernel, "++__gsharp_iteration_1;"));
+        Assert.Contains(
+            "__match_any_sync(__match_any_sync(__activemask(),__gsharp_iteration_0),__gsharp_iteration_1)",
+            kernel,
+            StringComparison.Ordinal);
+    }
 }

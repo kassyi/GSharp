@@ -180,9 +180,11 @@ internal sealed class ActiveMaskIterationPlan
     public bool TryGetSwitchSectionCounter(SwitchSectionSyntax section, out int counterIndex) =>
         TryGetPlanned(_switchSectionCounters, section, out counterIndex);
 
-    // [WHY] A statement that a macro body rewrites (a Gpu.SyncGrid body that holds a return) is emitted as a copy, which is
-    // not the node that was planned. The copy keeps the original-span annotation, so it is found by the planned node of the
-    // same kind at that span, as a call is found by span
+    // [WHY] A statement that a rewrite copied (a Gpu.SyncGrid body that holds a return, the body of a foreach that the
+    // compiler inlines from an iterator) is emitted as a copy, which is not the node that was planned. The copy keeps the
+    // original-span annotation, so it is found by the planned node of the same kind at that span, as a call is found by span.
+    // The region of the annotation is not looked at: it only tells the copies of a declaration (a label of an inlined
+    // iterator body) apart for their names, and every copy of the node is one node of the plan
     private bool TryGetPlanned<TNode, TValue>(
         Dictionary<TNode, TValue> planned,
         TNode node,
@@ -203,8 +205,7 @@ internal sealed class ActiveMaskIterationPlan
                         out var start,
                         out var length,
                         out var treeOrdinal,
-                        out var region) ||
-                    region != 0 ||
+                        out _) ||
                     treeOrdinal != _treeOrdinal)
                 {
                     continue;
