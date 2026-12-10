@@ -96,38 +96,169 @@ public class NttLevelProductTests
     {
         CudaCapability.EnsureGpuAvailable();
 
-        var levelLength = NttLevelLengths.Create(tableLength, level);
         foreach (var operands in CreateOperandCases(level, seed: 2133 + level))
         {
             var expected = FromWords(operands.A) * FromWords(operands.B);
-            var numWordsResult = operands.A.Length + operands.B.Length;
-            var bWithPrefix = PrefixWithJunk(operands.B);
 
+            // The product is exact: every word of it, not only its value, is the word of the BigInteger product.
+            var actual = FromWords(RunLevelProduct(tableLength, level, blockSize, gridDim: null, operands));
+            Assert.True(expected == actual,
+                $"{operands.Name}: Mt = {tableLength}, L = {level}, B = {blockSize}, " +
+                $"words {operands.A.Length} x {operands.B.Length}");
+        }
+    }
+
+    // (table length, level length, block size): a launch of one block runs the shared transform functions with block
+    // barriers and a launch of several blocks with grid barriers. The cases reach the single row packed (L = 256) and
+    // by column (L = 512, 1024), and the strided six-step at k = 0 (L = Mt = 4096) and k = 1 (L = 65536); each with
+    // the block size that a launch of one block chooses, and with a smaller one where a smaller candidate exists.
+    public static TheoryData<int, int, uint> OneBlockCases() => new()
+    {
+        { 1 << 12, 1 << 8, 256u },
+        { 1 << 12, 1 << 9, 256u },
+        { 1 << 12, 1 << 10, 512u }, { 1 << 12, 1 << 10, 256u },
+        { 1 << 12, 1 << 12, 1024u }, { 1 << 12, 1 << 12, 512u },
+        { 1 << 17, 1 << 16, 1024u }, { 1 << 17, 1 << 16, 512u }
+    };
+
+    // (table length, level length, block size): the level that transposes, at L = Mt and L = Mt / 2.
+    public static TheoryData<int, int, uint> TransposingOneBlockCases() => new()
+    {
+        { 1 << 17, 1 << 17, 1024u }, { 1 << 18, 1 << 17, 512u }
+    };
+
+    // The same product at one block, at exactly three blocks (one per residue column, the fewest a launch of the
+    // Newton kernels uses) and at the grid of those kernels (up to one block per multiprocessor) equals the BigInteger
+    // product word for word. One block and many must not only agree with each other: both are held to BigInteger.
+    // mutant: CooperativeMath.cu.cs:SyncAllBlocks `GridDimension.X == 1` -> `GridDimension.X != 1`
+    // input: L >= 512 at three blocks or more (each block then waits only for its own threads)
+    [SkippableTheory]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Scenario(TestScenario.Boundary)]
+    [MemberData(nameof(OneBlockCases))]
+    public void LevelProduct_OneBlockAndSeveralBlocks_MatchBigIntegerProduct(
+        int tableLength, int level, uint blockSize) =>
+        AssertOneBlockAndSeveralBlocks(tableLength, level, blockSize);
+
+    // The same at the level that transposes the matrix into the scratch buffer and back.
+    [SkippableTheory]
+    [Category(TestCategory.Stress)]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Scenario(TestScenario.Boundary)]
+    [MemberData(nameof(TransposingOneBlockCases))]
+    public void LevelProduct_TransposingLevelOneBlockAndSeveralBlocks_MatchBigIntegerProduct(
+        int tableLength, int level, uint blockSize) =>
+        AssertOneBlockAndSeveralBlocks(tableLength, level, blockSize);
+
+    private static void AssertOneBlockAndSeveralBlocks(int tableLength, int level, uint blockSize)
+    {
+        CudaCapability.EnsureGpuAvailable();
+
+        int smCount;
+        using (var probe = new GpuWorkspace(1, GpuExecutionEngine.GSharpAot))
+        {
+            smCount = probe.DeviceSmCount;
+        }
+
+        var clampedGrid = CooperativeMegaKernelLauncher.ComputeClampedGridDim(
+            NttWorkspaceBuffers.MegaKernelResidueCount32, level, blockSize, smCount);
+        uint[] gridDims = clampedGrid > 3u ? [1u, 3u, clampedGrid] : [1u, 3u];
+        foreach (var operands in CreateOperandCases(level, seed: 2135 + level))
+        {
+            var expected = FromWords(operands.A) * FromWords(operands.B);
+            var oneBlockWords = RunLevelProduct(tableLength, level, blockSize, gridDim: 1u, operands);
+            foreach (var gridDim in gridDims)
+            {
+                var words = gridDim == 1u
+                    ? oneBlockWords
+                    : RunLevelProduct(tableLength, level, blockSize, gridDim, operands);
+                Assert.True(expected == FromWords(words),
+                    $"{operands.Name}: Mt = {tableLength}, L = {level}, B = {blockSize}, grid = {gridDim}");
+                Assert.Equal(oneBlockWords, words);
+            }
+        }
+    }
+
+    // The cases of the one-block theory run the block size that a launch of one block chooses for the level, or a
+    // smaller one; and the grid of the Newton kernels reaches the number of multiprocessors (the largest grid) at a
+    // level of the theory on a device of up to 192 of them, so the theory compares one block with the largest grid.
+    // input: the cases of OneBlockCases
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Scenario(TestScenario.Boundary)]
+    public void OneBlockCases_BlockSizes_AreTheOneBlockChoiceOrSmaller()
+    {
+        var chosenCount = 0;
+        var smallerCount = 0;
+        var maxGrid = 0u;
+        foreach (var row in OneBlockCases())
+        {
+            var level = (int)row[1];
+            var blockSize = (uint)row[2];
+            var chosen = CooperativeMegaKernelLauncher.ChooseBlockDim(
+                level, deviceSmCount: 1, largestFitting: 1024u, CooperativeBlockSize.DefaultCandidates);
+            Assert.True(blockSize <= chosen, $"L = {level}: B = {blockSize} is above the one-block choice {chosen}");
+            if (blockSize == chosen)
+            {
+                chosenCount++;
+            }
+            else
+            {
+                smallerCount++;
+            }
+
+            maxGrid = Math.Max(maxGrid, CooperativeMegaKernelLauncher.ComputeClampedGridDim(
+                NttWorkspaceBuffers.MegaKernelResidueCount32, level, blockSize, deviceSmCount: int.MaxValue));
+        }
+
+        Assert.True(chosenCount > 0 && smallerCount > 0, $"chosen {chosenCount}, smaller {smallerCount}");
+        Assert.True(maxGrid >= 192u, $"The largest grid of the cases is {maxGrid}.");
+    }
+
+    // The product stays exact when some threads reach the pointwise product about 200 microseconds after the others:
+    // at one block every warp but the first sleeps, at several blocks every block but the first. The barrier after the
+    // pointwise product must hold the early threads back, as a block barrier at one block and a grid barrier at more;
+    // without the delay, the order in which the threads write the residues hides a missing barrier there.
+    // mutant: CooperativeMath.cu.cs:SyncAllBlocks `GridDimension.X == 1` -> `GridDimension.X != 1`
+    // input: 3 blocks or more
+    [SkippableTheory]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(1 << 12, 1 << 10, 512u)]
+    [InlineData(1 << 12, 1 << 12, 1024u)]
+    [InlineData(1 << 17, 1 << 16, 1024u)]
+    public void LevelProduct_ThreadsArriveLate_MatchesBigIntegerProduct(int tableLength, int level, uint blockSize)
+    {
+        CudaCapability.EnsureGpuAvailable();
+
+        const int DelaySteps = 200;
+        var levelLength = NttLevelLengths.Create(tableLength, level);
+        var operands = CreateOperandCases(level, seed: 2136 + level)[0];
+        var expected = FromWords(operands.A) * FromWords(operands.B);
+        var numWordsResult = operands.A.Length + operands.B.Length;
+        foreach (var gridDim in new uint[] { 1u, 3u, 0u })
+        {
             using var workspace = new GpuWorkspace(tableLength * 4, GpuExecutionEngine.GSharpAot);
             using var gpuA = new GpuBigUInt(workspace, operands.A);
-            using var gpuB = new GpuBigUInt(workspace, bWithPrefix);
+            using var gpuB = new GpuBigUInt(workspace, operands.B);
             using var gpuResult = new GpuBigUInt(workspace, numWordsResult);
-            // The twiddle tables stay in the cache of the handler until their context is destroyed, and the workspace
-            // runs in the shared context: the provider's handler keeps one table per length, where a new handler per
-            // case would leave one behind each time.
             using var buffers = new NttWorkspaceBuffers(
                 workspace, NttWorkspaceBuffers.MegaKernelResidueCount32, tableLength, numWordsResult, (int)blockSize,
                 GSharpKernelProvider.Instance.KernelAdvancedMath);
-            Assert.Equal(tableLength, buffers.TransformLength);
 
             var core = BuildContext(gpuA, gpuResult, in buffers);
-            var gridDim = CooperativeMegaKernelLauncher.ComputeClampedGridDim(
+            // 0 stands for the grid of the Newton kernels, up to one block per multiprocessor.
+            var grid = gridDim != 0u ? gridDim : CooperativeMegaKernelLauncher.ComputeClampedGridDim(
                 buffers.ResidueCount, level, blockSize, workspace.DeviceSmCount);
             var sharedMemBytes = CooperativeMegaKernelLauncher.ComputeMegaKernelSharedMemoryBytes(tableLength);
             using (new GpuKernelLoader.CudaContextScope(workspace.IsolatedContext.Handle))
             {
-                NttLevelProductTestKernels.LaunchLevelProductKernelPtr(
+                NttLevelProductTestKernels.LaunchSkewedLevelProductKernelPtr(
                     core,
                     gpuA.ToProxy(),
                     gpuB.ToProxy(),
                     gpuResult.ToProxy(),
                     operands.A.Length,
-                    JunkWordsBeforeB,
                     operands.B.Length,
                     numWordsResult,
                     levelLength.Length,
@@ -135,18 +266,68 @@ public class NttLevelProductTests
                     levelLength.InverseLength1,
                     levelLength.InverseLength2,
                     levelLength.InverseLength3,
-                    gridDimX: gridDim,
+                    DelaySteps,
+                    gridDimX: grid,
                     blockDimX: blockSize,
                     sharedMemBytes: sharedMemBytes,
                     hStream: workspace.Stream);
             }
 
-            // The product is exact: every word of it, not only its value, is the word of the BigInteger product.
             var actual = FromWords(gpuResult.ToHostArray());
-            Assert.True(expected == actual,
-                $"{operands.Name}: Mt = {tableLength}, L = {level}, B = {blockSize}, " +
-                $"words {operands.A.Length} x {operands.B.Length}");
+            Assert.True(expected == actual, $"Mt = {tableLength}, L = {level}, B = {blockSize}, grid = {grid}");
         }
+    }
+
+    // Runs LevelProductKernel on fresh buffers. A null grid takes the grid of the Newton kernels.
+    private static uint[] RunLevelProduct(
+        int tableLength, int level, uint blockSize, uint? gridDim, OperandCase operands)
+    {
+        var levelLength = NttLevelLengths.Create(tableLength, level);
+        var numWordsResult = operands.A.Length + operands.B.Length;
+        var bWithPrefix = PrefixWithJunk(operands.B);
+
+        using var workspace = new GpuWorkspace(tableLength * 4, GpuExecutionEngine.GSharpAot);
+        using var gpuA = new GpuBigUInt(workspace, operands.A);
+        using var gpuB = new GpuBigUInt(workspace, bWithPrefix);
+        using var gpuResult = new GpuBigUInt(workspace, numWordsResult);
+        // The twiddle tables stay in the cache of the handler until their context is destroyed, and the workspace
+        // runs in the shared context: the provider's handler keeps one table per length, where a new handler per
+        // case would leave one behind each time.
+        using var buffers = new NttWorkspaceBuffers(
+            workspace, NttWorkspaceBuffers.MegaKernelResidueCount32, tableLength, numWordsResult, (int)blockSize,
+            GSharpKernelProvider.Instance.KernelAdvancedMath);
+        Assert.Equal(tableLength, buffers.TransformLength);
+        // The carries of the product are one per chunk of blockSize words, whatever the number of blocks.
+        KernelAdvancedMathHandler.ThrowIfBlockCarriesTooSmall(
+            buffers.BlockCarries.NumWords, numWordsResult, (int)blockSize);
+
+        var core = BuildContext(gpuA, gpuResult, in buffers);
+        var grid = gridDim ?? CooperativeMegaKernelLauncher.ComputeClampedGridDim(
+            buffers.ResidueCount, level, blockSize, workspace.DeviceSmCount);
+        var sharedMemBytes = CooperativeMegaKernelLauncher.ComputeMegaKernelSharedMemoryBytes(tableLength);
+        using (new GpuKernelLoader.CudaContextScope(workspace.IsolatedContext.Handle))
+        {
+            NttLevelProductTestKernels.LaunchLevelProductKernelPtr(
+                core,
+                gpuA.ToProxy(),
+                gpuB.ToProxy(),
+                gpuResult.ToProxy(),
+                operands.A.Length,
+                JunkWordsBeforeB,
+                operands.B.Length,
+                numWordsResult,
+                levelLength.Length,
+                levelLength.TwiddleShift,
+                levelLength.InverseLength1,
+                levelLength.InverseLength2,
+                levelLength.InverseLength3,
+                gridDimX: grid,
+                blockDimX: blockSize,
+                sharedMemBytes: sharedMemBytes,
+                hStream: workspace.Stream);
+        }
+
+        return gpuResult.ToHostArray();
     }
 
     // The signatures that take no level (the callers of the existing mega-kernels) run at the length of the table with

@@ -379,7 +379,7 @@ public static partial class GpuBigIntNttKernels
         args.ApplyTwiddleAfter = false;
         args.MaxBlocks = 1;
         ExecuteNttSharedRow(args);
-        Gpu.SyncGrid();
+        CooperativeMath.SyncAllBlocks();
     }
 
     [GpuDeviceFunction]
@@ -431,7 +431,7 @@ public static partial class GpuBigIntNttKernels
         // Up to StridedColumnMaxTransformLength, row x of the first pass is column x of the buffer, transformed in
         // place: the values and their places are those of transposing, transforming row x and transposing back.
         // Above it, the matrix is transposed into the scratch buffer and back. Every thread takes the same branch,
-        // so all of them reach the same grid syncs.
+        // so all of them reach the same barriers.
         bool transposes = transformLength > StridedColumnMaxTransformLength;
 
         // The residue columns lie back to back, and each transpose moves all of them in one pass.
@@ -445,19 +445,19 @@ public static partial class GpuBigIntNttKernels
         if (transposes)
         {
             TransposeTiles(buffer, temporaryBuffer, length2, length1, matrixCount);
-            Gpu.SyncGrid();
+            CooperativeMath.SyncAllBlocks();
         }
 
         ExecuteNttSharedRow(argsRow1);
-        Gpu.SyncGrid();
+        CooperativeMath.SyncAllBlocks();
         if (transposes)
         {
             TransposeTiles(temporaryBuffer, buffer, length1, length2, matrixCount);
-            Gpu.SyncGrid();
+            CooperativeMath.SyncAllBlocks();
         }
 
         ExecuteNttSharedRow(argsRow2);
-        Gpu.SyncGrid();
+        CooperativeMath.SyncAllBlocks();
     }
 
     [GpuDeviceFunction]
@@ -486,19 +486,19 @@ public static partial class GpuBigIntNttKernels
         argsRow2.ApplyTwiddleBefore = true;
 
         ExecuteNttSharedRow(argsRow1);
-        Gpu.SyncGrid();
+        CooperativeMath.SyncAllBlocks();
         if (transposes)
         {
             TransposeTiles(buffer, temporaryBuffer, length2, length1, matrixCount);
-            Gpu.SyncGrid();
+            CooperativeMath.SyncAllBlocks();
         }
 
         ExecuteNttSharedRow(argsRow2);
-        Gpu.SyncGrid();
+        CooperativeMath.SyncAllBlocks();
         if (transposes)
         {
             TransposeTiles(temporaryBuffer, buffer, length1, length2, matrixCount);
-            Gpu.SyncGrid();
+            CooperativeMath.SyncAllBlocks();
         }
     }
 

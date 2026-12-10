@@ -85,7 +85,7 @@ public static partial class GpuBigIntNttKernels
     /// <c>2^(32 * j)</c> is the 96-bit value <c>high[j] * 2^64 + middle[j] * 2^32 + low[j]</c>, so output word
     /// <c>i</c> gets <c>low[i] + middle[i - 1] + high[i - 2]</c> plus the carries, in chunks of one block as
     /// <see cref="ExecuteResolveNttCarriesBlocked"/>. Apply the block carries with
-    /// <see cref="ExecuteResolveNttCarriesApply"/> after a grid synchronization.
+    /// <see cref="ExecuteResolveNttCarriesApply"/> after a barrier over all the blocks.
     /// </summary>
     [GpuDeviceFunction]
     internal static void ExecuteResolveNttCarries3Word(uint[] low, uint[] middle, uint[] high, uint[] outputBuffer,

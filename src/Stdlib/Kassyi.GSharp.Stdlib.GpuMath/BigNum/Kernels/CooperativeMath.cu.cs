@@ -445,6 +445,29 @@ public static partial class CooperativeMath
         }
     }
 
+    /// <summary>
+    /// Waits until every thread of the launch has arrived, with the cheapest barrier that does so: a block barrier
+    /// when the launch has one block, a grid barrier otherwise.
+    /// </summary>
+    /// <remarks>
+    /// For one-dimensional launches only: the number of blocks is read from <c>GridDimension.X</c>, so a launch that
+    /// sets the Y or Z grid dimension must call <c>Gpu.SyncGrid()</c> instead. A kernel that reaches this function
+    /// is a cooperative kernel (<c>[GpuKernel(Cooperative = true)]</c>), as with <c>Gpu.SyncGrid()</c>.
+    /// </remarks>
+    [GpuDeviceFunction]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static void SyncAllBlocks()
+    {
+        if (GridDimension.X == 1)
+        {
+            Gpu.SyncThreads();
+        }
+        else
+        {
+            Gpu.SyncGrid();
+        }
+    }
+
     [GpuKernel]
     public static void WarpMontgomeryReduceKernel(
         [GpuReadOnly] uint[] multiLimbValue,

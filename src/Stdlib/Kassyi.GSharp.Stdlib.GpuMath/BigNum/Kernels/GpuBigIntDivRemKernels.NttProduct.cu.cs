@@ -74,7 +74,8 @@ public static partial class GpuBigIntDivRemKernels
     /// Multiplies <paramref name="left"/> and <paramref name="right"/> pointwise in the NTT domain into
     /// <paramref name="destination"/>, every residue column modulo its own prime, at the full length of the table of
     /// the context. <paramref name="destination"/> may alias <paramref name="left"/> or <paramref name="right"/>, and
-    /// <paramref name="left"/> may equal <paramref name="right"/> for squaring. Ends with a grid synchronization.
+    /// <paramref name="left"/> may equal <paramref name="right"/> for squaring. Ends with
+    /// <c>CooperativeMath.SyncAllBlocks</c>.
     /// </summary>
     [GpuDeviceFunction]
     internal static void ExecuteNttPointwiseResidues(
@@ -90,7 +91,8 @@ public static partial class GpuBigIntDivRemKernels
     /// Multiplies <paramref name="left"/> and <paramref name="right"/> pointwise in the NTT domain into
     /// <paramref name="destination"/>, every residue column of <paramref name="length"/> words modulo its own prime.
     /// <paramref name="destination"/> may alias <paramref name="left"/> or <paramref name="right"/>, and
-    /// <paramref name="left"/> may equal <paramref name="right"/> for squaring. Ends with a grid synchronization.
+    /// <paramref name="left"/> may equal <paramref name="right"/> for squaring. Ends with
+    /// <c>CooperativeMath.SyncAllBlocks</c>.
     /// </summary>
     [GpuDeviceFunction]
     internal static void ExecuteNttPointwiseResidues(
@@ -116,7 +118,7 @@ public static partial class GpuBigIntDivRemKernels
             var modulus = PrimeModulusAt(index >> log2Length);
             destinationWords[index] = ModMul(leftWords[index], rightWords[index], modulus);
         });
-        Gpu.SyncGrid();
+        CooperativeMath.SyncAllBlocks();
     }
 
     /// <summary>
@@ -201,8 +203,8 @@ public static partial class GpuBigIntDivRemKernels
 
     /// <summary>
     /// Copies <paramref name="source"/> shifted right by <paramref name="shiftBits"/> bits into
-    /// <paramref name="destination"/>, zero-filling reads past <paramref name="sourceWords"/>. Ends with a grid
-    /// synchronization.
+    /// <paramref name="destination"/>, zero-filling reads past <paramref name="sourceWords"/>. Ends with
+    /// <c>CooperativeMath.SyncAllBlocks</c>.
     /// </summary>
     [GpuDeviceFunction]
     internal static void ShiftRightIntoResult(
@@ -222,6 +224,6 @@ public static partial class GpuBigIntDivRemKernels
             uint w1 = (srcIdx + 1 < sourceWords) ? source[srcIdx + 1] : 0u;
             destination[idx] = (w0 >> bitShift) | (bitShift == 0 ? 0u : (w1 << (32 - bitShift)));
         });
-        Gpu.SyncGrid();
+        CooperativeMath.SyncAllBlocks();
     }
 }
