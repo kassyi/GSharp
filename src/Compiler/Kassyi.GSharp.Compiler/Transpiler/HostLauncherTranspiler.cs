@@ -28,6 +28,10 @@ using static GSharpInternalNames.NativeStack;
 /// completes such a grid sync, or leaves it undefined.
 /// </para>
 /// <para>
+/// A kernel with contexts keeps one array of frames per OpenMP thread for the launch (<c>__gsharp_block_frames</c>,
+/// ThreadAndMemory.hpp) and value-initializes it for each block, as a new array would be.
+/// </para>
+/// <para>
 /// A failed C# check ends the step of its thread (<c>__gsharp_step_abort</c>, ErrorChannel.hpp), which the launcher
 /// catches around the step: the thread stops there and the other threads of the launch run on, as on the GPU, where the
 /// failing thread exits. The launch reports the first failure.
@@ -152,7 +156,8 @@ internal static class HostLauncherTranspiler
         }
     }
 
-    // Every block runs to its end on the OpenMP thread that takes it, with contexts of its own and the thread's arena
+    // Every block runs to its end on the OpenMP thread that takes it, with the thread's arena. A kernel with contexts
+    // keeps one array of frames per OpenMP thread for the launch and initializes it again for each block
     private static void WriteIndependentBlocks(string contextName, in KernelStep step, ref TranspileContext context)
     {
         if (step.UsesStack)
@@ -161,7 +166,27 @@ internal static class HostLauncherTranspiler
             return;
         }
 
-        context.Emitter.Writer.AppendLine("#pragma omp parallel for schedule(dynamic)");
+        if (!step.HasContext)
+        {
+            context.Emitter.Writer.AppendLine("#pragma omp parallel for schedule(dynamic)");
+            WriteBlockIterations(step, ref context);
+            return;
+        }
+
+        // #pragma omp parallel { __gsharp_block_frames<<context>> __gsharp_contexts; #pragma omp for schedule(dynamic)
+        // <blocks> }
+        context.Emitter.Writer.AppendLine("#pragma omp parallel");
+        using (context.Emitter.Writer.Scope())
+        {
+            context.Emitter.Writer.AppendLine($"{BlockFrames}<{contextName}> {Contexts};");
+            context.Emitter.Writer.AppendLine("#pragma omp for schedule(dynamic)");
+            WriteBlockIterations(step, ref context);
+        }
+    }
+
+    // for (<block>) { try { <coordinates> <arena> <block state> [<frames of the block> <rounds> | <threads>] } <catches> }
+    private static void WriteBlockIterations(in KernelStep step, ref TranspileContext context)
+    {
         context.Emitter.Writer.AppendLine(
             $"for (int64_t {BlockLoopIndex} = 0; {BlockLoopIndex} < {TotalBlocks}; {BlockLoopIndex}++)");
         using (context.Emitter.Writer.Scope())
@@ -177,7 +202,7 @@ internal static class HostLauncherTranspiler
                 if (step.HasContext)
                 {
                     context.Emitter.Writer.AppendLine(
-                        $"std::vector<{contextName}> {Contexts}({BlockDimX} * {BlockDimY} * {BlockDimZ});");
+                        $"{Contexts}.reset({BlockDimX} * {BlockDimY} * {BlockDimZ});");
 
                     context.Emitter.Writer.AppendLine($"for (auto& {ContextItem} : {Contexts}) {{");
                     context.Emitter.Writer.AppendLine($"{ContextItem}.{State} = 0;");

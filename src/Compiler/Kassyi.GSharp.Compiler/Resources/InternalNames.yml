@@ -536,6 +536,8 @@ Prelude:
     # The shared memory arena of a block, and the call that makes a block of a cooperative kernel use its own (#664)
     SharedMemoryArena: { Value: __gsharp_block_smem, Prelude: ThreadAndMemory.hpp }
     BindSharedMemory: { Value: __gsharp_bind_smem, Prelude: ThreadAndMemory.hpp }
+    # The frames of the blocks that one OpenMP thread runs in one launch of a state machine kernel
+    BlockFrames: { Value: __gsharp_block_frames, Prelude: ThreadAndMemory.hpp }
     # The grid phases of the native launcher of a cooperative kernel (#664)
     BlockAtGridSync: { Value: __gsharp_block_at_grid_sync, Prelude: ThreadAndMemory.hpp }
     BlockFinished: { Value: __gsharp_block_finished, Prelude: ThreadAndMemory.hpp }
