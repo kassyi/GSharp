@@ -69,6 +69,10 @@ internal sealed class FieldAttachment
     // (CalleeVariance.FieldAliases) does that to this struct
     private readonly List<(IMethodSymbol Callee, AliasRoot Root, ITypeSymbol Type)> _refCalls = [];
 
+    // The calls that return a struct that holds memory, with its type: a callee that does not keep its fields apart
+    // may return one whose fields refer to each other's memory, wherever the method then puts it
+    private readonly List<(IMethodSymbol Callee, ITypeSymbol Type)> _returnCalls = [];
+
     /// <summary>
     /// The structs that hold memory passed by ref or out or as a receiver, whose fields a callee may alias.
     /// </summary>
@@ -97,6 +101,7 @@ internal sealed class FieldAttachment
                 _madeHere.Add(capture.Id);
             }
 
+            AddReturnCall(descendant);
             if (!IsKept(descendant))
             {
                 _detached = true;
@@ -130,7 +135,7 @@ internal sealed class FieldAttachment
     /// <summary>
     /// The aliases that hold in the flow of the method, from its start: those its callees make in the structs it
     /// passes them by ref or as a receiver (<see cref="CalleeVariance.FieldAliases"/>), and the struct types whose
-    /// fields all may alias, as a callee that does not keep its fields apart takes one of them.
+    /// fields all may alias, as a callee that does not keep its fields apart takes or returns one of them.
     /// </summary>
     public void AddFlowAliases(UniformityValueReader reader, List<FieldAlias> aliases, List<ITypeSymbol> structs)
     {
@@ -144,6 +149,14 @@ internal sealed class FieldAttachment
                 }
             }
             else
+            {
+                structs.Add(type);
+            }
+        }
+
+        foreach (var (method, type) in _returnCalls)
+        {
+            if (!TryGetAttachedSummary(reader, method, out _))
             {
                 structs.Add(type);
             }
@@ -321,6 +334,32 @@ internal sealed class FieldAttachment
         }
 
         return true;
+    }
+
+    // A struct that holds memory returned by a function (a method, a getter that is not auto-implemented, a
+    // user-defined operator or conversion); a local function is spliced into the method and checked here
+    private void AddReturnCall(IOperation operation)
+    {
+        if (operation.Type is not { IsValueType: true } type || !HoldsMemory(type) || IsBare(type))
+        {
+            return;
+        }
+
+        var callee = operation switch
+        {
+            IInvocationOperation invocation => invocation.TargetMethod,
+            IPropertyReferenceOperation { Property.GetMethod: { } getter } property
+                when !StructAbiMembers.IsAutoProperty(property.Property) &&
+                     !(property.Parent is ISimpleAssignmentOperation simple && simple.Target == property) => getter,
+            IBinaryOperation { OperatorMethod: { } binaryOperator } => binaryOperator,
+            IUnaryOperation { OperatorMethod: { } unaryOperator } => unaryOperator,
+            IConversionOperation { OperatorMethod: { } conversionOperator } => conversionOperator,
+            _ => null
+        };
+        if (callee is { MethodKind: not MethodKind.LocalFunction })
+        {
+            _returnCalls.Add((callee, type));
+        }
     }
 
     private void AddRefCall(IMethodSymbol callee, IOperation value)

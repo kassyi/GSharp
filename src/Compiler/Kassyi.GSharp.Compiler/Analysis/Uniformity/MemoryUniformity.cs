@@ -235,7 +235,8 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     // The memories that refer to each other in the flow of the method, from its start (a safe reading of the point
     // where the alias is made): its own aliases (FieldAttachment.Aliases; any memory for one whose value may be any),
     // those its callees make in the structs it passes them by ref or as a receiver, and every field of such a struct
-    // when the callee does not keep its fields apart. Built on the first event, as it reads the callees' summaries
+    // or of a struct returned, when the callee does not keep its fields apart. Built on the first event, as it reads
+    // the callees' summaries
     private int[][] GetFlowGroups(UniformityValueReader reader)
     {
         if (_flowGroups is { } built)

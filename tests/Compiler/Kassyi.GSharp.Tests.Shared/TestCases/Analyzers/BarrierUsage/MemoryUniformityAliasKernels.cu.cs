@@ -470,6 +470,45 @@ public static partial class MemoryUniformityAliasKernels
 
         Gpu.SyncThreads();
     }
+
+    // A callee that returns the struct with a field repointed: every field of the struct it returns may alias in the
+    // caller's flow, assigned back to the parameter or to a new local
+    [GpuDeviceFunction]
+    public static AliasPairSlots ReturnFirstAtSecond(AliasPairSlots pair)
+    {
+        pair.First = pair.Second;
+        return pair;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void ReturnedRepointFlowKernel(AliasPairSlots pair)
+    {
+        Gpu.SyncThreads();
+        pair = ReturnFirstAtSecond(pair);
+        FillFirstOnly(pair);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Returned repointed, assigned back
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void ReturnedRepointLocalFlowKernel(AliasPairSlots pair)
+    {
+        Gpu.SyncThreads();
+        var repointed = ReturnFirstAtSecond(pair);
+        FillFirstOnly(repointed);
+        if (repointed.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Returned repointed, into a local
+        }
+
+        Gpu.SyncThreads();
+    }
 }
 
 public readonly struct AliasReadonlyPair

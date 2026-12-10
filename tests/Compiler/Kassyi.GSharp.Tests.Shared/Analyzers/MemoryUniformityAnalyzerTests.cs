@@ -105,7 +105,8 @@ public class MemoryUniformityAnalyzerTests : TranspilerTestBase
     // passed by ref to a callee that assigns it. 379: a constructor of a struct without memory repoints the fields of
     // a ref argument. 407 / 429 / 444: the method whose callee aliases First to Second through ref (a device function,
     // a kernel), or that aliases them itself, then writes First and reads Second. 468: a member that repoints its
-    // receiver, after which every field of the struct may alias in the kernel. A callee that writes First only
+    // receiver, after which every field of the struct may alias in the kernel. 492 / 507: a callee returns the struct
+    // with First repointed, assigned back to the parameter or to a new local. A callee that writes First only
     // through a member of the struct (MemberWritesOneFieldKernel), a readonly member
     // (ReadonlyMemberWritesOneFieldKernel), a function that takes First by value (FieldPassedByValueKernel) or the
     // struct by ref (StructPassedByRefKernel) is not reported
@@ -113,7 +114,7 @@ public class MemoryUniformityAnalyzerTests : TranspilerTestBase
     [Scenario(TestScenario.SadPath)]
     public async Task FieldsThatMayAlias_CalleeWritesThroughOneField_EveryFieldIsWritten()
     {
-        int[] lines = [59, 81, 103, 131, 153, 180, 205, 233, 261, 379, 407, 429, 444, 468];
+        int[] lines = [59, 81, 103, 131, 153, 180, 205, 233, 261, 379, 407, 429, 444, 468, 492, 507];
         Assert.Equal(ExpectedBarriers(lines), await GetBarrierDiagnosticsAsync("MemoryUniformityAliasKernels.cu.cs"));
     }
 
