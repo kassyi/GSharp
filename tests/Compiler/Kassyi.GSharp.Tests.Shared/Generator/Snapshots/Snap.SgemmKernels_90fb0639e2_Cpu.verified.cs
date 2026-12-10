@@ -82,7 +82,7 @@ float __gsharp_id_12_cValue;
 int __gsharp_id_13_m;
 int __gsharp_id_14_k;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_Henicos__Benchmarks__ComputeBenchmarks__SgemmKernels__SgemmKernel(GSharpArray<float> __gsharp_in___gsharp_id_0_a, GSharpArray<float> __gsharp_in___gsharp_id_1_b, GSharpArray<float> __gsharp_in___gsharp_id_2_c, int __gsharp_in___gsharp_id_3_n, __gsharp_context_Henicos__Benchmarks__ComputeBenchmarks__SgemmKernels__SgemmKernel* __gsharp_ctx){
+extern ""C"" __declspec(dllexport) void __gsharp_k_Henicos__Benchmarks__ComputeBenchmarks__SgemmKernels__SgemmKernel(const GSharpArray<float>& __gsharp_in___gsharp_id_0_a, const GSharpArray<float>& __gsharp_in___gsharp_id_1_b, const GSharpArray<float>& __gsharp_in___gsharp_id_2_c, int __gsharp_in___gsharp_id_3_n, __gsharp_context_Henicos__Benchmarks__ComputeBenchmarks__SgemmKernels__SgemmKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
 #define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
