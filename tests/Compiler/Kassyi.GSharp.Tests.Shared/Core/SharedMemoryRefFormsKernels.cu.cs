@@ -36,10 +36,10 @@ public static partial class SharedMemoryRefFormsKernels
     // The in parameter and the ref parameter are the same variable: after the assignment, in sees the new memory
     [GpuDeviceFunction]
     public static void AssignThenStoreThroughIn(in SharedMemory<int> read, ref SharedMemory<int> write,
-        SharedMemory<int> other)
+        SharedMemory<int> other, int index)
     {
         write = other;
-        read[0] = 7;
+        read[index] = 7;
     }
 
     [GpuDeviceFunction]
@@ -120,8 +120,8 @@ public static partial class SharedMemoryRefFormsKernels
         int tid = ThreadIndex.X;
         var s = new SharedMemory<int>(8);
         var other = new SharedMemory<int>(8);
-        AssignThenStoreThroughIn(in s, ref s, other);
-        output[tid] = other[0];
+        AssignThenStoreThroughIn(in s, ref s, other, tid);
+        output[tid] = other[tid];
     }
 
     [GpuKernel]
