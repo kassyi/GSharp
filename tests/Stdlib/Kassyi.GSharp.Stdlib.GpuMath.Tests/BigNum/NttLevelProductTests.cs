@@ -127,11 +127,14 @@ public class NttLevelProductTests
         { 1 << 17, 1 << 17, 1024u }, { 1 << 18, 1 << 17, 512u }
     };
 
-    // The same product at one block, at exactly three blocks (one per residue column, the fewest a launch of the
-    // Newton kernels uses) and at the grid of those kernels (up to one block per multiprocessor) equals the BigInteger
-    // product word for word. One block and many must not only agree with each other: both are held to BigInteger.
-    // mutant: CooperativeMath.cu.cs:SyncAllBlocks `GridDimension.X == 1` -> `GridDimension.X != 1`
-    // input: L >= 512 at three blocks or more (each block then waits only for its own threads)
+    // The same product at one block, at two blocks (the grid of the Newton kernels on a device with two
+    // multiprocessors, and the smallest grid that must still wait across blocks), at exactly three blocks (one per
+    // residue column, the fewest a launch of the Newton kernels uses on larger devices) and at the grid of those
+    // kernels (up to one block per multiprocessor) equals the BigInteger product word for word. One block and many
+    // must not only agree with each other: both are held to BigInteger.
+    // mutant: Prelude.cu:__gsharp_grid_barrier `gridDim.x * gridDim.y * gridDim.z == 1u` -> `!= 1u`
+    // mutant: Prelude.cu:__gsharp_grid_barrier `gridDim.x * gridDim.y * gridDim.z == 1u` -> `<= 2u`
+    // input: L >= 512 at two blocks or more (each block then waits only for its own threads)
     [SkippableTheory]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Scenario(TestScenario.Boundary)]
@@ -162,7 +165,7 @@ public class NttLevelProductTests
 
         var clampedGrid = CooperativeMegaKernelLauncher.ComputeClampedGridDim(
             NttWorkspaceBuffers.MegaKernelResidueCount32, level, blockSize, smCount);
-        uint[] gridDims = clampedGrid > 3u ? [1u, 3u, clampedGrid] : [1u, 3u];
+        uint[] gridDims = clampedGrid > 3u ? [1u, 2u, 3u, clampedGrid] : [1u, 2u, 3u];
         foreach (var operands in CreateOperandCases(level, seed: 2135 + level))
         {
             var expected = FromWords(operands.A) * FromWords(operands.B);
@@ -219,8 +222,9 @@ public class NttLevelProductTests
     // at one block every warp but the first sleeps, at several blocks every block but the first. The barrier after the
     // pointwise product must hold the early threads back, as a block barrier at one block and a grid barrier at more;
     // without the delay, the order in which the threads write the residues hides a missing barrier there.
-    // mutant: CooperativeMath.cu.cs:SyncAllBlocks `GridDimension.X == 1` -> `GridDimension.X != 1`
-    // input: 3 blocks or more
+    // mutant: Prelude.cu:__gsharp_grid_barrier `gridDim.x * gridDim.y * gridDim.z == 1u` -> `!= 1u`
+    // mutant: Prelude.cu:__gsharp_grid_barrier `gridDim.x * gridDim.y * gridDim.z == 1u` -> `<= 2u`
+    // input: 2 blocks or more
     [SkippableTheory]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Scenario(TestScenario.Boundary)]
@@ -236,7 +240,7 @@ public class NttLevelProductTests
         var operands = CreateOperandCases(level, seed: 2136 + level)[0];
         var expected = FromWords(operands.A) * FromWords(operands.B);
         var numWordsResult = operands.A.Length + operands.B.Length;
-        foreach (var gridDim in new uint[] { 1u, 3u, 0u })
+        foreach (var gridDim in new uint[] { 1u, 2u, 3u, 0u })
         {
             using var workspace = new GpuWorkspace(tableLength * 4, GpuExecutionEngine.GSharpAot);
             using var gpuA = new GpuBigUInt(workspace, operands.A);

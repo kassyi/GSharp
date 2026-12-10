@@ -1666,8 +1666,12 @@ unsigned int* arrived = &cg::details::get_grid_workspace()->barrier;
 // Block 0 adds 2^31 - (blocks - 1), every other block 1
 const unsigned int blocks = gridDim.x * gridDim.y * gridDim.z;
 const unsigned int add = blockIdx.x + blockIdx.y + blockIdx.z == 0u ? 0x80000000u - (blocks - 1u) : 1u;
+// [WHY] A launch of one block has no other block to wait for: the __syncthreads around this branch already wait
+// for every thread, so the block neither arrives nor polls, in both modes. The arriving thread still reads the
+// abort word and makes the block leave after a failure, as Deterministic does
+const bool alone = blocks == 1u;
 unsigned int old = 0u;
-if (arriveFirst) {
+if (arriveFirst && !alone) {
 asm volatile(""atom.add.release.gpu.u32 %0,[%1],%2;"" : ""=r""(old) : ""l""(arrived), ""r""(add) : ""memory"");
 }
 // Deterministic: a block whose launch failed does not arrive (the release add would wait for this load anyway).
@@ -1677,11 +1681,11 @@ const unsigned int* abortWord = __gsharp_launch_abort_word(epoch);
 const unsigned int aborted =
 abortWord != nullptr ? *reinterpret_cast<const volatile unsigned int*>(abortWord) : 0u;
 if (aborted != 0u && aborted == epoch) {
-if (arriveFirst) {
+if (arriveFirst && !alone) {
 __gsharp_grid_unarrive(old);
 }
 *reinterpret_cast<volatile unsigned int*>(&leader) = __GSHARP_WAIT_LEAVE;
-} else {
+} else if (!alone) {
 if (!arriveFirst) {
 asm volatile(""atom.add.release.gpu.u32 %0,[%1],%2;"" : ""=r""(old) : ""l""(arrived), ""r""(add) : ""memory"");
 }

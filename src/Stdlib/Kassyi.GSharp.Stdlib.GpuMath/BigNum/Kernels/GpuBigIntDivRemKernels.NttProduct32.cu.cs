@@ -59,8 +59,7 @@ public static partial class GpuBigIntDivRemKernels
     /// <summary>
     /// Unpacks <paramref name="numWords"/> words of <paramref name="operand"/> from <paramref name="firstWord"/> on
     /// into 32-bit digits and runs the forward NTT of the three residue columns in one pass into
-    /// <paramref name="destination"/>, at the length <paramref name="level"/>. Ends with
-    /// <c>CooperativeMath.SyncAllBlocks</c>.
+    /// <paramref name="destination"/>, at the length <paramref name="level"/>. Ends with a grid synchronization.
     /// </summary>
     [GpuDeviceFunction]
     internal static void ExecuteNttTransformOperand32(
@@ -76,7 +75,7 @@ public static partial class GpuBigIntDivRemKernels
         var words = Gpu.NotNull(destination.Words);
 
         ExecuteNttUnpack32Residues(operand, firstWord, numWords, words, m);
-        CooperativeMath.SyncAllBlocks();
+        Gpu.SyncGrid();
 
         var forward = new NumberTheoreticTransform
         {
@@ -93,7 +92,7 @@ public static partial class GpuBigIntDivRemKernels
     /// <summary>
     /// Runs the inverse NTT of the three residue columns of <paramref name="residues"/> in one pass, recombines the
     /// columns via three-prime CRT, and resolves carries into <paramref name="resultDest"/>, at the full length of the
-    /// table of the context. Ends with <c>CooperativeMath.SyncAllBlocks</c>.
+    /// table of the context. Ends with a grid synchronization.
     /// </summary>
     [GpuDeviceFunction]
     internal static void ExecuteNttResiduesToWords32(
@@ -110,7 +109,7 @@ public static partial class GpuBigIntDivRemKernels
     /// <summary>
     /// Runs the inverse NTT of the three residue columns of <paramref name="residues"/> in one pass, recombines the
     /// columns via three-prime CRT, and resolves carries into <paramref name="resultDest"/>, at the length
-    /// <paramref name="level"/>. Ends with <c>CooperativeMath.SyncAllBlocks</c>.
+    /// <paramref name="level"/>. Ends with a grid synchronization.
     /// </summary>
     [GpuDeviceFunction]
     internal static void ExecuteNttResiduesToWords32(
@@ -140,22 +139,21 @@ public static partial class GpuBigIntDivRemKernels
 
         GpuBigIntNttKernels.ExecuteNttCrt3Residues(words, m, level.InverseLength1, level.InverseLength2,
             level.InverseLength3, nttScratch.UncarriedLow, uncarriedMid, nttScratch.UncarriedHigh);
-        CooperativeMath.SyncAllBlocks();
+        Gpu.SyncGrid();
 
         int numBlocks = (numWordsResult + chunkSize - 1) / chunkSize;
         GpuBigIntNttKernels.ExecuteResolveNttCarries3Word(nttScratch.UncarriedLow, uncarriedMid,
             nttScratch.UncarriedHigh, resultDest, nttScratch.BlockCarries, m, numWordsResult, chunkSize);
-        CooperativeMath.SyncAllBlocks();
+        Gpu.SyncGrid();
         GpuBigIntNttKernels.ExecuteResolveNttCarriesApply(resultDest, nttScratch.BlockCarries, numWordsResult,
             chunkSize, numBlocks);
-        CooperativeMath.SyncAllBlocks();
+        Gpu.SyncGrid();
     }
 
     /// <summary>
     /// Multiplies <paramref name="operand"/> by a pre-transformed residue slot <paramref name="kept"/> using
     /// <c>NttScratch.Product</c> as temporary storage and writes <paramref name="numWordsResult"/> words to
-    /// <paramref name="resultDest"/>, over three primes of 32-bit digits. Ends with
-    /// <c>CooperativeMath.SyncAllBlocks</c>.
+    /// <paramref name="resultDest"/>, over three primes of 32-bit digits. Ends with a grid synchronization.
     /// </summary>
     [GpuDeviceFunction]
     internal static void ExecuteNttMultiplyByKept32(
@@ -176,8 +174,7 @@ public static partial class GpuBigIntDivRemKernels
     /// <summary>
     /// Multiplies two pre-transformed residue slots <paramref name="left"/> and <paramref name="right"/> through
     /// <c>NttScratch.Product</c> and writes <paramref name="numWordsResult"/> words to
-    /// <paramref name="resultDest"/>, over three primes of 32-bit digits. Ends with
-    /// <c>CooperativeMath.SyncAllBlocks</c>.
+    /// <paramref name="resultDest"/>, over three primes of 32-bit digits. Ends with a grid synchronization.
     /// </summary>
     [GpuDeviceFunction]
     internal static void ExecuteNttMultiplyKept32(
