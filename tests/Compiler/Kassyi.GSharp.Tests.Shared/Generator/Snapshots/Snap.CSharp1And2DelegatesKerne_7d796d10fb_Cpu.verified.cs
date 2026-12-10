@@ -649,8 +649,16 @@ for (int __gsharp_context_index = 0; __gsharp_context_index < __gsharp_contexts.
 {
 __gsharp_contexts[__gsharp_context_index] = new __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicKernel();
 }
-global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false);
 bool[] __gsharp_thread_at_block_barrier = new bool[__gsharp_contexts.Length];
+fixed (global::System.Int32* __gsharp_race_pin_0 = o)
+fixed (global::System.Int32* __gsharp_race_pin_1 = a)
+{
+global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+[
+new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
+new((global::System.IntPtr)__gsharp_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
+];
+global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false, __gsharp_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __gsharp_first_failure = null;
 bool __gsharp_any_grid_active = true;
 try
@@ -676,6 +684,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
 global::Kassyi.GSharp.Core.ManagedGpuContext.ResetWarpExchange();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_begin_block();
 bool __gsharp_any_block_active = true;
 while (__gsharp_any_block_active)
 {
@@ -729,6 +738,10 @@ __gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
 __gsharp_any_block_active = true;
 }
 }
+if (__gsharp_any_block_active)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_barrier();
+}
 }
 }
 }
@@ -748,6 +761,7 @@ finally
 global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
 }
 __gsharp_first_failure?.Throw();
+}
 return;
 }
 __gsharp_delegate_AnonymousMethodBasicKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_AnonymousMethodBasicKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.AnonymousMethodBasicKernels.__gsharp_host.__gsharp_sites.Table);
@@ -966,8 +980,16 @@ for (int __gsharp_context_index = 0; __gsharp_context_index < __gsharp_contexts.
 {
 __gsharp_contexts[__gsharp_context_index] = new __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicAfterBarrierKernel();
 }
-global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false);
 bool[] __gsharp_thread_at_block_barrier = new bool[__gsharp_contexts.Length];
+fixed (global::System.Int32* __gsharp_race_pin_0 = o)
+fixed (global::System.Int32* __gsharp_race_pin_1 = a)
+{
+global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+[
+new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
+new((global::System.IntPtr)__gsharp_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
+];
+global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false, __gsharp_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __gsharp_first_failure = null;
 bool __gsharp_any_grid_active = true;
 try
@@ -993,6 +1015,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
 global::Kassyi.GSharp.Core.ManagedGpuContext.ResetWarpExchange();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_begin_block();
 bool __gsharp_any_block_active = true;
 while (__gsharp_any_block_active)
 {
@@ -1046,6 +1069,10 @@ __gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
 __gsharp_any_block_active = true;
 }
 }
+if (__gsharp_any_block_active)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_barrier();
+}
 }
 }
 }
@@ -1065,6 +1092,7 @@ finally
 global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
 }
 __gsharp_first_failure?.Throw();
+}
 return;
 }
 __gsharp_delegate_AnonymousMethodBasicAfterBarrierKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_AnonymousMethodBasicAfterBarrierKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicAfterBarrierKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.AnonymousMethodBasicKernels.__gsharp_host.__gsharp_sites.Table);
@@ -1390,8 +1418,16 @@ for (int __gsharp_context_index = 0; __gsharp_context_index < __gsharp_contexts.
 {
 __gsharp_contexts[__gsharp_context_index] = new __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureKernel();
 }
-global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false);
 bool[] __gsharp_thread_at_block_barrier = new bool[__gsharp_contexts.Length];
+fixed (global::System.Int32* __gsharp_race_pin_0 = o)
+fixed (global::System.Int32* __gsharp_race_pin_1 = a)
+{
+global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+[
+new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
+new((global::System.IntPtr)__gsharp_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
+];
+global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false, __gsharp_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __gsharp_first_failure = null;
 bool __gsharp_any_grid_active = true;
 try
@@ -1417,6 +1453,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
 global::Kassyi.GSharp.Core.ManagedGpuContext.ResetWarpExchange();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_begin_block();
 bool __gsharp_any_block_active = true;
 while (__gsharp_any_block_active)
 {
@@ -1470,6 +1507,10 @@ __gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
 __gsharp_any_block_active = true;
 }
 }
+if (__gsharp_any_block_active)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_barrier();
+}
 }
 }
 }
@@ -1489,6 +1530,7 @@ finally
 global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
 }
 __gsharp_first_failure?.Throw();
+}
 return;
 }
 __gsharp_delegate_AnonymousMethodCaptureKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_AnonymousMethodCaptureKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.AnonymousMethodCaptureKernels.__gsharp_host.__gsharp_sites.Table);
@@ -1707,8 +1749,16 @@ for (int __gsharp_context_index = 0; __gsharp_context_index < __gsharp_contexts.
 {
 __gsharp_contexts[__gsharp_context_index] = new __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureAfterBarrierKernel();
 }
-global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false);
 bool[] __gsharp_thread_at_block_barrier = new bool[__gsharp_contexts.Length];
+fixed (global::System.Int32* __gsharp_race_pin_0 = o)
+fixed (global::System.Int32* __gsharp_race_pin_1 = a)
+{
+global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+[
+new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
+new((global::System.IntPtr)__gsharp_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
+];
+global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false, __gsharp_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __gsharp_first_failure = null;
 bool __gsharp_any_grid_active = true;
 try
@@ -1734,6 +1784,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
 global::Kassyi.GSharp.Core.ManagedGpuContext.ResetWarpExchange();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_begin_block();
 bool __gsharp_any_block_active = true;
 while (__gsharp_any_block_active)
 {
@@ -1787,6 +1838,10 @@ __gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
 __gsharp_any_block_active = true;
 }
 }
+if (__gsharp_any_block_active)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_barrier();
+}
 }
 }
 }
@@ -1806,6 +1861,7 @@ finally
 global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
 }
 __gsharp_first_failure?.Throw();
+}
 return;
 }
 __gsharp_delegate_AnonymousMethodCaptureAfterBarrierKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_AnonymousMethodCaptureAfterBarrierKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureAfterBarrierKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.AnonymousMethodCaptureKernels.__gsharp_host.__gsharp_sites.Table);
@@ -2152,8 +2208,16 @@ for (int __gsharp_context_index = 0; __gsharp_context_index < __gsharp_contexts.
 {
 __gsharp_contexts[__gsharp_context_index] = new __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefKernel();
 }
-global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false);
 bool[] __gsharp_thread_at_block_barrier = new bool[__gsharp_contexts.Length];
+fixed (global::System.Int32* __gsharp_race_pin_0 = o)
+fixed (global::System.Int32* __gsharp_race_pin_1 = a)
+{
+global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+[
+new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
+new((global::System.IntPtr)__gsharp_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
+];
+global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false, __gsharp_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __gsharp_first_failure = null;
 bool __gsharp_any_grid_active = true;
 try
@@ -2179,6 +2243,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
 global::Kassyi.GSharp.Core.ManagedGpuContext.ResetWarpExchange();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_begin_block();
 bool __gsharp_any_block_active = true;
 while (__gsharp_any_block_active)
 {
@@ -2232,6 +2297,10 @@ __gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
 __gsharp_any_block_active = true;
 }
 }
+if (__gsharp_any_block_active)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_barrier();
+}
 }
 }
 }
@@ -2251,6 +2320,7 @@ finally
 global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
 }
 __gsharp_first_failure?.Throw();
+}
 return;
 }
 __gsharp_delegate_AnonymousMethodOutRefKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_AnonymousMethodOutRefKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.AnonymousMethodOutRefKernels.__gsharp_host.__gsharp_sites.Table);
@@ -2469,8 +2539,16 @@ for (int __gsharp_context_index = 0; __gsharp_context_index < __gsharp_contexts.
 {
 __gsharp_contexts[__gsharp_context_index] = new __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefAfterBarrierKernel();
 }
-global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false);
 bool[] __gsharp_thread_at_block_barrier = new bool[__gsharp_contexts.Length];
+fixed (global::System.Int32* __gsharp_race_pin_0 = o)
+fixed (global::System.Int32* __gsharp_race_pin_1 = a)
+{
+global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+[
+new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
+new((global::System.IntPtr)__gsharp_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
+];
+global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false, __gsharp_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __gsharp_first_failure = null;
 bool __gsharp_any_grid_active = true;
 try
@@ -2496,6 +2574,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
 global::Kassyi.GSharp.Core.ManagedGpuContext.ResetWarpExchange();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_begin_block();
 bool __gsharp_any_block_active = true;
 while (__gsharp_any_block_active)
 {
@@ -2549,6 +2628,10 @@ __gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
 __gsharp_any_block_active = true;
 }
 }
+if (__gsharp_any_block_active)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_barrier();
+}
 }
 }
 }
@@ -2568,6 +2651,7 @@ finally
 global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
 }
 __gsharp_first_failure?.Throw();
+}
 return;
 }
 __gsharp_delegate_AnonymousMethodOutRefAfterBarrierKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_AnonymousMethodOutRefAfterBarrierKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefAfterBarrierKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.AnonymousMethodOutRefKernels.__gsharp_host.__gsharp_sites.Table);
@@ -2864,8 +2948,16 @@ for (int __gsharp_context_index = 0; __gsharp_context_index < __gsharp_contexts.
 {
 __gsharp_contexts[__gsharp_context_index] = new __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncKernel();
 }
-global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false);
 bool[] __gsharp_thread_at_block_barrier = new bool[__gsharp_contexts.Length];
+fixed (global::System.Int32* __gsharp_race_pin_0 = o)
+fixed (global::System.Int32* __gsharp_race_pin_1 = a)
+{
+global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+[
+new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
+new((global::System.IntPtr)__gsharp_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
+];
+global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false, __gsharp_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __gsharp_first_failure = null;
 bool __gsharp_any_grid_active = true;
 try
@@ -2891,6 +2983,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
 global::Kassyi.GSharp.Core.ManagedGpuContext.ResetWarpExchange();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_begin_block();
 bool __gsharp_any_block_active = true;
 while (__gsharp_any_block_active)
 {
@@ -2944,6 +3037,10 @@ __gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
 __gsharp_any_block_active = true;
 }
 }
+if (__gsharp_any_block_active)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_barrier();
+}
 }
 }
 }
@@ -2963,6 +3060,7 @@ finally
 global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
 }
 __gsharp_first_failure?.Throw();
+}
 return;
 }
 __gsharp_delegate_DelegateFuncKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_DelegateFuncKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.DelegateFuncKernels.__gsharp_host.__gsharp_sites.Table);
@@ -3181,8 +3279,16 @@ for (int __gsharp_context_index = 0; __gsharp_context_index < __gsharp_contexts.
 {
 __gsharp_contexts[__gsharp_context_index] = new __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncAfterBarrierKernel();
 }
-global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false);
 bool[] __gsharp_thread_at_block_barrier = new bool[__gsharp_contexts.Length];
+fixed (global::System.Int32* __gsharp_race_pin_0 = o)
+fixed (global::System.Int32* __gsharp_race_pin_1 = a)
+{
+global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+[
+new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
+new((global::System.IntPtr)__gsharp_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
+];
+global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false, __gsharp_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __gsharp_first_failure = null;
 bool __gsharp_any_grid_active = true;
 try
@@ -3208,6 +3314,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
 global::Kassyi.GSharp.Core.ManagedGpuContext.ResetWarpExchange();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_begin_block();
 bool __gsharp_any_block_active = true;
 while (__gsharp_any_block_active)
 {
@@ -3261,6 +3368,10 @@ __gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
 __gsharp_any_block_active = true;
 }
 }
+if (__gsharp_any_block_active)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_barrier();
+}
 }
 }
 }
@@ -3280,6 +3391,7 @@ finally
 global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
 }
 __gsharp_first_failure?.Throw();
+}
 return;
 }
 __gsharp_delegate_DelegateFuncAfterBarrierKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_DelegateFuncAfterBarrierKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncAfterBarrierKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.DelegateFuncKernels.__gsharp_host.__gsharp_sites.Table);
@@ -3514,8 +3626,16 @@ for (int __gsharp_context_index = 0; __gsharp_context_index < __gsharp_contexts.
 {
 __gsharp_contexts[__gsharp_context_index] = new __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateGroupConversionCallKernels__DelegateGroupConversionCallKernel();
 }
-global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false);
 bool[] __gsharp_thread_at_block_barrier = new bool[__gsharp_contexts.Length];
+fixed (global::System.Int32* __gsharp_race_pin_0 = o)
+fixed (global::System.Int32* __gsharp_race_pin_1 = a)
+{
+global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+[
+new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
+new((global::System.IntPtr)__gsharp_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
+];
+global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false, __gsharp_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __gsharp_first_failure = null;
 bool __gsharp_any_grid_active = true;
 try
@@ -3541,6 +3661,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
 global::Kassyi.GSharp.Core.ManagedGpuContext.ResetWarpExchange();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_begin_block();
 bool __gsharp_any_block_active = true;
 while (__gsharp_any_block_active)
 {
@@ -3594,6 +3715,10 @@ __gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
 __gsharp_any_block_active = true;
 }
 }
+if (__gsharp_any_block_active)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_barrier();
+}
 }
 }
 }
@@ -3613,6 +3738,7 @@ finally
 global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
 }
 __gsharp_first_failure?.Throw();
+}
 return;
 }
 __gsharp_delegate_DelegateGroupConversionCallKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_DelegateGroupConversionCallKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateGroupConversionCallKernels__DelegateGroupConversionCallKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.DelegateGroupConversionCallKernels.__gsharp_host.__gsharp_sites.Table);
@@ -3797,8 +3923,16 @@ for (int __gsharp_context_index = 0; __gsharp_context_index < __gsharp_contexts.
 {
 __gsharp_contexts[__gsharp_context_index] = new __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateGroupConversionCallKernels__DelegateGroupConversionCallCallKernel();
 }
-global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false);
 bool[] __gsharp_thread_at_block_barrier = new bool[__gsharp_contexts.Length];
+fixed (global::System.Int32* __gsharp_race_pin_0 = o)
+fixed (global::System.Int32* __gsharp_race_pin_1 = a)
+{
+global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+[
+new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
+new((global::System.IntPtr)__gsharp_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
+];
+global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false, __gsharp_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __gsharp_first_failure = null;
 bool __gsharp_any_grid_active = true;
 try
@@ -3824,6 +3958,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
 global::Kassyi.GSharp.Core.ManagedGpuContext.ResetWarpExchange();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_begin_block();
 bool __gsharp_any_block_active = true;
 while (__gsharp_any_block_active)
 {
@@ -3877,6 +4012,10 @@ __gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
 __gsharp_any_block_active = true;
 }
 }
+if (__gsharp_any_block_active)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_barrier();
+}
 }
 }
 }
@@ -3896,6 +4035,7 @@ finally
 global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
 }
 __gsharp_first_failure?.Throw();
+}
 return;
 }
 __gsharp_delegate_DelegateGroupConversionCallCallKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_DelegateGroupConversionCallCallKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateGroupConversionCallKernels__DelegateGroupConversionCallCallKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.DelegateGroupConversionCallKernels.__gsharp_host.__gsharp_sites.Table);
@@ -4128,8 +4268,16 @@ for (int __gsharp_context_index = 0; __gsharp_context_index < __gsharp_contexts.
 {
 __gsharp_contexts[__gsharp_context_index] = new __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompareKernel();
 }
-global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false);
 bool[] __gsharp_thread_at_block_barrier = new bool[__gsharp_contexts.Length];
+fixed (global::System.Int32* __gsharp_race_pin_0 = o)
+fixed (global::System.Int32* __gsharp_race_pin_1 = a)
+{
+global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+[
+new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
+new((global::System.IntPtr)__gsharp_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
+];
+global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false, __gsharp_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __gsharp_first_failure = null;
 bool __gsharp_any_grid_active = true;
 try
@@ -4155,6 +4303,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
 global::Kassyi.GSharp.Core.ManagedGpuContext.ResetWarpExchange();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_begin_block();
 bool __gsharp_any_block_active = true;
 while (__gsharp_any_block_active)
 {
@@ -4208,6 +4357,10 @@ __gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
 __gsharp_any_block_active = true;
 }
 }
+if (__gsharp_any_block_active)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_barrier();
+}
 }
 }
 }
@@ -4227,6 +4380,7 @@ finally
 global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
 }
 __gsharp_first_failure?.Throw();
+}
 return;
 }
 __gsharp_delegate_DelegateNullCompareKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_DelegateNullCompareKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompareKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.DelegateNullCompareKernels.__gsharp_host.__gsharp_sites.Table);
@@ -4411,8 +4565,16 @@ for (int __gsharp_context_index = 0; __gsharp_context_index < __gsharp_contexts.
 {
 __gsharp_contexts[__gsharp_context_index] = new __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompareCallKernel();
 }
-global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false);
 bool[] __gsharp_thread_at_block_barrier = new bool[__gsharp_contexts.Length];
+fixed (global::System.Int32* __gsharp_race_pin_0 = o)
+fixed (global::System.Int32* __gsharp_race_pin_1 = a)
+{
+global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+[
+new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
+new((global::System.IntPtr)__gsharp_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
+];
+global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false, __gsharp_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __gsharp_first_failure = null;
 bool __gsharp_any_grid_active = true;
 try
@@ -4438,6 +4600,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
 global::Kassyi.GSharp.Core.ManagedGpuContext.ResetWarpExchange();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_begin_block();
 bool __gsharp_any_block_active = true;
 while (__gsharp_any_block_active)
 {
@@ -4491,6 +4654,10 @@ __gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
 __gsharp_any_block_active = true;
 }
 }
+if (__gsharp_any_block_active)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_barrier();
+}
 }
 }
 }
@@ -4510,6 +4677,7 @@ finally
 global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
 }
 __gsharp_first_failure?.Throw();
+}
 return;
 }
 __gsharp_delegate_DelegateNullCompareCallKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_DelegateNullCompareCallKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompareCallKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.DelegateNullCompareKernels.__gsharp_host.__gsharp_sites.Table);
@@ -4835,8 +5003,16 @@ for (int __gsharp_context_index = 0; __gsharp_context_index < __gsharp_contexts.
 {
 __gsharp_contexts[__gsharp_context_index] = new __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncKernel();
 }
-global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false);
 bool[] __gsharp_thread_at_block_barrier = new bool[__gsharp_contexts.Length];
+fixed (global::System.Int64* __gsharp_race_pin_0 = o)
+fixed (global::System.Int32* __gsharp_race_pin_1 = a)
+{
+global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+[
+new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int64), sizeof(global::System.Int64), "o"),
+new((global::System.IntPtr)__gsharp_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
+];
+global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false, __gsharp_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __gsharp_first_failure = null;
 bool __gsharp_any_grid_active = true;
 try
@@ -4862,6 +5038,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
 global::Kassyi.GSharp.Core.ManagedGpuContext.ResetWarpExchange();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_begin_block();
 bool __gsharp_any_block_active = true;
 while (__gsharp_any_block_active)
 {
@@ -4915,6 +5092,10 @@ __gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
 __gsharp_any_block_active = true;
 }
 }
+if (__gsharp_any_block_active)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_barrier();
+}
 }
 }
 }
@@ -4934,6 +5115,7 @@ finally
 global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
 }
 __gsharp_first_failure?.Throw();
+}
 return;
 }
 __gsharp_delegate_GenericDelegateFuncKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_GenericDelegateFuncKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.GenericDelegateFuncKernels.__gsharp_host.__gsharp_sites.Table);
@@ -5152,8 +5334,16 @@ for (int __gsharp_context_index = 0; __gsharp_context_index < __gsharp_contexts.
 {
 __gsharp_contexts[__gsharp_context_index] = new __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncAfterBarrierKernel();
 }
-global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false);
 bool[] __gsharp_thread_at_block_barrier = new bool[__gsharp_contexts.Length];
+fixed (global::System.Int64* __gsharp_race_pin_0 = o)
+fixed (global::System.Int32* __gsharp_race_pin_1 = a)
+{
+global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+[
+new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int64), sizeof(global::System.Int64), "o"),
+new((global::System.IntPtr)__gsharp_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
+];
+global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false, __gsharp_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __gsharp_first_failure = null;
 bool __gsharp_any_grid_active = true;
 try
@@ -5179,6 +5369,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
 global::Kassyi.GSharp.Core.ManagedGpuContext.ResetWarpExchange();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_begin_block();
 bool __gsharp_any_block_active = true;
 while (__gsharp_any_block_active)
 {
@@ -5232,6 +5423,10 @@ __gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
 __gsharp_any_block_active = true;
 }
 }
+if (__gsharp_any_block_active)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_barrier();
+}
 }
 }
 }
@@ -5251,6 +5446,7 @@ finally
 global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
 }
 __gsharp_first_failure?.Throw();
+}
 return;
 }
 __gsharp_delegate_GenericDelegateFuncAfterBarrierKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_GenericDelegateFuncAfterBarrierKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncAfterBarrierKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.GenericDelegateFuncKernels.__gsharp_host.__gsharp_sites.Table);

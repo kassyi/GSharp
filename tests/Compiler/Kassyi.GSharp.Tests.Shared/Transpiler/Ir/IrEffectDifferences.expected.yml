@@ -48,7 +48,7 @@
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "DiffFieldKeywordOrder.get_X", reason: "known, the location of this reads nothing", count: 1}
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "FieldKeywordPropertyDifferentialKernels.FieldKeywordComputedReader", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "FieldKeywordPropertyDifferentialKernels.FieldKeywordLibraryMacroTarget", reason: "known, an initializer writes the new value", count: 1}
-- {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "FieldKeywordPropertyDifferentialKernels.FieldKeywordLibraryMacroTarget", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "FieldKeywordPropertyDifferentialKernels.FieldKeywordLibraryMacroTarget", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.PinnableReferenceKernel", reason: "known, an initializer writes the new value", count: 5}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "DiffConstGetterBox..ctor", reason: "known, an initializer writes the new value", count: 2}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "DiffConstGetterChainBox.get_ConstGetterConstFalseLocalFirst", reason: "known, an initializer writes the new value", count: 1}
@@ -56,10 +56,10 @@
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "DiffConstGetterChainBox.get_ConstGetterRuntimeMixedMemberLocal", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "DiffInstanceCounter.IncTwice", reason: "known, the location of this reads nothing", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "DiffInstanceCounter.Reset", reason: "known, the location of this reads nothing", count: 1}
-- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "DiffMacroAcc.AddToMut", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "DiffMacroAcc.AddToReadonly", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "DiffMacroAcc.AddToMut", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "DiffMacroAcc.AddToReadonly", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "DiffMacroAcc.ReadAfterMacro", reason: "known, an initializer writes the new value", count: 1}
-- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "DiffMacroAcc.ReadAfterMacro", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "DiffMacroAcc.ReadAfterMacro", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "DiffParenThisHolder..ctor", reason: "known, the location of this reads nothing", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "DiffParenThisHolder.MutateParenThisRw", reason: "known, the location of this reads nothing", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.ConstInferredGetterSubobjectKernel", reason: "known, an initializer writes the new value", count: 2}
@@ -80,16 +80,16 @@
 - {file: "Differential/LanguageControlAndResourceDifferentialKernels.cu.cs", method: "LanguageControlAndResourceDifferentialKernels.UsingMutatingGuardGetterValKernel", reason: "known, an initializer writes the new value", count: 3}
 - {file: "Differential/LanguageConversionsAndMacrosDifferentialKernels.cu.cs", method: "DiffIdentityWrap.op_Implicit", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/LanguageConversionsAndMacrosDifferentialKernels.cu.cs", method: "DiffLinearMeter.op_Implicit", reason: "known, an initializer writes the new value", count: 1}
-- {file: "Differential/LanguageConversionsAndMacrosDifferentialKernels.cu.cs", method: "LanguageConversionsAndMacrosDifferentialKernels.EvalMacrosInDeviceFunction", reason: "known, an operator macro is taken as writing memory", count: 2}
+- {file: "Differential/LanguageConversionsAndMacrosDifferentialKernels.cu.cs", method: "LanguageConversionsAndMacrosDifferentialKernels.EvalMacrosInDeviceFunction", reason: "known, an operator macro is taken as reading and writing memory", count: 2}
 - {file: "Differential/LanguageConversionsAndMacrosDifferentialKernels.cu.cs", method: "LanguageConversionsAndMacrosDifferentialKernels.OperatorMacroArithmeticKernel", reason: "known, an initializer writes the new value", count: 2}
-- {file: "Differential/LanguageConversionsAndMacrosDifferentialKernels.cu.cs", method: "LanguageConversionsAndMacrosDifferentialKernels.OperatorMacroArithmeticKernel", reason: "known, an operator macro is taken as writing memory", count: 4}
+- {file: "Differential/LanguageConversionsAndMacrosDifferentialKernels.cu.cs", method: "LanguageConversionsAndMacrosDifferentialKernels.OperatorMacroArithmeticKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 4}
 - {file: "Differential/LanguageConversionsAndMacrosDifferentialKernels.cu.cs", method: "LanguageConversionsAndMacrosDifferentialKernels.OperatorMacroCastAndShiftKernel", reason: "known, an initializer writes the new value", count: 2}
-- {file: "Differential/LanguageConversionsAndMacrosDifferentialKernels.cu.cs", method: "LanguageConversionsAndMacrosDifferentialKernels.OperatorMacroCastAndShiftKernel", reason: "known, an operator macro is taken as writing memory", count: 2}
+- {file: "Differential/LanguageConversionsAndMacrosDifferentialKernels.cu.cs", method: "LanguageConversionsAndMacrosDifferentialKernels.OperatorMacroCastAndShiftKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 2}
 - {file: "Differential/LanguageConversionsAndMacrosDifferentialKernels.cu.cs", method: "LanguageConversionsAndMacrosDifferentialKernels.OperatorMacroEvaluationOrderKernel", reason: "known, an initializer writes the new value", count: 2}
-- {file: "Differential/LanguageConversionsAndMacrosDifferentialKernels.cu.cs", method: "LanguageConversionsAndMacrosDifferentialKernels.OperatorMacroEvaluationOrderKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "Differential/LanguageConversionsAndMacrosDifferentialKernels.cu.cs", method: "LanguageConversionsAndMacrosDifferentialKernels.OperatorMacroEvaluationOrderKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "Differential/LanguageConversionsAndMacrosDifferentialKernels.cu.cs", method: "LanguageConversionsAndMacrosDifferentialKernels.OperatorMacroInDeviceFunctionKernel", reason: "known, an initializer writes the new value", count: 2}
 - {file: "Differential/LanguageConversionsAndMacrosDifferentialKernels.cu.cs", method: "LanguageConversionsAndMacrosDifferentialKernels.SuspendAndCombineMacro", reason: "known, an initializer writes the new value", count: 2}
-- {file: "Differential/LanguageConversionsAndMacrosDifferentialKernels.cu.cs", method: "LanguageConversionsAndMacrosDifferentialKernels.SuspendAndCombineMacro", reason: "known, an operator macro is taken as writing memory", count: 2}
+- {file: "Differential/LanguageConversionsAndMacrosDifferentialKernels.cu.cs", method: "LanguageConversionsAndMacrosDifferentialKernels.SuspendAndCombineMacro", reason: "known, an operator macro is taken as reading and writing memory", count: 2}
 - {file: "Differential/LanguageConversionsAndMacrosDifferentialKernels.cu.cs", method: "LanguageConversionsAndMacrosDifferentialKernels.UserDefinedImplicitConversionsKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 7}
 - {file: "Differential/LanguageConversionsAndMacrosDifferentialKernels.cu.cs", method: "LanguageConversionsAndMacrosDifferentialKernels.UserDefinedImplicitConversionsKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/MacroNamedArgumentDifferentialKernels.cu.cs", method: "MacroNamedArgumentDifferentialKernels.ForUnrollNamedArgumentsKernel", reason: "known, an initializer writes the new value", count: 2}
@@ -105,9 +105,9 @@
 - {file: "Differential/NativeIntegerDifferentialKernels.cu.cs", method: "NativeIntegerDifferentialKernels.NativeUnsignedIntegerSortKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "Differential/NativeIntegerStorageKernels.cu.cs", method: "NativeIntegerStorageKernels.NativeIntegerStructFieldKernel", reason: "known, an initializer writes the new value", count: 3}
 - {file: "Differential/NullableDifferentialKernels.cu.cs", method: "NullableDifferentialKernels.EmptyArrayIsNotNullKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 1}
-- {file: "Differential/NullableDifferentialKernels.cu.cs", method: "NullableDifferentialKernels.EmptyArrayIsNotNullKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "Differential/NullableDifferentialKernels.cu.cs", method: "NullableDifferentialKernels.EmptyArrayIsNotNullKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "Differential/NullableDifferentialKernels.cu.cs", method: "NullableDifferentialKernels.EmptyStackSpanNullComparisonReproKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 5}
-- {file: "Differential/NullableDifferentialKernels.cu.cs", method: "NullableDifferentialKernels.EmptyStackSpanNullComparisonReproKernel", reason: "known, an operator macro is taken as writing memory", count: 5}
+- {file: "Differential/NullableDifferentialKernels.cu.cs", method: "NullableDifferentialKernels.EmptyStackSpanNullComparisonReproKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 5}
 - {file: "Differential/NullableDifferentialKernels.cu.cs", method: "NullableDifferentialKernels.NullableCoalesceAndSideEffects", reason: "known, an initializer writes the new value", count: 3}
 - {file: "Differential/NullableFieldOrderDifferentialKernels.cu.cs", method: "NullableFieldOrderDifferentialKernels.ReadNullableStructFieldKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/PendingBugsDifferentialKernels.cu.cs", method: "PendingBugsDifferentialKernels.SelectTakeZeroSideEffectKernel", reason: "known, a by-value extension receiver is not written", count: 3}
@@ -119,9 +119,9 @@
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignMixedKindsKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 2}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.SegmentFromArrayKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 1}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.OperatorMacroAcrossBarrierDevice", reason: "known, an implicit user-defined conversion throws at its operand", count: 3}
-- {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.OperatorMacroAcrossBarrierDevice", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.OperatorMacroAcrossBarrierDevice", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.OperatorMacroOnKernelValueParameterAcrossBarrierKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 3}
-- {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.OperatorMacroOnKernelValueParameterAcrossBarrierKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.OperatorMacroOnKernelValueParameterAcrossBarrierKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "Differential/StackLinqDifferentialKernels.cu.cs", method: "StackLinqDifferentialKernels.ContainsEvaluationOrderKernel", reason: "known, a by-value extension receiver is not written", count: 3}
 - {file: "Differential/StackLinqDifferentialKernels.cu.cs", method: "StackLinqDifferentialKernels.ContainsNaNKernel", reason: "known, a by-value extension receiver is not written", count: 6}
 - {file: "Differential/StackLinqDifferentialKernels.cu.cs", method: "StackLinqDifferentialKernels.DoubleSequentialSumKernel", reason: "known, a by-value extension receiver is not written", count: 5}
@@ -180,17 +180,19 @@
 - {file: "Differential/StructMutatingGetterDifferentialKernels.cu.cs", method: "MutGetHolder..ctor", reason: "known, an initializer writes the new value", count: 2}
 - {file: "Differential/StructMutatingGetterDifferentialKernels.cu.cs", method: "StructMutatingGetterDifferentialKernels.MutatingGetterKernel", reason: "known, an initializer writes the new value", count: 4}
 - {file: "Differential/SwitchDifferentialKernels.cu.cs", method: "SwitchDifferentialKernels.NullCoalesceAndNullCheckMatchingKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 4}
-- {file: "Differential/SwitchDifferentialKernels.cu.cs", method: "SwitchDifferentialKernels.NullCoalesceAndNullCheckMatchingKernel", reason: "known, an operator macro is taken as writing memory", count: 4}
+- {file: "Differential/SwitchDifferentialKernels.cu.cs", method: "SwitchDifferentialKernels.NullCoalesceAndNullCheckMatchingKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 4}
 - {file: "Differential/ThrowOrderDifferentialKernels.cu.cs", method: "ThrowOrderDifferentialKernels.AddLength", reason: "known, the IR does not prove an array non-null yet", count: 1}
 - {file: "Differential/ThrowOrderDifferentialKernels.cu.cs", method: "ThrowOrderDifferentialKernels.LengthAdd", reason: "known, the IR does not prove an array non-null yet", count: 1}
 - {file: "Differential/ThrowOrderDifferentialKernels.cu.cs", method: "ThrowOrderDifferentialKernels.Make", reason: "known, an initializer writes the new value", count: 2}
 - {file: "Differential/TupleShapeDifferentialKernels.cu.cs", method: "TupleShapeDifferentialKernels.StackLinqTupleKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "Differential/TypeTestDifferentialKernels.cu.cs", method: "TypeTestDifferentialKernels.TypeTestKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/UnrollShadowDifferentialKernels.cu.cs", method: "UnrollShadowDifferentialKernels.UnrollShadowKernel", reason: "known, an initializer writes the new value", count: 2}
+- {file: "TestCases/Analysis/BarrierSitePlacesMoreCases.cs", method: "Kernels.BarrierBeforeAndGridSyncAfterGridAggregateKernel", reason: "known, a by-value extension receiver is not written", count: 1}
+- {file: "TestCases/Analysis/BarrierSitePlacesMoreCases.cs", method: "Kernels.GridAggregateKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.FloatSum", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.IntSum", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.OperatorMacro", reason: "known, an initializer writes the new value", count: 1}
-- {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.OperatorMacro", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.OperatorMacro", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.ConversionWrite", reason: "known, an implicit user-defined conversion throws at its operand", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.InitializerOnly", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.CallsStackExtension", reason: "known, a by-value extension receiver is not written", count: 1}
@@ -202,15 +204,15 @@
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "InstanceEligibilityTarget.InstanceGroupWait", reason: "known, a discard is written by no one", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "UserDefinedNameofKernels.IneligibleStep", reason: "known, a discard is written by no one", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "UserDefinedNameofKernels.IneligibleStep", reason: "known, an initializer writes the new value", count: 1}
-- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Extensions.AddGeneric", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Extensions.AddToIndex", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.AddAt", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Direct", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Extensions.AddGeneric", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Extensions.AddToIndex", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.AddAt", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Direct", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.DoubleSumSelector", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.FloatSumDirect", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.IntSumPlain", reason: "known, a by-value extension receiver is not written", count: 1}
-- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Plain", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Suspends", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Plain", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Suspends", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Analysis/NonNullProofCases.cs", method: "Reads.DeviceLocalCopy", reason: "known, the IR does not prove an array non-null yet", count: 1}
 - {file: "TestCases/Analysis/NonNullProofCases.cs", method: "Reads.DeviceNewStruct", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Analysis/NonNullProofCases.cs", method: "Reads.DeviceNotNullLocal", reason: "known, the IR does not prove an array non-null yet", count: 1}
@@ -231,24 +233,24 @@
 - {file: "TestCases/Analyzers/BarrierUsage/LambdaOperandKernels.cu.cs", method: "LambdaOperandKernels.CountMatches", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/LambdaOperandKernels.cu.cs", method: "LambdaOperandKernels.LaneInLambdaKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/LambdaOperandKernels.cu.cs", method: "LambdaOperandKernels.UniformLambdaKernel", reason: "known, a by-value extension receiver is not written", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "PropertyVarianceKernels.BinaryOperatorKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "PropertyVarianceKernels.BinaryOperatorKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "PropertyVarianceKernels.BlockGetterKernel", reason: "known, an initializer writes the new value", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "PropertyVarianceKernels.CompoundOperatorKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "PropertyVarianceKernels.CompoundOperatorKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "PropertyVarianceKernels.ConversionKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "PropertyVarianceKernels.IncrementOperatorKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "PropertyVarianceKernels.StructOperatorKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "PropertyVarianceKernels.UnaryOperatorKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "PropertyVarianceKernels.IncrementOperatorKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "PropertyVarianceKernels.StructOperatorKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "PropertyVarianceKernels.UnaryOperatorKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "PropertyVarianceKernels.UniformConstructorKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "PropertyVarianceKernels.UniformConstructorKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "PropertyVarianceKernels.UniformConstructorKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "PropertyVarianceKernels.UniformGetterKernel", reason: "known, an initializer writes the new value", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "PropertyVarianceKernels.UniformOperatorKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/PropertyVarianceKernels.cu.cs", method: "PropertyVarianceKernels.UniformOperatorKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/StackModelLiftKernels.cu.cs", method: "StackModelLiftKernels.StackLinqChainKernel", reason: "known, a by-value extension receiver is not written", count: 2}
 - {file: "TestCases/Analyzers/BarrierUsage/StructMemberBarrierKernels.cu.cs", method: "InConvBox.op_Implicit", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/StructMemberBarrierKernels.cu.cs", method: "OperatorBarrierHolder.op_Addition", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/StructMemberBarrierKernels.cu.cs", method: "StructMemberBarrierKernels.CompoundAssignInConversionUniformTargetVariantValue", reason: "known, an initializer writes the new value", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/StructMemberBarrierKernels.cu.cs", method: "StructMemberBarrierKernels.CompoundAssignInConversionUniformTargetVariantValue", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StructMemberBarrierKernels.cu.cs", method: "StructMemberBarrierKernels.CompoundAssignInConversionUniformTargetVariantValue", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/StructMemberBarrierKernels.cu.cs", method: "StructMemberBarrierKernels.CompoundAssignInConversionVariantTarget", reason: "known, an initializer writes the new value", count: 1}
-- {file: "TestCases/Analyzers/BarrierUsage/StructMemberBarrierKernels.cu.cs", method: "StructMemberBarrierKernels.CompoundAssignInConversionVariantTarget", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StructMemberBarrierKernels.cu.cs", method: "StructMemberBarrierKernels.CompoundAssignInConversionVariantTarget", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/StructMemberBarrierKernels.cu.cs", method: "StructMemberBarrierKernels.CompoundAssignRhsBeforeSplitSpanNotLive", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/StructMemberBarrierKernels.cu.cs", method: "StructMemberBarrierKernels.CtorWithInitArgBeforeSplitSpanNotLive", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/StructMemberBarrierKernels.cu.cs", method: "StructMemberBarrierKernels.CtorWithInitReadAfterSplitSpanLive", reason: "known, an initializer writes the new value", count: 1}
@@ -262,7 +264,7 @@
 - {file: "TestCases/Analyzers/BarrierUsage/StructMemberBarrierKernels.cu.cs", method: "StructMemberBarrierKernels.UniformStructForms", reason: "known, an implicit user-defined conversion throws at its operand", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/StructMemberBarrierKernels.cu.cs", method: "StructMemberBarrierKernels.UniformStructForms", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/StructMemberBarrierKernels.cu.cs", method: "StructMemberBarrierKernels.UserDefinedBinaryOperatorInBranch", reason: "known, an initializer writes the new value", count: 2}
-- {file: "TestCases/Analyzers/BarrierUsage/StructMemberBarrierKernels.cu.cs", method: "StructMemberBarrierKernels.UserDefinedBinaryOperatorInBranch", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/StructMemberBarrierKernels.cu.cs", method: "StructMemberBarrierKernels.UserDefinedBinaryOperatorInBranch", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/StructMemberBarrierKernels.cu.cs", method: "TruthBarrierHolder.op_BitwiseAnd", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/SuspendingCallAfterConditionalAccessKernels.cu.cs", method: "SuspendingCallAfterConditionalAccessKernels.ChainKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/SuspendingCallAfterConditionalAccessKernels.cu.cs", method: "SuspendingCallAfterConditionalAccessKernels.PickPoint", reason: "known, an initializer writes the new value", count: 1}
@@ -275,7 +277,7 @@
 - {file: "TestCases/Analyzers/FileLocalType_ManagedBody.cu.cs", method: "DivisionFunctions.Divide", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Analyzers/FileLocalType_ManagedBody.cu.cs", method: "LocalKernels.Run", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Analyzers/FileLocalType_ManagedBody.cu.cs", method: "MacroFunctions.Rewritten", reason: "known, an initializer writes the new value", count: 2}
-- {file: "TestCases/Analyzers/FileLocalType_ManagedBody.cu.cs", method: "MacroFunctions.Rewritten", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Analyzers/FileLocalType_ManagedBody.cu.cs", method: "MacroFunctions.Rewritten", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Analyzers/FileLocalType_ManagedBody.cu.cs", method: "PlainKernels.Plain", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Analyzers/FileLocalType_ManagedBody.cu.cs", method: "SuspendingKernels.Wait", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.BlockDependentKernel", reason: "known, a by-value extension receiver is not written", count: 1}
@@ -338,17 +340,17 @@
 - {file: "TestCases/Analyzers/SuspendingCallProtectedFrame.cs", method: "ProtectedFrameBase.HoldsProtectedType", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Analyzers/SuspendingCallProtectedFrame.cs", method: "ProtectedFrameBase.HoldsProtectedTypeProtected", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Analyzers/UnsupportedMethodInStructInit.cs", method: "SYN90_UnsupportedMethodInStructInitCase.KernelWithUnsupportedMethodInStructInit", reason: "known, an initializer writes the new value", count: 1}
-- {file: "TestCases/Analyzers/UserDefinedOperator_HappyPath.cs", method: "GSH_62_UserDefinedOperator_HappyPath.MacroOperatorKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Analyzers/UserDefinedOperator_HappyPath.cs", method: "GSH_62_UserDefinedOperator_HappyPath.MacroOperatorKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Analyzers/UserDefinedOperator_HappyPath.cs", method: "HostVec_UserDefinedOpTest.op_Addition", reason: "known, an initializer writes the new value", count: 2}
 - {file: "TestCases/Analyzers/UserDefinedOperator_HappyPath.cs", method: "HostVec_UserDefinedOpTest.op_Increment", reason: "known, an initializer writes the new value", count: 2}
 - {file: "TestCases/Analyzers/UserDefinedOperator_HappyPath.cs", method: "HostVec_UserDefinedOpTest.op_Multiply", reason: "known, an initializer writes the new value", count: 2}
 - {file: "TestCases/Analyzers/UserDefinedOperator_HappyPath.cs", method: "HostVec_UserDefinedOpTest.op_UnaryNegation", reason: "known, an initializer writes the new value", count: 2}
-- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.AddInDevice", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.BinaryKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.CompoundKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.IncrementKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.SystemNumericsVectorKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.UnaryKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.AddInDevice", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.BinaryKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.CompoundKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.IncrementKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.SystemNumericsVectorKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.UnaryKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "V2.op_Addition", reason: "known, an initializer writes the new value", count: 2}
 - {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "V2.op_Increment", reason: "known, an initializer writes the new value", count: 2}
 - {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "V2.op_Multiply", reason: "known, an initializer writes the new value", count: 2}
@@ -357,7 +359,7 @@
 - {file: "TestCases/ComprehensiveSpecKernel.cu.cs", method: "ComprehensiveSpecKernel.ProcessPhysics", reason: "known, an initializer writes the new value", count: 3}
 - {file: "TestCases/Diagnostics/AssignmentFormsUnsupported.cu.cs", method: "AssignmentFormsUnsupportedKernels.DeconstructNonTupleKernel", reason: "known, an initializer writes the new value", count: 2}
 - {file: "TestCases/Diagnostics/CSharp14And15UnsupportedForms.cs", method: "Acc.op_Addition", reason: "known, an initializer writes the new value", count: 1}
-- {file: "TestCases/Diagnostics/CSharp14And15UnsupportedForms.cs", method: "CSharp14And15UnsupportedForms.CompoundKernel", reason: "known, an operator macro is taken as writing memory", count: 3}
+- {file: "TestCases/Diagnostics/CSharp14And15UnsupportedForms.cs", method: "CSharp14And15UnsupportedForms.CompoundKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 3}
 - {file: "TestCases/Diagnostics/ConditionalAccessUnsupported.cu.cs", method: "ConditionalAccessUnsupported.IndexerKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/ConversionLibrary.cs", method: "Box.op_Explicit", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/ConversionLibrary.cs", method: "Meters.op_Explicit", reason: "known, an initializer writes the new value", count: 1}
@@ -368,19 +370,19 @@
 - {file: "TestCases/Diagnostics/ExtensionCallDiagnostics.cs", method: "ExtensionCallKernels.IndependentReceiverKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Diagnostics/FieldKeywordPropertyUnsupported.cu.cs", method: "FieldKeywordMacroHolder.set_P", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/FieldKeywordPropertyUnsupported.cu.cs", method: "FieldKeywordPropertyUnsupportedKernels.MacroTargetKernel", reason: "known, an initializer writes the new value", count: 1}
-- {file: "TestCases/Diagnostics/FieldKeywordPropertyUnsupported.cu.cs", method: "FieldKeywordPropertyUnsupportedKernels.MacroTargetKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/FieldKeywordPropertyUnsupported.cu.cs", method: "FieldKeywordPropertyUnsupportedKernels.MacroTargetKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/GpuConstantArguments.cu.cs", method: "GpuConstantArgumentKernels.ConstantArgumentsKernel", reason: "known, a nameof is a constant", count: 1}
 - {file: "TestCases/Diagnostics/ImplicitCallForms.cu.cs", method: "ImplicitCallFormKernels.InstancePinnableKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "IterationMaskUnsupportedKernels.OperatorMacroKernel", reason: "known, an initializer writes the new value", count: 1}
-- {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "IterationMaskUnsupportedKernels.OperatorMacroKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "IterationMaskUnsupportedKernels.OperatorMacroKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.EmptyCollectionKernel", reason: "known, the IR does not prove an array non-null yet", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.ExtendedPropertyPatternKernel", reason: "known, an initializer writes the new value", count: 3}
-- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.ReadonlyRecordStructEqualityKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.RecordStructEqualityKernel", reason: "known, an operator macro is taken as writing memory", count: 2}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.ReadonlyRecordStructEqualityKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.RecordStructEqualityKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 2}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.RefStructAcrossBarrierKernel", reason: "known, an initializer writes the new value", count: 1}
-- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.SumTo", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.SumTo", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.UserOperatorsKernel", reason: "known, an initializer writes the new value", count: 2}
-- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.UserOperatorsKernel", reason: "known, an operator macro is taken as writing memory", count: 4}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.UserOperatorsKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 4}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "FeatureNumber.op_Addition", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "FeatureNumber.op_CheckedAddition", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "FeatureNumber.op_LeftShift", reason: "known, an initializer writes the new value", count: 1}
@@ -400,60 +402,60 @@
 - {file: "TestCases/Diagnostics/MarshalingBoundaryDiagnostics.cs", method: "MarshalingBoundaryDiagnostics.MultidimensionalLocalKernel", reason: "known, the IR does not prove an array non-null yet", count: 1}
 - {file: "TestCases/Diagnostics/NameofString.cu.cs", method: "NameofStringKernels.NameofStringKernel", reason: "known, a nameof is a constant", count: 4}
 - {file: "TestCases/Diagnostics/OperatorMacroContext.cu.cs", method: "OperatorMacroContextKernels.NoContextKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 3}
-- {file: "TestCases/Diagnostics/OperatorMacroContext.cu.cs", method: "OperatorMacroContextKernels.NoContextKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroContext.cu.cs", method: "OperatorMacroContextKernels.NoContextKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroContext.cu.cs", method: "OperatorMacroContextKernels.TwoContextsKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 3}
-- {file: "TestCases/Diagnostics/OperatorMacroContext.cu.cs", method: "OperatorMacroContextKernels.TwoContextsKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroContext.cu.cs", method: "OperatorMacroContextKernels.TwoContextsKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroMissingTarget.cu.cs", method: "OperatorMacroMissingTargetKernels.MissingTargetKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 3}
-- {file: "TestCases/Diagnostics/OperatorMacroMissingTarget.cu.cs", method: "OperatorMacroMissingTargetKernels.MissingTargetKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroMissingTarget.cu.cs", method: "OperatorMacroMissingTargetKernels.MissingTargetKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "OperatorMacroOverloadKernels.AmbiguousKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 3}
-- {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "OperatorMacroOverloadKernels.AmbiguousKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "OperatorMacroOverloadKernels.AmbiguousKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "OperatorMacroOverloadKernels.BuiltInAgainstUserDefinedKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 2}
-- {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "OperatorMacroOverloadKernels.BuiltInAgainstUserDefinedKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "OperatorMacroOverloadKernels.BuiltInAgainstUserDefinedKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "OperatorMacroOverloadKernels.MutualConversionKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 3}
-- {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "OperatorMacroOverloadKernels.MutualConversionKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "OperatorMacroOverloadKernels.MutualConversionKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "OperatorMacroOverloadKernels.NoOverloadKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 2}
-- {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "OperatorMacroOverloadKernels.NoOverloadKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "OperatorMacroOverloadKernels.NoOverloadKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "OperatorMacroOverloadKernels.ReadOnlyReferenceKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 3}
-- {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "OperatorMacroOverloadKernels.ReadOnlyReferenceKernel", reason: "known, an operator macro is taken as writing memory", count: 2}
+- {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "OperatorMacroOverloadKernels.ReadOnlyReferenceKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 2}
 - {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "OperatorMacroOverloadKernels.RefResultKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 3}
-- {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "OperatorMacroOverloadKernels.RefResultKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "OperatorMacroOverloadKernels.TargetKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "OperatorMacroOverloadKernels.RefResultKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "OperatorMacroOverloadKernels.TargetKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroOverload.cu.cs", method: "ShiftCount.op_Implicit", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "CastProbe.op_Explicit", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "CastValue.op_Explicit", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "NarrowValue.op_Implicit", reason: "known, an initializer writes the new value", count: 1}
-- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.ConvertedNestedKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.ConvertedNestedKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.NestedBufferKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 3}
-- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.NestedBufferKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.NestedBufferKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.OutsideAssignmentKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 2}
-- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.OutsideAssignmentKernel", reason: "known, an operator macro is taken as writing memory", count: 3}
-- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.UserDefinedCastKernel", reason: "known, an operator macro is taken as writing memory", count: 2}
-- {file: "TestCases/Diagnostics/OperatorMacroUnreachableTarget.cu.cs", method: "OperatorMacroUnreachableTargetKernels.UnreachableKernel", reason: "known, an operator macro is taken as writing memory", count: 3}
-- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroContextAssignmentKernels.AssignedContextKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroContextAssignmentKernels.ComputedPropertyTargetKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroContextAssignmentKernels.UnassignedContextKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroContextAssignmentKernels.UnassignedNestedContext", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroTargetAssignmentKernels.BranchesKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroTargetAssignmentKernels.OutResultKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroTargetAssignmentKernels.PartlyAssignedStructKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroTargetAssignmentKernels.SumInto", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.AddInto", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.OutsideAssignmentKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 3}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "OperatorMacroPositionKernels.UserDefinedCastKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 2}
+- {file: "TestCases/Diagnostics/OperatorMacroUnreachableTarget.cu.cs", method: "OperatorMacroUnreachableTargetKernels.UnreachableKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 3}
+- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroContextAssignmentKernels.AssignedContextKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroContextAssignmentKernels.ComputedPropertyTargetKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroContextAssignmentKernels.UnassignedContextKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroContextAssignmentKernels.UnassignedNestedContext", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroTargetAssignmentKernels.BranchesKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroTargetAssignmentKernels.OutResultKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroTargetAssignmentKernels.PartlyAssignedStructKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroTargetAssignmentKernels.SumInto", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.AddInto", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.CompoundAssignmentKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 3}
-- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.CompoundAssignmentKernel", reason: "known, an operator macro is taken as writing memory", count: 2}
+- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.CompoundAssignmentKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 2}
 - {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.GenericTargetKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 3}
-- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.GenericTargetKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.GenericTargetKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.IncrementKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 2}
-- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.IncrementKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.IncrementKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.LiftedOperatorKernel", reason: "known, an initializer writes the new value", count: 2}
 - {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.UnassignedTargetKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 2}
-- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.UnassignedTargetKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroUnsupportedForms.cu.cs", method: "OperatorMacroUnsupportedFormKernels.UnassignedTargetKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/ParallelDependentCallForms.cu.cs", method: "ParallelFormsKernels.BarePropertyKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/ParallelDependentCallForms.cu.cs", method: "ParallelFormsKernels.ConversionKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 1}
 - {file: "TestCases/Diagnostics/ParallelDependentCallForms.cu.cs", method: "ParallelFormsKernels.ConversionKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/ParallelDependentCallForms.cu.cs", method: "ParallelFormsKernels.CorrectCodeKernel", reason: "known, a nameof is a constant", count: 1}
 - {file: "TestCases/Diagnostics/ParallelDependentCallForms.cu.cs", method: "ParallelFormsKernels.IndexerKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/ParallelDependentCallForms.cu.cs", method: "ParallelFormsKernels.UnaryOperatorKernel", reason: "known, an initializer writes the new value", count: 1}
-- {file: "TestCases/Diagnostics/ParallelDependentCallForms.cu.cs", method: "ParallelFormsKernels.UnaryOperatorKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/ParallelDependentCallForms.cu.cs", method: "ParallelFormsKernels.UnaryOperatorKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteAliases.cu.cs", method: "ReadOnlyArrayWriteAliasKernels.ConditionalParamFieldInitKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteAliases.cu.cs", method: "ReadOnlyArrayWriteAliasKernels.CopiedLocalReadOnlyFieldStructKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteAliases.cu.cs", method: "ReadOnlyArrayWriteAliasKernels.CopiedWritableStructFieldKernel", reason: "known, an initializer writes the new value", count: 1}
@@ -468,7 +470,7 @@
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteAliases.cu.cs", method: "ReadOnlyArrayWriteAliasKernels.ReinitializedReadOnlyFieldStructKernel", reason: "known, an initializer writes the new value", count: 3}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteCycles.cu.cs", method: "ReadOnlyArrayWriteCycleKernels.LongStructCopyChainKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteLimits.cu.cs", method: "ReadOnlyAliasOpHolder.op_Addition", reason: "known, an initializer writes the new value", count: 2}
-- {file: "TestCases/Diagnostics/ReadOnlyArrayWriteLimits.cu.cs", method: "ReadOnlyArrayWriteLimitKernels.StructCompoundAssignmentKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/ReadOnlyArrayWriteLimits.cu.cs", method: "ReadOnlyArrayWriteLimitKernels.StructCompoundAssignmentKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteUnreadSources.cu.cs", method: "ReadOnlyArrayWriteUnreadSourceKernels.GetHolder", reason: "known, an initializer writes the new value", count: 2}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteUnreadSources.cu.cs", method: "ReadOnlyArrayWriteUnreadSourceKernels.MakeAttrInner", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/ReadOnlyArrayWriteUnreadSources.cu.cs", method: "ReadOnlyArrayWriteUnreadSourceKernels.MakeHolder", reason: "known, an initializer writes the new value", count: 2}
@@ -483,24 +485,24 @@
 - {file: "TestCases/Diagnostics/SuspendingCallInStructMember.cs", method: "SuspendingCallInStructMemberKernels.InitializerAndConversionKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/SuspendingCallInStructMember.cs", method: "SuspendingCallInStructMemberKernels.SortKernel", reason: "known, a by-value extension receiver is not written", count: 2}
 - {file: "TestCases/Diagnostics/SuspendingMethodGroup.cs", method: "SuspendingMethodGroupKernels.ValidCallsKernel", reason: "known, a nameof is a constant", count: 1}
-- {file: "TestCases/Diagnostics/SuspendingOperatorMacro.cs", method: "AccessorHolder.get_Summed", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Diagnostics/SuspendingOperatorMacro.cs", method: "MacroKernels.BarrierMacroAfterBarrierKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Diagnostics/SuspendingOperatorMacro.cs", method: "MacroKernels.BarrierMacroKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Diagnostics/SuspendingOperatorMacro.cs", method: "MacroKernels.MacroAfterBarrierKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Diagnostics/SuspendingOperatorMacro.cs", method: "MacroKernels.MacroWithoutBarrierKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Diagnostics/SuspendingOperatorMacro.cs", method: "MacroKernels.NestedInnerSuspendingKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Diagnostics/SuspendingOperatorMacro.cs", method: "MacroKernels.NonSuspendingMacroKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/SuspendingOperatorMacro.cs", method: "AccessorHolder.get_Summed", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Diagnostics/SuspendingOperatorMacro.cs", method: "MacroKernels.BarrierMacroAfterBarrierKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Diagnostics/SuspendingOperatorMacro.cs", method: "MacroKernels.BarrierMacroKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Diagnostics/SuspendingOperatorMacro.cs", method: "MacroKernels.MacroAfterBarrierKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Diagnostics/SuspendingOperatorMacro.cs", method: "MacroKernels.MacroWithoutBarrierKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Diagnostics/SuspendingOperatorMacro.cs", method: "MacroKernels.NestedInnerSuspendingKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Diagnostics/SuspendingOperatorMacro.cs", method: "MacroKernels.NonSuspendingMacroKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Diagnostics/UnmappedOperator.cs", method: "Counter.op_Decrement", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/UnmappedOperator.cs", method: "Counter.op_Increment", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/UnmappedOperator.cs", method: "UnmappedOperatorKernels.BuiltInOperatorKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 1}
-- {file: "TestCases/Diagnostics/UnmappedOperator.cs", method: "UnmappedOperatorKernels.BuiltInOperatorKernel", reason: "known, an operator macro is taken as writing memory", count: 3}
-- {file: "TestCases/Diagnostics/UnmappedOperator.cs", method: "UnmappedOperatorKernels.StepOperatorKernel", reason: "known, an operator macro is taken as writing memory", count: 2}
-- {file: "TestCases/Diagnostics/UnmappedOperator.cs", method: "UnmappedOperatorKernels.SystemOperatorKernel", reason: "known, an operator macro is taken as writing memory", count: 6}
+- {file: "TestCases/Diagnostics/UnmappedOperator.cs", method: "UnmappedOperatorKernels.BuiltInOperatorKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 3}
+- {file: "TestCases/Diagnostics/UnmappedOperator.cs", method: "UnmappedOperatorKernels.StepOperatorKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 2}
+- {file: "TestCases/Diagnostics/UnmappedOperator.cs", method: "UnmappedOperatorKernels.SystemOperatorKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 6}
 - {file: "TestCases/Diagnostics/UnmarkedMethodCallLowered.cs", method: "UnmarkedLoweredKernels.GroupKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Diagnostics/UserNameofMethodGroup.cu.cs", method: "NameofOperatorMethodGroupKernels.NamesHostStepKernel", reason: "known, a nameof is a constant", count: 1}
 - {file: "TestCases/Diagnostics/WithExpressionUnsupported.cu.cs", method: "WithExpressionUnsupportedKernels.ReadOnlyMemberKernel", reason: "known, an initializer writes the new value", count: 1}
-- {file: "TestCases/Generator/MutantSwitches_Instrumented.cs", method: "Kernels.Twice", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Generator/MutantSwitches_Original.cs", method: "Kernels.Twice", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Generator/MutantSwitches_Instrumented.cs", method: "Kernels.Twice", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Generator/MutantSwitches_Original.cs", method: "Kernels.Twice", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Generator/NativeModuleAssembly.cu.cs", method: "Kernels.SortValues", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.MarkedKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.Relay", reason: "known, an initializer writes the new value", count: 1}
@@ -509,32 +511,37 @@
 - {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.UnmarkedGetterKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.UnmarkedIndexerKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.UnmarkedMacroKernel", reason: "known, an initializer writes the new value", count: 2}
-- {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.UnmarkedMacroKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.UnmarkedMacroKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.UnmarkedPinnableKernel", reason: "known, an initializer writes the new value", count: 2}
 - {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.UnmarkedTruthTestKernel", reason: "known, an initializer writes the new value", count: 2}
 - {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.UnmarkedUsingExpressionKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Generator/SpillSuppressionLibrary.cs", method: "Lib.UsesGetter", reason: "known, an initializer writes the new value", count: 1}
-- {file: "TestCases/Generators/ConditionalCallDefines.cs", method: "CallOps.Sum", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Generators/DeviceExportManagedVersionLibrary.cs", method: "Ops.Twice", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Generators/ConditionalCallDefines.cs", method: "CallOps.Sum", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Generators/DeviceExportManagedVersionLibrary.cs", method: "Ops.Twice", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Generators/DeviceExportStructs.cs", method: "SortedPair..ctor", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Generators/ExtensionBlockInForms.cs", method: "Holder.Go", reason: "known, the location of this reads nothing", count: 1}
 - {file: "TestCases/Generators/ExtensionBlockInVariables.cs", method: "Kern.GetPoint", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Generators/ExtensionBlockOutVariables.cs", method: "Kern.K", reason: "known, a discard is written by no one", count: 2}
 - {file: "TestCases/Generators/GpuKernel_MacroContextName.cu.cs", method: "MacroCtxKernels.MacroCtxKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 3}
-- {file: "TestCases/Generators/GpuKernel_MacroContextName.cu.cs", method: "MacroCtxKernels.MacroCtxKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Generators/GpuKernel_MacroContextName.cu.cs", method: "MacroCtxKernels.MacroCtxKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Generators/GpuKernel_StackLinqUnfused.cu.cs", method: "StackLinqUnfusedKernels.ElementAtKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Generators/GpuKernel_StackLinqUnfused.cu.cs", method: "StackLinqUnfusedKernels.SortKernel", reason: "known, a by-value extension receiver is not written", count: 1}
-- {file: "TestCases/Generators/ManagedOperatorMacroForms.cs", method: "ManagedOperatorMacroFormKernels.FormKernel", reason: "known, an operator macro is taken as writing memory", count: 5}
-- {file: "TestCases/Generators/ManagedOperatorMacroForms.cs", method: "ManagedOperatorMacroFormKernels.InFunction", reason: "known, an operator macro is taken as writing memory", count: 2}
+- {file: "TestCases/Generators/ManagedOperatorMacroForms.cs", method: "ManagedOperatorMacroFormKernels.FormKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 5}
+- {file: "TestCases/Generators/ManagedOperatorMacroForms.cs", method: "ManagedOperatorMacroFormKernels.InFunction", reason: "known, an operator macro is taken as reading and writing memory", count: 2}
 - {file: "TestCases/Generators/ManagedQualification.cs", method: "CaseKernels.QualifyKernel", reason: "known, a nameof is a constant", count: 1}
 - {file: "TestCases/Generators/ManagedQualification.cs", method: "CaseKernels.QualifyKernel", reason: "known, an initializer writes the new value", count: 2}
 - {file: "TestCases/Generators/ManagedRaceVersionCases.cs", method: "HitCounter.TwiceHit", reason: "known, the location of this reads nothing", count: 1}
+- {file: "TestCases/Generators/ManagedRaceWaitingValueCases.cs", method: "WaitingBox.op_Addition", reason: "known, an initializer writes the new value", count: 1}
+- {file: "TestCases/Generators/ManagedRaceWaitingValueCases.cs", method: "WaitingBox.op_BitwiseAnd", reason: "known, an initializer writes the new value", count: 1}
+- {file: "TestCases/Generators/ManagedRaceWaitingValueCases.cs", method: "WaitingBox.op_BitwiseOr", reason: "known, an initializer writes the new value", count: 1}
+- {file: "TestCases/Generators/ManagedRaceWaitingValueCases.cs", method: "WaitingValueKernels.ImplicitConversionAndTruthKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 1}
+- {file: "TestCases/Generators/ManagedRaceWaitingValueCases.cs", method: "WaitingValueKernels.ImplicitMarksKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Generators/ManagedStackFallbackCases.cs", method: "FallbackKernels.BarrierStep", reason: "known, a discard is written by no one", count: 1}
 - {file: "TestCases/Generators/ManagedStackFallbackCases.cs", method: "FallbackKernels.BarrierStep", reason: "known, an initializer writes the new value", count: 1}
-- {file: "TestCases/Generators/ManagedStackFallbackCases.cs", method: "FallbackKernels.Inner", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Generators/ManagedStackOperatorMacroCases.cs", method: "MacroKernels.MacroAfterBarrierKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Generators/ManagedStackOperatorMacroCases.cs", method: "MacroKernels.MacroAndActiveMaskKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Generators/ManagedStackOperatorMacroCases.cs", method: "MacroKernels.MacroAndShuffleKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Generators/ManagedStackFallbackCases.cs", method: "FallbackKernels.Inner", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Generators/ManagedStackOperatorMacroCases.cs", method: "MacroKernels.MacroAfterBarrierKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Generators/ManagedStackOperatorMacroCases.cs", method: "MacroKernels.MacroAndActiveMaskKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Generators/ManagedStackOperatorMacroCases.cs", method: "MacroKernels.MacroAndShuffleKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Generators/ShadowingScopeKernels.cs", method: "ShadowedKernels.UsingKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Generators/StateMachineVisibility.cs", method: "LibSm.MakeSecret", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Instantiation/GenericCopySource.cs", method: "Vec.op_Addition", reason: "known, an initializer writes the new value", count: 1}
@@ -545,10 +552,22 @@
 - {file: "TestCases/Ir/IrDecisionSiteOracleCases.cu.cs", method: "OracleHolderWrap.op_Implicit", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Ir/IrDecisionSiteOracleCases.cu.cs", method: "SiteOracleKernels.ConversionKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 2}
 - {file: "TestCases/Ir/IrDecisionSiteOracleCases.cu.cs", method: "StackLengthOracleKernels.StackLengthKernel", reason: "known, the IR does not prove an array non-null yet", count: 1}
+- {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.CompoundUserOperator", reason: "known, an initializer writes the new value", count: 2}
+- {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.CompoundUserOperator", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.MemberOfBinaryOperatorResult", reason: "known, an initializer writes the new value", count: 2}
+- {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.MemberOfBinaryOperatorResult", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.MemberOfCheckedOperatorResult", reason: "known, an initializer writes the new value", count: 2}
+- {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.MemberOfCheckedOperatorResult", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.MemberOfShiftOperatorResult", reason: "known, an initializer writes the new value", count: 2}
+- {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.MemberOfShiftOperatorResult", reason: "known, an operator macro is taken as reading and writing memory", count: 2}
+- {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "Number.op_Addition", reason: "known, an initializer writes the new value", count: 1}
+- {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "Number.op_CheckedAddition", reason: "known, an initializer writes the new value", count: 1}
+- {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "Number.op_LeftShift", reason: "known, an initializer writes the new value", count: 1}
+- {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "Number.op_UnsignedRightShift", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Ir/IrSequenceCases.cs", method: "Forms.MakeCell", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Ir/IrSpillPlannerCases.cs", method: "Wrapped.op_Implicit", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/MacroOperatorTranspilation.cu.cs", method: "TestKernels.MacroKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 3}
-- {file: "TestCases/MacroOperatorTranspilation.cu.cs", method: "TestKernels.MacroKernel", reason: "known, an operator macro is taken as writing memory", count: 3}
+- {file: "TestCases/MacroOperatorTranspilation.cu.cs", method: "TestKernels.MacroKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 3}
 - {file: "TestCases/Runtime/ErrorSiteLineEndingCases.cs", method: "ErrorSiteLineEndingKernels.SitesOnSeveralLinesKernel", reason: "known, a by-value extension receiver is not written", count: 3}
 - {file: "TestCases/StackLinqFusionTestCases.cu.cs", method: "StackLinqFusionTestCases.HellPattern", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/StackLinqFusionTestCases.cu.cs", method: "StackLinqFusionTestCases.MultipleSelect", reason: "known, a by-value extension receiver is not written", count: 1}
@@ -564,7 +583,7 @@
 - {file: "TestCases/Transpiler/Emission/ArrayNullCheckShapeKernels.cu.cs", method: "ArrayNullCheckShapeKernels.NotNullKernel", reason: "known, the IR does not prove an array non-null yet", count: 1}
 - {file: "TestCases/Transpiler/Emission/ArrayNullCheckShapeKernels.cu.cs", method: "ArrayNullCheckShapeKernels.ReadHolder", reason: "known, the IR does not prove an array non-null yet", count: 1}
 - {file: "TestCases/Transpiler/Emission/BigIntRefShiftKernels.cu.cs", method: "BigIntRefShiftKernels.ShiftKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 3}
-- {file: "TestCases/Transpiler/Emission/BigIntRefShiftKernels.cu.cs", method: "BigIntRefShiftKernels.ShiftKernel", reason: "known, an operator macro is taken as writing memory", count: 2}
+- {file: "TestCases/Transpiler/Emission/BigIntRefShiftKernels.cu.cs", method: "BigIntRefShiftKernels.ShiftKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 2}
 - {file: "TestCases/Transpiler/Emission/InstanceDeviceFunctionShapeKernels.cu.cs", method: "InstanceDeviceFunctionShapeKernels.InstanceMethodsKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Transpiler/Emission/InstanceDeviceFunctionShapeKernels.cu.cs", method: "InstanceDeviceFunctionShapeKernels.Make", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Transpiler/Emission/SkipLocalsInitKernels.cu.cs", method: "SkipLocalsInitKernels.GenericKernel", reason: "known, an initializer writes the new value", count: 2}
@@ -584,14 +603,14 @@
 - {file: "TestCases/Transpiler/ManagedRaceAccessCases.cs", method: "ThisWriter.get_ByExtension", reason: "known, the location of this reads nothing", count: 1}
 - {file: "TestCases/Transpiler/ManagedRaceAccessCases.cs", method: "ThisWriter.get_ByRef", reason: "known, the location of this reads nothing", count: 1}
 - {file: "TestCases/Transpiler/ManagedRaceAccessCases.cs", method: "ThisWriter.get_Reset", reason: "known, the location of this reads nothing", count: 1}
-- {file: "TestCases/Transpiler/OperatorMacroPlanCases.cs", method: "Kernels.AddKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Transpiler/OperatorMacroPlanCases.cs", method: "Kernels.ContextKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Transpiler/OperatorMacroPlanCases.cs", method: "Kernels.ConversionKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Transpiler/OperatorMacroPlanCases.cs", method: "Kernels.NestedKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Transpiler/OperatorMacroPlanCases.cs", method: "Kernels.ShiftKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
-- {file: "TestCases/Transpiler/OperatorMacroPlanCases.cs", method: "Kernels.SpillKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Transpiler/OperatorMacroPlanCases.cs", method: "Kernels.AddKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Transpiler/OperatorMacroPlanCases.cs", method: "Kernels.ContextKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Transpiler/OperatorMacroPlanCases.cs", method: "Kernels.ConversionKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Transpiler/OperatorMacroPlanCases.cs", method: "Kernels.NestedKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Transpiler/OperatorMacroPlanCases.cs", method: "Kernels.ShiftKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Transpiler/OperatorMacroPlanCases.cs", method: "Kernels.SpillKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Transpiler/PendingBugs/GenericStructSharedMemorySiteKeyKernels.cu.cs", method: "GenericStructSharedMemorySiteKeyKernels.UseComputedPropSharedMemoryBufKernel", reason: "known, an initializer writes the new value", count: 1}
-- {file: "TestCases/Transpiler/PendingBugs/GenericStructSharedMemorySiteKeyKernels.cu.cs", method: "GenericStructSharedMemorySiteKeyKernels.UseGenericCtorAndOpBufKernel", reason: "known, an operator macro is taken as writing memory", count: 2}
+- {file: "TestCases/Transpiler/PendingBugs/GenericStructSharedMemorySiteKeyKernels.cu.cs", method: "GenericStructSharedMemorySiteKeyKernels.UseGenericCtorAndOpBufKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 2}
 - {file: "TestCases/Transpiler/PendingBugs/UnfusedStackLinqCapturingLambdaLocalKernels.cu.cs", method: "UnfusedStackLinqCapturingLambdaLocalKernels.UnfusedQueryWithCapturingLambdaInLocalKernel", reason: "known, a by-value extension receiver is not written", count: 2}
 - {file: "TestCases/Transpiler/PendingBugs/UnfusedStackLinqMissingTemplatesKernels.cu.cs", method: "UnfusedStackLinqMissingTemplatesKernels.TakeLastElementAtOrDefaultKernel", reason: "known, a by-value extension receiver is not written", count: 2}
 - {file: "TestCases/Transpiler/PendingBugs/UnfusedStackLinqMissingTemplatesKernels.cu.cs", method: "UnfusedStackLinqMissingTemplatesKernels.UnfusedSelectorSumAndPredicateLastOrDefaultKernel", reason: "known, a by-value extension receiver is not written", count: 1}

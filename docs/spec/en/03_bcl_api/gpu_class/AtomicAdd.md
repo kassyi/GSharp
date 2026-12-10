@@ -134,6 +134,9 @@ Thrown when evaluated on the host CPU outside of a managed execution context.
 
 ### Histogram Generation
 
+> [!NOTE]
+> Requires assemblies: Kassyi.GSharp.Core
+
 ```csharp
 // Execution Context: G# Kernel (GPU)
 using System;

@@ -105,8 +105,11 @@ public class ManagedExecutionTests : TranspilerTestBase
             var emptySpan = ManagedGpuContext.AllocateSharedMemory<int>(3UL, 0);
             Assert.Equal(0, emptySpan.Length);
 
-            // Test InitializeGrid array resize
+            // Test InitializeGrid array resize: each grid ends before the next begins, so the second and third reuse
+            // the state of the first (a grid begun inside a running one would get a state of its own)
+            ManagedGpuContext.EndGrid();
             ManagedGpuContext.InitializeGrid(10);
+            ManagedGpuContext.EndGrid();
             ManagedGpuContext.InitializeGrid(5);
 
             // Test the warp collectives directly: lane 0 meets alone (mask 1) and reads its own value; reading lane 1,
@@ -129,6 +132,7 @@ public class ManagedExecutionTests : TranspilerTestBase
         }
         finally
         {
+            ManagedGpuContext.EndGrid();
             ManagedThreadContext.Clear();
         }
     }

@@ -19,7 +19,7 @@ internal static class ManagedStackLaunchEmitter
 
         var kernelNameLiteral = SymbolDisplay.FormatLiteral(kernel.MessageName, quote: true);
         CSharpExecutionEmitter.WriteStackRun(
-            writer, plan, kernelNameLiteral, kernel.ReachesWarpShuffleOnStack, kernel.IsCooperative);
+            writer, kernel, plan, kernelNameLiteral, kernel.ReachesWarpShuffleOnStack, kernel.IsCooperative, sharing);
         AutoResultEmitter.WriteReturn(writer, kernel);
         if (!kernel.ReturnsValue)
         {

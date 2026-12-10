@@ -47,3 +47,27 @@ The rules of [`GpuBigUIntView`](../gpu_big_int_and_uint/GpuBigUIntView.md) apply
 | Name | Description |
 | --- | --- |
 | `implicit operator GpuBigFloatView(GpuBigFloat)` | Converts an owned `GpuBigFloat` to a view of its buffer without copying. |
+
+## Examples
+
+> [!NOTE]
+> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+
+```csharp
+using System;
+using Kassyi.GSharp.Stdlib.GpuMath;
+using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+
+// Execution Context: Host (CPU)
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var array = new GpuBigFloatArray(workspace, length: 2, wordsPerElement: 4);
+using var value = new GpuBigFloat(new GpuBigUInt(workspace, [5u]), exponent: 0, isNegative: false);
+
+array.SetElement(0, value);
+
+// Borrow an element view and copy it to an owned GpuBigFloat if it must outlive the array
+GpuBigFloatView view = array.GetElement(0);
+using GpuBigFloat ownedCopy = view.ToOwned();
+
+Console.WriteLine($"IsZero: {view.IsZero()}, Exponent: {ownedCopy.Exponent}, Negative: {view.IsNegative}");
+```

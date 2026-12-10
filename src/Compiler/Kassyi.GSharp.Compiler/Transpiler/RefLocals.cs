@@ -30,8 +30,15 @@ internal static class RefLocals
         ref TranspileContext context)
     {
         if (declarator.Parent is not VariableDeclarationSyntax declaration ||
-            !IsRefDeclaration(declaration) ||
-            context.Query.SemanticModel.GetDeclaredSymbol<ILocalSymbol>(declarator) is not { } local)
+            RefTypeOf(declaration) is not { } refType)
+        {
+            return false;
+        }
+
+        // A reference that a lowering pass made has no symbol: it is a pointer of the type of what it selects
+        var compilerMade = IsCompilerMade(declarator);
+        var local = context.Query.SemanticModel.GetDeclaredSymbol<ILocalSymbol>(declarator);
+        if (local is null && !compilerMade)
         {
             return false;
         }
@@ -44,14 +51,22 @@ internal static class RefLocals
         hasEmittedAny = true;
 
         // The block around the switch declares the pointer that another switch section uses: <name> = <pointer>
-        if (SwitchSectionLocals.IsDeclaredBeforeSwitch(declarator, context.Query.SemanticModel))
+        if (!compilerMade && SwitchSectionLocals.IsDeclaredBeforeSwitch(declarator, context.Query.SemanticModel))
         {
             CppNameResolver.AppendDeclaredName(declarator, declarator.Identifier, ref context);
             DeclarationTranspilerHelper.WriteDeclaratorInitializer(declarator, ref context);
             return true;
         }
 
-        WriteType(local, ref context);
+        if (local is null)
+        {
+            WriteCompilerMadeType(declarator, refType, ref context);
+        }
+        else
+        {
+            WriteType(local, ref context);
+        }
+
         CppNameResolver.AppendDeclaredName(declarator, declarator.Identifier, ref context);
         if (declarator.Initializer == null)
         {
@@ -74,8 +89,15 @@ internal static class RefLocals
     /// Whether <paramref name="declaration"/> declares ref locals: <c>ref int x = ref y</c>, also <c>scoped ref</c> and
     /// <c>ref readonly</c>.
     /// </summary>
-    public static bool IsRefDeclaration(VariableDeclarationSyntax declaration) =>
-        declaration.Type is RefTypeSyntax or ScopedTypeSyntax { Type: RefTypeSyntax };
+    public static bool IsRefDeclaration(VariableDeclarationSyntax declaration) => RefTypeOf(declaration) is not null;
+
+    private static RefTypeSyntax? RefTypeOf(VariableDeclarationSyntax declaration) =>
+        declaration.Type switch
+        {
+            RefTypeSyntax refType => refType,
+            ScopedTypeSyntax { Type: RefTypeSyntax refType } => refType,
+            _ => null,
+        };
 
     /// <summary>
     /// Writes <c>[const ]&lt;type&gt; *&lt;name&gt; = &lt;pointer&gt;, *&lt;name&gt; = &lt;pointer&gt;</c>, the ref
@@ -170,6 +192,33 @@ internal static class RefLocals
         context.Emitter.Writer.AppendIf(isReadOnly, "const ");
         context.Emitter.Dialect.AppendType(ref context, method?.ReturnType);
         context.Emitter.Writer.AppendIf(method is { RefKind: RefKind.Ref or RefKind.RefReadOnly }, "&");
+    }
+
+    /// <summary>
+    /// Whether <paramref name="node"/>, the declarator or a use of a reference that a lowering pass made, is one: it
+    /// has no symbol to say that it is a ref local, so the pass marks it
+    /// (<see cref="LoweringAnnotations.RefTempAnnotationKind"/>), as it records the type of a temporary
+    /// (<see cref="LoweringAnnotations.SpilledTypeSpanAnnotationKind"/>).
+    /// </summary>
+    internal static bool IsCompilerMade(SyntaxNode node) =>
+        node.HasAnnotations(LoweringAnnotations.RefTempAnnotationKind);
+
+    // [const ]<type>* , the type of the pointer that a compiler-made reference holds: the type of what it selects, which
+    // its declarator records, or auto* (the address of the initializer) when that is not known
+    private static void WriteCompilerMadeType(VariableDeclaratorSyntax declarator, RefTypeSyntax refType,
+        ref TranspileContext context)
+    {
+        context.Emitter.Writer.AppendIf(refType.ReadOnlyKeyword.IsKind(SyntaxKind.ReadOnlyKeyword), "const ");
+        if (context.Query.SemanticModel.GetTypeSymbol(declarator) is { } type)
+        {
+            context.Emitter.Dialect.AppendType(ref context, type);
+        }
+        else
+        {
+            context.Emitter.Writer.Append("auto");
+        }
+
+        context.Emitter.Writer.Append("* ");
     }
 
     // [const ]<type>* , the type of the pointer that the ref local holds

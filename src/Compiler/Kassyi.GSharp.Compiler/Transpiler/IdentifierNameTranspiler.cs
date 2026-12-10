@@ -40,12 +40,19 @@ internal static class IdentifierNameTranspiler
             return;
         }
 
-        if (IsDereferencedReference(symbol, ref context))
+        if (IsDereferencedReference(node, symbol, ref context))
         {
             using (context.Emitter.Writer.Parentheses())
             {
                 context.Emitter.Writer.Append('*');
-                CppNameResolver.AppendSymbolName(symbol, ref context);
+                if (symbol is null)
+                {
+                    AppendName(node, symbol, ref context);
+                }
+                else
+                {
+                    CppNameResolver.AppendSymbolName(symbol, ref context);
+                }
             }
 
             return;
@@ -65,8 +72,10 @@ internal static class IdentifierNameTranspiler
 
     // A ref or out parameter (but a kernel's ref array that the kernel never assigns, a value), a ref local, an in /
     // ref readonly parameter of a device function, or an in parameter of a kernel that another argument may write the
-    // memory of (InParameterAliasing) is a C++ pointer
-    private static bool IsDereferencedReference([NotNullWhen(true)] ISymbol? symbol, ref TranspileContext context) =>
+    // memory of (InParameterAliasing) is a C++ pointer; so is a reference that a lowering pass made, which has no symbol
+    private static bool IsDereferencedReference(IdentifierNameSyntax node, ISymbol? symbol,
+        ref TranspileContext context) =>
+        RefLocals.IsCompilerMade(node) ||
         symbol switch
         {
             IParameterSymbol { RefKind: RefKind.Ref or RefKind.Out } parameter =>

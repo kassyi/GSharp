@@ -16,10 +16,13 @@ namespace Kassyi.GSharp.Compiler.Lowering;
 /// <list type="bullet">
 /// <item><description><c>var t = &lt;copy&gt;;</c>, as <see cref="WarpInstructionRewriter"/> declares a temporary (the
 /// temporary of an operand carries <see cref="LoweringAnnotations.ArgumentTempAnnotationKind"/>);</description></item>
+/// <item><description><c>ref var t = ref &lt;copy&gt;;</c> (<c>ref readonly var</c>), the reference a stack keeps to a
+/// location, declared with its initializer where the location is selected;</description></item>
 /// <item><description><c>var t = default;</c> / <c>var t = &lt;left&gt;;</c>, <c>if (...) { ...; t = ...; }</c>, as
 /// <see cref="ConditionalEvaluationRewriter"/> writes a conditional;</description></item>
-/// <item><description><c>&lt;type&gt; x;</c> before a call that splits and declares <c>out &lt;type&gt; x</c>;
-/// </description></item>
+/// <item><description><c>&lt;type&gt; x;</c> before the first statement written for the statement, for each
+/// <c>out &lt;type&gt; x</c> a call that splits declares: an operand before the call may assign or read
+/// <c>x</c>, as C# scopes it to the statement;</description></item>
 /// <item><description><c>t op= &lt;value&gt;; &lt;target&gt; = t;</c>, the completion of a compound assignment (the
 /// first is a copy of the compound assignment with its target replaced, so it keeps its original
 /// span);</description></item>
@@ -56,22 +59,23 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
             _made[temporary.Variable] = temporary;
         }
 
+        var head = new OutDeclarationHead(output, output.Count, prepared);
         foreach (var statement in lowered.Statements)
         {
             if (ReferenceEquals(statement, lowered.Remaining))
             {
-                if (!TryPrintRemaining(statement, prepared, output, out remaining))
+                if (!TryPrintRemaining(statement, prepared, output, ref head, out remaining))
                 {
                     return false;
                 }
             }
-            else if (!TryPrintStep(statement, output))
+            else if (!TryPrintStep(statement, output, ref head))
             {
                 return false;
             }
         }
 
-        return true;
+        return !head.Clashes;
     }
 
     /// <summary>
@@ -83,11 +87,12 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
         TryPrintDeclaration(statement, prepared, out printed);
 
     // A statement written before what is left: a temporary, a conditional, a check or the store of a compound
-    private bool TryPrintStep(IrStatement statement, ImmutableArray<StatementSyntax>.Builder output) => statement switch
+    private bool TryPrintStep(IrStatement statement, ImmutableArray<StatementSyntax>.Builder output,
+        ref OutDeclarationHead head) => statement switch
     {
         IrLocalDeclaration { Variable.Kind: IrVariableKind.Temporary } declaration =>
-            TryDeclare(declaration, output),
-        IrIf @if => TryPrintConditional(@if, output),
+            TryDeclare(declaration, output, ref head),
+        IrIf @if => TryPrintConditional(@if, output, ref head),
         IrExpressionStatement { Expression: IrAssignment { Target: IrDiscard } check } =>
             TryPrintCheck(check, output),
         IrExpressionStatement { Expression: IrAssignment { Target: IrVariableReference target } assignment }
@@ -99,7 +104,7 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
     };
 
     private bool TryPrintRemaining(IrStatement statement, StatementSyntax prepared,
-        ImmutableArray<StatementSyntax>.Builder output, out StatementSyntax? remaining)
+        ImmutableArray<StatementSyntax>.Builder output, ref OutDeclarationHead head, out StatementSyntax? remaining)
     {
         remaining = null;
         if (prepared is LocalDeclarationStatementSyntax { Declaration.Variables.Count: > 1 } declaration)
@@ -123,7 +128,7 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
         if (statement is IrExpressionStatement { Expression: IrCall { Classification.Split.IsSplit: true } } &&
             printed is ExpressionStatementSyntax { Expression: InvocationExpressionSyntax call } callStatement)
         {
-            printed = callStatement.WithExpression(DeclareOutArguments(call, output));
+            printed = callStatement.WithExpression(DeclareOutArguments(call, ref head));
         }
 
         remaining = printed;
@@ -151,7 +156,8 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
     }
 
     // var t = <value'>; and, for the temporary of a conditional, var t = default; or var t = <left'>;
-    private bool TryDeclare(IrLocalDeclaration declaration, ImmutableArray<StatementSyntax>.Builder output)
+    private bool TryDeclare(IrLocalDeclaration declaration, ImmutableArray<StatementSyntax>.Builder output,
+        ref OutDeclarationHead head)
     {
         if (!_made.TryGetValue(declaration.Variable, out var made) ||
             !index.TryGet(made.Origin.Source, out var origin) || declaration.Initializer is not { } initializer)
@@ -169,9 +175,16 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
             return false;
         }
 
+        if (made.Kind == IrTemporaryKind.Reference)
+        {
+            output.Add(DeclareReference(Name(declaration.Variable, made.Kind, origin), value.WithoutTrivia(),
+                declaration.Variable.RefKind == RefKind.RefReadOnly, origin));
+            return true;
+        }
+
         if (made.Kind != IrTemporaryKind.Argument && value is InvocationExpressionSyntax call)
         {
-            value = DeclareOutArguments(call, output);
+            value = DeclareOutArguments(call, ref head);
         }
 
         value = WithParentheses(origin, value);
@@ -183,6 +196,25 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
             : LoweringSyntax.DeclareTemporary(name, value.WithSpilledTypeSpanFrom(origin, compilation), origin,
                 compilation));
         return true;
+    }
+
+    // ref var t = ref <value>;     (ref readonly var for a read-only reference). The declarator carries the spilled type
+    // span of the location, as the declarator of a value does
+    private LocalDeclarationStatementSyntax DeclareReference(string name, ExpressionSyntax value, bool isReadOnly,
+        SyntaxNode origin)
+    {
+        var declarator = SyntaxFactory.VariableDeclarator(SyntaxFactory.Identifier(name))
+            .WithInitializer(SyntaxFactory.EqualsValueClause(SyntaxFactory.RefExpression(value)))
+            .WithSpilledTypeSpanFrom(origin, compilation)
+            .WithAdditionalAnnotations(new SyntaxAnnotation(LoweringAnnotations.RefTempAnnotationKind));
+        var type = SyntaxFactory.RefType(
+            SyntaxFactory.Token(SyntaxKind.RefKeyword),
+            isReadOnly ? SyntaxFactory.Token(SyntaxKind.ReadOnlyKeyword) : default,
+            SyntaxFactory.IdentifierName("var")
+        );
+        return SyntaxFactory.LocalDeclarationStatement(
+            SyntaxFactory.VariableDeclaration(type, SyntaxFactory.SingletonSeparatedList(declarator))
+        ).NormalizeWhitespace();
     }
 
     // var t = default; (?:, the default carries the span of the conditional, which gives it its type) or
@@ -215,7 +247,8 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
 
     // if (<cond'>) { ...; t = <when true'>; } else { ...; t = <when false'>; }
     // if (t) { ...; t = <right'>; }     (if (!t) for ||)
-    private bool TryPrintConditional(IrIf @if, ImmutableArray<StatementSyntax>.Builder output)
+    private bool TryPrintConditional(IrIf @if, ImmutableArray<StatementSyntax>.Builder output,
+        ref OutDeclarationHead head)
     {
         ExpressionSyntax condition;
         if (@if.Else is null)
@@ -236,7 +269,7 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
             return false;
         }
 
-        if (!TryPrintBranch(@if.Then, out var then))
+        if (!TryPrintBranch(@if.Then, ref head, out var then))
         {
             return false;
         }
@@ -247,7 +280,7 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
             return true;
         }
 
-        if (!TryPrintBranch(@if.Else, out var @else))
+        if (!TryPrintBranch(@if.Else, ref head, out var @else))
         {
             return false;
         }
@@ -272,7 +305,8 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
         return guard is not null;
     }
 
-    private bool TryPrintBranch(IrStatement branch, [NotNullWhen(true)] out BlockSyntax? block)
+    private bool TryPrintBranch(IrStatement branch, ref OutDeclarationHead head,
+        [NotNullWhen(true)] out BlockSyntax? block)
     {
         block = null;
         if (branch is not IrBlock irBlock)
@@ -283,7 +317,7 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
         var statements = ImmutableArray.CreateBuilder<StatementSyntax>(irBlock.Statements.Length);
         foreach (var statement in irBlock.Statements)
         {
-            if (!TryPrintStep(statement, statements))
+            if (!TryPrintStep(statement, statements, ref head))
             {
                 return false;
             }
@@ -303,7 +337,12 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
             return false;
         }
 
-        output.Add(Assign(SyntaxFactory.IdentifierName(temporary.Name), value));
+        // [WHY] The store back into a reference temporary names it as a read does: the C++ writer finds the marker on the
+        // name to write the pointed-to value
+        ExpressionSyntax name = temporary.Kind == IrTemporaryKind.Reference
+            ? Reference(temporary)
+            : SyntaxFactory.IdentifierName(temporary.Name);
+        output.Add(Assign(name, value));
         return true;
     }
 
@@ -369,14 +408,16 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
     }
 
     // <name> = <value>;
-    private static ExpressionStatementSyntax Assign(IdentifierNameSyntax name, ExpressionSyntax value) =>
+    private static ExpressionStatementSyntax Assign(ExpressionSyntax name, ExpressionSyntax value) =>
         SyntaxFactory.ExpressionStatement(
             SyntaxFactory.AssignmentExpression(SyntaxKind.SimpleAssignmentExpression, name, value.WithoutTrivia())
         );
 
-    // [WHY] A call that splits declares its out locals before it: the callee writes them on its last resume
+    // [WHY] A call that splits declares its out locals before it: the callee writes them on its last resume. C# scopes an
+    // out variable to the statement, so an operand evaluated before the call may assign or read it (out int x, x = 7):
+    // the declaration goes before the first statement written for the statement, also from a branch of a conditional
     private static InvocationExpressionSyntax DeclareOutArguments(InvocationExpressionSyntax call,
-        ImmutableArray<StatementSyntax>.Builder output)
+        ref OutDeclarationHead head)
     {
         var arguments = call.ArgumentList.Arguments;
         for (var i = 0; i < arguments.Count; i++)
@@ -388,7 +429,7 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
                 } declaration)
             {
                 var (statement, reference) = LoweringSyntax.DeclareOutVariable(declaration, designation);
-                output.Add(statement);
+                head.Add(statement, designation.Identifier.ValueText);
                 arguments = arguments.Replace(argument, argument.WithExpression(reference));
             }
         }
@@ -491,9 +532,14 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
     private ExpressionSyntax Reference(Temporary temporary)
     {
         var name = SyntaxFactory.IdentifierName(temporary.Name);
-        return temporary.Kind == IrTemporaryKind.Condition
-            ? name
-            : name.WithSpilledTypeSpanFrom(temporary.Origin, compilation);
+        return temporary.Kind switch
+        {
+            IrTemporaryKind.Condition => name,
+            IrTemporaryKind.Reference => name
+                .WithSpilledTypeSpanFrom(temporary.Origin, compilation)
+                .WithAdditionalAnnotations(new SyntaxAnnotation(LoweringAnnotations.RefTempAnnotationKind)),
+            _ => name.WithSpilledTypeSpanFrom(temporary.Origin, compilation)
+        };
     }
 
     private string Name(IrVariable variable, IrTemporaryKind kind, SyntaxNode origin)
@@ -505,4 +551,90 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
 
     // The name of a temporary, what it holds and the syntax of the node whose value it holds
     private readonly record struct Temporary(string Name, IrTemporaryKind Kind, SyntaxNode Origin);
+
+    // Where the declarations of the out variables of a statement go: the list of the statements written so far, at the
+    // position the statement starts; each declaration is inserted there, in the order of the calls.
+    // [WHY] The declaration takes the scope C# gives the out variable of a statement: the block that holds the statement,
+    // or for the branch of an if without braces the block the printer gives it. When a nested scope of that block
+    // declares the name again (an input that C# rejects with CS0136), the declaration would widen the scope over it, and
+    // the statement is left to the syntax passes, which keep the declaration where the source has it. A lambda or local
+    // function of the block may declare the name again, and C# lets it shadow the out variable, so the names inside
+    // them are not read. Only the blocks and the branches of an if are rewritten (IrSplitLoweringPass.Descend); a
+    // statement with any other parent (a label, a switch section) is declined, so that its scope is never changed.
+    // Known limit: only the block that holds the statement is read, not the blocks around it
+    private struct OutDeclarationHead(
+        ImmutableArray<StatementSyntax>.Builder output, int index, StatementSyntax statement)
+    {
+        private HashSet<string>? _namesOfTheScope;
+        private bool _scopeRead;
+
+        public bool Clashes { get; private set; }
+
+        public void Add(StatementSyntax declaration, string name)
+        {
+            if (!_scopeRead)
+            {
+                _namesOfTheScope = NamesDeclaredBesides(statement);
+                _scopeRead = true;
+            }
+
+            // No names means a statement whose scope this does not know: it is left to the syntax passes
+            if (_namesOfTheScope is null || _namesOfTheScope.Contains(name))
+            {
+                Clashes = true;
+                return;
+            }
+
+            output.Insert(index++, declaration);
+        }
+
+        // The locals and local functions that the block of the statement declares outside the statement and outside the
+        // lambdas and local functions in it
+        private static HashSet<string>? NamesDeclaredBesides(StatementSyntax statement)
+        {
+            var names = new HashSet<string>();
+            if (statement.Parent is IfStatementSyntax or ElseClauseSyntax)
+            {
+                // A branch without braces gets a block of its own, so no name of the code around it is in that scope
+                return names;
+            }
+
+            // Under a label or in a switch section the statement shares the scope of the statements around it, and a
+            // block the printer would write for it changes that scope: decline, also in a Release build
+            if (statement.Parent is not BlockSyntax block)
+            {
+                return null;
+            }
+
+            foreach (var node in block.DescendantNodes(
+                         static node => node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
+            {
+                if (statement.FullSpan.Contains(node.FullSpan))
+                {
+                    continue;
+                }
+
+                switch (node)
+                {
+                    case VariableDeclaratorSyntax declarator:
+                        names.Add(declarator.Identifier.ValueText);
+                        break;
+                    case SingleVariableDesignationSyntax designation:
+                        names.Add(designation.Identifier.ValueText);
+                        break;
+                    case LocalFunctionStatementSyntax function:
+                        names.Add(function.Identifier.ValueText);
+                        break;
+                    case ForEachStatementSyntax forEach:
+                        names.Add(forEach.Identifier.ValueText);
+                        break;
+                    case CatchDeclarationSyntax { Identifier.RawKind: not 0 } catchDeclaration:
+                        names.Add(catchDeclaration.Identifier.ValueText);
+                        break;
+                }
+            }
+
+            return names;
+        }
+    }
 }
