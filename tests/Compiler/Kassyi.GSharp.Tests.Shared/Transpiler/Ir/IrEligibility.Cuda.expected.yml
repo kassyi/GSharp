@@ -14,8 +14,8 @@
 #   nativeOnly:   the methods that take the IR route of NativePlain and not of Cuda, and why not (what Cuda
 #                 does with them): the reason, or NotInPopulation and the emission kind
 kinds:
-  Kernel: 5380
-  DeviceFunction: 1982
+  Kernel: 5386
+  DeviceFunction: 1988
   SuspendingDeviceFunction: 673
   Iterator: 126
 reasons:
@@ -27,7 +27,7 @@ reasons:
   RemovedCall: 3
   Macro: 13
   SharedMemoryLocal: 24
-  UnsupportedForm: 1637
+  UnsupportedForm: 1643
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 50}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 27}
@@ -80,15 +80,15 @@ opaque:
   - {key: "UnsupportedShape/ArrayCreationExpression", count: 1}
 split:
 firstHit:
-  - {key: "Cuda:IrAssignment/-", count: 403}
+  - {key: "Cuda:IrAssignment/-", count: 405}
   - {key: "Cuda:IrCall/DialectIntrinsic", count: 263}
   - {key: "Cuda:IrCall/DeviceFunction", count: 206}
   - {key: "Cuda:IrCompoundAssignment/-", count: 148}
-  - {key: "Cuda:IrStructCreation/-", count: 134}
+  - {key: "Cuda:IrStructCreation/-", count: 136}
   - {key: "Cuda:IrFieldReference/-", count: 76}
   - {key: "Cuda:IrSequence/-", count: 65}
   - {key: "Cuda:IrIncrement/-", count: 54}
-  - {key: "Cuda:IrCall/TargetNull", count: 47}
+  - {key: "Cuda:IrCall/TargetNull", count: 48}
   - {key: "Cuda:IrPropertyReference/Other", count: 43}
   - {key: "Cuda:IrPropertyReference/DialectIntrinsic", count: 40}
   - {key: "Cuda:IrElementReference/NullChecked", count: 33}
@@ -102,28 +102,28 @@ firstHit:
   - {key: "Cuda:IrConditional/NullableConditional", count: 5}
   - {key: "Cuda:IrConstant/NonDeviceValue", count: 3}
   - {key: "Cuda:IrConstant/Unwritten", count: 3}
+  - {key: "Cuda:IrLocalDeclaration/Ref", count: 3}
   - {key: "Cuda:IrVariableReference/Type:String", count: 3}
   - {key: "Cuda:IrBinary/UserDefined", count: 2}
   - {key: "Cuda:IrCoalesce/-", count: 2}
   - {key: "Cuda:IrLocalDeclaration/Const", count: 2}
-  - {key: "Cuda:IrLocalDeclaration/Ref", count: 2}
   - {key: "Cuda:IrLocalDeclaration/Type:String", count: 2}
   - {key: "Cuda:IrBinary/FloatDivisionByZero", count: 1}
   - {key: "Cuda:IrCall/BclIntrinsicMap", count: 1}
   - {key: "Cuda:IrLocalDeclaration/Type:Delegate", count: 1}
   - {key: "Cuda:IrVariableReference/Type:Pointer", count: 1}
 occurrences:
-  - {key: "Cuda:IrFieldReference/-", count: 1209}
-  - {key: "Cuda:IrAssignment/-", count: 1058}
-  - {key: "Cuda:IrElementReference/NullChecked", count: 585}
+  - {key: "Cuda:IrFieldReference/-", count: 1223}
+  - {key: "Cuda:IrAssignment/-", count: 1066}
+  - {key: "Cuda:IrElementReference/NullChecked", count: 598}
   - {key: "Cuda:IrCall/DialectIntrinsic", count: 547}
   - {key: "Cuda:IrCall/DeviceFunction", count: 499}
   - {key: "Cuda:IrCompoundAssignment/-", count: 413}
-  - {key: "Cuda:IrPropertyReference/Other", count: 306}
-  - {key: "Cuda:IrStructCreation/-", count: 254}
-  - {key: "Cuda:IrPropertyReference/DialectIntrinsic", count: 186}
+  - {key: "Cuda:IrPropertyReference/Other", count: 312}
+  - {key: "Cuda:IrStructCreation/-", count: 258}
+  - {key: "Cuda:IrPropertyReference/DialectIntrinsic", count: 194}
   - {key: "Cuda:IrElementReference/None", count: 183}
-  - {key: "Cuda:IrCall/TargetNull", count: 167}
+  - {key: "Cuda:IrCall/TargetNull", count: 169}
   - {key: "Cuda:IrInitializedObject/-", count: 137}
   - {key: "Cuda:IrSequence/-", count: 128}
   - {key: "Cuda:IrConstant/Unwritten", count: 121}
@@ -137,12 +137,12 @@ occurrences:
   - {key: "Cuda:IrPropertyReference/ArrayMember", count: 35}
   - {key: "Cuda:IrDefaultValue/Default", count: 32}
   - {key: "Cuda:IrVariableReference/Ref", count: 32}
-  - {key: "Cuda:IrLocalDeclaration/Ref", count: 22}
+  - {key: "Cuda:IrLocalDeclaration/Ref", count: 23}
   - {key: "Cuda:IrCoalesce/-", count: 16}
   - {key: "Cuda:IrNullTest/-", count: 16}
+  - {key: "Cuda:IrConditional/RefConditional", count: 15}
   - {key: "Cuda:IrArrayCreation/-", count: 14}
   - {key: "Cuda:IrConditional/NullableConditional", count: 11}
-  - {key: "Cuda:IrConditional/RefConditional", count: 9}
   - {key: "Cuda:IrVariableReference/Type:Pointer", count: 8}
   - {key: "Cuda:IrDiscard/Discard", count: 7}
   - {key: "Cuda:IrUnary/NoOperator", count: 6}
@@ -150,11 +150,11 @@ occurrences:
   - {key: "Cuda:IrCall/BclIntrinsicMap", count: 4}
   - {key: "Cuda:IrVariableReference/Declaration", count: 4}
   - {key: "Cuda:IrPropertyReference/StackArrayLength", count: 3}
+  - {key: "Cuda:IrVariableReference/RefLocal", count: 3}
   - {key: "Cuda:IrConstant/Type:Delegate", count: 2}
   - {key: "Cuda:IrLocalDeclaration/Const", count: 2}
   - {key: "Cuda:IrLocalDeclaration/Type:Delegate", count: 2}
   - {key: "Cuda:IrLocalDeclaration/Type:String", count: 2}
-  - {key: "Cuda:IrVariableReference/RefLocal", count: 2}
   - {key: "Cuda:IrBinary/FloatDivisionByZero", count: 1}
   - {key: "Cuda:IrConditional/ArrayConditional", count: 1}
 eligible: 495
