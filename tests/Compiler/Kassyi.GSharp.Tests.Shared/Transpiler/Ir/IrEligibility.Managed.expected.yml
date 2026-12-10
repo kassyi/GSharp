@@ -11,8 +11,8 @@
 #   occurrences:  every node the managed writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 5268
-  DeviceFunction: 1883
+  Kernel: 5307
+  DeviceFunction: 1884
   SuspendingDeviceFunction: 666
   Iterator: 126
 reasons:
@@ -24,7 +24,7 @@ reasons:
   RemovedCall: 1
   Macro: 4
   SharedMemoryLocal: 23
-  UnsupportedForm: 569
+  UnsupportedForm: 570
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 19}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 12}
@@ -50,14 +50,14 @@ opaque:
   - {key: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
 split:
 firstHit:
-  - {key: "Managed:IrBlock/-", count: 569}
+  - {key: "Managed:IrBlock/-", count: 570}
 occurrences:
-  - {key: "Managed:IrVariableReference/-", count: 2550}
-  - {key: "Managed:IrConstant/-", count: 1045}
+  - {key: "Managed:IrVariableReference/-", count: 2551}
+  - {key: "Managed:IrConstant/-", count: 1046}
   - {key: "Managed:IrBinary/-", count: 945}
-  - {key: "Managed:IrExpressionStatement/-", count: 697}
-  - {key: "Managed:IrBlock/-", count: 577}
-  - {key: "Managed:IrAssignment/-", count: 502}
+  - {key: "Managed:IrExpressionStatement/-", count: 698}
+  - {key: "Managed:IrBlock/-", count: 578}
+  - {key: "Managed:IrAssignment/-", count: 503}
   - {key: "Managed:IrFieldReference/-", count: 465}
   - {key: "Managed:IrReturn/-", count: 373}
   - {key: "Managed:IrElementReference/NullChecked", count: 364}
