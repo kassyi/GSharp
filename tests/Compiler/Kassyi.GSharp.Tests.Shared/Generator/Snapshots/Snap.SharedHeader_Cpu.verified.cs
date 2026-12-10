@@ -1317,6 +1317,20 @@ blockDim.x = dx; blockDim.y = dy; blockDim.z = dz;
 gridDim.x = gx; gridDim.y = gy; gridDim.z = gz;
 }
 
+// The block and grid values of a block: a launcher sets them once, before the threads of the block run
+extern ""C"" __declspec(dllexport) GSHARP_EXPORT_INLINE void __gsharp_set_block_idx(
+uint32_t bx, uint32_t by, uint32_t bz, uint32_t dx, uint32_t dy, uint32_t dz,
+uint32_t gx, uint32_t gy, uint32_t gz) {
+blockIdx.x = bx; blockIdx.y = by; blockIdx.z = bz;
+blockDim.x = dx; blockDim.y = dy; blockDim.z = dz;
+gridDim.x = gx; gridDim.y = gy; gridDim.z = gz;
+}
+// The thread index of the thread that runs next, on a block whose values __gsharp_set_block_idx set
+extern ""C"" __declspec(dllexport) GSHARP_EXPORT_INLINE void __gsharp_set_thread_only_idx(
+uint32_t tx, uint32_t ty, uint32_t tz) {
+threadIdx.x = tx; threadIdx.y = ty; threadIdx.z = tz;
+}
+
 // --- Gpu.GridStrideLoop ---
 // The first index and the step over the linear rank of the whole launch, in the order of cooperative_groups
 // grid::thread_rank() / num_threads() (x fastest, blocks in the same order). Both saturate at 2^31: no int index
