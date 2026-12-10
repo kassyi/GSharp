@@ -1450,6 +1450,32 @@ function checkOutsideLanguageRefusal(assert: AssertModule): void {
   }
 }
 
+/** compiles: the test recipes build before they test; the dotnet plugin answers for dotnet commands; the rest is unknown. */
+function checkCompiles(assert: AssertModule, host: PluginHost): void {
+  const cases: [string, boolean | undefined][] = [
+    ["just test", true],
+    ["just -f justfile test-category Stress", true],
+    ["just mutate gpumath", true],
+    ["node scripts/human/test-stability.js --count 3", true],
+    ["dotnet test tests/App", undefined],
+    ["node scripts/human/job-queue.js status", undefined],
+    ["just build", undefined],
+    ["echo test", undefined],
+  ];
+  for (const [command, expected] of cases) {
+    assert.strictEqual(henicosPlugin.compiles(command), expected, `henicos compiles: ${command}`);
+  }
+  const together: [string, boolean | undefined][] = [
+    ["just test", true],
+    ["dotnet test tests/App", true],
+    ["dotnet test tests/App --no-build", false],
+    ["node scripts/human/job-queue.js status", undefined],
+  ];
+  for (const [command, expected] of together) {
+    assert.strictEqual(host.compiles(command, "bash"), expected, `both plugins compile: ${command}`);
+  }
+}
+
 export async function checks(assert: AssertModule): Promise<void> {
   await checkRepoBaselineConfig(assert);
   checkDialectOf(assert);
@@ -1468,6 +1494,7 @@ export async function checks(assert: AssertModule): Promise<void> {
     "henicos plugin loaded from repo config",
   );
 
+  checkCompiles(assert, host);
   checkMovedBudgetBasics(assert);
   checkMovedCpuOnlyProjects(assert);
   checkCharacterizationAndBudgets(assert, host);

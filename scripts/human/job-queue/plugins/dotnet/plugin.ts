@@ -15,7 +15,7 @@ import {
   type StepContext,
   type StepKeys,
 } from "../../plugin-api.ts";
-import { planBuildStep } from "./build-split.ts";
+import { compilesCommand, planBuildStep } from "./build-split.ts";
 import { dotnetKeys } from "./estimate-keys.ts";
 import { limitMsbuildNodes } from "./msbuild-nodes.ts";
 import { dotnetRemoteOffload } from "./remote.ts";
@@ -110,6 +110,10 @@ const plugin = {
 
   classify(command: string): Classification | undefined {
     return isDotnetTest(command) ? { test: true } : undefined;
+  },
+
+  compiles(command: string): boolean | undefined {
+    return compilesCommand(command);
   },
 
   shortName(command: string, short: string): string | undefined {

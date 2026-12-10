@@ -319,6 +319,12 @@ const plugin = {
     };
   },
 
+  // The test recipes of the justfile (and the scripts behind them) build before they test; dotnet commands are the
+  // dotnet plugin's to answer (a dotnet test --no-build there does not compile)
+  compiles(command: string): boolean | undefined {
+    return HenicosTestPattern.test(command) ? true : undefined;
+  },
+
   // A --gpu run whose filter names tests only is shared when the runner lists no Stress, Benchmark or GpuTrap test
   // among them (name-filter.ts); asked only after classify answered anything but "shared"
   checkShare(command: string, context: ClientContext): Promise<ShareAnswer | undefined> {
