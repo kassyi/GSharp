@@ -103,11 +103,13 @@ public class MegaKernelResidueCountTests
             CooperativeMegaKernelLauncher.LaunchReciprocalMegaKernel(workspace, in reciprocalContext, 1u, 256u, 0u));
 
         var modPowContext = new GpuBigIntDivRemKernels.AotContexts.ModPowNtt();
+        // The refusal comes before the first launch, whatever the exponent.
+        var plan = ModPowExponentPlan.Create(new uint[8]);
         Assert.Throws<InvalidOperationException>(() =>
-            KernelAdvancedMathHandler.LaunchModPowChunks(workspace, ref modPowContext, 8, 1u, 256u, 0u));
+            KernelAdvancedMathHandler.LaunchModPowChunks(workspace, ref modPowContext, in plan, 1u, 256u, 0u));
         modPowContext.Core.Ntt.ResidueCount = NttWorkspaceBuffers.MegaKernelResidueCount32;
         Assert.Throws<InvalidOperationException>(() =>
-            KernelAdvancedMathHandler.LaunchModPowChunks(workspace, ref modPowContext, 8, 1u, 256u, 0u));
+            KernelAdvancedMathHandler.LaunchModPowChunks(workspace, ref modPowContext, in plan, 1u, 256u, 0u));
     }
 
     // The columns of the mega-kernels are prime 1, prime 2 and prime 3 of the device (ModMul1, ModMul2 and ModMul3 in

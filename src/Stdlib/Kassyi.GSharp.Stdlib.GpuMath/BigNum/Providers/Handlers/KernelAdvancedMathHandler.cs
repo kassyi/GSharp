@@ -242,7 +242,10 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
     /// <param name="reciprocalMod">
     /// The reciprocal of the modulus, scaled by <c>2^targetBits</c>, for Barrett reduction.
     /// </param>
-    /// <param name="exponent">The exponent, read a few words per launch.</param>
+    /// <param name="exponent">
+    /// The exponent. It is read back once to find its top set bit; the launches walk only the words up to that bit,
+    /// 8 words per launch.
+    /// </param>
     /// <param name="n">The number of words of the modulus.</param>
     /// <param name="targetBits">The scale of <paramref name="reciprocalMod"/> in bits.</param>
     /// <param name="gridDim">The number of blocks of each launch.</param>
@@ -262,14 +265,73 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         GpuBigUInt reciprocalMod, GpuBigUInt exponent,
         int n, int targetBits, uint gridDim, uint blockDim)
     {
+        // The checks of the shape come first: a shape that cannot run does not wait for the stream to read the
+        // exponent.
+        ThrowIfModPowShapeInvalid(workspace, n, targetBits, blockDim);
+        var plan = ReadModPowExponentPlan(workspace, exponent);
+        RunModPowNttMegaKernel(
+            workspace, targetOperand, resultBuffer, constant, reciprocalMod, exponent, in plan,
+            n, targetBits, gridDim, blockDim, afterLaunches: null);
+    }
+
+    /// <summary>
+    /// The entry point of the host controller of the NTT ModPow: runs the mega kernel with the walk over the exponent
+    /// already planned by the caller, so that the caller gets the bit length of the exponent at the moment that
+    /// suits it (together with the bit length of the modulus, in one wait for the stream). The parameters and the
+    /// limits of <paramref name="blockDim"/> are those of <c>ExecuteModPowNttMegaKernel</c>.
+    /// </summary>
+    /// <param name="workspace">The workspace whose stream runs the kernel and that lends the scratch buffers.</param>
+    /// <param name="targetOperand">The base of the power.</param>
+    /// <param name="resultBuffer">The buffer that receives the power modulo <paramref name="constant"/>.</param>
+    /// <param name="constant">The modulus.</param>
+    /// <param name="reciprocalMod">The reciprocal of the modulus, scaled by <c>2^targetBits</c>.</param>
+    /// <param name="exponent">The exponent the launches walk.</param>
+    /// <param name="plan">The plan of <paramref name="exponent"/>, from <see cref="ModPowExponentPlan"/>.</param>
+    /// <param name="n">The number of words of the modulus.</param>
+    /// <param name="targetBits">The scale of <paramref name="reciprocalMod"/> in bits.</param>
+    /// <param name="gridDim">The number of blocks of each launch.</param>
+    /// <param name="blockDim">The number of threads per block.</param>
+    /// <param name="afterLaunches">
+    /// Called after the last launch has finished, while the scratch buffers of the kernel are still held; null in
+    /// production. A test reads the state that the walk left in them.
+    /// </param>
+    internal void ExecuteModPowNttMegaKernelPlanned(
+        GpuWorkspace workspace,
+        GpuBigUInt targetOperand, GpuBigUInt resultBuffer, GpuBigUInt constant,
+        GpuBigUInt reciprocalMod, GpuBigUInt exponent, in ModPowExponentPlan plan,
+        int n, int targetBits, uint gridDim, uint blockDim,
+        Action<ModPowIterationBuffers>? afterLaunches = null)
+    {
+        ThrowIfModPowShapeInvalid(workspace, n, targetBits, blockDim);
+        RunModPowNttMegaKernel(
+            workspace, targetOperand, resultBuffer, constant, reciprocalMod, exponent, in plan,
+            n, targetBits, gridDim, blockDim, afterLaunches);
+    }
+
+    /// <summary>
+    /// Throws when the block size or the transform of the ModPow mega kernel cannot run on this device: the checks that
+    /// need no read of the device, so they run before any wait for the stream.
+    /// </summary>
+    private static void ThrowIfModPowShapeInvalid(GpuWorkspace workspace, int n, int targetBits, uint blockDim)
+    {
         ThrowIfInvalidMegaKernelBlockDim(blockDim);
 
-        var outWords = CooperativeMegaKernelLauncher.ModPowMegaProductWords(n, targetBits);
-        var requiredLen = outWords;
+        var requiredLen = CooperativeMegaKernelLauncher.ModPowMegaProductWords(n, targetBits);
         var transformLength = CooperativeMegaKernelLauncher.TransformLengthFor16(requiredLen);
         ThrowIfStridedColumnBlockDimTooSmall(blockDim, transformLength);
         ThrowIfModPowBlockDimDoesNotFit(
             workspace, blockDim, CooperativeMegaKernelLauncher.ComputeMegaKernelSharedMemoryBytes(transformLength));
+    }
+
+    private void RunModPowNttMegaKernel(
+        GpuWorkspace workspace,
+        GpuBigUInt targetOperand, GpuBigUInt resultBuffer, GpuBigUInt constant,
+        GpuBigUInt reciprocalMod, GpuBigUInt exponent, in ModPowExponentPlan plan,
+        int n, int targetBits, uint gridDim, uint blockDim,
+        Action<ModPowIterationBuffers>? afterLaunches)
+    {
+        var outWords = CooperativeMegaKernelLauncher.ModPowMegaProductWords(n, targetBits);
+        var requiredLen = outWords;
 
         // The kernel resolves carries in chunks of one launch block (blockDim threads), not of a fixed size.
         using var buffers = new NttWorkspaceBuffers(
@@ -286,8 +348,18 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
             in buffers, in iteration);
 
         workspace.RecordModPowNttBlockDim(blockDim);
-        LaunchModPowChunks(workspace, ref ctx, exponent.NumWords, gridDim, blockDim, sharedMemBytes);
+        LaunchModPowChunks(workspace, ref ctx, plan, gridDim, blockDim, sharedMemBytes);
+        afterLaunches?.Invoke(iteration);
     }
+
+    /// <summary>
+    /// Reads the bit length of the exponent (a device kernel and a copy of 64 bits, two words, that waits for the
+    /// stream, ordered after the work that wrote the exponent) and plans the walk over its set bits. The words of the
+    /// exponent, which can be a secret, never reach a host buffer.
+    /// </summary>
+    internal static ModPowExponentPlan ReadModPowExponentPlan(GpuWorkspace workspace, GpuBigUInt exponent) =>
+        ModPowExponentPlan.FromBitLength(
+            GSharpKernelProvider.Instance.KernelBasicMath.GetWideBitLength(workspace, exponent));
 
     private static GpuBigIntDivRemKernels.AotContexts.ModPowNtt BuildModPowContext(
         GpuBigUInt targetOperand, GpuBigUInt resultBuffer, GpuBigUInt constant,
@@ -331,7 +403,8 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         Exponent = new GpuBigIntDivRemKernels.AotContexts.ExponentSlice
         {
             Words = exponent.ToProxy(),
-            TotalWords = exponent.NumWords,
+            TopWord = -1,
+            TopBit = -1,
             StartWord = 0,
             EndWord = 0
         }
@@ -340,15 +413,17 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
     internal static void LaunchModPowChunks(
         GpuWorkspace workspace,
         ref GpuBigIntDivRemKernels.AotContexts.ModPowNtt ctx,
-        int totalWords, uint gridDim, uint blockDim, uint sharedMemBytes)
+        in ModPowExponentPlan plan, uint gridDim, uint blockDim, uint sharedMemBytes)
     {
         NttWorkspaceBuffers.ThrowIfUnsupportedResidueCount(
             ctx.Core.Ntt.ResidueCount, NttWorkspaceBuffers.MegaKernelResidueCount16);
-        const int ChunkWords = 8;
-        for (int start = 0; start < totalWords; start += ChunkWords)
+        ctx.Exponent.TopWord = plan.TopWord;
+        ctx.Exponent.TopBit = plan.TopBit;
+        for (int launch = 0; launch < plan.LaunchCount; launch++)
         {
+            var start = launch * ModPowExponentPlan.ChunkWords;
             ctx.Exponent.StartWord = start;
-            ctx.Exponent.EndWord = Math.Min(start + ChunkWords, totalWords);
+            ctx.Exponent.EndWord = (int)Math.Min((long)start + ModPowExponentPlan.ChunkWords, plan.EffectiveWords);
 
             GpuBigIntDivRemKernels.LaunchModPowNttMegaKernelPtr(
                 ctx,

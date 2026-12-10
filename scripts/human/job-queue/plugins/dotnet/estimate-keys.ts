@@ -51,6 +51,11 @@ const KeptValueOptions = new Map([
   ["--filter", "--filter"],
 ]);
 
+/** True for a dotnet option (lower case) whose value is the next word, so that the value is no project argument. */
+export function takesSeparateValue(lower: string): boolean {
+  return KeptValueOptions.has(lower) || DroppedValueOptions.has(lower);
+}
+
 type Where = "" | ":outside" | ":ignored";
 
 /** A path in forward slashes, without a leading `./`. */
