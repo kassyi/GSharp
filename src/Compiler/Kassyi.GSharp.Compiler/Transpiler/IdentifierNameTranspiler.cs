@@ -21,7 +21,10 @@ internal static class IdentifierNameTranspiler
             return;
         }
 
-        if (TryAppendUnqualifiedIntrinsic(symbol, ref context))
+        // A Math method named as a method group (using static System.Math) is the lambda that carries its place, as the
+        // qualified form is; the intrinsic below would write the function name alone, which converts to no delegate
+        if (MathMethodGroupEmitter.TryAppend(node, symbol, ref context) ||
+            TryAppendUnqualifiedIntrinsic(symbol, ref context))
         {
             return;
         }

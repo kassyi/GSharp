@@ -2401,6 +2401,14 @@
 - {file: "Runtime/IntegerDivisionCheckKernels.cu.cs", method: "DivisionRefHolder.Quotient", reason: "None", count: 1}
 - {file: "Runtime/IntegerDivisionCheckKernels.cu.cs", method: "Inner.Quotient", reason: "None", count: 1}
 - {file: "Runtime/IntegerDivisionCheckKernels.cu.cs", method: "IntegerDivisionCheckKernels.Remainder", reason: "None", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "Cuda:IrElementReference/None", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.AlwaysMinusOne", reason: "None", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.DivideThroughGroup", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleMemberAccessExpression", count: 1}
+- {file: "Runtime/MathSignFloatKernels.cu.cs", method: "MathSignFloatKernels.SignOf", reason: "UnsupportedForm", detail: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "Runtime/MathSignFloatKernels.cu.cs", method: "MathSignFloatKernels.SignOf", unsupported: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "Runtime/NonAsciiIdentifierKernels.cu.cs", method: "NonAsciiIdentifierKernels.計算", reason: "None", count: 1}
 - {file: "Runtime/ParallelAggregateKernels.cu.cs", method: "ParallelAggregateKernels.Square", reason: "None", count: 1}
 - {file: "Runtime/ParallelAggregateKernels.cu.cs", method: "ParallelAggregateKernels.Tid", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}

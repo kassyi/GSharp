@@ -47,6 +47,50 @@ __forceinline__ int __popc(uint32_t value) { return (int)__popcnt(value); }
 __forceinline__ int __popcll(uint64_t value) { return (int)__popcnt64(value); }
 __forceinline__ int __gsharp_lzc_32(uint32_t value) { unsigned long index; return _BitScanReverse(&index, value) ? (int)(31 - index) : 32; }
 __forceinline__ int __gsharp_lzc_64(uint64_t value) { unsigned long index; return _BitScanReverse64(&index, value) ? (int)(63 - index) : 64; }
+// Math.CopySign, Math.ILogB, Math.MaxMagnitude and Math.MinMagnitude, written as the .NET implementation on the bits
+// (the CUDA prelude has the same bodies). CopySign and ILogB are bit operations: copysign / ilogb of the libraries differ
+// from .NET in the NaN cases. MaxMagnitude and MinMagnitude return x or y itself, so the payload of a NaN and the sign
+// of a zero are kept.
+__forceinline__ float __gsharp_copysign_f32(float x, float y) {
+    uint32_t xb, yb; std::memcpy(&xb, &x, 4); std::memcpy(&yb, &y, 4);
+    uint32_t rb = (xb & 0x7FFFFFFFu) | (yb & 0x80000000u); float r; std::memcpy(&r, &rb, 4); return r;
+}
+__forceinline__ double __gsharp_copysign_f64(double x, double y) {
+    uint64_t xb, yb; std::memcpy(&xb, &x, 8); std::memcpy(&yb, &y, 8);
+    uint64_t rb = (xb & 0x7FFFFFFFFFFFFFFFull) | (yb & 0x8000000000000000ull); double r; std::memcpy(&r, &rb, 8); return r;
+}
+__forceinline__ int __gsharp_ilogb_f32(float x) {
+    uint32_t bits; std::memcpy(&bits, &x, 4); bits &= 0x7FFFFFFFu;
+    int e = (int)(bits >> 23);
+    if (e == 0xFF) { return 0x7FFFFFFF; }
+    if (e != 0) { return e - 127; }
+    if (bits == 0u) { return (int)0x80000000u; }
+    return -118 - __gsharp_lzc_32(bits);
+}
+__forceinline__ int __gsharp_ilogb_f64(double x) {
+    uint64_t bits; std::memcpy(&bits, &x, 8); bits &= 0x7FFFFFFFFFFFFFFFull;
+    int e = (int)(bits >> 52);
+    if (e == 0x7FF) { return 0x7FFFFFFF; }
+    if (e != 0) { return e - 1023; }
+    if (bits == 0ull) { return (int)0x80000000u; }
+    return -1011 - __gsharp_lzc_64(bits);
+}
+template <typename T> T __gsharp_max_magnitude(T x, T y) {
+    T ax = std::fabs(x), ay = std::fabs(y);
+    if (ax > ay || std::isnan(ax)) { return x; }
+    if (ax == ay) { return std::signbit(x) ? y : x; }
+    return y;
+}
+template <typename T> T __gsharp_min_magnitude(T x, T y) {
+    T ax = std::fabs(x), ay = std::fabs(y);
+    if (ax < ay || std::isnan(ax)) { return x; }
+    if (ax == ay) { return std::signbit(x) ? x : y; }
+    return y;
+}
+__forceinline__ float __gsharp_max_magnitude_f32(float x, float y) { return __gsharp_max_magnitude(x, y); }
+__forceinline__ double __gsharp_max_magnitude_f64(double x, double y) { return __gsharp_max_magnitude(x, y); }
+__forceinline__ float __gsharp_min_magnitude_f32(float x, float y) { return __gsharp_min_magnitude(x, y); }
+__forceinline__ double __gsharp_min_magnitude_f64(double x, double y) { return __gsharp_min_magnitude(x, y); }
 // BitOperations.RoundUpToPowerOf2: 0 for 0 and for values above the largest power of two, as .NET (see Prelude.cu)
 __forceinline__ uint32_t __gsharp_round_up_pow2_32(uint32_t value) {
     int shift = 32 - __gsharp_lzc_32(value - 1u); return shift < 32 ? 1u << shift : 0u;
