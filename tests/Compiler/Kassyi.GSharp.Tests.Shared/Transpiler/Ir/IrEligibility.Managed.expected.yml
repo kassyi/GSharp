@@ -11,8 +11,8 @@
 #   occurrences:  every node the managed writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 5272
-  DeviceFunction: 1887
+  Kernel: 5275
+  DeviceFunction: 1890
   SuspendingDeviceFunction: 666
   Iterator: 126
 reasons:
@@ -53,7 +53,7 @@ firstHit:
   - {key: "Managed:IrBlock/-", count: 570}
 occurrences:
   - {key: "Managed:IrVariableReference/-", count: 2553}
-  - {key: "Managed:IrConstant/-", count: 1047}
+  - {key: "Managed:IrConstant/-", count: 1048}
   - {key: "Managed:IrBinary/-", count: 947}
   - {key: "Managed:IrExpressionStatement/-", count: 697}
   - {key: "Managed:IrBlock/-", count: 578}
@@ -63,12 +63,12 @@ occurrences:
   - {key: "Managed:IrElementReference/NullChecked", count: 364}
   - {key: "Managed:IrConversion/Transparent", count: 313}
   - {key: "Managed:IrLocalDeclaration/-", count: 192}
-  - {key: "Managed:IrCompoundAssignment/-", count: 158}
+  - {key: "Managed:IrCompoundAssignment/-", count: 159}
   - {key: "Managed:IrElementReference/None", count: 143}
   - {key: "Managed:IrCall/DeviceFunction", count: 100}
   - {key: "Managed:IrStructCreation/-", count: 74}
   - {key: "Managed:IrConditional/-", count: 70}
-  - {key: "Managed:IrIncrement/-", count: 64}
+  - {key: "Managed:IrIncrement/-", count: 63}
   - {key: "Managed:IrConversion/Cast", count: 56}
   - {key: "Managed:IrUnary/-", count: 38}
   - {key: "Managed:IrPropertyReference/Other", count: 33}

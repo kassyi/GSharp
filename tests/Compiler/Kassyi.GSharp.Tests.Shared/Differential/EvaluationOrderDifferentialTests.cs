@@ -607,6 +607,21 @@ public class EvaluationOrderDifferentialTests
 
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
+    public void DecrementChain_LeftChain_SubtractsTheOperandsInOrder() =>
+        DifferentialRunner.Run(s_decrementChain);
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void DecrementChain_SequencedSubtractionOnTheRight_SubtractsTheOperandsInOrder() =>
+        DifferentialRunner.Run(s_decrementOnTheRight);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AlternatingChain_OneHundredThirtyTerms_AppliesTheSignsInOrder() =>
+        DifferentialRunner.Run(s_longAlternatingChain);
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
     public void RemainderChain_OperandsChangeTheVariable_UsesTheValuesInOrder() =>
         DifferentialRunner.Run(s_remainderChain);
 
@@ -635,20 +650,51 @@ public class EvaluationOrderDifferentialTests
         launch: static (b, s) => K.LaunchIncrementOnTheRightKernel(
             b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
 
-    // C#, d = 7: (d += 100) is 107, (d -= 90) is 17 and 107 % 17 is 5; d++ is 17 and 5 % 17 is 5
+    // C#, d = 7: (d += 100) is 107, (d -= 90) is 17 and 107 % 17 is 5; (d -= 14) is 3 and 5 % 3 is 2
     internal static readonly DifferentialCase s_remainderChain = Create(
         nameof(K.RemainderChainKernel),
         seeds: [0],
-        inputs: static _ => Scalars(5, 0).InScalar("d", 7.0),
+        inputs: static _ => Scalars(2, 0).InScalar("d", 7.0),
         launch: static (b, s) => K.LaunchRemainderChainKernel(
             b.Get<int>("o"), b.GetScalar<double>("d"), gridDimX: s.GridX, blockDimX: s.BlockX));
 
-    // C#, x = 5: (x += 1000) is 1005, (x -= 990) is 15 and 1005 / 15 is 67; x-- is 15 and 67 / 15 is 4
+    // C#, x = 5: (x += 1000) is 1005, (x -= 990) is 15 and 1005 / 15 is 67; (x -= 2) is 13 and 67 / 13 is 5
     internal static readonly DifferentialCase s_divisionChain = Create(
         nameof(K.DivisionChainKernel),
         seeds: [0],
-        inputs: static _ => Scalars(4, 0).InScalar("x", 5),
+        inputs: static _ => Scalars(5, 0).InScalar("x", 5),
         launch: static (b, s) => K.LaunchDivisionChainKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: n - (n+1) - (n+2) = -n - 3
+    internal static readonly DifferentialCase s_decrementChain = Create(
+        nameof(K.DecrementChainKernel),
+        seeds: [0, 1],
+        inputs: static seed => seed == 0
+            ? Scalars(-3, 0).InScalar("x", 0)
+            : Scalars(-10, 0).InScalar("x", 7),
+        launch: static (b, s) => K.LaunchDecrementChainKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: n - ((n+1) - (n+2)) = n + 1
+    internal static readonly DifferentialCase s_decrementOnTheRight = Create(
+        nameof(K.DecrementOnTheRightKernel),
+        seeds: [0, 1],
+        inputs: static seed => seed == 0
+            ? Scalars(1, 0).InScalar("x", 0)
+            : Scalars(8, 0).InScalar("x", 7),
+        launch: static (b, s) => K.LaunchDecrementOnTheRightKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: the terms are n, n+1, ..., n+129 and the signs alternate + - + -, so each pair (n+2j) - (n+2j+1) is -1 and
+    // the 65 pairs give -65 for every n
+    internal static readonly DifferentialCase s_longAlternatingChain = Create(
+        nameof(K.LongAlternatingChainKernel),
+        seeds: [0, 1],
+        inputs: static seed => seed == 0
+            ? Scalars(-65, 0).InScalar("x", 0)
+            : Scalars(-65, 0).InScalar("x", 7),
+        launch: static (b, s) => K.LaunchLongAlternatingChainKernel(
             b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
 
     // A buffer o of the result and of what a ref parameter names, and the numbers C# gives for them

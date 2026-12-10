@@ -364,17 +364,53 @@ public static partial class EvaluationOrderDifferentialKernels
     [GpuKernel]
     public static void IncrementOnTheRightKernel(int[] o, int x) => o[0] = IncrementOnTheRight(x);
 
-    // A chain of double remainders (fmod) whose operands change d
+    // A chain of double remainders (fmod) whose operands change d; the last operand is read after the other two
     [GpuDeviceFunction]
-    private static int RemainderChain(double d) => (int)((d += 100.0) % (d -= 90.0) % d++);
+    private static int RemainderChain(double d) => (int)((d += 100.0) % (d -= 90.0) % (d -= 14.0));
 
     [GpuKernel]
     public static void RemainderChainKernel(int[] o, double d) => o[0] = RemainderChain(d);
 
-    // A chain of int divisions (helper calls) whose operands change x
+    // A chain of int divisions (helper calls) whose operands change x; the last operand is read after the other two
     [GpuDeviceFunction]
-    private static int DivisionChain(int x) => (x += 1000) / (x -= 990) / x--;
+    private static int DivisionChain(int x) => (x += 1000) / (x -= 990) / (x -= 2);
 
     [GpuKernel]
     public static void DivisionChainKernel(int[] o, int x) => o[0] = DivisionChain(x);
+
+    // Subtraction does not commute, so an operand declared out of order changes the value
+    [GpuDeviceFunction]
+    private static int DecrementChain(int x) => x++ - x++ - x++;
+
+    [GpuKernel]
+    public static void DecrementChainKernel(int[] o, int x) => o[0] = DecrementChain(x);
+
+    [GpuDeviceFunction]
+    private static int DecrementOnTheRight(int x) => x++ - (x++ - x++);
+
+    [GpuKernel]
+    public static void DecrementOnTheRightKernel(int[] o, int x) => o[0] = DecrementOnTheRight(x);
+
+    // 130 post-increments joined by alternating - and +: a left chain whose value depends on the order
+    [GpuDeviceFunction]
+    private static int LongAlternatingChain(int x)
+    {
+        return
+        x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++
+        + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++
+        + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++
+        + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++
+        + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++
+        + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++
+        + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++
+        + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++
+        + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++
+        + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++
+        + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++
+        + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++
+        + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++ + x++ - x++;
+    }
+
+    [GpuKernel]
+    public static void LongAlternatingChainKernel(int[] o, int x) => o[0] = LongAlternatingChain(x);
 }
