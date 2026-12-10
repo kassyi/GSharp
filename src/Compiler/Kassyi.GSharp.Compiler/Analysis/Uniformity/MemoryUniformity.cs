@@ -244,15 +244,15 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
             return built;
         }
 
-        var groups = new List<HashSet<int>>();
+        var groups = ImmutableArray.CreateBuilder<HashSet<int>>();
         foreach (var (assignment, _) in _attachment.Aliases)
         {
             var memories = MemoryResolver.ResolveAlias(_values, _references, assignment, out var all);
             groups.Add(all ? [.. _values.GetAllMemory()] : memories);
         }
 
-        var aliases = new List<FieldAlias>();
-        var structs = new List<ITypeSymbol>();
+        var aliases = ImmutableArray.CreateBuilder<FieldAlias>();
+        var structs = ImmutableArray.CreateBuilder<ITypeSymbol>();
         _attachment.AddFlowAliases(reader, aliases, structs);
         AddCalleeGroups(aliases, groups);
         foreach (var type in structs)
@@ -269,10 +269,10 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     // the memories of the two fields a callee aliased in a struct passed by ref (FieldCheck). An alias in a struct a
     // ref parameter reaches passes on to the caller, as two fields (false when its value is not the memory of a field,
     // or may be any memory)
-    private bool TryGetAliasGroups(FieldCheck check, out List<HashSet<int>> groups,
+    private bool TryGetAliasGroups(FieldCheck check, out ImmutableArray<HashSet<int>>.Builder groups,
         out ImmutableArray<FieldAlias> exported)
     {
-        groups = [];
+        groups = ImmutableArray.CreateBuilder<HashSet<int>>();
         var passed = ImmutableArray.CreateBuilder<FieldAlias>();
         passed.AddRange(check.Exported);
         foreach (var (assignment, isExported) in _attachment.Aliases)
@@ -323,7 +323,8 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
         return true;
     }
 
-    private void AddCalleeGroups(IReadOnlyList<FieldAlias> aliases, List<HashSet<int>> groups)
+    private void AddCalleeGroups(IReadOnlyList<FieldAlias> aliases,
+        ImmutableArray<HashSet<int>>.Builder groups)
     {
         foreach (var alias in aliases)
         {

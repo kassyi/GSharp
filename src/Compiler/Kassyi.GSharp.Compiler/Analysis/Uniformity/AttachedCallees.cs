@@ -43,7 +43,7 @@ internal static class AttachedCallees
     // The aliases callees make in the structs passed them by ref: kept for a struct the method holds, passed on for one
     // a ref parameter reaches; a struct elsewhere detaches the fields
     public static bool RefCallsDetach(UniformityValueReader reader,
-        List<(IMethodSymbol Callee, AliasRoot Root, ITypeSymbol Type)> refCalls,
+        ImmutableArray<(IMethodSymbol Callee, AliasRoot Root, ITypeSymbol Type)>.Builder refCalls,
         ImmutableArray<FieldAlias>.Builder held, ImmutableArray<FieldAlias>.Builder exported)
     {
         foreach (var (method, root, _) in refCalls)

@@ -7,7 +7,7 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 internal static class MemoryAliasGroups
 {
     /// <summary>The groups that overlap joined, each of two memories or more.</summary>
-    public static int[][] Join(List<HashSet<int>> groups)
+    public static int[][] Join(ImmutableArray<HashSet<int>>.Builder groups)
     {
         var parent = new Dictionary<int, int>();
         var size = new Dictionary<int, int>();
@@ -16,7 +16,8 @@ internal static class MemoryAliasGroups
     }
 
     // Joins the sets of the members of each group
-    private static void Unite(List<HashSet<int>> groups, Dictionary<int, int> parent, Dictionary<int, int> size)
+    private static void Unite(ImmutableArray<HashSet<int>>.Builder groups, Dictionary<int, int> parent,
+        Dictionary<int, int> size)
     {
         foreach (var group in groups)
         {
@@ -39,20 +40,20 @@ internal static class MemoryAliasGroups
     // The joined sets of two memories or more
     private static int[][] Components(Dictionary<int, int> parent, Dictionary<int, int> size)
     {
-        var members = new Dictionary<int, List<int>>();
+        var members = new Dictionary<int, ImmutableArray<int>.Builder>();
         foreach (var memory in parent.Keys)
         {
             var root = Find(parent, size, memory);
             if (!members.TryGetValue(root, out var list))
             {
-                list = [];
+                list = ImmutableArray.CreateBuilder<int>();
                 members.Add(root, list);
             }
 
             list.Add(memory);
         }
 
-        var joined = new List<int[]>();
+        var joined = ImmutableArray.CreateBuilder<int[]>();
         foreach (var list in members.Values)
         {
             if (list.Count > 1)

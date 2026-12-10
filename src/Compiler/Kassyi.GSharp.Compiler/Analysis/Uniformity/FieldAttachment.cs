@@ -66,20 +66,23 @@ internal sealed class FieldAttachment
     // The calls that take a struct that holds memory by ref or out (or as the receiver of a member that may write
     // it), with where the struct is and its type: a callee that makes a field of it refer to other memory
     // (CalleeVariance.FieldAliases) does that to this struct
-    private readonly List<(IMethodSymbol Callee, AliasRoot Root, ITypeSymbol Type)> _refCalls = [];
+    private readonly ImmutableArray<(IMethodSymbol Callee, AliasRoot Root, ITypeSymbol Type)>.Builder _refCalls =
+        ImmutableArray.CreateBuilder<(IMethodSymbol Callee, AliasRoot Root, ITypeSymbol Type)>();
 
     // The calls that return a struct that holds memory, with its type: a callee that does not keep its fields apart
     // may return one whose fields refer to each other's memory, wherever the method then puts it
-    private readonly List<(IMethodSymbol Callee, ITypeSymbol Type)> _returnCalls = [];
+    private readonly ImmutableArray<(IMethodSymbol Callee, ITypeSymbol Type)>.Builder _returnCalls =
+        ImmutableArray.CreateBuilder<(IMethodSymbol Callee, ITypeSymbol Type)>();
 
     // The calls that take bare memory in a field of a struct by ref or out (Replace(ref p.First, p.Second)), with the
     // type of that struct: a callee that does not keep its fields apart may make the field refer to another field
-    private readonly List<(IMethodSymbol Callee, ITypeSymbol Type)> _fieldRefCalls = [];
+    private readonly ImmutableArray<(IMethodSymbol Callee, ITypeSymbol Type)>.Builder _fieldRefCalls =
+        ImmutableArray.CreateBuilder<(IMethodSymbol Callee, ITypeSymbol Type)>();
 
     /// <summary>
     /// The structs that hold memory passed by ref or out or as a receiver, whose fields a callee may alias.
     /// </summary>
-    public List<ITypeSymbol> RefArgumentTypes { get; } = [];
+    public ImmutableArray<ITypeSymbol>.Builder RefArgumentTypes { get; } = ImmutableArray.CreateBuilder<ITypeSymbol>();
 
     /// <summary>
     /// The assignments of bare memory into a field of a struct that only the method holds (a local, a by-value
@@ -87,7 +90,8 @@ internal sealed class FieldAttachment
     /// field then refers to the memory of the value, which the summary merges (MemoryUniformity.Summarize) unless a
     /// struct it holds leaves the method (<see cref="Check"/>), and passes on to the caller when exported.
     /// </summary>
-    public List<(ISimpleAssignmentOperation Assignment, bool Exported)> Aliases { get; } = [];
+    public ImmutableArray<(ISimpleAssignmentOperation Assignment, bool Exported)>.Builder Aliases { get; } =
+        ImmutableArray.CreateBuilder<(ISimpleAssignmentOperation Assignment, bool Exported)>();
 
     /// <summary>Checks each memory value of a top-level operation of the method.</summary>
     // Every operation is checked, also once the fields detach, so that Aliases and the ref calls are complete for the
@@ -142,7 +146,8 @@ internal sealed class FieldAttachment
     /// fields all may alias, as a callee that does not keep its fields apart takes one of them (also as the receiver
     /// of an accessor, or a field of one by ref) or returns one.
     /// </summary>
-    public void AddFlowAliases(UniformityValueReader reader, List<FieldAlias> aliases, List<ITypeSymbol> structs)
+    public void AddFlowAliases(UniformityValueReader reader, ImmutableArray<FieldAlias>.Builder aliases,
+        ImmutableArray<ITypeSymbol>.Builder structs)
     {
         foreach (var (method, _, type) in _refCalls)
         {
@@ -367,7 +372,7 @@ internal sealed class FieldAttachment
         }
 
         var assigned = reference.Parent is ISimpleAssignmentOperation simple && simple.Target == reference;
-        var written = reference.Parent is IAssignmentOperation assignment && assignment.Target == reference ||
+        var written = (reference.Parent is IAssignmentOperation assignment && assignment.Target == reference) ||
             reference.Parent is IIncrementOrDecrementOperation or ITupleOperation;
         // A readonly getter cannot repoint the receiver, but the struct that holds memory it returns may refer to
         // other memory (a copy with its fields swapped)
