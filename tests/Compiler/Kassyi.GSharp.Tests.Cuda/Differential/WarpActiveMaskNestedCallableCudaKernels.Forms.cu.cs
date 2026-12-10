@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Kassyi.GSharp.Core;
 using Kassyi.ZeroAlloc.Linq;
 
@@ -875,6 +876,108 @@ public static partial class WarpActiveMaskNestedCallableCudaKernels
         if (p < 1 && (t & 3) == 1)
         {
             goto L1;
+        }
+    }
+
+    [GpuDeviceFunction]
+    public static IEnumerable<int> YieldOnce()
+    {
+        yield return 0;
+    }
+
+    // The goto loop of GotoLoopInForUnrollBodyKernel in the body of a foreach over an iterator: the compiler inlines the
+    // iterator, so the body is a copy whose label is told apart from the labels of the other copies
+    [GpuKernel]
+    public static void GotoLoopInForUnrollBodyInForEachBodyKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        foreach (var k in YieldOnce())
+        {
+            Gpu.ForUnroll(0, 1, u =>
+            {
+                int p = -1;
+            L1:
+                p++;
+                result[t + 32 * p] = Warp.ActiveMask();
+                for (int i = 0; i < 2; i++)
+                {
+                    if (p < 1 && (t & 3) == i + 1)
+                    {
+                        goto L1;
+                    }
+
+                    result[t + 32 * (2 + 2 * p + i)] = Warp.ActiveMask();
+                }
+
+                result[t + 192] = Warp.ActiveMask();
+                result[t + 224] = (uint)(p + k);
+            });
+        }
+    }
+
+    // The same with a lambda that the body of the foreach makes and calls
+    [GpuKernel]
+    public static void GotoLoopInLambdaInForEachBodyKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        foreach (var k in YieldOnce())
+        {
+            Action run = () =>
+            {
+                int p = -1;
+            L1:
+                p++;
+                result[t + 32 * p] = Warp.ActiveMask();
+                for (int i = 0; i < 2; i++)
+                {
+                    if (p < 1 && (t & 3) == i + 1)
+                    {
+                        goto L1;
+                    }
+
+                    result[t + 32 * (2 + 2 * p + i)] = Warp.ActiveMask();
+                }
+
+                result[t + 192] = Warp.ActiveMask();
+                result[t + 224] = (uint)(p + k);
+            };
+            run();
+        }
+    }
+
+    // The goto loop in the Gpu.ForUnroll body of the iterator itself, which the foreach of the kernel inlines
+    [GpuDeviceFunction]
+    public static IEnumerable<int> YieldAfterGotoLoopInForUnrollBody(uint[] result, int t)
+    {
+        Gpu.ForUnroll(0, 1, u =>
+        {
+            int p = -1;
+        L1:
+            p++;
+            result[t + 32 * p] = Warp.ActiveMask();
+            for (int i = 0; i < 2; i++)
+            {
+                if (p < 1 && (t & 3) == i + 1)
+                {
+                    goto L1;
+                }
+
+                result[t + 32 * (2 + 2 * p + i)] = Warp.ActiveMask();
+            }
+
+            result[t + 192] = Warp.ActiveMask();
+            result[t + 224] = (uint)p;
+        });
+        yield return 0;
+    }
+
+    [GpuKernel]
+    public static void GotoLoopInForUnrollBodyOfIteratorKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        foreach (var k in YieldAfterGotoLoopInForUnrollBody(result, t))
+        {
+            result[t + 224] += (uint)k;
         }
     }
 }

@@ -289,4 +289,24 @@ public partial class WarpActiveMaskNestedCallableCudaTests
             static output => WarpActiveMaskNestedCallableCudaKernels
                 .LaunchLambdaInForUnrollBodyInLoopKernel(output, blockDimX: 32),
             Classic(2, static (t, s) => s == 0 || (t & 3) == 1));
+
+    // The body of a foreach over an iterator is a copy that the compiler inlines, and its labels are told apart from the
+    // labels of the other copies; the goto loop in it counts its passes all the same
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_GotoLoopInForUnrollBodyInForEachBody_SeparatesTheIterations() =>
+        RunGotoLoop(static output => WarpActiveMaskNestedCallableCudaKernels
+            .LaunchGotoLoopInForUnrollBodyInForEachBodyKernel(output, blockDimX: 32));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_GotoLoopInLambdaInForEachBody_SeparatesTheIterations() =>
+        RunGotoLoop(static output => WarpActiveMaskNestedCallableCudaKernels
+            .LaunchGotoLoopInLambdaInForEachBodyKernel(output, blockDimX: 32));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_GotoLoopInForUnrollBodyOfIterator_SeparatesTheIterations() =>
+        RunGotoLoop(static output => WarpActiveMaskNestedCallableCudaKernels
+            .LaunchGotoLoopInForUnrollBodyOfIteratorKernel(output, blockDimX: 32));
 }
