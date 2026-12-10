@@ -17,7 +17,7 @@ namespace Kassyi.GSharp.Tests.Cuda.Differential;
 /// </summary>
 [Category(TestCategory.Differential)]
 [TestTarget(ExecutionTarget.GpuExecution)]
-public class WarpActiveMaskNestedCallableCudaTests
+public partial class WarpActiveMaskNestedCallableCudaTests
 {
     private const uint EveryLane = 0xFFFFFFFFu;
 
