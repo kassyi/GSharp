@@ -11,8 +11,8 @@
 #   occurrences:  every node the managed writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 5268
-  DeviceFunction: 1883
+  Kernel: 5280
+  DeviceFunction: 1889
   SuspendingDeviceFunction: 666
   Iterator: 126
 reasons:
@@ -24,7 +24,7 @@ reasons:
   RemovedCall: 1
   Macro: 4
   SharedMemoryLocal: 23
-  UnsupportedForm: 569
+  UnsupportedForm: 573
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 19}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 12}
@@ -50,16 +50,16 @@ opaque:
   - {key: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
 split:
 firstHit:
-  - {key: "Managed:IrBlock/-", count: 569}
+  - {key: "Managed:IrBlock/-", count: 573}
 occurrences:
-  - {key: "Managed:IrVariableReference/-", count: 2550}
-  - {key: "Managed:IrConstant/-", count: 1045}
+  - {key: "Managed:IrVariableReference/-", count: 2564}
+  - {key: "Managed:IrConstant/-", count: 1047}
   - {key: "Managed:IrBinary/-", count: 945}
-  - {key: "Managed:IrExpressionStatement/-", count: 697}
-  - {key: "Managed:IrBlock/-", count: 577}
-  - {key: "Managed:IrAssignment/-", count: 502}
+  - {key: "Managed:IrExpressionStatement/-", count: 702}
+  - {key: "Managed:IrBlock/-", count: 581}
+  - {key: "Managed:IrAssignment/-", count: 507}
   - {key: "Managed:IrFieldReference/-", count: 465}
-  - {key: "Managed:IrReturn/-", count: 373}
+  - {key: "Managed:IrReturn/-", count: 374}
   - {key: "Managed:IrElementReference/NullChecked", count: 364}
   - {key: "Managed:IrConversion/Transparent", count: 313}
   - {key: "Managed:IrLocalDeclaration/-", count: 192}
@@ -70,8 +70,8 @@ occurrences:
   - {key: "Managed:IrConditional/-", count: 70}
   - {key: "Managed:IrIncrement/-", count: 63}
   - {key: "Managed:IrConversion/Cast", count: 56}
+  - {key: "Managed:IrPropertyReference/Other", count: 38}
   - {key: "Managed:IrUnary/-", count: 38}
-  - {key: "Managed:IrPropertyReference/Other", count: 33}
   - {key: "Managed:IrConversion/FloatToInteger", count: 24}
   - {key: "Managed:IrPropertyReference/DialectIntrinsic", count: 21}
   - {key: "Managed:IrPropertyReference/Getter", count: 20}
