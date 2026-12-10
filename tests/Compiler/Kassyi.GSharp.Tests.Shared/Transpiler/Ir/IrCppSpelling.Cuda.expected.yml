@@ -3157,6 +3157,7 @@
     "IrBinary/Plain": {matched: 1}
     "IrConditional/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 2}
 "Differential/CSharpFormsFollowUpKernels.cu.cs":
   "CSharpFormsFollowUpKernels.FixedStringMemberKernel":
@@ -27534,6 +27535,7 @@
 "TestCases/Diagnostics/MathMembers.cu.cs":
   "MathMemberKernels.Int128BigMulKernel":
     "IrBinary/Helper": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 7}
     "IrVariableReference/Parameter": {matched: 5}
   "MathMemberKernels.MappedBigMulKernel":
@@ -27550,10 +27552,12 @@
 "TestCases/Diagnostics/MathMethodGroups.cu.cs":
   "MathMethodGroupDiagnosticKernels.OtherGroupsKernel":
     "IrBinary/Plain": {unobservable: 2}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
   "MathMethodGroupDiagnosticKernels.WritableGroupsKernel":
     "IrBinary/Helper": {unobservable: 5}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/MultidimensionalParameterDiagnostics.cs":
