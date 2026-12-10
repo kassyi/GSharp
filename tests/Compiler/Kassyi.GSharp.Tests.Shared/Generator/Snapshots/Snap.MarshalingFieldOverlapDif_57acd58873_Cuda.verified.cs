@@ -86,6 +86,7 @@ global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferenti
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.WarmupFunctionPointerLongMemoryFieldAndReadOnlySpanKernel();
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.WarmupFunctionPointerInLongMemoryOfBagsAndReadOnlySpanKernel();
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.WarmupFunctionPointerFixedWriteHeldReadOnlyMemoryKernel();
+global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.WarmupFunctionPointerPropertyGetterPinKernel();
 }}}
 
 
@@ -126,163 +127,165 @@ internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1534279447u, "MarshalingFieldOverlapDifferentialKernels.cs", 136, 13, "FieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1109628849u, "MarshalingFieldOverlapDifferentialKernels.cs", 137, 13, "FieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1113014885u, "MarshalingFieldOverlapDifferentialKernels.cs", 139, 13, "FieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(91193205u, "MarshalingFieldOverlapDifferentialKernels.cs", 139, 27, "FieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1459866695u, "MarshalingFieldOverlapDifferentialKernels.cs", 149, 13, "ElementFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1654315942u, "MarshalingFieldOverlapDifferentialKernels.cs", 149, 13, "ElementFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1977197987u, "MarshalingFieldOverlapDifferentialKernels.cs", 150, 13, "ElementFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1858961915u, "MarshalingFieldOverlapDifferentialKernels.cs", 152, 13, "ElementFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1002310855u, "MarshalingFieldOverlapDifferentialKernels.cs", 152, 27, "ElementFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1414837615u, "MarshalingFieldOverlapDifferentialKernels.cs", 152, 27, "ElementFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1297438283u, "MarshalingFieldOverlapDifferentialKernels.cs", 165, 13, "RefFieldAndReadOnlySliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(460336853u, "MarshalingFieldOverlapDifferentialKernels.cs", 166, 13, "RefFieldAndReadOnlySliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1147624651u, "MarshalingFieldOverlapDifferentialKernels.cs", 176, 13, "InFieldAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1767088698u, "MarshalingFieldOverlapDifferentialKernels.cs", 176, 13, "InFieldAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(207250129u, "MarshalingFieldOverlapDifferentialKernels.cs", 177, 13, "InFieldAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1225458341u, "MarshalingFieldOverlapDifferentialKernels.cs", 179, 13, "InFieldAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(445952665u, "MarshalingFieldOverlapDifferentialKernels.cs", 179, 27, "InFieldAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(90500337u, "MarshalingFieldOverlapDifferentialKernels.cs", 179, 27, "InFieldAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(61743391u, "MarshalingFieldOverlapDifferentialKernels.cs", 192, 13, "ConvertedFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1824850629u, "MarshalingFieldOverlapDifferentialKernels.cs", 193, 13, "ConvertedFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(869923025u, "MarshalingFieldOverlapDifferentialKernels.cs", 195, 13, "ConvertedFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2141636453u, "MarshalingFieldOverlapDifferentialKernels.cs", 195, 27, "ConvertedFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(185283069u, "MarshalingFieldOverlapDifferentialKernels.cs", 205, 13, "InStructAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1010567331u, "MarshalingFieldOverlapDifferentialKernels.cs", 206, 13, "InStructAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(313956215u, "MarshalingFieldOverlapDifferentialKernels.cs", 208, 13, "InStructAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1682490935u, "MarshalingFieldOverlapDifferentialKernels.cs", 208, 27, "InStructAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1819054442u, "MarshalingFieldOverlapDifferentialKernels.cs", 219, 13, "NullableStructAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2006038167u, "MarshalingFieldOverlapDifferentialKernels.cs", 220, 13, "NullableStructAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(354727411u, "MarshalingFieldOverlapDifferentialKernels.cs", 222, 13, "NullableStructAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1108563718u, "MarshalingFieldOverlapDifferentialKernels.cs", 222, 27, "NullableStructAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1365847289u, "MarshalingFieldOverlapDifferentialKernels.cs", 234, 13, "OutStructAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(924803229u, "MarshalingFieldOverlapDifferentialKernels.cs", 236, 13, "OutStructAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(323864347u, "MarshalingFieldOverlapDifferentialKernels.cs", 251, 13, "OutConvertedStructAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1307039667u, "MarshalingFieldOverlapDifferentialKernels.cs", 253, 13, "OutConvertedStructAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(545769363u, "MarshalingFieldOverlapDifferentialKernels.cs", 266, 13, "ReadOnlySpanElementsAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(934889963u, "MarshalingFieldOverlapDifferentialKernels.cs", 266, 27, "ReadOnlySpanElementsAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1212854159u, "MarshalingFieldOverlapDifferentialKernels.cs", 268, 13, "ReadOnlySpanElementsAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1053040499u, "MarshalingFieldOverlapDifferentialKernels.cs", 268, 27, "ReadOnlySpanElementsAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1006940909u, "MarshalingFieldOverlapDifferentialKernels.cs", 281, 13, "ImmutableArrayElementsAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(687660205u, "MarshalingFieldOverlapDifferentialKernels.cs", 281, 27, "ImmutableArrayElementsAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(861709269u, "MarshalingFieldOverlapDifferentialKernels.cs", 281, 27, "ImmutableArrayElementsAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1389718885u, "MarshalingFieldOverlapDifferentialKernels.cs", 283, 13, "ImmutableArrayElementsAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1888969217u, "MarshalingFieldOverlapDifferentialKernels.cs", 283, 27, "ImmutableArrayElementsAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1710145641u, "MarshalingFieldOverlapDifferentialKernels.cs", 283, 27, "ImmutableArrayElementsAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1974636777u, "MarshalingFieldOverlapDifferentialKernels.cs", 296, 13, "ReadOnlyMemoryElementsAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(300860025u, "MarshalingFieldOverlapDifferentialKernels.cs", 296, 27, "ReadOnlyMemoryElementsAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1432130965u, "MarshalingFieldOverlapDifferentialKernels.cs", 298, 13, "ReadOnlyMemoryElementsAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1402375241u, "MarshalingFieldOverlapDifferentialKernels.cs", 298, 27, "ReadOnlyMemoryElementsAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(189466779u, "MarshalingFieldOverlapDifferentialKernels.cs", 310, 13, "MemoryFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(73363259u, "MarshalingFieldOverlapDifferentialKernels.cs", 312, 13, "MemoryFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(768483469u, "MarshalingFieldOverlapDifferentialKernels.cs", 322, 13, "SegmentFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1045476437u, "MarshalingFieldOverlapDifferentialKernels.cs", 324, 13, "SegmentFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(964972733u, "MarshalingFieldOverlapDifferentialKernels.cs", 337, 13, "ReadOnlyMemoryFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(456012565u, "MarshalingFieldOverlapDifferentialKernels.cs", 351, 13, "ImmutableArrayFieldAndReadOnlySliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1974407665u, "MarshalingFieldOverlapDifferentialKernels.cs", 351, 27, "ImmutableArrayFieldAndReadOnlySliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1535635763u, "MarshalingFieldOverlapDifferentialKernels.cs", 352, 13, "ImmutableArrayFieldAndReadOnlySliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1831523901u, "MarshalingFieldOverlapDifferentialKernels.cs", 362, 13, "TwoMemoryFieldsKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(434034613u, "MarshalingFieldOverlapDifferentialKernels.cs", 364, 13, "TwoMemoryFieldsKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1292287531u, "MarshalingFieldOverlapDifferentialKernels.cs", 383, 13, "ArrayFieldAndMemoryFieldKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(678575533u, "MarshalingFieldOverlapDifferentialKernels.cs", 384, 13, "ArrayFieldAndMemoryFieldKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(335327589u, "MarshalingFieldOverlapDifferentialKernels.cs", 386, 13, "ArrayFieldAndMemoryFieldKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1318389789u, "MarshalingFieldOverlapDifferentialKernels.cs", 386, 27, "ArrayFieldAndMemoryFieldKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1174800853u, "MarshalingFieldOverlapDifferentialKernels.cs", 399, 13, "MemoryFieldAndMemoryArgumentKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1301686933u, "MarshalingFieldOverlapDifferentialKernels.cs", 401, 13, "MemoryFieldAndMemoryArgumentKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1419567987u, "MarshalingFieldOverlapDifferentialKernels.cs", 411, 13, "MemoryFieldAndWholeArrayKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(82930378u, "MarshalingFieldOverlapDifferentialKernels.cs", 411, 27, "MemoryFieldAndWholeArrayKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1993141257u, "MarshalingFieldOverlapDifferentialKernels.cs", 412, 13, "MemoryFieldAndWholeArrayKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(776232131u, "MarshalingFieldOverlapDifferentialKernels.cs", 413, 13, "MemoryFieldAndWholeArrayKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1051273840u, "MarshalingFieldOverlapDifferentialKernels.cs", 425, 13, "ElementMemoryFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(182210007u, "MarshalingFieldOverlapDifferentialKernels.cs", 426, 13, "ElementMemoryFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1614366851u, "MarshalingFieldOverlapDifferentialKernels.cs", 428, 13, "ElementMemoryFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1150252211u, "MarshalingFieldOverlapDifferentialKernels.cs", 428, 27, "ElementMemoryFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(299542278u, "MarshalingFieldOverlapDifferentialKernels.cs", 440, 13, "InElementMemoryFieldAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1793451381u, "MarshalingFieldOverlapDifferentialKernels.cs", 441, 13, "InElementMemoryFieldAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(420724917u, "MarshalingFieldOverlapDifferentialKernels.cs", 443, 13, "InElementMemoryFieldAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1368404549u, "MarshalingFieldOverlapDifferentialKernels.cs", 443, 27, "InElementMemoryFieldAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1801308067u, "MarshalingFieldOverlapDifferentialKernels.cs", 457, 13, "NullableMemoryFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1945703299u, "MarshalingFieldOverlapDifferentialKernels.cs", 459, 13, "NullableMemoryFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(213172489u, "MarshalingFieldOverlapDifferentialKernels.cs", 472, 13, "NestedMemoryFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1366207125u, "MarshalingFieldOverlapDifferentialKernels.cs", 474, 13, "NestedMemoryFieldAndSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2137506459u, "MarshalingFieldOverlapDifferentialKernels.cs", 484, 13, "TwoMemoryFieldsSeparateHalvesKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1486594679u, "MarshalingFieldOverlapDifferentialKernels.cs", 486, 13, "TwoMemoryFieldsSeparateHalvesKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(595548789u, "MarshalingFieldOverlapDifferentialKernels.cs", 496, 13, "ThreeViewsChainedKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(931674193u, "MarshalingFieldOverlapDifferentialKernels.cs", 498, 13, "ThreeViewsChainedKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(157336672u, "MarshalingFieldOverlapDifferentialKernels.cs", 508, 13, "InElementsWithIdenticalMemoryKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1094342435u, "MarshalingFieldOverlapDifferentialKernels.cs", 509, 13, "InElementsWithIdenticalMemoryKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(901757995u, "MarshalingFieldOverlapDifferentialKernels.cs", 509, 27, "InElementsWithIdenticalMemoryKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1655155486u, "MarshalingFieldOverlapDifferentialKernels.cs", 510, 13, "InElementsWithIdenticalMemoryKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1836603049u, "MarshalingFieldOverlapDifferentialKernels.cs", 511, 13, "InElementsWithIdenticalMemoryKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1840118605u, "MarshalingFieldOverlapDifferentialKernels.cs", 511, 27, "InElementsWithIdenticalMemoryKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1209497642u, "MarshalingFieldOverlapDifferentialKernels.cs", 523, 13, "InShortMemoryFieldAndInIntSegmentKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(8382605u, "MarshalingFieldOverlapDifferentialKernels.cs", 524, 13, "InShortMemoryFieldAndInIntSegmentKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2056068225u, "MarshalingFieldOverlapDifferentialKernels.cs", 524, 27, "InShortMemoryFieldAndInIntSegmentKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(936856198u, "MarshalingFieldOverlapDifferentialKernels.cs", 525, 13, "InShortMemoryFieldAndInIntSegmentKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2134708949u, "MarshalingFieldOverlapDifferentialKernels.cs", 526, 13, "InShortMemoryFieldAndInIntSegmentKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1373423405u, "MarshalingFieldOverlapDifferentialKernels.cs", 526, 27, "InShortMemoryFieldAndInIntSegmentKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(481332794u, "MarshalingFieldOverlapDifferentialKernels.cs", 538, 13, "InShortMemoryFieldAndInIntArrayCandidateKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(529502725u, "MarshalingFieldOverlapDifferentialKernels.cs", 539, 13, "InShortMemoryFieldAndInIntArrayCandidateKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1638097012u, "MarshalingFieldOverlapDifferentialKernels.cs", 539, 27, "InShortMemoryFieldAndInIntArrayCandidateKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1617688089u, "MarshalingFieldOverlapDifferentialKernels.cs", 540, 13, "InShortMemoryFieldAndInIntArrayCandidateKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(777755475u, "MarshalingFieldOverlapDifferentialKernels.cs", 541, 13, "InShortMemoryFieldAndInIntArrayCandidateKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(747866883u, "MarshalingFieldOverlapDifferentialKernels.cs", 541, 27, "InShortMemoryFieldAndInIntArrayCandidateKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1246977696u, "MarshalingFieldOverlapDifferentialKernels.cs", 553, 13, "InImmutableFieldAndInShortMemoryFieldKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1184150251u, "MarshalingFieldOverlapDifferentialKernels.cs", 554, 13, "InImmutableFieldAndInShortMemoryFieldKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(871667275u, "MarshalingFieldOverlapDifferentialKernels.cs", 554, 27, "InImmutableFieldAndInShortMemoryFieldKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(245613491u, "MarshalingFieldOverlapDifferentialKernels.cs", 554, 27, "InImmutableFieldAndInShortMemoryFieldKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1346028964u, "MarshalingFieldOverlapDifferentialKernels.cs", 555, 13, "InImmutableFieldAndInShortMemoryFieldKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1548260219u, "MarshalingFieldOverlapDifferentialKernels.cs", 556, 13, "InImmutableFieldAndInShortMemoryFieldKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1232970655u, "MarshalingFieldOverlapDifferentialKernels.cs", 556, 27, "InImmutableFieldAndInShortMemoryFieldKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1116098871u, "MarshalingFieldOverlapDifferentialKernels.cs", 556, 27, "InImmutableFieldAndInShortMemoryFieldKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1540380046u, "MarshalingFieldOverlapDifferentialKernels.cs", 568, 13, "InReadOnlyMemoryOfBagsAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2119478179u, "MarshalingFieldOverlapDifferentialKernels.cs", 569, 13, "InReadOnlyMemoryOfBagsAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(713992181u, "MarshalingFieldOverlapDifferentialKernels.cs", 571, 13, "InReadOnlyMemoryOfBagsAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1183496630u, "MarshalingFieldOverlapDifferentialKernels.cs", 571, 27, "InReadOnlyMemoryOfBagsAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1193360888u, "MarshalingFieldOverlapDifferentialKernels.cs", 583, 13, "InImmutableArrayOfBagsAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2086698352u, "MarshalingFieldOverlapDifferentialKernels.cs", 583, 13, "InImmutableArrayOfBagsAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1958170325u, "MarshalingFieldOverlapDifferentialKernels.cs", 584, 13, "InImmutableArrayOfBagsAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(459100349u, "MarshalingFieldOverlapDifferentialKernels.cs", 586, 13, "InImmutableArrayOfBagsAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(701771479u, "MarshalingFieldOverlapDifferentialKernels.cs", 586, 27, "InImmutableArrayOfBagsAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(355893722u, "MarshalingFieldOverlapDifferentialKernels.cs", 586, 27, "InImmutableArrayOfBagsAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1484072969u, "MarshalingFieldOverlapDifferentialKernels.cs", 614, 13, "ConvertedFieldAndRefElementKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(482382371u, "MarshalingFieldOverlapDifferentialKernels.cs", 615, 13, "ConvertedFieldAndRefElementKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1110257149u, "MarshalingFieldOverlapDifferentialKernels.cs", 618, 13, "ConvertedFieldAndRefElementKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(840739989u, "MarshalingFieldOverlapDifferentialKernels.cs", 618, 27, "ConvertedFieldAndRefElementKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(783758297u, "MarshalingFieldOverlapDifferentialKernels.cs", 630, 13, "InConvertedFieldAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1075202514u, "MarshalingFieldOverlapDifferentialKernels.cs", 630, 13, "InConvertedFieldAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(531318151u, "MarshalingFieldOverlapDifferentialKernels.cs", 631, 13, "InConvertedFieldAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1866025543u, "MarshalingFieldOverlapDifferentialKernels.cs", 633, 13, "InConvertedFieldAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1382163506u, "MarshalingFieldOverlapDifferentialKernels.cs", 633, 27, "InConvertedFieldAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1342484596u, "MarshalingFieldOverlapDifferentialKernels.cs", 633, 27, "InConvertedFieldAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1383835590u, "MarshalingFieldOverlapDifferentialKernels.cs", 645, 13, "InConvertedMemoryFieldAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(89463819u, "MarshalingFieldOverlapDifferentialKernels.cs", 646, 13, "InConvertedMemoryFieldAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(155891663u, "MarshalingFieldOverlapDifferentialKernels.cs", 648, 13, "InConvertedMemoryFieldAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(801545504u, "MarshalingFieldOverlapDifferentialKernels.cs", 648, 27, "InConvertedMemoryFieldAndInSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1905866949u, "MarshalingFieldOverlapDifferentialKernels.cs", 661, 13, "Vector2MemoryFieldAndSkewedSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(706168203u, "MarshalingFieldOverlapDifferentialKernels.cs", 662, 13, "Vector2MemoryFieldAndSkewedSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(317928321u, "MarshalingFieldOverlapDifferentialKernels.cs", 674, 13, "Vector2ArrayFieldAndSkewedSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(247940053u, "MarshalingFieldOverlapDifferentialKernels.cs", 674, 39, "Vector2ArrayFieldAndSkewedSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1779549037u, "MarshalingFieldOverlapDifferentialKernels.cs", 674, 59, "Vector2ArrayFieldAndSkewedSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1047939311u, "MarshalingFieldOverlapDifferentialKernels.cs", 675, 13, "Vector2ArrayFieldAndSkewedSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1054594749u, "MarshalingFieldOverlapDifferentialKernels.cs", 676, 13, "Vector2ArrayFieldAndSkewedSliceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1759040749u, "MarshalingFieldOverlapDifferentialKernels.cs", 690, 13, "ReadOnlyLongMemoryFieldAndReadOnlySpanKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(253752483u, "MarshalingFieldOverlapDifferentialKernels.cs", 691, 13, "ReadOnlyLongMemoryFieldAndReadOnlySpanKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1741895841u, "MarshalingFieldOverlapDifferentialKernels.cs", 692, 13, "ReadOnlyLongMemoryFieldAndReadOnlySpanKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(942623419u, "MarshalingFieldOverlapDifferentialKernels.cs", 693, 13, "ReadOnlyLongMemoryFieldAndReadOnlySpanKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1325105093u, "MarshalingFieldOverlapDifferentialKernels.cs", 706, 13, "LongMemoryFieldAndReadOnlySpanKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1721260443u, "MarshalingFieldOverlapDifferentialKernels.cs", 707, 13, "LongMemoryFieldAndReadOnlySpanKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(412285885u, "MarshalingFieldOverlapDifferentialKernels.cs", 708, 13, "LongMemoryFieldAndReadOnlySpanKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(612626455u, "MarshalingFieldOverlapDifferentialKernels.cs", 709, 13, "LongMemoryFieldAndReadOnlySpanKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1007424941u, "MarshalingFieldOverlapDifferentialKernels.cs", 722, 13, "InLongMemoryOfBagsAndReadOnlySpanKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(745855393u, "MarshalingFieldOverlapDifferentialKernels.cs", 722, 27, "InLongMemoryOfBagsAndReadOnlySpanKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(119188523u, "MarshalingFieldOverlapDifferentialKernels.cs", 723, 13, "InLongMemoryOfBagsAndReadOnlySpanKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1623455379u, "MarshalingFieldOverlapDifferentialKernels.cs", 723, 27, "InLongMemoryOfBagsAndReadOnlySpanKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1498142229u, "MarshalingFieldOverlapDifferentialKernels.cs", 724, 13, "InLongMemoryOfBagsAndReadOnlySpanKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1313403631u, "MarshalingFieldOverlapDifferentialKernels.cs", 725, 13, "InLongMemoryOfBagsAndReadOnlySpanKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(991526187u, "MarshalingFieldOverlapDifferentialKernels.cs", 743, 13, "FixedWriteHeldReadOnlyMemoryKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(531107325u, "MarshalingFieldOverlapDifferentialKernels.cs", 744, 13, "FixedWriteHeldReadOnlyMemoryKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1860166003u, "MarshalingFieldOverlapDifferentialKernels.cs", 158, 13, "FieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1408973097u, "MarshalingFieldOverlapDifferentialKernels.cs", 159, 13, "FieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1393631907u, "MarshalingFieldOverlapDifferentialKernels.cs", 161, 13, "FieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1151750655u, "MarshalingFieldOverlapDifferentialKernels.cs", 161, 27, "FieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1822823945u, "MarshalingFieldOverlapDifferentialKernels.cs", 171, 13, "ElementFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1702698400u, "MarshalingFieldOverlapDifferentialKernels.cs", 171, 13, "ElementFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(334353959u, "MarshalingFieldOverlapDifferentialKernels.cs", 172, 13, "ElementFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(594872975u, "MarshalingFieldOverlapDifferentialKernels.cs", 174, 13, "ElementFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(500651167u, "MarshalingFieldOverlapDifferentialKernels.cs", 174, 27, "ElementFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(383779383u, "MarshalingFieldOverlapDifferentialKernels.cs", 174, 27, "ElementFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(22800935u, "MarshalingFieldOverlapDifferentialKernels.cs", 187, 13, "RefFieldAndReadOnlySliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1233699861u, "MarshalingFieldOverlapDifferentialKernels.cs", 188, 13, "RefFieldAndReadOnlySliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(474591671u, "MarshalingFieldOverlapDifferentialKernels.cs", 198, 13, "InFieldAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(578232534u, "MarshalingFieldOverlapDifferentialKernels.cs", 198, 13, "InFieldAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1110891473u, "MarshalingFieldOverlapDifferentialKernels.cs", 199, 13, "InFieldAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(651570173u, "MarshalingFieldOverlapDifferentialKernels.cs", 201, 13, "InFieldAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1792422093u, "MarshalingFieldOverlapDifferentialKernels.cs", 201, 27, "InFieldAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1696888181u, "MarshalingFieldOverlapDifferentialKernels.cs", 201, 27, "InFieldAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(488082193u, "MarshalingFieldOverlapDifferentialKernels.cs", 214, 13, "ConvertedFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1289283203u, "MarshalingFieldOverlapDifferentialKernels.cs", 215, 13, "ConvertedFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(5798083u, "MarshalingFieldOverlapDifferentialKernels.cs", 217, 13, "ConvertedFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2088429611u, "MarshalingFieldOverlapDifferentialKernels.cs", 217, 27, "ConvertedFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1174203773u, "MarshalingFieldOverlapDifferentialKernels.cs", 227, 13, "InStructAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(688207031u, "MarshalingFieldOverlapDifferentialKernels.cs", 228, 13, "InStructAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1423175353u, "MarshalingFieldOverlapDifferentialKernels.cs", 230, 13, "InStructAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1366846069u, "MarshalingFieldOverlapDifferentialKernels.cs", 230, 27, "InStructAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1656533784u, "MarshalingFieldOverlapDifferentialKernels.cs", 241, 13, "NullableStructAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(497858651u, "MarshalingFieldOverlapDifferentialKernels.cs", 242, 13, "NullableStructAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(703025631u, "MarshalingFieldOverlapDifferentialKernels.cs", 244, 13, "NullableStructAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(712969822u, "MarshalingFieldOverlapDifferentialKernels.cs", 244, 27, "NullableStructAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1428669881u, "MarshalingFieldOverlapDifferentialKernels.cs", 256, 13, "OutStructAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(268707101u, "MarshalingFieldOverlapDifferentialKernels.cs", 258, 13, "OutStructAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1464521679u, "MarshalingFieldOverlapDifferentialKernels.cs", 273, 13, "OutConvertedStructAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1403846615u, "MarshalingFieldOverlapDifferentialKernels.cs", 275, 13, "OutConvertedStructAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(669519863u, "MarshalingFieldOverlapDifferentialKernels.cs", 288, 13, "ReadOnlySpanElementsAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(676675427u, "MarshalingFieldOverlapDifferentialKernels.cs", 288, 27, "ReadOnlySpanElementsAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2145093125u, "MarshalingFieldOverlapDifferentialKernels.cs", 290, 13, "ReadOnlySpanElementsAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(317799253u, "MarshalingFieldOverlapDifferentialKernels.cs", 290, 27, "ReadOnlySpanElementsAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1299239867u, "MarshalingFieldOverlapDifferentialKernels.cs", 303, 13, "ImmutableArrayElementsAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(207852859u, "MarshalingFieldOverlapDifferentialKernels.cs", 303, 27, "ImmutableArrayElementsAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(829249379u, "MarshalingFieldOverlapDifferentialKernels.cs", 303, 27, "ImmutableArrayElementsAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2058827415u, "MarshalingFieldOverlapDifferentialKernels.cs", 305, 13, "ImmutableArrayElementsAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1705540539u, "MarshalingFieldOverlapDifferentialKernels.cs", 305, 27, "ImmutableArrayElementsAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(179453411u, "MarshalingFieldOverlapDifferentialKernels.cs", 305, 27, "ImmutableArrayElementsAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1701186571u, "MarshalingFieldOverlapDifferentialKernels.cs", 318, 13, "ReadOnlyMemoryElementsAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1747190895u, "MarshalingFieldOverlapDifferentialKernels.cs", 318, 27, "ReadOnlyMemoryElementsAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1613163829u, "MarshalingFieldOverlapDifferentialKernels.cs", 320, 13, "ReadOnlyMemoryElementsAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1702523225u, "MarshalingFieldOverlapDifferentialKernels.cs", 320, 27, "ReadOnlyMemoryElementsAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1761674783u, "MarshalingFieldOverlapDifferentialKernels.cs", 332, 13, "MemoryFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1240985575u, "MarshalingFieldOverlapDifferentialKernels.cs", 334, 13, "MemoryFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(998395533u, "MarshalingFieldOverlapDifferentialKernels.cs", 344, 13, "SegmentFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1855681893u, "MarshalingFieldOverlapDifferentialKernels.cs", 346, 13, "SegmentFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2136372037u, "MarshalingFieldOverlapDifferentialKernels.cs", 359, 13, "ReadOnlyMemoryFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1366474781u, "MarshalingFieldOverlapDifferentialKernels.cs", 373, 13, "ImmutableArrayFieldAndReadOnlySliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(114100653u, "MarshalingFieldOverlapDifferentialKernels.cs", 373, 27, "ImmutableArrayFieldAndReadOnlySliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1727490967u, "MarshalingFieldOverlapDifferentialKernels.cs", 374, 13, "ImmutableArrayFieldAndReadOnlySliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(678575533u, "MarshalingFieldOverlapDifferentialKernels.cs", 384, 13, "TwoMemoryFieldsKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(335327589u, "MarshalingFieldOverlapDifferentialKernels.cs", 386, 13, "TwoMemoryFieldsKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(121466901u, "MarshalingFieldOverlapDifferentialKernels.cs", 405, 13, "ArrayFieldAndMemoryFieldKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1377074247u, "MarshalingFieldOverlapDifferentialKernels.cs", 406, 13, "ArrayFieldAndMemoryFieldKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(400824243u, "MarshalingFieldOverlapDifferentialKernels.cs", 408, 13, "ArrayFieldAndMemoryFieldKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1704858663u, "MarshalingFieldOverlapDifferentialKernels.cs", 408, 27, "ArrayFieldAndMemoryFieldKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2132899613u, "MarshalingFieldOverlapDifferentialKernels.cs", 421, 13, "MemoryFieldAndMemoryArgumentKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2047755213u, "MarshalingFieldOverlapDifferentialKernels.cs", 423, 13, "MemoryFieldAndMemoryArgumentKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(137417527u, "MarshalingFieldOverlapDifferentialKernels.cs", 433, 13, "MemoryFieldAndWholeArrayKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(667066810u, "MarshalingFieldOverlapDifferentialKernels.cs", 433, 27, "MemoryFieldAndWholeArrayKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1977029401u, "MarshalingFieldOverlapDifferentialKernels.cs", 434, 13, "MemoryFieldAndWholeArrayKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(490385839u, "MarshalingFieldOverlapDifferentialKernels.cs", 435, 13, "MemoryFieldAndWholeArrayKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1232615504u, "MarshalingFieldOverlapDifferentialKernels.cs", 447, 13, "ElementMemoryFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2112276347u, "MarshalingFieldOverlapDifferentialKernels.cs", 448, 13, "ElementMemoryFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1402036905u, "MarshalingFieldOverlapDifferentialKernels.cs", 450, 13, "ElementMemoryFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(136463525u, "MarshalingFieldOverlapDifferentialKernels.cs", 450, 27, "ElementMemoryFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(776138066u, "MarshalingFieldOverlapDifferentialKernels.cs", 462, 13, "InElementMemoryFieldAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(505067141u, "MarshalingFieldOverlapDifferentialKernels.cs", 463, 13, "InElementMemoryFieldAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(126853557u, "MarshalingFieldOverlapDifferentialKernels.cs", 465, 13, "InElementMemoryFieldAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(336494849u, "MarshalingFieldOverlapDifferentialKernels.cs", 465, 27, "InElementMemoryFieldAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(504543767u, "MarshalingFieldOverlapDifferentialKernels.cs", 479, 13, "NullableMemoryFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(328528517u, "MarshalingFieldOverlapDifferentialKernels.cs", 481, 13, "NullableMemoryFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1338769001u, "MarshalingFieldOverlapDifferentialKernels.cs", 494, 13, "NestedMemoryFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(595548789u, "MarshalingFieldOverlapDifferentialKernels.cs", 496, 13, "NestedMemoryFieldAndSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1899753005u, "MarshalingFieldOverlapDifferentialKernels.cs", 506, 13, "TwoMemoryFieldsSeparateHalvesKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1427416197u, "MarshalingFieldOverlapDifferentialKernels.cs", 508, 13, "TwoMemoryFieldsSeparateHalvesKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1788141731u, "MarshalingFieldOverlapDifferentialKernels.cs", 518, 13, "ThreeViewsChainedKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(205936557u, "MarshalingFieldOverlapDifferentialKernels.cs", 520, 13, "ThreeViewsChainedKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2082115018u, "MarshalingFieldOverlapDifferentialKernels.cs", 530, 13, "InElementsWithIdenticalMemoryKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(191984725u, "MarshalingFieldOverlapDifferentialKernels.cs", 531, 13, "InElementsWithIdenticalMemoryKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(978514705u, "MarshalingFieldOverlapDifferentialKernels.cs", 531, 27, "InElementsWithIdenticalMemoryKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2070863530u, "MarshalingFieldOverlapDifferentialKernels.cs", 532, 13, "InElementsWithIdenticalMemoryKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(970082153u, "MarshalingFieldOverlapDifferentialKernels.cs", 533, 13, "InElementsWithIdenticalMemoryKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(894439641u, "MarshalingFieldOverlapDifferentialKernels.cs", 533, 27, "InElementsWithIdenticalMemoryKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1269576790u, "MarshalingFieldOverlapDifferentialKernels.cs", 545, 13, "InShortMemoryFieldAndInIntSegmentKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1728315037u, "MarshalingFieldOverlapDifferentialKernels.cs", 546, 13, "InShortMemoryFieldAndInIntSegmentKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2003383357u, "MarshalingFieldOverlapDifferentialKernels.cs", 546, 27, "InShortMemoryFieldAndInIntSegmentKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1114707450u, "MarshalingFieldOverlapDifferentialKernels.cs", 547, 13, "InShortMemoryFieldAndInIntSegmentKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1385250677u, "MarshalingFieldOverlapDifferentialKernels.cs", 548, 13, "InShortMemoryFieldAndInIntSegmentKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(741619065u, "MarshalingFieldOverlapDifferentialKernels.cs", 548, 27, "InShortMemoryFieldAndInIntSegmentKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1121113640u, "MarshalingFieldOverlapDifferentialKernels.cs", 560, 13, "InShortMemoryFieldAndInIntArrayCandidateKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1804354531u, "MarshalingFieldOverlapDifferentialKernels.cs", 561, 13, "InShortMemoryFieldAndInIntArrayCandidateKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1809260498u, "MarshalingFieldOverlapDifferentialKernels.cs", 561, 27, "InShortMemoryFieldAndInIntArrayCandidateKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(772773865u, "MarshalingFieldOverlapDifferentialKernels.cs", 562, 13, "InShortMemoryFieldAndInIntArrayCandidateKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1387017991u, "MarshalingFieldOverlapDifferentialKernels.cs", 563, 13, "InShortMemoryFieldAndInIntArrayCandidateKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(787557859u, "MarshalingFieldOverlapDifferentialKernels.cs", 563, 27, "InShortMemoryFieldAndInIntArrayCandidateKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2108615904u, "MarshalingFieldOverlapDifferentialKernels.cs", 575, 13, "InImmutableFieldAndInShortMemoryFieldKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(509265543u, "MarshalingFieldOverlapDifferentialKernels.cs", 576, 13, "InImmutableFieldAndInShortMemoryFieldKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1349205307u, "MarshalingFieldOverlapDifferentialKernels.cs", 576, 27, "InImmutableFieldAndInShortMemoryFieldKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1970601827u, "MarshalingFieldOverlapDifferentialKernels.cs", 576, 27, "InImmutableFieldAndInShortMemoryFieldKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(309389556u, "MarshalingFieldOverlapDifferentialKernels.cs", 577, 13, "InImmutableFieldAndInShortMemoryFieldKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(898649671u, "MarshalingFieldOverlapDifferentialKernels.cs", 578, 13, "InImmutableFieldAndInShortMemoryFieldKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(404745511u, "MarshalingFieldOverlapDifferentialKernels.cs", 578, 27, "InImmutableFieldAndInShortMemoryFieldKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(34715215u, "MarshalingFieldOverlapDifferentialKernels.cs", 578, 27, "InImmutableFieldAndInShortMemoryFieldKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(451237852u, "MarshalingFieldOverlapDifferentialKernels.cs", 590, 13, "InReadOnlyMemoryOfBagsAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(60498425u, "MarshalingFieldOverlapDifferentialKernels.cs", 591, 13, "InReadOnlyMemoryOfBagsAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(647814589u, "MarshalingFieldOverlapDifferentialKernels.cs", 593, 13, "InReadOnlyMemoryOfBagsAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1717168170u, "MarshalingFieldOverlapDifferentialKernels.cs", 593, 27, "InReadOnlyMemoryOfBagsAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1148162614u, "MarshalingFieldOverlapDifferentialKernels.cs", 605, 13, "InImmutableArrayOfBagsAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(362317806u, "MarshalingFieldOverlapDifferentialKernels.cs", 605, 13, "InImmutableArrayOfBagsAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(917075515u, "MarshalingFieldOverlapDifferentialKernels.cs", 606, 13, "InImmutableArrayOfBagsAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1182807111u, "MarshalingFieldOverlapDifferentialKernels.cs", 608, 13, "InImmutableArrayOfBagsAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(616861349u, "MarshalingFieldOverlapDifferentialKernels.cs", 608, 27, "InImmutableArrayOfBagsAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1952177192u, "MarshalingFieldOverlapDifferentialKernels.cs", 608, 27, "InImmutableArrayOfBagsAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1206606201u, "MarshalingFieldOverlapDifferentialKernels.cs", 636, 13, "ConvertedFieldAndRefElementKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(830409967u, "MarshalingFieldOverlapDifferentialKernels.cs", 637, 13, "ConvertedFieldAndRefElementKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(751626543u, "MarshalingFieldOverlapDifferentialKernels.cs", 640, 13, "ConvertedFieldAndRefElementKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(288112771u, "MarshalingFieldOverlapDifferentialKernels.cs", 640, 27, "ConvertedFieldAndRefElementKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(591027705u, "MarshalingFieldOverlapDifferentialKernels.cs", 652, 13, "InConvertedFieldAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(225123186u, "MarshalingFieldOverlapDifferentialKernels.cs", 652, 13, "InConvertedFieldAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(326923595u, "MarshalingFieldOverlapDifferentialKernels.cs", 653, 13, "InConvertedFieldAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(585739067u, "MarshalingFieldOverlapDifferentialKernels.cs", 655, 13, "InConvertedFieldAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1491530978u, "MarshalingFieldOverlapDifferentialKernels.cs", 655, 27, "InConvertedFieldAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(929743716u, "MarshalingFieldOverlapDifferentialKernels.cs", 655, 27, "InConvertedFieldAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(760255606u, "MarshalingFieldOverlapDifferentialKernels.cs", 667, 13, "InConvertedMemoryFieldAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(981447951u, "MarshalingFieldOverlapDifferentialKernels.cs", 668, 13, "InConvertedMemoryFieldAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1823181873u, "MarshalingFieldOverlapDifferentialKernels.cs", 670, 13, "InConvertedMemoryFieldAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(591957262u, "MarshalingFieldOverlapDifferentialKernels.cs", 670, 27, "InConvertedMemoryFieldAndInSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2082405573u, "MarshalingFieldOverlapDifferentialKernels.cs", 683, 13, "Vector2MemoryFieldAndSkewedSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1345930167u, "MarshalingFieldOverlapDifferentialKernels.cs", 684, 13, "Vector2MemoryFieldAndSkewedSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2064135377u, "MarshalingFieldOverlapDifferentialKernels.cs", 696, 13, "Vector2ArrayFieldAndSkewedSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1723117837u, "MarshalingFieldOverlapDifferentialKernels.cs", 696, 39, "Vector2ArrayFieldAndSkewedSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1187211549u, "MarshalingFieldOverlapDifferentialKernels.cs", 696, 59, "Vector2ArrayFieldAndSkewedSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1200033307u, "MarshalingFieldOverlapDifferentialKernels.cs", 697, 13, "Vector2ArrayFieldAndSkewedSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2034680413u, "MarshalingFieldOverlapDifferentialKernels.cs", 698, 13, "Vector2ArrayFieldAndSkewedSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(821510571u, "MarshalingFieldOverlapDifferentialKernels.cs", 712, 13, "ReadOnlyLongMemoryFieldAndReadOnlySpanKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(369641289u, "MarshalingFieldOverlapDifferentialKernels.cs", 713, 13, "ReadOnlyLongMemoryFieldAndReadOnlySpanKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2015988475u, "MarshalingFieldOverlapDifferentialKernels.cs", 714, 13, "ReadOnlyLongMemoryFieldAndReadOnlySpanKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(931089285u, "MarshalingFieldOverlapDifferentialKernels.cs", 715, 13, "ReadOnlyLongMemoryFieldAndReadOnlySpanKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(107894341u, "MarshalingFieldOverlapDifferentialKernels.cs", 728, 13, "LongMemoryFieldAndReadOnlySpanKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1343020927u, "MarshalingFieldOverlapDifferentialKernels.cs", 729, 13, "LongMemoryFieldAndReadOnlySpanKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(670181703u, "MarshalingFieldOverlapDifferentialKernels.cs", 730, 13, "LongMemoryFieldAndReadOnlySpanKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(533418345u, "MarshalingFieldOverlapDifferentialKernels.cs", 731, 13, "LongMemoryFieldAndReadOnlySpanKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(531107325u, "MarshalingFieldOverlapDifferentialKernels.cs", 744, 13, "InLongMemoryOfBagsAndReadOnlySpanKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1690216453u, "MarshalingFieldOverlapDifferentialKernels.cs", 744, 27, "InLongMemoryOfBagsAndReadOnlySpanKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(751143567u, "MarshalingFieldOverlapDifferentialKernels.cs", 745, 13, "InLongMemoryOfBagsAndReadOnlySpanKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(30442451u, "MarshalingFieldOverlapDifferentialKernels.cs", 745, 27, "InLongMemoryOfBagsAndReadOnlySpanKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1068748341u, "MarshalingFieldOverlapDifferentialKernels.cs", 746, 13, "InLongMemoryOfBagsAndReadOnlySpanKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1091953315u, "MarshalingFieldOverlapDifferentialKernels.cs", 747, 13, "InLongMemoryOfBagsAndReadOnlySpanKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(479771575u, "MarshalingFieldOverlapDifferentialKernels.cs", 765, 13, "FixedWriteHeldReadOnlyMemoryKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2052085053u, "MarshalingFieldOverlapDifferentialKernels.cs", 766, 13, "FixedWriteHeldReadOnlyMemoryKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1670097837u, "MarshalingFieldOverlapDifferentialKernels.cs", 780, 13, "PropertyGetterPinKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(507753767u, "MarshalingFieldOverlapDifferentialKernels.cs", 781, 13, "PropertyGetterPinKernel", "G#: a null array is read"),
 };
 }
 internal static partial class __gsharp_functions
@@ -331,6 +334,7 @@ internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_LongMemoryFieldAndReadOnlySpanKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__MarshalingFieldOverlapDifferentialKernels__LongMemoryFieldAndReadOnlySpanKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_InLongMemoryOfBagsAndReadOnlySpanKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__MarshalingFieldOverlapDifferentialKernels__InLongMemoryOfBagsAndReadOnlySpanKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_FixedWriteHeldReadOnlyMemoryKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__MarshalingFieldOverlapDifferentialKernels__FixedWriteHeldReadOnlyMemoryKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_PropertyGetterPinKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__MarshalingFieldOverlapDifferentialKernels__PropertyGetterPinKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 }
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
@@ -1852,6 +1856,55 @@ public static void AliasHeldArrays_DiffReadOnlyIntMemoryBag(ref global::Kassyi.G
 {
 held.AddView<global::System.Int32>(host.Data, false, 4, 0, false);
 }
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 16)]
+public unsafe partial struct DiffPinningMemoryBag
+{
+public const string DebugName_Data = "global::System.ReadOnlyMemory<global::System.Int32>";
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy Data;
+}
+public static unsafe void Marshal_DiffPinningMemoryBag(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffPinningMemoryBag host, ref AotContexts.DiffPinningMemoryBag native, global::Kassyi.GSharp.Runtime.Interop.DeviceArrayRegions? deviceArrays, global::System.IntPtr hStream = default)
+{
+native = default;
+{
+global::System.ReadOnlySpan<global::System.Int32> view = host.Data.Span;
+if (!global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(view))
+{
+int size = checked(view.Length * sizeof(global::System.Int32));
+if (size > 0)
+{
+if (deviceArrays != null && deviceArrays.TryGetViewRegion(view, out global::System.IntPtr region))
+{
+native.Data.Data = region;
+}
+else
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out native.Data.Data, (global::System.IntPtr)size, hStream));
+deviceArrays?.AddOwned(native.Data.Data);
+fixed (global::System.Int32* pView = view)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(native.Data.Data, (global::System.IntPtr)pView, (global::System.IntPtr)size, hStream));
+}
+}
+}
+else
+{
+native.Data.Data = global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+}
+native.Data.Length = view.Length;
+}
+}
+}
+public static unsafe void Unmarshal_DiffPinningMemoryBag(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffPinningMemoryBag host, ref AotContexts.DiffPinningMemoryBag native, global::System.IntPtr hStream = default)
+{
+}
+public static unsafe void UnmarshalArrays_DiffPinningMemoryBag(in global::Kassyi.GSharp.Tests.Shared.Differential.DiffPinningMemoryBag host, ref AotContexts.DiffPinningMemoryBag native, global::System.IntPtr hStream = default)
+{
+}
+public static void AliasHeldArrays_DiffPinningMemoryBag(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffPinningMemoryBag host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
+{
+held.AddView<global::System.Int32>(host.Data, false, 4, 0, false);
+}
 #pragma warning restore CS8500
 }
 public const string FieldAndSliceKernel_Source = @"#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__DiffDeepBag__
@@ -1871,10 +1924,10 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 1, 1534279447u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 1, 1534279447u),10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1109628849u)=__gsharp_id_1_slice[0];
+__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 1, 1860166003u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 1, 1860166003u),10);
+__gsharp_array_at(__gsharp_id_2_observed, 0, 1408973097u)=__gsharp_id_1_slice[0];
 __gsharp_id_1_slice[1]=__gsharp_add_i32(__gsharp_id_1_slice[1],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 1113014885u)=__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 2, 91193205u);
+__gsharp_array_at(__gsharp_id_2_observed, 1, 1393631907u)=__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 2, 1151750655u);
 }
 }
 ";
@@ -2120,10 +2173,10 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_bags, 0, 1654315942u).__gsharp_mb_Data, 1, 1459866695u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_bags, 0, 1654315942u).__gsharp_mb_Data, 1, 1459866695u),10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1977197987u)=__gsharp_id_1_slice[0];
+__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_bags, 0, 1702698400u).__gsharp_mb_Data, 1, 1822823945u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_bags, 0, 1702698400u).__gsharp_mb_Data, 1, 1822823945u),10);
+__gsharp_array_at(__gsharp_id_2_observed, 0, 334353959u)=__gsharp_id_1_slice[0];
 __gsharp_id_1_slice[1]=__gsharp_add_i32(__gsharp_id_1_slice[1],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 1858961915u)=__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_bags, 0, 1414837615u).__gsharp_mb_Data, 2, 1002310855u);
+__gsharp_array_at(__gsharp_id_2_observed, 1, 594872975u)=__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_bags, 0, 383779383u).__gsharp_mb_Data, 2, 500651167u);
 }
 }
 ";
@@ -2471,8 +2524,8 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at((*__gsharp_id_0_bag).__gsharp_mb_Data, 1, 1297438283u)=__gsharp_add_i32(__gsharp_array_at((*__gsharp_id_0_bag).__gsharp_mb_Data, 1, 1297438283u),10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 460336853u)=__gsharp_id_1_slice[0];
+__gsharp_array_at((*__gsharp_id_0_bag).__gsharp_mb_Data, 1, 22800935u)=__gsharp_add_i32(__gsharp_array_at((*__gsharp_id_0_bag).__gsharp_mb_Data, 1, 22800935u),10);
+__gsharp_array_at(__gsharp_id_2_observed, 0, 1233699861u)=__gsharp_id_1_slice[0];
 }
 }
 ";
@@ -2771,10 +2824,10 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_bags, 0, 1767088698u).__gsharp_mb_Data, 1, 1147624651u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_bags, 0, 1767088698u).__gsharp_mb_Data, 1, 1147624651u),10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 207250129u)=__gsharp_id_1_slice[0];
+__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_bags, 0, 578232534u).__gsharp_mb_Data, 1, 474591671u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_bags, 0, 578232534u).__gsharp_mb_Data, 1, 474591671u),10);
+__gsharp_array_at(__gsharp_id_2_observed, 0, 1110891473u)=__gsharp_id_1_slice[0];
 __gsharp_id_1_slice[1]=__gsharp_add_i32(__gsharp_id_1_slice[1],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 1225458341u)=__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_bags, 0, 90500337u).__gsharp_mb_Data, 2, 445952665u);
+__gsharp_array_at(__gsharp_id_2_observed, 1, 651570173u)=__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_bags, 0, 1696888181u).__gsharp_mb_Data, 2, 1792422093u);
 }
 }
 ";
@@ -3107,10 +3160,10 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_0_holder.__gsharp_mb_Items, 1, 61743391u).__gsharp_mb_A+=10.0f;
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1824850629u)=__gsharp_id_1_slice[0].__gsharp_mb_A;
+__gsharp_array_at(__gsharp_id_0_holder.__gsharp_mb_Items, 1, 488082193u).__gsharp_mb_A+=10.0f;
+__gsharp_array_at(__gsharp_id_2_observed, 0, 1289283203u)=__gsharp_id_1_slice[0].__gsharp_mb_A;
 __gsharp_id_1_slice[1].__gsharp_mb_A+=100.0f;
-__gsharp_array_at(__gsharp_id_2_observed, 1, 869923025u)=__gsharp_array_at(__gsharp_id_0_holder.__gsharp_mb_Items, 2, 2141636453u).__gsharp_mb_A;
+__gsharp_array_at(__gsharp_id_2_observed, 1, 5798083u)=__gsharp_array_at(__gsharp_id_0_holder.__gsharp_mb_Items, 2, 2088429611u).__gsharp_mb_A;
 }
 }
 ";
@@ -3400,20 +3453,20 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 1, 185283069u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 1, 185283069u),10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1010567331u)=__gsharp_id_1_slice[0];
+__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 1, 1174203773u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 1, 1174203773u),10);
+__gsharp_array_at(__gsharp_id_2_observed, 0, 688207031u)=__gsharp_id_1_slice[0];
 __gsharp_id_1_slice[1]=__gsharp_add_i32(__gsharp_id_1_slice[1],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 313956215u)=__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 2, 1682490935u);
+__gsharp_array_at(__gsharp_id_2_observed, 1, 1423175353u)=__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 2, 1366846069u);
 }
 }
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__MarshalingFieldOverlapDifferentialKernels__InStructAndSliceKernel__gsharp_in_by_address(const __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__DiffDeepBag* __gsharp_id_0_bag, GSharpArray<int> __gsharp_id_1_slice, GSharpArray<int> __gsharp_id_2_observed, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at((*__gsharp_id_0_bag).__gsharp_mb_Data, 1, 185283069u)=__gsharp_add_i32(__gsharp_array_at((*__gsharp_id_0_bag).__gsharp_mb_Data, 1, 185283069u),10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1010567331u)=__gsharp_id_1_slice[0];
+__gsharp_array_at((*__gsharp_id_0_bag).__gsharp_mb_Data, 1, 1174203773u)=__gsharp_add_i32(__gsharp_array_at((*__gsharp_id_0_bag).__gsharp_mb_Data, 1, 1174203773u),10);
+__gsharp_array_at(__gsharp_id_2_observed, 0, 688207031u)=__gsharp_id_1_slice[0];
 __gsharp_id_1_slice[1]=__gsharp_add_i32(__gsharp_id_1_slice[1],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 313956215u)=__gsharp_array_at((*__gsharp_id_0_bag).__gsharp_mb_Data, 2, 1682490935u);
+__gsharp_array_at(__gsharp_id_2_observed, 1, 1423175353u)=__gsharp_array_at((*__gsharp_id_0_bag).__gsharp_mb_Data, 2, 1366846069u);
 }
 }
 ";
@@ -3741,10 +3794,10 @@ __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
 auto __gsharp_id_3_held = (__gsharp_id_0_bag.HasValue?__gsharp_id_0_bag.Value:__gsharp_type<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__DiffDeepBag>());
-__gsharp_array_at(__gsharp_id_3_held.__gsharp_mb_Data, 1, 1819054442u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_3_held.__gsharp_mb_Data, 1, 1819054442u),10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 2006038167u)=__gsharp_id_1_slice[0];
+__gsharp_array_at(__gsharp_id_3_held.__gsharp_mb_Data, 1, 1656533784u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_3_held.__gsharp_mb_Data, 1, 1656533784u),10);
+__gsharp_array_at(__gsharp_id_2_observed, 0, 497858651u)=__gsharp_id_1_slice[0];
 __gsharp_id_1_slice[1]=__gsharp_add_i32(__gsharp_id_1_slice[1],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 354727411u)=__gsharp_array_at(__gsharp_id_3_held.__gsharp_mb_Data, 2, 1108563718u);
+__gsharp_array_at(__gsharp_id_2_observed, 1, 703025631u)=__gsharp_array_at(__gsharp_id_3_held.__gsharp_mb_Data, 2, 712969822u);
 }
 }
 ";
@@ -3992,9 +4045,9 @@ __gsharp_launch_epoch = __gsharp_epoch;
 (*__gsharp_id_0_bag)={};
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1365847289u)=__gsharp_id_1_slice[0];
+__gsharp_array_at(__gsharp_id_2_observed, 0, 1428669881u)=__gsharp_id_1_slice[0];
 __gsharp_id_1_slice[1]=__gsharp_add_i32(__gsharp_id_1_slice[1],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 924803229u)=(*__gsharp_id_0_bag).__gsharp_mb_Tag;
+__gsharp_array_at(__gsharp_id_2_observed, 1, 268707101u)=(*__gsharp_id_0_bag).__gsharp_mb_Tag;
 }
 }
 ";
@@ -4304,9 +4357,9 @@ __gsharp_launch_epoch = __gsharp_epoch;
 (*__gsharp_id_0_holder)={};
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_2_observed, 0, 323864347u)=__gsharp_id_1_slice[0].__gsharp_mb_A;
+__gsharp_array_at(__gsharp_id_2_observed, 0, 1464521679u)=__gsharp_id_1_slice[0].__gsharp_mb_A;
 __gsharp_id_1_slice[1].__gsharp_mb_A+=100.0f;
-__gsharp_array_at(__gsharp_id_2_observed, 1, 1307039667u)=__gsharp_id_1_slice[1].__gsharp_mb_A;
+__gsharp_array_at(__gsharp_id_2_observed, 1, 1403846615u)=__gsharp_id_1_slice[1].__gsharp_mb_A;
 }
 }
 ";
@@ -4647,9 +4700,9 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_2_observed, 0, 545769363u)=__gsharp_array_at(__gsharp_id_0_bags[0].__gsharp_mb_Data, 1, 934889963u);
+__gsharp_array_at(__gsharp_id_2_observed, 0, 669519863u)=__gsharp_array_at(__gsharp_id_0_bags[0].__gsharp_mb_Data, 1, 676675427u);
 __gsharp_id_1_slice[1]=__gsharp_add_i32(__gsharp_id_1_slice[1],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 1212854159u)=__gsharp_array_at(__gsharp_id_0_bags[0].__gsharp_mb_Data, 2, 1053040499u);
+__gsharp_array_at(__gsharp_id_2_observed, 1, 2145093125u)=__gsharp_array_at(__gsharp_id_0_bags[0].__gsharp_mb_Data, 2, 317799253u);
 }
 }
 ";
@@ -4978,9 +5031,9 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1006940909u)=__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_bags, 0, 861709269u).__gsharp_mb_Data, 1, 687660205u);
+__gsharp_array_at(__gsharp_id_2_observed, 0, 1299239867u)=__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_bags, 0, 829249379u).__gsharp_mb_Data, 1, 207852859u);
 __gsharp_id_1_slice[1]=__gsharp_add_i32(__gsharp_id_1_slice[1],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 1389718885u)=__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_bags, 0, 1710145641u).__gsharp_mb_Data, 2, 1888969217u);
+__gsharp_array_at(__gsharp_id_2_observed, 1, 2058827415u)=__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_bags, 0, 179453411u).__gsharp_mb_Data, 2, 1705540539u);
 }
 }
 ";
@@ -5307,9 +5360,9 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1974636777u)=__gsharp_array_at(__gsharp_id_0_bags[0].__gsharp_mb_Data, 1, 300860025u);
+__gsharp_array_at(__gsharp_id_2_observed, 0, 1701186571u)=__gsharp_array_at(__gsharp_id_0_bags[0].__gsharp_mb_Data, 1, 1747190895u);
 __gsharp_id_1_slice[1]=__gsharp_add_i32(__gsharp_id_1_slice[1],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 1432130965u)=__gsharp_array_at(__gsharp_id_0_bags[0].__gsharp_mb_Data, 2, 1402375241u);
+__gsharp_array_at(__gsharp_id_2_observed, 1, 1613163829u)=__gsharp_array_at(__gsharp_id_0_bags[0].__gsharp_mb_Data, 2, 1702523225u);
 }
 }
 ";
@@ -5637,9 +5690,9 @@ __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
 __gsharp_id_0_bag.__gsharp_mb_Data[1]=__gsharp_add_i32(__gsharp_id_0_bag.__gsharp_mb_Data[1],10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 189466779u)=__gsharp_id_1_slice[0];
+__gsharp_array_at(__gsharp_id_2_observed, 0, 1761674783u)=__gsharp_id_1_slice[0];
 __gsharp_id_1_slice[1]=__gsharp_add_i32(__gsharp_id_1_slice[1],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 73363259u)=__gsharp_id_0_bag.__gsharp_mb_Data[2];
+__gsharp_array_at(__gsharp_id_2_observed, 1, 1240985575u)=__gsharp_id_0_bag.__gsharp_mb_Data[2];
 }
 }
 ";
@@ -5886,9 +5939,9 @@ __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
 __gsharp_id_0_bag.__gsharp_mb_Data[1]=__gsharp_add_i32(__gsharp_id_0_bag.__gsharp_mb_Data[1],10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 768483469u)=__gsharp_id_1_slice[0];
+__gsharp_array_at(__gsharp_id_2_observed, 0, 998395533u)=__gsharp_id_1_slice[0];
 __gsharp_id_1_slice[1]=__gsharp_add_i32(__gsharp_id_1_slice[1],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 1045476437u)=__gsharp_id_0_bag.__gsharp_mb_Data[2];
+__gsharp_array_at(__gsharp_id_2_observed, 1, 1855681893u)=__gsharp_id_0_bag.__gsharp_mb_Data[2];
 }
 }
 ";
@@ -6135,7 +6188,7 @@ __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
 __gsharp_id_1_slice[0]=__gsharp_add_i32(__gsharp_id_1_slice[0],10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 964972733u)=__gsharp_id_0_bag.__gsharp_mb_Data[1];
+__gsharp_array_at(__gsharp_id_2_observed, 0, 2136372037u)=__gsharp_id_0_bag.__gsharp_mb_Data[1];
 }
 }
 ";
@@ -6382,8 +6435,8 @@ __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
 __gsharp_id_2_writer[0]=__gsharp_add_i32(__gsharp_id_2_writer[0],10);
-__gsharp_array_at(__gsharp_id_3_observed, 0, 456012565u)=__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 1, 1974407665u);
-__gsharp_array_at(__gsharp_id_3_observed, 1, 1535635763u)=__gsharp_id_1_slice[0];
+__gsharp_array_at(__gsharp_id_3_observed, 0, 1366474781u)=__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 1, 114100653u);
+__gsharp_array_at(__gsharp_id_3_observed, 1, 1727490967u)=__gsharp_id_1_slice[0];
 }
 }
 ";
@@ -6679,9 +6732,9 @@ __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
 __gsharp_id_0_h.__gsharp_mb_A[2]=__gsharp_add_i32(__gsharp_id_0_h.__gsharp_mb_A[2],10);
-__gsharp_array_at(__gsharp_id_1_observed, 0, 1831523901u)=__gsharp_id_0_h.__gsharp_mb_B[1];
+__gsharp_array_at(__gsharp_id_1_observed, 0, 678575533u)=__gsharp_id_0_h.__gsharp_mb_B[1];
 __gsharp_id_0_h.__gsharp_mb_B[1]=__gsharp_add_i32(__gsharp_id_0_h.__gsharp_mb_B[1],100);
-__gsharp_array_at(__gsharp_id_1_observed, 1, 434034613u)=__gsharp_id_0_h.__gsharp_mb_A[2];
+__gsharp_array_at(__gsharp_id_1_observed, 1, 335327589u)=__gsharp_id_0_h.__gsharp_mb_A[2];
 }
 }
 ";
@@ -7010,10 +7063,10 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 1, 1292287531u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 1, 1292287531u),10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 678575533u)=__gsharp_id_1_view.__gsharp_mb_Data[0];
+__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 1, 121466901u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 1, 121466901u),10);
+__gsharp_array_at(__gsharp_id_2_observed, 0, 1377074247u)=__gsharp_id_1_view.__gsharp_mb_Data[0];
 __gsharp_id_1_view.__gsharp_mb_Data[1]=__gsharp_add_i32(__gsharp_id_1_view.__gsharp_mb_Data[1],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 335327589u)=__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 2, 1318389789u);
+__gsharp_array_at(__gsharp_id_2_observed, 1, 400824243u)=__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 2, 1704858663u);
 }
 }
 ";
@@ -7211,9 +7264,9 @@ __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
 __gsharp_id_0_bag.__gsharp_mb_Data[0]=__gsharp_add_i32(__gsharp_id_0_bag.__gsharp_mb_Data[0],10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1174800853u)=__gsharp_id_1_whole[1];
+__gsharp_array_at(__gsharp_id_2_observed, 0, 2132899613u)=__gsharp_id_1_whole[1];
 __gsharp_id_1_whole[2]=__gsharp_add_i32(__gsharp_id_1_whole[2],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 1301686933u)=__gsharp_id_0_bag.__gsharp_mb_Data[1];
+__gsharp_array_at(__gsharp_id_2_observed, 1, 2047755213u)=__gsharp_id_0_bag.__gsharp_mb_Data[1];
 }
 }
 ";
@@ -7456,9 +7509,9 @@ __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
 __gsharp_id_0_bag.__gsharp_mb_Data[0]=__gsharp_add_i32(__gsharp_id_0_bag.__gsharp_mb_Data[0],10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1419567987u)=__gsharp_array_at(__gsharp_id_1_whole, 1, 82930378u);
-__gsharp_array_at(__gsharp_id_1_whole, 2, 1993141257u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_1_whole, 2, 1993141257u),100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 776232131u)=__gsharp_id_0_bag.__gsharp_mb_Data[1];
+__gsharp_array_at(__gsharp_id_2_observed, 0, 137417527u)=__gsharp_array_at(__gsharp_id_1_whole, 1, 667066810u);
+__gsharp_array_at(__gsharp_id_1_whole, 2, 1977029401u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_1_whole, 2, 1977029401u),100);
+__gsharp_array_at(__gsharp_id_2_observed, 1, 490385839u)=__gsharp_id_0_bag.__gsharp_mb_Data[1];
 }
 }
 ";
@@ -7704,10 +7757,10 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_0_bags, 0, 1051273840u).__gsharp_mb_Data[1]=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_bags, 0, 1051273840u).__gsharp_mb_Data[1],10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 182210007u)=__gsharp_id_1_slice[0];
+__gsharp_array_at(__gsharp_id_0_bags, 0, 1232615504u).__gsharp_mb_Data[1]=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_bags, 0, 1232615504u).__gsharp_mb_Data[1],10);
+__gsharp_array_at(__gsharp_id_2_observed, 0, 2112276347u)=__gsharp_id_1_slice[0];
 __gsharp_id_1_slice[1]=__gsharp_add_i32(__gsharp_id_1_slice[1],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 1614366851u)=__gsharp_array_at(__gsharp_id_0_bags, 0, 1150252211u).__gsharp_mb_Data[2];
+__gsharp_array_at(__gsharp_id_2_observed, 1, 1402036905u)=__gsharp_array_at(__gsharp_id_0_bags, 0, 136463525u).__gsharp_mb_Data[2];
 }
 }
 ";
@@ -8055,10 +8108,10 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_0_bags, 0, 299542278u).__gsharp_mb_Data[1]=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_bags, 0, 299542278u).__gsharp_mb_Data[1],10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1793451381u)=__gsharp_id_1_slice[0];
+__gsharp_array_at(__gsharp_id_0_bags, 0, 776138066u).__gsharp_mb_Data[1]=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_bags, 0, 776138066u).__gsharp_mb_Data[1],10);
+__gsharp_array_at(__gsharp_id_2_observed, 0, 505067141u)=__gsharp_id_1_slice[0];
 __gsharp_id_1_slice[1]=__gsharp_add_i32(__gsharp_id_1_slice[1],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 420724917u)=__gsharp_array_at(__gsharp_id_0_bags, 0, 1368404549u).__gsharp_mb_Data[2];
+__gsharp_array_at(__gsharp_id_2_observed, 1, 126853557u)=__gsharp_array_at(__gsharp_id_0_bags, 0, 336494849u).__gsharp_mb_Data[2];
 }
 }
 ";
@@ -8382,9 +8435,9 @@ if((int)threadIdx.x==0)
 {
 auto __gsharp_id_3_data = (__gsharp_id_0_bag.__gsharp_mb_Data.HasValue?__gsharp_id_0_bag.__gsharp_mb_Data.Value:__gsharp_type<GSharpArray<int>>());
 __gsharp_id_3_data[1]=__gsharp_add_i32(__gsharp_id_3_data[1],10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1801308067u)=__gsharp_id_1_slice[0];
+__gsharp_array_at(__gsharp_id_2_observed, 0, 504543767u)=__gsharp_id_1_slice[0];
 __gsharp_id_1_slice[1]=__gsharp_add_i32(__gsharp_id_1_slice[1],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 1945703299u)=__gsharp_id_3_data[2];
+__gsharp_array_at(__gsharp_id_2_observed, 1, 328528517u)=__gsharp_id_3_data[2];
 }
 }
 ";
@@ -8645,9 +8698,9 @@ __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
 __gsharp_id_0_outer.__gsharp_mb_Inner.__gsharp_mb_Data[1]=__gsharp_add_i32(__gsharp_id_0_outer.__gsharp_mb_Inner.__gsharp_mb_Data[1],10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 213172489u)=__gsharp_id_1_slice[0];
+__gsharp_array_at(__gsharp_id_2_observed, 0, 1338769001u)=__gsharp_id_1_slice[0];
 __gsharp_id_1_slice[1]=__gsharp_add_i32(__gsharp_id_1_slice[1],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 1366207125u)=__gsharp_id_0_outer.__gsharp_mb_Inner.__gsharp_mb_Data[2];
+__gsharp_array_at(__gsharp_id_2_observed, 1, 595548789u)=__gsharp_id_0_outer.__gsharp_mb_Inner.__gsharp_mb_Data[2];
 }
 }
 ";
@@ -8894,9 +8947,9 @@ __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
 __gsharp_id_0_h.__gsharp_mb_A[1]=__gsharp_add_i32(__gsharp_id_0_h.__gsharp_mb_A[1],10);
-__gsharp_array_at(__gsharp_id_1_observed, 0, 2137506459u)=__gsharp_id_0_h.__gsharp_mb_A[1];
+__gsharp_array_at(__gsharp_id_1_observed, 0, 1899753005u)=__gsharp_id_0_h.__gsharp_mb_A[1];
 __gsharp_id_0_h.__gsharp_mb_B[0]=__gsharp_add_i32(__gsharp_id_0_h.__gsharp_mb_B[0],100);
-__gsharp_array_at(__gsharp_id_1_observed, 1, 1486594679u)=__gsharp_id_0_h.__gsharp_mb_B[0];
+__gsharp_array_at(__gsharp_id_1_observed, 1, 1427416197u)=__gsharp_id_0_h.__gsharp_mb_B[0];
 }
 }
 ";
@@ -9084,9 +9137,9 @@ __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
 __gsharp_id_0_h.__gsharp_mb_A[1]=__gsharp_add_i32(__gsharp_id_0_h.__gsharp_mb_A[1],10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 595548789u)=__gsharp_id_1_bridge[0];
+__gsharp_array_at(__gsharp_id_2_observed, 0, 1788141731u)=__gsharp_id_1_bridge[0];
 __gsharp_id_1_bridge[3]=__gsharp_add_i32(__gsharp_id_1_bridge[3],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 931674193u)=__gsharp_id_0_h.__gsharp_mb_B[0];
+__gsharp_array_at(__gsharp_id_2_observed, 1, 205936557u)=__gsharp_id_0_h.__gsharp_mb_B[0];
 __gsharp_id_0_h.__gsharp_mb_B[1]=__gsharp_add_i32(__gsharp_id_0_h.__gsharp_mb_B[1],1000);
 }
 }
@@ -9333,10 +9386,10 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_0_bags, 0, 157336672u).__gsharp_mb_Data[1]=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_bags, 0, 157336672u).__gsharp_mb_Data[1],10);
-__gsharp_array_at(__gsharp_id_1_observed, 0, 1094342435u)=__gsharp_array_at(__gsharp_id_0_bags, 1, 901757995u).__gsharp_mb_Data[1];
-__gsharp_array_at(__gsharp_id_0_bags, 1, 1655155486u).__gsharp_mb_Data[2]=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_bags, 1, 1655155486u).__gsharp_mb_Data[2],100);
-__gsharp_array_at(__gsharp_id_1_observed, 1, 1836603049u)=__gsharp_array_at(__gsharp_id_0_bags, 0, 1840118605u).__gsharp_mb_Data[2];
+__gsharp_array_at(__gsharp_id_0_bags, 0, 2082115018u).__gsharp_mb_Data[1]=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_bags, 0, 2082115018u).__gsharp_mb_Data[1],10);
+__gsharp_array_at(__gsharp_id_1_observed, 0, 191984725u)=__gsharp_array_at(__gsharp_id_0_bags, 1, 978514705u).__gsharp_mb_Data[1];
+__gsharp_array_at(__gsharp_id_0_bags, 1, 2070863530u).__gsharp_mb_Data[2]=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_bags, 1, 2070863530u).__gsharp_mb_Data[2],100);
+__gsharp_array_at(__gsharp_id_1_observed, 1, 970082153u)=__gsharp_array_at(__gsharp_id_0_bags, 0, 894439641u).__gsharp_mb_Data[2];
 }
 }
 ";
@@ -9620,10 +9673,10 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_0_mems, 0, 1209497642u).__gsharp_mb_Data[2]=(short)__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_mems, 0, 1209497642u).__gsharp_mb_Data[2],10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 8382605u)=__gsharp_array_at(__gsharp_id_1_segs, 0, 2056068225u).__gsharp_mb_Data[1];
-__gsharp_array_at(__gsharp_id_1_segs, 0, 936856198u).__gsharp_mb_Data[2]=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_1_segs, 0, 936856198u).__gsharp_mb_Data[2],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 2134708949u)=__gsharp_array_at(__gsharp_id_0_mems, 0, 1373423405u).__gsharp_mb_Data[4];
+__gsharp_array_at(__gsharp_id_0_mems, 0, 1269576790u).__gsharp_mb_Data[2]=(short)__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_mems, 0, 1269576790u).__gsharp_mb_Data[2],10);
+__gsharp_array_at(__gsharp_id_2_observed, 0, 1728315037u)=__gsharp_array_at(__gsharp_id_1_segs, 0, 2003383357u).__gsharp_mb_Data[1];
+__gsharp_array_at(__gsharp_id_1_segs, 0, 1114707450u).__gsharp_mb_Data[2]=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_1_segs, 0, 1114707450u).__gsharp_mb_Data[2],100);
+__gsharp_array_at(__gsharp_id_2_observed, 1, 1385250677u)=__gsharp_array_at(__gsharp_id_0_mems, 0, 741619065u).__gsharp_mb_Data[4];
 }
 }
 ";
@@ -9988,10 +10041,10 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_0_mems, 0, 481332794u).__gsharp_mb_Data[2]=(short)__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_mems, 0, 481332794u).__gsharp_mb_Data[2],10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 529502725u)=__gsharp_array_at(__gsharp_id_1_whole, 1, 1638097012u);
-__gsharp_array_at(__gsharp_id_1_whole, 2, 1617688089u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_1_whole, 2, 1617688089u),100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 777755475u)=__gsharp_array_at(__gsharp_id_0_mems, 0, 747866883u).__gsharp_mb_Data[4];
+__gsharp_array_at(__gsharp_id_0_mems, 0, 1121113640u).__gsharp_mb_Data[2]=(short)__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_mems, 0, 1121113640u).__gsharp_mb_Data[2],10);
+__gsharp_array_at(__gsharp_id_2_observed, 0, 1804354531u)=__gsharp_array_at(__gsharp_id_1_whole, 1, 1809260498u);
+__gsharp_array_at(__gsharp_id_1_whole, 2, 772773865u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_1_whole, 2, 772773865u),100);
+__gsharp_array_at(__gsharp_id_2_observed, 1, 1387017991u)=__gsharp_array_at(__gsharp_id_0_mems, 0, 787557859u).__gsharp_mb_Data[4];
 }
 }
 ";
@@ -10326,10 +10379,10 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_0_mems, 0, 1246977696u).__gsharp_mb_Data[2]=(short)__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_mems, 0, 1246977696u).__gsharp_mb_Data[2],10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1184150251u)=__gsharp_array_at(__gsharp_array_at(__gsharp_id_1_imms, 0, 245613491u).__gsharp_mb_Data, 1, 871667275u);
-__gsharp_array_at(__gsharp_id_0_mems, 0, 1346028964u).__gsharp_mb_Data[4]=(short)__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_mems, 0, 1346028964u).__gsharp_mb_Data[4],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 1548260219u)=__gsharp_array_at(__gsharp_array_at(__gsharp_id_1_imms, 0, 1116098871u).__gsharp_mb_Data, 2, 1232970655u);
+__gsharp_array_at(__gsharp_id_0_mems, 0, 2108615904u).__gsharp_mb_Data[2]=(short)__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_mems, 0, 2108615904u).__gsharp_mb_Data[2],10);
+__gsharp_array_at(__gsharp_id_2_observed, 0, 509265543u)=__gsharp_array_at(__gsharp_array_at(__gsharp_id_1_imms, 0, 1970601827u).__gsharp_mb_Data, 1, 1349205307u);
+__gsharp_array_at(__gsharp_id_0_mems, 0, 309389556u).__gsharp_mb_Data[4]=(short)__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_mems, 0, 309389556u).__gsharp_mb_Data[4],100);
+__gsharp_array_at(__gsharp_id_2_observed, 1, 898649671u)=__gsharp_array_at(__gsharp_array_at(__gsharp_id_1_imms, 0, 34715215u).__gsharp_mb_Data, 2, 404745511u);
 }
 }
 ";
@@ -10707,10 +10760,10 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_0_holders, 0, 1540380046u).__gsharp_mb_Bags[0].__gsharp_mb_Data[1]=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_holders, 0, 1540380046u).__gsharp_mb_Bags[0].__gsharp_mb_Data[1],10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 2119478179u)=__gsharp_id_1_slice[0];
+__gsharp_array_at(__gsharp_id_0_holders, 0, 451237852u).__gsharp_mb_Bags[0].__gsharp_mb_Data[1]=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_holders, 0, 451237852u).__gsharp_mb_Bags[0].__gsharp_mb_Data[1],10);
+__gsharp_array_at(__gsharp_id_2_observed, 0, 60498425u)=__gsharp_id_1_slice[0];
 __gsharp_id_1_slice[1]=__gsharp_add_i32(__gsharp_id_1_slice[1],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 713992181u)=__gsharp_array_at(__gsharp_id_0_holders, 0, 1183496630u).__gsharp_mb_Bags[0].__gsharp_mb_Data[2];
+__gsharp_array_at(__gsharp_id_2_observed, 1, 647814589u)=__gsharp_array_at(__gsharp_id_0_holders, 0, 1717168170u).__gsharp_mb_Bags[0].__gsharp_mb_Data[2];
 }
 }
 ";
@@ -11045,10 +11098,10 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_holders, 0, 2086698352u).__gsharp_mb_Bags, 0, 1193360888u).__gsharp_mb_Data[1]=__gsharp_add_i32(__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_holders, 0, 2086698352u).__gsharp_mb_Bags, 0, 1193360888u).__gsharp_mb_Data[1],10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1958170325u)=__gsharp_id_1_slice[0];
+__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_holders, 0, 362317806u).__gsharp_mb_Bags, 0, 1148162614u).__gsharp_mb_Data[1]=__gsharp_add_i32(__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_holders, 0, 362317806u).__gsharp_mb_Bags, 0, 1148162614u).__gsharp_mb_Data[1],10);
+__gsharp_array_at(__gsharp_id_2_observed, 0, 917075515u)=__gsharp_id_1_slice[0];
 __gsharp_id_1_slice[1]=__gsharp_add_i32(__gsharp_id_1_slice[1],100);
-__gsharp_array_at(__gsharp_id_2_observed, 1, 459100349u)=__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_holders, 0, 355893722u).__gsharp_mb_Bags, 0, 701771479u).__gsharp_mb_Data[2];
+__gsharp_array_at(__gsharp_id_2_observed, 1, 1182807111u)=__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_holders, 0, 1952177192u).__gsharp_mb_Bags, 0, 616861349u).__gsharp_mb_Data[2];
 }
 }
 ";
@@ -11630,11 +11683,11 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_0_holder.__gsharp_mb_Items, 2, 1484072969u).__gsharp_mb_A+=10.0f;
-__gsharp_array_at(__gsharp_id_2_observed, 0, 482382371u)=(*__gsharp_id_1_element).__gsharp_mb_A;
+__gsharp_array_at(__gsharp_id_0_holder.__gsharp_mb_Items, 2, 1206606201u).__gsharp_mb_A+=10.0f;
+__gsharp_array_at(__gsharp_id_2_observed, 0, 830409967u)=(*__gsharp_id_1_element).__gsharp_mb_A;
 (*__gsharp_id_1_element).__gsharp_mb_A+=100.0f;
 (*__gsharp_id_1_element).__gsharp_mb_V.x+=5.0f;
-__gsharp_array_at(__gsharp_id_2_observed, 1, 1110257149u)=__gsharp_array_at(__gsharp_id_0_holder.__gsharp_mb_Items, 2, 840739989u).__gsharp_mb_A;
+__gsharp_array_at(__gsharp_id_2_observed, 1, 751626543u)=__gsharp_array_at(__gsharp_id_0_holder.__gsharp_mb_Items, 2, 288112771u).__gsharp_mb_A;
 }
 }
 ";
@@ -11903,10 +11956,10 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_holders, 0, 1075202514u).__gsharp_mb_Items, 1, 783758297u).__gsharp_mb_A+=10.0f;
-__gsharp_array_at(__gsharp_id_2_observed, 0, 531318151u)=__gsharp_id_1_slice[0].__gsharp_mb_A;
+__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_holders, 0, 225123186u).__gsharp_mb_Items, 1, 591027705u).__gsharp_mb_A+=10.0f;
+__gsharp_array_at(__gsharp_id_2_observed, 0, 326923595u)=__gsharp_id_1_slice[0].__gsharp_mb_A;
 __gsharp_id_1_slice[1].__gsharp_mb_A+=100.0f;
-__gsharp_array_at(__gsharp_id_2_observed, 1, 1866025543u)=__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_holders, 0, 1342484596u).__gsharp_mb_Items, 2, 1382163506u).__gsharp_mb_A;
+__gsharp_array_at(__gsharp_id_2_observed, 1, 585739067u)=__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_holders, 0, 929743716u).__gsharp_mb_Items, 2, 1491530978u).__gsharp_mb_A;
 }
 }
 ";
@@ -12277,10 +12330,10 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_0_holders, 0, 1383835590u).__gsharp_mb_Items[1].__gsharp_mb_A+=10.0f;
-__gsharp_array_at(__gsharp_id_2_observed, 0, 89463819u)=__gsharp_id_1_slice[0].__gsharp_mb_A;
+__gsharp_array_at(__gsharp_id_0_holders, 0, 760255606u).__gsharp_mb_Items[1].__gsharp_mb_A+=10.0f;
+__gsharp_array_at(__gsharp_id_2_observed, 0, 981447951u)=__gsharp_id_1_slice[0].__gsharp_mb_A;
 __gsharp_id_1_slice[1].__gsharp_mb_A+=100.0f;
-__gsharp_array_at(__gsharp_id_2_observed, 1, 155891663u)=__gsharp_array_at(__gsharp_id_0_holders, 0, 801545504u).__gsharp_mb_Items[2].__gsharp_mb_A;
+__gsharp_array_at(__gsharp_id_2_observed, 1, 1823181873u)=__gsharp_array_at(__gsharp_id_0_holders, 0, 591957262u).__gsharp_mb_Items[2].__gsharp_mb_A;
 }
 }
 ";
@@ -12639,8 +12692,8 @@ __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
 __gsharp_id_0_bag.__gsharp_mb_Data[0]=float2{__gsharp_id_0_bag.__gsharp_mb_Data[0].x+1.0f, __gsharp_id_0_bag.__gsharp_mb_Data[0].y+2.0f};
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1905866949u)=__gsharp_id_1_slice[0].x;
-__gsharp_array_at(__gsharp_id_2_observed, 1, 706168203u)=__gsharp_id_1_slice[0].y;
+__gsharp_array_at(__gsharp_id_2_observed, 0, 2082405573u)=__gsharp_id_1_slice[0].x;
+__gsharp_array_at(__gsharp_id_2_observed, 1, 1345930167u)=__gsharp_id_1_slice[0].y;
 }
 }
 ";
@@ -12884,9 +12937,9 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 0, 317928321u)=float2{__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 0, 247940053u).x+1.0f, __gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 0, 1779549037u).y+2.0f};
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1047939311u)=__gsharp_id_1_slice[0].x;
-__gsharp_array_at(__gsharp_id_2_observed, 1, 1054594749u)=__gsharp_id_1_slice[0].y;
+__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 0, 2064135377u)=float2{__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 0, 1723117837u).x+1.0f, __gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Data, 0, 1187211549u).y+2.0f};
+__gsharp_array_at(__gsharp_id_2_observed, 0, 1200033307u)=__gsharp_id_1_slice[0].x;
+__gsharp_array_at(__gsharp_id_2_observed, 1, 2034680413u)=__gsharp_id_1_slice[0].y;
 }
 }
 ";
@@ -13130,10 +13183,10 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1759040749u)=__gsharp_id_0_bag.__gsharp_mb_Data[0];
-__gsharp_array_at(__gsharp_id_2_observed, 1, 253752483u)=__gsharp_id_0_bag.__gsharp_mb_Data[1];
-__gsharp_array_at(__gsharp_id_2_observed, 2, 1741895841u)=__gsharp_id_1_view[0];
-__gsharp_array_at(__gsharp_id_2_observed, 3, 942623419u)=__gsharp_id_1_view[1];
+__gsharp_array_at(__gsharp_id_2_observed, 0, 821510571u)=__gsharp_id_0_bag.__gsharp_mb_Data[0];
+__gsharp_array_at(__gsharp_id_2_observed, 1, 369641289u)=__gsharp_id_0_bag.__gsharp_mb_Data[1];
+__gsharp_array_at(__gsharp_id_2_observed, 2, 2015988475u)=__gsharp_id_1_view[0];
+__gsharp_array_at(__gsharp_id_2_observed, 3, 931089285u)=__gsharp_id_1_view[1];
 }
 }
 ";
@@ -13369,10 +13422,10 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1325105093u)=__gsharp_id_0_bag.__gsharp_mb_Data[0];
-__gsharp_array_at(__gsharp_id_2_observed, 1, 1721260443u)=__gsharp_id_0_bag.__gsharp_mb_Data[1];
-__gsharp_array_at(__gsharp_id_2_observed, 2, 412285885u)=__gsharp_id_1_view[0];
-__gsharp_array_at(__gsharp_id_2_observed, 3, 612626455u)=__gsharp_id_1_view[1];
+__gsharp_array_at(__gsharp_id_2_observed, 0, 107894341u)=__gsharp_id_0_bag.__gsharp_mb_Data[0];
+__gsharp_array_at(__gsharp_id_2_observed, 1, 1343020927u)=__gsharp_id_0_bag.__gsharp_mb_Data[1];
+__gsharp_array_at(__gsharp_id_2_observed, 2, 670181703u)=__gsharp_id_1_view[0];
+__gsharp_array_at(__gsharp_id_2_observed, 3, 533418345u)=__gsharp_id_1_view[1];
 }
 }
 ";
@@ -13608,10 +13661,10 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1007424941u)=__gsharp_array_at(__gsharp_id_0_bags, 0, 745855393u).__gsharp_mb_Data[0];
-__gsharp_array_at(__gsharp_id_2_observed, 1, 119188523u)=__gsharp_array_at(__gsharp_id_0_bags, 0, 1623455379u).__gsharp_mb_Data[1];
-__gsharp_array_at(__gsharp_id_2_observed, 2, 1498142229u)=__gsharp_id_1_view[0];
-__gsharp_array_at(__gsharp_id_2_observed, 3, 1313403631u)=__gsharp_id_1_view[1];
+__gsharp_array_at(__gsharp_id_2_observed, 0, 531107325u)=__gsharp_array_at(__gsharp_id_0_bags, 0, 1690216453u).__gsharp_mb_Data[0];
+__gsharp_array_at(__gsharp_id_2_observed, 1, 751143567u)=__gsharp_array_at(__gsharp_id_0_bags, 0, 30442451u).__gsharp_mb_Data[1];
+__gsharp_array_at(__gsharp_id_2_observed, 2, 1068748341u)=__gsharp_id_1_view[0];
+__gsharp_array_at(__gsharp_id_2_observed, 3, 1091953315u)=__gsharp_id_1_view[1];
 }
 }
 ";
@@ -13935,8 +13988,8 @@ int* __gsharp_id_3_p = __gsharp_id_0_bag.__gsharp_mb_Data;
 {
 __gsharp_id_3_p[0]=99;
 }
-__gsharp_array_at(__gsharp_id_2_observed, 0, 991526187u)=__gsharp_id_1_view[1];
-__gsharp_array_at(__gsharp_id_2_observed, 1, 531107325u)=__gsharp_id_0_bag.__gsharp_mb_Data[0];
+__gsharp_array_at(__gsharp_id_2_observed, 0, 479771575u)=__gsharp_id_1_view[1];
+__gsharp_array_at(__gsharp_id_2_observed, 1, 2052085053u)=__gsharp_id_0_bag.__gsharp_mb_Data[0];
 }
 }
 ";
@@ -14123,6 +14176,252 @@ using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsha
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_FixedWriteHeldReadOnlyMemoryKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "MarshalingFieldOverlapDifferentialKernels.FixedWriteHeldReadOnlyMemoryKernel");
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[4];
+// Marshal device struct: bag
+__gsharp_kernel_params[0] = &bag;
+// Marshal device array: view
+global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_1[0] = view.Data;
+((int*)(__gsharp_proxy_1 + 1))[0] = view.Length;
+((int*)(__gsharp_proxy_1 + 1))[1] = 0;
+__gsharp_kernel_params[1] = __gsharp_proxy_1;
+// Marshal device array: observed
+global::System.IntPtr* __gsharp_proxy_2 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_2[0] = observed.Data;
+((int*)(__gsharp_proxy_2 + 1))[0] = observed.Length;
+((int*)(__gsharp_proxy_2 + 1))[1] = 0;
+__gsharp_kernel_params[2] = __gsharp_proxy_2;
+__gsharp_kernel_params[3] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string PropertyGetterPinKernel_Source = @"#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__DiffPinningMemoryBag__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__DiffPinningMemoryBag__
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__DiffPinningMemoryBag
+{
+GSharpArray<int> __gsharp_mb_Data;
+__device__ inline int __gsharp_mb_Poke() {
+int* __gsharp_id_0_p = __gsharp_mb_Data;
+{
+__gsharp_id_0_p[0]=99;
+}
+return 1;
+}
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__DiffPinningMemoryBag)==16,""Kassyi.GSharp.Tests.Shared.Differential.DiffPinningMemoryBag: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__DiffPinningMemoryBag)==8,""Kassyi.GSharp.Tests.Shared.Differential.DiffPinningMemoryBag: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__DiffPinningMemoryBag,__gsharp_mb_Data)==0,""Kassyi.GSharp.Tests.Shared.Differential.DiffPinningMemoryBag.Data: offset"");
+#endif
+extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__MarshalingFieldOverlapDifferentialKernels__PropertyGetterPinKernel(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__DiffPinningMemoryBag __gsharp_id_0_bag, GSharpArray<int> __gsharp_id_1_view, GSharpArray<int> __gsharp_id_2_observed, unsigned int __gsharp_epoch){
+__gsharp_launch_epoch = __gsharp_epoch;
+if((int)threadIdx.x==0)
+{
+auto __gsharp_id_3_poke = __gsharp_id_0_bag.__gsharp_mb_Poke();
+__gsharp_array_at(__gsharp_id_2_observed, 0, 1670097837u)=__gsharp_id_1_view[1];
+__gsharp_array_at(__gsharp_id_2_observed, 1, 507753767u)=__gsharp_sub_i32(__gsharp_add_i32(__gsharp_id_0_bag.__gsharp_mb_Data[0],__gsharp_id_3_poke),1);
+}
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerPropertyGetterPinKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_PropertyGetterPinKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchPropertyGetterPinKernel(global::Kassyi.GSharp.Tests.Shared.Differential.DiffPinningMemoryBag bag, global::System.ReadOnlySpan<global::System.Int32> view, global::System.Int32[] observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.PropertyGetterPinKernel");
+if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "MarshalingFieldOverlapDifferentialKernels.PropertyGetterPinKernel");
+global::Kassyi.GSharp.Tests.Shared.Differential.DiffPinningMemoryBag __gsharp_csharp_arg_0 = bag;
+global::System.Int32[] __gsharp_csharp_arg_2 = observed;
+fixed (global::System.Int32* __gsharp_csharp_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(view))
+{
+global::System.Int32* __gsharp_csharp_arg_1 = __gsharp_csharp_pin_1;
+int __gsharp_csharp_len_1 = view.Length;
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.PropertyGetterPinKernel(__gsharp_csharp_arg_0, global::System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(ref *__gsharp_csharp_arg_1, __gsharp_csharp_len_1), __gsharp_csharp_arg_2));
+}
+return;
+}
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_PropertyGetterPinKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "MarshalingFieldOverlapDifferentialKernels.PropertyGetterPinKernel");
+global::Kassyi.GSharp.Runtime.Interop.DeviceArrayRegions __gsharp_device_arrays = new();
+global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
+global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays? __gsharp_alias_held = null;
+global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
+global::System.IntPtr __gsharp_d_2 = global::System.IntPtr.Zero;
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[4];
+// Find the arguments that overlap and give each group one device region
+__gsharp_alias_held = new();
+__gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
+global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.AliasHeldArrays_DiffPinningMemoryBag(ref bag, __gsharp_alias_held);
+__gsharp_alias_held.Pin();
+fixed (byte* __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(view), __gsharp_alias_pin_2 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(observed))
+{
+global::System.IntPtr* __gsharp_alias_ranges = stackalloc global::System.IntPtr[12];
+__gsharp_alias_ranges[0] = (global::System.IntPtr)__gsharp_alias_pin_1;
+__gsharp_alias_ranges[1] = (global::System.IntPtr)view.Length * sizeof(global::System.Int32);
+__gsharp_alias_ranges[2] = sizeof(global::System.Int32);
+__gsharp_alias_ranges[3] = sizeof(global::System.Int32);
+__gsharp_alias_ranges[4] = 4;
+__gsharp_alias_ranges[5] = 0;
+__gsharp_alias_ranges[6] = (global::System.IntPtr)__gsharp_alias_pin_2;
+__gsharp_alias_ranges[7] = (global::System.IntPtr)(observed?.Length ?? 0) * sizeof(global::System.Int32);
+__gsharp_alias_ranges[8] = sizeof(global::System.Int32);
+__gsharp_alias_ranges[9] = sizeof(global::System.Int32);
+__gsharp_alias_ranges[10] = 4;
+__gsharp_alias_ranges[11] = 0;
+__gsharp_aliases = global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.Find(__gsharp_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 12)), __gsharp_alias_held.Combine(new byte[] {5, 10}), __gsharp_alias_held.Combine("view,observed"));
+if (__gsharp_aliases != null)
+{
+__gsharp_aliases.CopyToDevice(__gsharp_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 12)), hStream);
+__gsharp_alias_held.AddRegions(__gsharp_aliases, 2, __gsharp_device_arrays);
+if (__gsharp_aliases.IsMember(1)) __gsharp_device_arrays.AddShared(observed, __gsharp_aliases.GetDevicePointer(1));
+}
+}
+global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffPinningMemoryBag __gsharp_native_0 = default;
+global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.Marshal_DiffPinningMemoryBag(ref bag, ref __gsharp_native_0, __gsharp_device_arrays, hStream);
+// Marshal scalar struct: bag
+__gsharp_kernel_params[0] = &__gsharp_native_0;
+// Marshal array: view
+int __gsharp_size_1 = checked(view.Length * sizeof(global::System.Int32));
+global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_1[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(view) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_1 + 1))[0] = view.Length;
+((int*)(__gsharp_proxy_1 + 1))[1] = 0;
+if (__gsharp_size_1 > 0)
+{
+if (__gsharp_aliases?.IsMember(0) == true)
+{
+__gsharp_d_1 = __gsharp_aliases.GetDevicePointer(0);
+}
+else
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+fixed (global::System.Int32* __gsharp_p_1 = view)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_1, (global::System.IntPtr)__gsharp_p_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__gsharp_proxy_1[0] = __gsharp_d_1;
+}
+__gsharp_kernel_params[1] = __gsharp_proxy_1;
+// Marshal array: observed
+int __gsharp_size_2 = checked((observed?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __gsharp_proxy_2 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_2[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(observed) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_2 + 1))[0] = (observed?.Length ?? 0);
+((int*)(__gsharp_proxy_2 + 1))[1] = 0;
+if (__gsharp_size_2 > 0)
+{
+if (__gsharp_aliases?.IsMember(1) == true)
+{
+__gsharp_d_2 = __gsharp_aliases.GetDevicePointer(1);
+}
+else
+{
+if (!__gsharp_device_arrays.TryGetRegion(observed, out __gsharp_d_2))
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_2, (global::System.IntPtr)__gsharp_size_2, hStream));
+__gsharp_device_arrays.Add(observed, __gsharp_d_2);
+// Skip HtoD copy for [Out] array: observed
+}
+}
+__gsharp_proxy_2[0] = __gsharp_d_2;
+}
+__gsharp_kernel_params[2] = __gsharp_proxy_2;
+__gsharp_kernel_params[3] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+if (__gsharp_aliases != null)
+{
+fixed (byte* __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(view), __gsharp_alias_pin_2 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(observed))
+{
+global::System.IntPtr* __gsharp_alias_ranges = stackalloc global::System.IntPtr[12];
+__gsharp_alias_ranges[0] = (global::System.IntPtr)__gsharp_alias_pin_1;
+__gsharp_alias_ranges[1] = (global::System.IntPtr)view.Length * sizeof(global::System.Int32);
+__gsharp_alias_ranges[2] = sizeof(global::System.Int32);
+__gsharp_alias_ranges[3] = sizeof(global::System.Int32);
+__gsharp_alias_ranges[4] = 4;
+__gsharp_alias_ranges[5] = 0;
+__gsharp_alias_ranges[6] = (global::System.IntPtr)__gsharp_alias_pin_2;
+__gsharp_alias_ranges[7] = (global::System.IntPtr)(observed?.Length ?? 0) * sizeof(global::System.Int32);
+__gsharp_alias_ranges[8] = sizeof(global::System.Int32);
+__gsharp_alias_ranges[9] = sizeof(global::System.Int32);
+__gsharp_alias_ranges[10] = 4;
+__gsharp_alias_ranges[11] = 0;
+__gsharp_aliases.CopyToHost(__gsharp_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 12)), hStream);
+}
+}
+global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.Unmarshal_DiffPinningMemoryBag(ref bag, ref __gsharp_native_0, hStream);
+// Skip DtoH copy for [In] array: view
+// Copy back array: observed
+if (__gsharp_size_2 > 0 && __gsharp_d_2 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(1) == true) && __gsharp_device_arrays.TryClaimCopyBack(observed))
+{
+fixed (global::System.Int32* __gsharp_p_2 = observed)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_2, __gsharp_d_2, (global::System.IntPtr)__gsharp_size_2, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+}
+finally
+{
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__gsharp_epoch);
+if (__gsharp_d_1 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(0) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_1, hStream);
+__gsharp_device_arrays.Free(hStream);
+__gsharp_aliases?.FreeDevice(hStream);
+__gsharp_alias_held?.Free();
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchPropertyGetterPinKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffPinningMemoryBag bag, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy view, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(view, "view");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.PropertyGetterPinKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.PropertyGetterPinKernel", "LaunchPropertyGetterPinKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchPropertyGetterPinKernel");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_PropertyGetterPinKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "MarshalingFieldOverlapDifferentialKernels.PropertyGetterPinKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
 {
