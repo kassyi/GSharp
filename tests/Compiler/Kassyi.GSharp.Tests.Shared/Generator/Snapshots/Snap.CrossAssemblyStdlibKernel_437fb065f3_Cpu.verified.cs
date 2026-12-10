@@ -727,7 +727,7 @@ case 2:
 {
 __gsharp_warp_reconverge_pass(0, ref __gsharp_ctx, 0);
 var scanned = __gsharp_ctx.__gsharp_call_temp_1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(__gsharp_ctx.result, __gsharp_ctx.lane, global::Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels.GpuBigIntKernels.PackCarryState(scanned), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Stdlib__CrossAssemblyStdlibKernels__WarpScanKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.result[__gsharp_ctx.lane], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Stdlib__CrossAssemblyStdlibKernels__WarpScanKernel + 2) = global::Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels.GpuBigIntKernels.PackCarryState(scanned);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

@@ -265,4 +265,12 @@ public sealed class GpuDeviceExportAttribute : Attribute
     /// that does not run both CPU paths on the stack models reports GSH0089 at the call.
     /// </summary>
     public bool StackOnly { get; set; }
+
+    /// <summary>
+    /// Gets or sets whether a call of the device function may raise an exception that C# defines (a <c>throw</c>, an
+    /// array element, a division by a divisor that may be zero, a checked operation, a call of a function that may
+    /// throw ...). A record without it is taken as a function that may throw, so a consumer orders a call against the
+    /// writes of the other operands of its expression.
+    /// </summary>
+    public bool MayThrow { get; set; } = true;
 }
