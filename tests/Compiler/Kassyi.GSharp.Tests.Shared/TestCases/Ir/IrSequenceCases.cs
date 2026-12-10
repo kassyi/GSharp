@@ -53,6 +53,13 @@ public static class Forms
     public static void ShiftKeepsTheOrder(int x, uint[] r) { r[0] = (uint)Bump(ref x) << x; }
     public static void FloatRemainder(double v, double[] d) { d[0] = Next(ref v) % v; }
     public static void NestedBinary(int x, int[] r) { r[0] = (Bump(ref x) + x) + Bump(ref x); }
+    public static void IncrementChain(int x, int[] r) { r[0] = x++ + x++ + x++; }
+    public static void IncrementOnTheRight(int x, int[] r) { r[0] = x++ + (x++ + x++); }
+    public static void IncrementChainInParentheses(int x, int[] r) { r[0] = (x++ + x++) + x++; }
+    public static void RemainderChain(double d, double[] r) { r[0] = (d += 100.0) % (d -= 90.0) % d++; }
+    public static void DivisionChain(int x, int[] r) { r[0] = (x += 1000) / (x -= 990) / x--; }
+    public static void PromotedChain(int i, long[] r) { r[0] = i + BumpL(ref i) + BumpL(ref i); }
+
     public static void WhileCondition(int x) { while (Bump(ref x) + x < 10) { x++; } }
     public static void ElementAssignment(int i, int[] r) { r[Bump(ref i)] = i; }
     public static void FieldAssignment(int i, Cell[] cells) { cells[Bump(ref i)].V = i; }

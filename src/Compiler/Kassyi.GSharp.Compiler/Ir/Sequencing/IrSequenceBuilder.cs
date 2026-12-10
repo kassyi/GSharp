@@ -34,6 +34,25 @@ internal sealed class IrSequenceBuilder
     }
 
     /// <summary>
+    /// Takes over the temporaries and statements of the sequence of a binary operator that <paramref name="operand"/>
+    /// holds (below its implicit built-in conversions), and returns the operand with that sequence replaced by its
+    /// value; null, and nothing taken, when the operand holds no such sequence. The caller declares the value as the
+    /// next temporary, so that the temporaries of the inner operator sit beside the outer ones and the lambda of the
+    /// inner operator is not nested.
+    /// </summary>
+    public IrExpression? TakeBinarySequence(IrExpression operand)
+    {
+        if (IrStayInPlace.WithoutBuiltInImplicitConversions(operand) is not IrSequence { Value: IrBinary value } sequence)
+        {
+            return null;
+        }
+
+        _locals.AddRange(sequence.Locals);
+        _declarations.AddRange(sequence.SideEffects);
+        return ReplaceBelowConversions(operand, value);
+    }
+
+    /// <summary>
     /// Declares a temporary of the value of <paramref name="operand"/> below its implicit built-in conversions, and
     /// returns the operand with that value replaced by a read of the temporary (the conversions stay).
     /// </summary>

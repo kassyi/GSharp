@@ -102,19 +102,77 @@ public class IrSequenceFormsTests
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public void Sequence_NestedBinary_NumbersInSpellingOrder()
+    public void Sequence_NestedBinary_DeclaresTheInnerTemporariesInTheOuterSequence()
     {
         var (_, sequenced) = Run("NestedBinary");
-        var sequences = SequencesOf(sequenced.Body);
+        var sequence = Assert.Single(SequencesOf(sequenced.Body));
+        var declarations = DeclarationsOf(sequence);
 
-        Assert.Equal(2, sequences.Length);
-        var outer = DeclarationsOf(sequences[0]);
-        var inner = DeclarationsOf(sequences[1]);
-        Assert.Same(sequences[1], outer[0].Initializer);
+        // (Bump(ref x) + x) + Bump(ref x): the left call, x, their sum, then the right call
+        Assert.Equal(4, declarations.Length);
+        Assert.IsType<IrCall>(declarations[0].Initializer);
+        Assert.IsType<IrVariableReference>(declarations[1].Initializer);
+        var sum = Assert.IsType<IrBinary>(declarations[2].Initializer);
+        AssertReads(sum.Left, declarations[0]);
+        AssertReads(sum.Right, declarations[1]);
+        Assert.IsType<IrCall>(declarations[3].Initializer);
+        var binary = Assert.IsType<IrBinary>(sequence.Value);
+        AssertReads(binary.Left, declarations[2]);
+        AssertReads(binary.Right, declarations[3]);
         var numbered = IrSequenceNumbering.Of(sequenced.Body);
-        Assert.Equal([0, 1, 2, 3],
-            new[] { outer[0], inner[0], inner[1], outer[1] }.Select(d => numbered.IndexOf(d.Variable)).ToArray());
+        Assert.Equal([0, 1, 2, 3], declarations.Select(d => numbered.IndexOf(d.Variable)).ToArray());
         Assert.Equal(4, numbered.Length);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Sequence_ChainOfIncrements_IsOneSequenceWithTheTemporariesInOrder()
+    {
+        var (_, sequenced) = Run("IncrementChain");
+        var sequence = Assert.Single(SequencesOf(sequenced.Body));
+        var declarations = DeclarationsOf(sequence);
+
+        // x++ + x++ + x++: x++, x++, their sum, x++
+        Assert.Equal(4, declarations.Length);
+        Assert.IsType<IrBinary>(declarations[2].Initializer);
+        var numbered = IrSequenceNumbering.Of(sequenced.Body);
+        Assert.Equal([0, 1, 2, 3], declarations.Select(d => numbered.IndexOf(d.Variable)).ToArray());
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void SyntaxPath_ChainOfIncrements_WritesOneLambdaWithFourTemporariesInOrder()
+    {
+        var compilation = IrTestCases.Compile(Forms);
+        var type = compilation.GetTypeByMetadataName(FormsType) ??
+                   throw new InvalidOperationException("The form cases are missing.");
+        var declaration = type.GetMembers("IncrementChain").OfType<IMethodSymbol>().Single()
+            .DeclaringSyntaxReferences.Single().GetSyntax() as MethodDeclarationSyntax ??
+            throw new InvalidOperationException("IncrementChain has no declaration.");
+
+        // x++ + x++ + x++ declares __gsharp_seq_0 to __gsharp_seq_3 in one lambda; the sum of the first two is the
+        // initializer of the third
+        var written = IrSequenceTemporaries.OfSyntaxPath(declaration, compilation.GetSemanticModel(declaration.SyntaxTree));
+
+        Assert.Equal([0], written.Firsts.ToArray());
+        Assert.Equal(0, written.OtherLambdas);
+        Assert.Equal([0, 1, 2, 3], written.Declarations.Select(static d => d.Number).ToArray());
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Sequence_SequencedBinaryOnTheRight_DeclaresItsTemporariesAfterTheLeftOne()
+    {
+        var (_, sequenced) = Run("IncrementOnTheRight");
+        var sequence = Assert.Single(SequencesOf(sequenced.Body));
+        var declarations = DeclarationsOf(sequence);
+
+        // x++ + (x++ + x++): x++, x++, x++, the sum of the last two
+        Assert.Equal(4, declarations.Length);
+        Assert.IsType<IrBinary>(declarations[3].Initializer);
+        var binary = Assert.IsType<IrBinary>(sequence.Value);
+        AssertReads(binary.Left, declarations[0]);
+        AssertReads(binary.Right, declarations[3]);
     }
 
     [Fact]

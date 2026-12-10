@@ -14,8 +14,8 @@
 #   nativeOnly:   the methods that take the IR route of NativePlain and not of Cuda, and why not (what Cuda
 #                 does with them): the reason, or NotInPopulation and the emission kind
 kinds:
-  Kernel: 5183
-  DeviceFunction: 1850
+  Kernel: 5187
+  DeviceFunction: 1854
   SuspendingDeviceFunction: 612
   Iterator: 126
 reasons:
@@ -27,7 +27,7 @@ reasons:
   RemovedCall: 3
   Macro: 13
   SharedMemoryLocal: 24
-  UnsupportedForm: 1523
+  UnsupportedForm: 1527
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 50}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 25}
@@ -86,7 +86,7 @@ firstHit:
   - {key: "Cuda:IrCompoundAssignment/-", count: 146}
   - {key: "Cuda:IrStructCreation/-", count: 130}
   - {key: "Cuda:IrFieldReference/-", count: 76}
-  - {key: "Cuda:IrSequence/-", count: 65}
+  - {key: "Cuda:IrSequence/-", count: 69}
   - {key: "Cuda:IrIncrement/-", count: 54}
   - {key: "Cuda:IrCall/TargetNull", count: 44}
   - {key: "Cuda:IrPropertyReference/Other", count: 41}
@@ -118,13 +118,13 @@ occurrences:
   - {key: "Cuda:IrElementReference/NullChecked", count: 523}
   - {key: "Cuda:IrCall/DialectIntrinsic", count: 487}
   - {key: "Cuda:IrCall/DeviceFunction", count: 481}
-  - {key: "Cuda:IrCompoundAssignment/-", count: 409}
+  - {key: "Cuda:IrCompoundAssignment/-", count: 413}
+  - {key: "Cuda:IrIncrement/-", count: 251}
   - {key: "Cuda:IrStructCreation/-", count: 244}
   - {key: "Cuda:IrPropertyReference/Other", count: 207}
   - {key: "Cuda:IrElementReference/None", count: 183}
   - {key: "Cuda:IrPropertyReference/DialectIntrinsic", count: 143}
   - {key: "Cuda:IrInitializedObject/-", count: 136}
-  - {key: "Cuda:IrIncrement/-", count: 116}
   - {key: "Cuda:IrCall/TargetNull", count: 112}
   - {key: "Cuda:IrVariableReference/This", count: 99}
   - {key: "Cuda:IrSequence/-", count: 98}

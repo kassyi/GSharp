@@ -62,7 +62,16 @@ internal static class IrBinarySequencing
         return builder.Build(binary.Update(newLeft, newRight), binary);
     }
 
+    // An operand that is a sequence of a binary operator contributes its temporaries to this sequence, and its value is
+    // what the temporary of the operand holds
     private static IrExpression Spill(IrSequenceBuilder builder, IrSequenceTempKind kind, IrExpression operand,
+        ITypeSymbol type)
+    {
+        operand = builder.TakeBinarySequence(operand) ?? operand;
+        return SpillTaken(builder, kind, operand, type);
+    }
+
+    private static IrExpression SpillTaken(IrSequenceBuilder builder, IrSequenceTempKind kind, IrExpression operand,
         ITypeSymbol type) =>
         kind == IrSequenceTempKind.ConvertedValue
             ? builder.SpillConverted(operand, type)
