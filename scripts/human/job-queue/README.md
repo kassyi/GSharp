@@ -54,7 +54,8 @@ so that every terminal draws it the same: two bars for a pause, a triangle point
 and not on a screen too small for it). While the queue is paused (also by `pause`), the header keeps `|| paused` and
 every waiting job waits for `paused`; `s` still starts a selected job, since `start <id>` is the one grant a pause does
 not hold back. On a GPU turn it makes the turn the next one of its resource: the turn is granted when the resource has
-room, also during a pause, and nothing else starts. The screen below is the second after Space:
+room, also during a pause, and nothing else starts. `move <id> --reset` undoes a start, and a turn moved ahead of a
+started one by hand still goes after it. The screen below is the second after Space:
 
 ![The paused queue, with the pause mark](images/paused.svg)
 
@@ -181,12 +182,14 @@ sequenceDiagram
     lost, grants once and saves the state. Nothing is granted while an event is still changing the jobs.
 -   **Pause**: `Scheduler.paused` is read in one place, `grant()`, right after the order is set: a paused scheduler grants
     only what is granted at once (GPU holders and `start <id>`: a turn started by hand is granted when its resource has
-    room, `turnVerdict`, and goes before every other turn of that resource), so no slot and no other GPU turn goes to a
-    waiting job and backfilling does nothing; the places are still ordered and told. `pause` and `resume` set the flag and the settle that
+    room, `turnVerdict`, and `order()` puts it before every other turn of that resource, so its place, the result of a
+    `move` and the grant agree; it keeps the mark while it runs, so that a downgrade queues it as started again, and
+    `move --reset` takes the mark off), so no slot and no other GPU turn goes to a waiting job and backfilling does
+    nothing; the places are still ordered and told. `pause` and `resume` set the flag and the settle that
     follows saves it (`paused` and `pausedAt` in `jobs-<port>.json`, restored by `JobStore.restore`), and a paused
     scheduler does not exit when idle. The forecast replays the grants as if the queue were resumed now, and `status`
-    says that it is paused. Each waiting client is sent `paused` once, and a client that queues later has `paused` in its
-    `queued`; both print one line.
+    says that it is paused. Each waiting client is sent `paused` once (not the client of a started turn, which the
+    pause does not hold), and a client that queues later has `paused` in its `queued`; both print one line.
 -   **Dependencies grant on evidence**: a job `--after` another is granted only when that job has a recorded outcome
     that lets it run (`succeeded`, or any outcome with `--keep-if-failed`), never because the other job is gone.
 -   **Order**: response ratio (`hrrn`, the default), then two fairness rules (`fairOrder`): a job that has waited longer

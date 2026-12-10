@@ -185,7 +185,10 @@ function setPaused(server: JobServer, paused: boolean): ServerMessage {
     server.log(paused ? "pause: nothing new is granted" : "resume");
     if (paused) {
       // Each waiting client hears of it once; a client queued later is told in its "queued"
-      scheduler.waiting.forEach((job) => server.tell(job, { type: "paused", at: scheduler.pausedAt }));
+      // (not a turn started by hand: the pause does not hold it)
+      scheduler.waiting
+        .filter((job) => !scheduler.isStartedTurn(job))
+        .forEach((job) => server.tell(job, { type: "paused", at: scheduler.pausedAt }));
     }
   }
   return {

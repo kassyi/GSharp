@@ -78,7 +78,9 @@ export interface SchedulerJob {
   /**
    * start <id>: granted at once, over the slots and the memory pool, like a GPU holder, for a job a person wants to run
    * beside the running ones. It still waits for its predecessor (--after). On a GPU turn it makes the turn the next one
-   * of its resource, granted as soon as the resource has room (turnVerdict), also while paused.
+   * of its resource, granted as soon as the resource has room (turnVerdict), also while paused; the turn keeps the
+   * mark while it runs, so that a downgrade (the turn waits again, exclusive) queues it as started again. `move
+   * --reset` takes the mark off a turn.
    */
   startNow?: boolean;
   backfilled?: boolean;
@@ -396,6 +398,11 @@ export class Scheduler<J extends SchedulerJob> {
     this.stateOf(name).probe = result;
   }
 
+  /** True for a GPU turn that was started by hand (start <id>): the pause does not hold it. */
+  isStartedTurn(job: SchedulerJob): boolean {
+    return job.gpuTurn === true && job.startNow === true;
+  }
+
   /**
    * The grantable first waiting turn of each resource that has one, in the order of the waiting jobs; a turn started by
    * hand (start <id>) goes before every other turn of its resource, the started ones in waiting order.
@@ -417,14 +424,17 @@ export class Scheduler<J extends SchedulerJob> {
 
   /**
    * The resource a waiting turn waits for even though it was started by hand (start <id>), by the rule of the next
-   * grant: it is not the first turn of its resource, or turnVerdict does not say "grant". Undefined for a job that is
-   * no turn and for a turn the next grant takes.
+   * grant: it is not the first turn of its resource, or turnVerdict does not say "grant", or the scheduler is still
+   * in its startup grace (holdUntil). Undefined for a job that is no turn and for a turn the next grant takes.
    */
   turnWaitsFor(job: J, now = Date.now()): string | undefined {
     if (job.gpuTurn !== true) {
       return undefined;
     }
     const name = resourceOf(job);
+    if (now < this.holdUntil) {
+      return name; // nothing is granted until the running jobs have registered again after a restart
+    }
     const head = this.headTurns().get(name);
     return head === job && turnVerdict(job, usageOf(this.running, name), this.stateOf(name), now) === "grant"
       ? undefined
@@ -433,14 +443,17 @@ export class Scheduler<J extends SchedulerJob> {
 
   /**
    * The resources whose first waiting turn waits for a probe (turnVerdict "probe") while every shared turn that runs
-   * has used the resource for settleMs (sharedTurnsSettled): the server measures them. Nothing while paused or before
-   * holdUntil, when nothing is granted, except for a resource whose first turn was started by hand (start <id>): that
-   * one is granted during a pause, so it gets its probe.
+   * has used the resource for settleMs (sharedTurnsSettled): the server measures them. Nothing before holdUntil, when
+   * nothing is granted, and nothing while paused, except for a resource whose first turn was started by hand
+   * (start <id>): that one is granted during a pause, so it gets its probe.
    */
   probeWanted(now: number): string[] {
+    if (now < this.holdUntil) {
+      return [];
+    }
     const wanted: string[] = [];
     for (const [name, head] of this.headTurns()) {
-      if ((this.paused || now < this.holdUntil) && head.startNow !== true) {
+      if (this.paused && head.startNow !== true) {
         continue;
       }
       const state = this.stateOf(name);
@@ -719,7 +732,7 @@ export class Scheduler<J extends SchedulerJob> {
       return undefined;
     }
     // A turn started by hand waits for its resource only, never for the pause
-    const started = job.gpuTurn === true && job.startNow === true;
+    const started = this.isStartedTurn(job);
     if (this.paused && !started) {
       return "paused";
     }
@@ -824,10 +837,13 @@ export class Scheduler<J extends SchedulerJob> {
     return null;
   }
 
-  /** move --reset: back to the policy order. */
+  /** move --reset: back to the policy order (a GPU turn that was started by hand is no longer started). */
   resetPlace(job: J): void {
     job.pin = null;
     job.before = null;
+    if (job.gpuTurn === true) {
+      job.startNow = undefined; // a start is a place too: the turn goes back to the policy order
+    }
   }
 
   /** hrrn: true when the job has waited longer than max(OverdueMs, its typical run time). */
@@ -967,6 +983,18 @@ export class Scheduler<J extends SchedulerJob> {
         ordered.splice(0, ordered.length, ...rest);
       }
     }
+    // A turn started by hand (start <id>) goes first among the turns of its resource, whatever else was placed ahead
+    // of it, so that the place, the move result and the grant agree (headTurns picks the same one)
+    for (const name of new Set(ordered.filter((job) => job.gpuTurn === true).map((job) => resourceOf(job)))) {
+      const turns = ordered.filter((job) => job.gpuTurn === true && resourceOf(job) === name);
+      const byHand = turns.filter((job) => job.startNow === true && !this.isBlocked(job));
+      if (byHand.length > 0) {
+        const index = ordered.indexOf(turns[0] as J); // the started turns are all at or after it
+        const rest = ordered.filter((job) => !byHand.includes(job));
+        rest.splice(index, 0, ...byHand);
+        ordered.splice(0, ordered.length, ...rest);
+      }
+    }
     this.waiting.splice(0, this.waiting.length, ...ordered);
   }
 
@@ -985,9 +1013,6 @@ export class Scheduler<J extends SchedulerJob> {
     const take = (job: J): void => {
       this.waiting.splice(this.waiting.indexOf(job), 1);
       job.grantedAt = now;
-      if (job.gpuTurn === true) {
-        job.startNow = undefined; // a turn started by hand has had its grant
-      }
       this.start(job);
       granted.push(job);
     };
