@@ -148,9 +148,7 @@ internal static class StructPropertyEmitter
                 ref context,
                 accessor.Block,
                 accessor.Expression,
-                isVoidExpression,
-                isFunctionOfItsOwn: true
-            );
+                isVoidExpression);
         }
         finally
         {

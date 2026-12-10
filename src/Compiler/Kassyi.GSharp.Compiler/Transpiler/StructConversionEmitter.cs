@@ -288,8 +288,7 @@ internal static class StructConversionEmitter
                 ref context,
                 declaration.Body,
                 declaration.ExpressionBody?.Expression,
-                isVoidExpression: false,
-                isFunctionOfItsOwn: true);
+                isVoidExpression: false);
         }
         finally
         {
