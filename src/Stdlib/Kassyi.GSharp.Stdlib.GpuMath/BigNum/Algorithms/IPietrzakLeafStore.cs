@@ -1,9 +1,9 @@
 namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
-/// Backing storage for the <c>2 * M_p</c> recorded chain leaves (slots <c>0 .. 2*M_p - 1</c>) and <c>M_p</c> tree-folding
-/// workspace nodes (slots <c>2*M_p .. 3*M_p - 1</c>). Keeping the workspace separate leaves recorded leaves untouched across
-/// repeated runs or checkpoint restores.
+/// Backing storage for the <c>2 * M_p</c> recorded chain leaves (slots <c>0 .. 2*M_p - 1</c>) and the tree-folding
+/// workspace (slots <c>2*M_p ..</c>, three arrays of <c>M_p / 2</c> residues). Keeping the workspace separate leaves
+/// recorded leaves untouched across repeated runs or checkpoint restores.
 /// </summary>
 internal interface IPietrzakLeafStore : IDisposable
 {

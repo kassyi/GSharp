@@ -68,7 +68,7 @@ bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_src;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__PickAfterGridSyncKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_src, GSharpArray<int>* __gsharp_id_1_dst, __gsharp_context_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__PickAfterGridSyncKernel* __gsharp_ctx){
+extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__PickAfterGridSyncKernel(const GSharpArray<int>& __gsharp_in___gsharp_id_0_src, GSharpArray<int>* __gsharp_id_1_dst, __gsharp_context_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__PickAfterGridSyncKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
 #define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier

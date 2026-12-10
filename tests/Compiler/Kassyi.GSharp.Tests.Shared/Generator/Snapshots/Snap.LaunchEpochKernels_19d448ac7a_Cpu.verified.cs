@@ -409,7 +409,7 @@ int __gsharp_id_3_tid;
 int __gsharp_id_4_value;
 unsigned long long __gsharp_id_5_start;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Cuda__LaunchEpochKernels__DelayedGridSyncAfterFailKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_keys, long long __gsharp_in___gsharp_id_1_cycles, GSharpArray<int> __gsharp_in___gsharp_id_2_result, __gsharp_context_Kassyi__GSharp__Tests__Cuda__LaunchEpochKernels__DelayedGridSyncAfterFailKernel* __gsharp_ctx){
+extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Cuda__LaunchEpochKernels__DelayedGridSyncAfterFailKernel(const GSharpArray<int>& __gsharp_in___gsharp_id_0_keys, long long __gsharp_in___gsharp_id_1_cycles, const GSharpArray<int>& __gsharp_in___gsharp_id_2_result, __gsharp_context_Kassyi__GSharp__Tests__Cuda__LaunchEpochKernels__DelayedGridSyncAfterFailKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
 #define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
