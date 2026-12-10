@@ -701,6 +701,57 @@ public static partial class MemoryUniformityKernels
 
         Gpu.SyncGrid();
     }
+
+    // A property with a backing field whose getter returns another field: the callee writes that field's array
+    [GpuDeviceFunction]
+    public static void FillMixed(MemoryMixedSlots slots)
+    {
+        slots.Mixed[ThreadIndex.X] = 1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void FieldBackedGetterThroughCallKernel(MemoryMixedSlots slots)
+    {
+        Gpu.SyncThreads();
+        FillMixed(slots);
+        if (slots.Other[0] > 0)
+        {
+            Gpu.SyncThreads(); // Field-backed getter through call
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // A property whose getter returns its own backing field: the callee writes that array only, not the other field
+    [GpuDeviceFunction]
+    public static void FillKept(MemoryMixedSlots slots)
+    {
+        slots.Kept[ThreadIndex.X] = 1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void FieldGetterOtherFieldKernel(MemoryMixedSlots slots)
+    {
+        Gpu.SyncThreads();
+        FillKept(slots);
+        if (slots.Other[0] > 0)
+        {
+            Gpu.SyncThreads(); // Not reported: the callee writes Kept only
+        }
+
+        Gpu.SyncThreads();
+    }
+}
+
+public struct MemoryMixedSlots
+{
+    public int[] Other;
+
+    public int[] Mixed { get => Other; set => field = value; }
+
+    public int[] Kept { get => field; set => field = value; }
 }
 
 public struct MemoryPairSlots

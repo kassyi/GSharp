@@ -168,8 +168,9 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
     }
 
     // The key a caller's struct argument reaches the memory of member by (MemoryRecording.AddFieldTarget): the field as
-    // declared, or the property of a backing field (an auto-property, or one that uses the field keyword). A property
-    // without a backing field (one that computes the array) has no key: the field behind it is what callers reach
+    // declared, or the property of a backing field whose getter returns that field (an auto-property, or get => field).
+    // A property whose getter computes the array (int[] View => Values, or get => Other with set => field = value) has
+    // no key: the field behind it is what callers reach
     private static bool TryGetFieldKey(ISymbol member, [NotNullWhen(true)] out ISymbol? key)
     {
         switch (member)
@@ -180,7 +181,8 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
                     : field.OriginalDefinition;
                 return true;
             case IPropertySymbol property when StructAbiMembers.IsAutoProperty(property) ||
-                                               StructAbiMembers.IsFieldBackedProperty(property):
+                                               (StructAbiMembers.IsFieldBackedProperty(property) &&
+                                                GetterReturnsField(property)):
                 key = property.OriginalDefinition;
                 return true;
             default:
@@ -188,4 +190,24 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
                 return false;
         }
     }
+
+    // Whether the getter of a property declared in source returns its backing field: get;, get => field, or
+    // get { return field; } (on the implementing part of a partial property). From metadata the getter is not seen
+    private static bool GetterReturnsField(IPropertySymbol property) =>
+        (property.PartialImplementationPart ?? property).DeclaringSyntaxReferences is [var reference] &&
+        reference.GetSyntax() switch
+        {
+            PropertyDeclarationSyntax { ExpressionBody.Expression: var body } => FieldKeywordExpression.IsKeyword(body),
+            PropertyDeclarationSyntax { AccessorList.Accessors: var accessors } => accessors
+                .AsStackEnumerable()
+                .Any(static accessor => accessor.Keyword.IsKind(SyntaxKind.GetKeyword) && accessor switch
+                {
+                    { Body: null, ExpressionBody: null } => true,
+                    { ExpressionBody.Expression: var expression } => FieldKeywordExpression.IsKeyword(expression),
+                    { Body.Statements: [ReturnStatementSyntax { Expression: { } returned }] } =>
+                        FieldKeywordExpression.IsKeyword(returned),
+                    _ => false
+                }),
+            _ => false
+        };
 }
