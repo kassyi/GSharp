@@ -811,6 +811,41 @@
 - {file: "Differential/BoundsAndMemoryDifferentialKernels.cu.cs", method: "BoundsAndMemoryDifferentialKernels.SpanCanaryIndexBoundsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/BoundsAndMemoryDifferentialKernels.cu.cs", method: "BoundsAndMemoryDifferentialKernels.SpanSliceStartCountKernel", kind: "Kernel", count: 1}
 - {file: "Differential/BoundsAndMemoryDifferentialKernels.cu.cs", method: "BoundsAndMemoryDifferentialKernels.SpanSliceStartKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FieldInitializerNameKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringCallees", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringCallees", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringConstant", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringConstant", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringDerivedReads", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringDerivedReads", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringLiteral", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringLiteral", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringParameter", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringParameter", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringParameterEnd", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringParameterEnd", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringProbe", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringProbe", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringTerminator", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringTerminator", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.Half", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.Half", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.Half", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.InitializerNamesKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.OutVarInitializerKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.ReadAt", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.ReadAt", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.RefLocalForKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.ScopedRefForKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.ScopedRefStatementKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.SumTo", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.SumTo", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/CSharpFormsFollowUpKernels.cu.cs", method: "CSharpFormsFollowUpKernels.FixedStringMemberKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CSharpFormsFollowUpKernels.cu.cs", method: "CSharpFormsFollowUpKernels.Identity", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsFollowUpKernels.cu.cs", method: "CSharpFormsFollowUpKernels.Identity", reason: "None", count: 1}
+- {file: "Differential/CSharpFormsFollowUpKernels.cu.cs", method: "CSharpFormsFollowUpKernels.PatternInitializerKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CSharpFormsFollowUpKernels.cu.cs", method: "CSharpFormsFollowUpKernels.RefPointerLocalKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallerInfoDifferentialKernels.cu.cs", method: "CallerInfoDifferentialKernels.CallerLineIteratorKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallerInfoDifferentialKernels.cu.cs", method: "CallerInfoDifferentialKernels.CallerLineKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallerInfoDifferentialKernels.cu.cs", method: "CallerInfoDifferentialKernels.CallerLineManagedVersionKernel", kind: "Kernel", count: 1}
@@ -8764,6 +8799,86 @@
 - {file: "TestCases/Diagnostics/CSharp14And15UnsupportedForms.cs", method: "Scaled3Builder.Create", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharp14And15UnsupportedForms.cs", method: "Scaled3Builder.Create", unsupported: "NativePlain:IrPropertyReference/Other", count: 3}
 - {file: "TestCases/Diagnostics/CSharp14And15UnsupportedForms.cs", method: "Scaled3Builder.Create", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.Bump", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.Bump", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.Bump", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.ExternLocalFunctionCalledBeforeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.ExternLocalFunctionCalledByAnotherKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.ExternLocalFunctionKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FillFirst", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FillFirst", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FillGeneric", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FillPartial", kind: "DeviceFunction", count: 2}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FillPartial", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FillWalking", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FillWalking", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringAddressStoreKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringAssignedArgumentKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringCallKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringCastStoreKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringChainedAssignmentKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringCompoundStoreKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringCopyStoreKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringCopyThroughCastKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringGenericCalleeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringIncrementKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringIntegerCastKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringMemberIncrementKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringMemberMutatingCallKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringMemberStoreKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringMemberStoreThroughIndirectionKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringNestedTupleKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringOutArgumentKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringPartialCalleeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringPostIncrementStoreKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringPrefixStepKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringReadAssignedKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringReadCompoundKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringReadConditionalKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringReadForLoopKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringReadGenericCalleeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringReadInArgumentKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringReadMemberKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringReadOnlyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringReadParenthesizedKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringReadPartialCalleeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringReadPostDecrementKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringReadPrefixStepKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringReadReadonlyMethodKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringReadRefReadonlyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringRefArgumentKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringRefKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringRefThisExtensionKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringSpanKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringStoreKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringTupleKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringTwoSourcesKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.FixedStringWalkingCalleeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.ReadFirst", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.ReadFirst", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.ReadGeneric", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.ReadIn", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.ReadIn", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.ReadPartial", kind: "DeviceFunction", count: 2}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.ReadPartial", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.RefLocalForBarrierKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.RefLocalForStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.RefLocalStatementStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.SetOut", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.SetOut", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.SetOut", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.SetRef", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.SetRef", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "CSharpFormsUnsupportedKernels.SetRef", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Increment", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Increment", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Increment", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Increment", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Increment", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", reason: "UnsupportedForm", detail: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", unsupported: "NativePlain:IrVariableReference/This", count: 1}
 - {file: "TestCases/Diagnostics/CollectionInitializerGenericAdd.cs", method: "GenericAddKernels.GenericAddKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CollectionInitializerGenericAdd.cs", method: "GenericBagExtensions.Add", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/CollectionInitializerSuspendingElement.cs", method: "SuspendingElementKernels.Exchange", kind: "SuspendingDeviceFunction", count: 1}
@@ -9015,6 +9130,14 @@
 - {file: "TestCases/Diagnostics/FieldKeywordPropertyUnsupported.cu.cs", method: "FieldKeywordMacroValue.Add", unsupported: "NativePlain:IrAssignment/-", count: 2}
 - {file: "TestCases/Diagnostics/FieldKeywordPropertyUnsupported.cu.cs", method: "FieldKeywordMacroValue.Add", unsupported: "NativePlain:IrFieldReference/-", count: 5}
 - {file: "TestCases/Diagnostics/FieldKeywordPropertyUnsupported.cu.cs", method: "FieldKeywordPropertyUnsupportedKernels.MacroTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/FixedStringConcatUnsupported.cu.cs", method: "FixedStringConcatKernels.FirstOfParameter", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/FixedStringConcatUnsupported.cu.cs", method: "FixedStringConcatKernels.FirstOfParameter", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "TestCases/Diagnostics/FixedStringConcatUnsupported.cu.cs", method: "FixedStringConcatKernels.FirstOfTwice", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/FixedStringConcatUnsupported.cu.cs", method: "FixedStringConcatKernels.FirstOfTwice", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "TestCases/Diagnostics/FixedStringConcatUnsupported.cu.cs", method: "FixedStringConcatKernels.FixedStringConcatKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/FixedStringMemberAddressUnsupported.cu.cs", method: "FixedStringMemberAddressKernels.MemberAddressReadKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/FixedStringMemberAddressUnsupported.cu.cs", method: "FixedStringMemberAddressKernels.MemberAddressStoreKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/FixedStringMemberAddressUnsupported.cu.cs", method: "FixedStringMemberAddressKernels.MemberAddressThroughIndirectionStoreKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/GenericDeviceFunction.cu.cs", method: "GenericDeviceFunctionCases.AfterSync", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/GenericDeviceFunction.cu.cs", method: "GenericDeviceFunctionCases.K", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/GenericDeviceFunction.cu.cs", method: "GenericDeviceFunctionCases.Pick", kind: "DeviceFunction", count: 1}
