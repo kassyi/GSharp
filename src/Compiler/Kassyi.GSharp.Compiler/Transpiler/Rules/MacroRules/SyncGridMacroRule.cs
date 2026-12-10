@@ -72,7 +72,7 @@ internal sealed class SyncGridMacroRule : IMacroTranspilerRule
             return;
         }
 
-        var enclosing = ActiveMaskIterationEmitter.BeginCallable(lambda, block, ref context, out var plan);
+        var enclosing = ActiveMaskIterationEmitter.BeginCallable(lambda, block, ref context, inPlace: true, out var plan);
         try
         {
             EmitBody(statements, bodyIndex, bodyIds, ref index, counters: plan, ref context);

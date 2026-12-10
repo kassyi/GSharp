@@ -8,6 +8,7 @@ internal sealed class ActiveMaskIterationPlan
     public static readonly ActiveMaskIterationPlan Empty = new(
         ImmutableArray<KeyedLoop>.Empty,
         0,
+        0,
         -1,
         new Dictionary<InvocationExpressionSyntax, ImmutableArray<IterationKey>>(),
         new Dictionary<TextSpan, ImmutableArray<IterationKey>>(),
@@ -17,6 +18,27 @@ internal sealed class ActiveMaskIterationPlan
         new Dictionary<StatementSyntax, int>(),
         new Dictionary<LabeledStatementSyntax, ImmutableArray<int>>(),
         new Dictionary<SwitchSectionSyntax, int>());
+
+    /// <summary>
+    /// The plan of a body with no keyed loop that numbers its counters from <paramref name="firstCounter"/>: a body that is
+    /// written in place inside it continues from there, so that it never declares a counter that this one names.
+    /// </summary>
+    public static ActiveMaskIterationPlan EmptyFrom(int firstCounter) =>
+        firstCounter == 0
+            ? Empty
+            : new ActiveMaskIterationPlan(
+                ImmutableArray<KeyedLoop>.Empty,
+                firstCounter,
+                0,
+                -1,
+                new Dictionary<InvocationExpressionSyntax, ImmutableArray<IterationKey>>(),
+                new Dictionary<TextSpan, ImmutableArray<IterationKey>>(),
+                new Dictionary<StatementSyntax, ImmutableArray<int>>(),
+                new Dictionary<LabeledStatementSyntax, ImmutableArray<int>>(),
+                new Dictionary<SwitchStatementSyntax, ImmutableArray<int>>(),
+                new Dictionary<StatementSyntax, int>(),
+                new Dictionary<LabeledStatementSyntax, ImmutableArray<int>>(),
+                new Dictionary<SwitchSectionSyntax, int>());
 
     private readonly int _treeOrdinal;
     private readonly Dictionary<InvocationExpressionSyntax, ImmutableArray<IterationKey>> _callKeys;
@@ -30,6 +52,7 @@ internal sealed class ActiveMaskIterationPlan
 
     internal ActiveMaskIterationPlan(
         ImmutableArray<KeyedLoop> keyedLoops,
+        int firstCounter,
         int counterCount,
         int treeOrdinal,
         Dictionary<InvocationExpressionSyntax, ImmutableArray<IterationKey>> callKeys,
@@ -42,6 +65,7 @@ internal sealed class ActiveMaskIterationPlan
         Dictionary<SwitchSectionSyntax, int> switchSectionCounters)
     {
         KeyedLoops = keyedLoops;
+        FirstCounter = firstCounter;
         CounterCount = counterCount;
         _treeOrdinal = treeOrdinal;
         _callKeys = callKeys;
@@ -57,7 +81,14 @@ internal sealed class ActiveMaskIterationPlan
     /// <summary>All keyed loops of the method, ordered from outermost to innermost.</summary>
     public ImmutableArray<KeyedLoop> KeyedLoops { get; }
 
-    /// <summary>Number of 64-bit <c>Counter</c> locals to declare at the start of the method body.</summary>
+    /// <summary>
+    /// The number of the first counter of the plan. A body that is written in place in a method (the body of a
+    /// <c>Gpu.ForUnroll</c> or the like) numbers its counters on from those of the plan around it, so that the keys of the
+    /// loops around it, which it names, are not hidden by a counter of the same number declared in the body.
+    /// </summary>
+    public int FirstCounter { get; }
+
+    /// <summary>Number of 64-bit <c>Counter</c> locals to declare at the start of the body, from <see cref="FirstCounter"/>.</summary>
     public int CounterCount { get; }
 
     /// <summary>

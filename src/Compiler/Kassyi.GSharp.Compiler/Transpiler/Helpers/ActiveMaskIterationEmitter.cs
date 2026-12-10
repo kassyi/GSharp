@@ -27,7 +27,7 @@ internal static class ActiveMaskIterationEmitter
             return;
         }
 
-        var enclosing = BeginCallable(callable, body, ref context, out var plan);
+        var enclosing = BeginCallable(callable, body, ref context, inPlace: false, out var plan);
         try
         {
             if (plan.CounterCount == 0)
@@ -68,7 +68,7 @@ internal static class ActiveMaskIterationEmitter
             return;
         }
 
-        var enclosing = BeginCallable(callable, body, ref context, out var plan);
+        var enclosing = BeginCallable(callable, body, ref context, inPlace: true, out var plan);
         try
         {
             EmitDeclarations(plan, ref context);
@@ -80,35 +80,117 @@ internal static class ActiveMaskIterationEmitter
         }
     }
 
+    /// <summary>The plan and the keys of the loops around a body that <see cref="BeginCallable"/> made current.</summary>
+    public readonly record struct EnclosingPlan(ActiveMaskIterationPlan? Plan, ImmutableArray<IterationKey> PrefixKeys);
+
     /// <summary>
     /// Makes the plan of <paramref name="callable"/> (whose block is <paramref name="body"/>) the current one and returns
-    /// the plan that was current, for <see cref="EndCallable"/>. The caller declares the counters of
-    /// <paramref name="plan"/> at the start of the body it emits.
+    /// what was current, for <see cref="EndCallable"/>. The caller declares the counters of <paramref name="plan"/> at the
+    /// start of the body it emits.
     /// </summary>
-    public static ActiveMaskIterationPlan? BeginCallable(
+    /// <param name="callable">The local function or lambda whose body is written.</param>
+    /// <param name="body">The block of <paramref name="callable"/>.</param>
+    /// <param name="context">The transpile context.</param>
+    /// <param name="inPlace">
+    /// Whether the body is written where the macro that holds it is called (the body of a <c>Gpu.ForUnroll</c> or the
+    /// like): a read of the mask in it is keyed by the loops around the macro call, first, and its counters are numbered
+    /// on from those around it. Any other body runs where it is called, and keys its loops from counter 0.
+    /// </param>
+    /// <param name="plan">The plan of the body.</param>
+    public static EnclosingPlan BeginCallable(
         SyntaxNode callable,
         BlockSyntax body,
         ref TranspileContext context,
+        bool inPlace,
         out ActiveMaskIterationPlan plan)
     {
-        var enclosing = context.Emitter.ActiveMaskIterations;
+        var enclosing = new EnclosingPlan(context.Emitter.ActiveMaskIterations, context.Emitter.ActiveMaskPrefixKeys);
+        var model = context.Query.SemanticModel;
+        var prefix = ImmutableArray<IterationKey>.Empty;
+        var firstCounter = 0;
+        if (inPlace)
+        {
+            prefix = PrefixOfMacroBody(callable, in enclosing);
+            firstCounter = enclosing.Plan is { } outer ? outer.FirstCounter + outer.CounterCount : 0;
+        }
+
+        // [WHY] A callable that a rewrite copied (a statement of a Gpu.SyncGrid body that holds a return, and the
+        // Gpu.SyncGrid body inside it, which is copied again for its own returns) is a tree outside the compilation. The
+        // plan is made on the node of the user's source that the copy keeps the span of, so that every copy finds its
+        // loops, calls and labels by that span (ActiveMaskIterationPlan.TryGetPlanned), however often it was copied
+        if (!model.TryGetOriginalNode(callable, out var original, out var originalModel) ||
+            ReferenceEquals(original, callable) ||
+            original.RawKind != callable.RawKind ||
+            GetBlock(original) is not { } originalBody)
+        {
+            original = callable;
+            originalBody = body;
+            originalModel = model;
+        }
+
         plan = ActiveMaskIterationPlanner.Plan(
-            callable,
-            body,
-            context.Query.SemanticModel,
+            original,
+            originalBody,
+            originalModel,
             isDeviceFunction: false,
-            context.Emitter.Dialect);
+            context.Emitter.Dialect,
+            firstCounter);
         context.Emitter.ActiveMaskIterations = plan;
+        context.Emitter.ActiveMaskPrefixKeys = prefix;
         return enclosing;
     }
 
+    // The keys of the loops around the macro whose body is the lambda: those around the macro that holds it, then the loops of
+    // the current plan that hold the call
+    private static ImmutableArray<IterationKey> PrefixOfMacroBody(SyntaxNode lambda, in EnclosingPlan enclosing) =>
+        enclosing.Plan is { } outer &&
+        lambda.Parent is ArgumentSyntax { Parent: ArgumentListSyntax { Parent: InvocationExpressionSyntax macroCall } } &&
+        outer.TryGetKeys(macroCall, out var macroKeys) &&
+        !macroKeys.IsDefaultOrEmpty
+            ? enclosing.PrefixKeys.AddRange(macroKeys)
+            : enclosing.PrefixKeys;
+
+    /// <summary>
+    /// Visits <paramref name="body"/>, the expression of the lambda of a macro that emits its body inline, under the keys of
+    /// the loops around the macro call: an expression holds no loop, so it has no plan of its own.
+    /// </summary>
+    public static void VisitMacroExpressionBody(ExpressionSyntax body, ref TranspileContext context)
+    {
+        if (!context.Emitter.Dialect.IsCuda || body.Parent is not { } callable)
+        {
+            context.Visitor.Visit(body);
+            return;
+        }
+
+        var enclosing = new EnclosingPlan(context.Emitter.ActiveMaskIterations, context.Emitter.ActiveMaskPrefixKeys);
+        context.Emitter.ActiveMaskPrefixKeys = PrefixOfMacroBody(callable, in enclosing);
+        try
+        {
+            context.Visitor.Visit(body);
+        }
+        finally
+        {
+            context.Emitter.ActiveMaskPrefixKeys = enclosing.PrefixKeys;
+        }
+    }
+
+    private static BlockSyntax? GetBlock(SyntaxNode callable) => callable switch
+    {
+        AnonymousFunctionExpressionSyntax function => function.Body as BlockSyntax,
+        LocalFunctionStatementSyntax localFunction => localFunction.Body,
+        _ => null
+    };
+
     /// <summary>Makes <paramref name="enclosing"/>, the result of <see cref="BeginCallable"/>, the current plan again.</summary>
-    public static void EndCallable(ActiveMaskIterationPlan? enclosing, ref TranspileContext context) =>
-        context.Emitter.ActiveMaskIterations = enclosing;
+    public static void EndCallable(EnclosingPlan enclosing, ref TranspileContext context)
+    {
+        context.Emitter.ActiveMaskIterations = enclosing.Plan;
+        context.Emitter.ActiveMaskPrefixKeys = enclosing.PrefixKeys;
+    }
 
     public static void EmitDeclarations(ActiveMaskIterationPlan plan, ref TranspileContext context)
     {
-        for (var i = 0; i < plan.CounterCount; i++)
+        for (var i = plan.FirstCounter; i < plan.FirstCounter + plan.CounterCount; i++)
         {
             context.Emitter.Writer.AppendLine(
                 $"unsigned long long {GSharpInternalNames.Lowering.IterationCounterPrefix}{i} = 0ull;");

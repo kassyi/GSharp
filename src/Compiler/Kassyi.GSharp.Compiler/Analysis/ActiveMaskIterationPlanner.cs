@@ -25,22 +25,28 @@ internal static class ActiveMaskIterationPlanner
     /// <param name="semanticModel">The model of the tree of <paramref name="callable"/>.</param>
     /// <param name="isDeviceFunction">Whether the method of <paramref name="callable"/> is called with the mask of a caller.</param>
     /// <param name="dialect">The dialect being emitted.</param>
+    /// <param name="firstCounter">
+    /// The number of the first counter: 0 for a method, a local function or a lambda, which declare their own, and the
+    /// number after the counters around a body that is written in place.
+    /// </param>
     public static ActiveMaskIterationPlan Plan(
         SyntaxNode callable,
         BlockSyntax? body,
         SemanticModel semanticModel,
         bool isDeviceFunction,
-        ITranspilerDialect dialect)
+        ITranspilerDialect dialect,
+        int firstCounter = 0)
     {
         if (body is null)
         {
-            return ActiveMaskIterationPlan.Empty;
+            return ActiveMaskIterationPlan.EmptyFrom(firstCounter);
         }
 
-        var activeMaskCalls = CollectMaskCalls(body, semanticModel, dialect);
+        var activeMaskCalls = CollectMaskCalls(body, semanticModel, dialect)
+            .AddRange(CollectMacroBodyCalls(body, semanticModel));
         if (activeMaskCalls.Length == 0)
         {
-            return ActiveMaskIterationPlan.Empty;
+            return ActiveMaskIterationPlan.EmptyFrom(firstCounter);
         }
 
         var callSet = new HashSet<InvocationExpressionSyntax>(activeMaskCalls);
@@ -60,7 +66,7 @@ internal static class ActiveMaskIterationPlanner
         var loops = CollectLoops(body, cyclePlan, HoldsSplitPoint, semanticModel);
         if (loops.Length == 0)
         {
-            return ActiveMaskIterationPlan.Empty;
+            return ActiveMaskIterationPlan.EmptyFrom(firstCounter);
         }
 
         var heldLoopsPerCall =
@@ -80,7 +86,7 @@ internal static class ActiveMaskIterationPlanner
 
         if (!anyHeldLoop)
         {
-            return ActiveMaskIterationPlan.Empty;
+            return ActiveMaskIterationPlan.EmptyFrom(firstCounter);
         }
 
         // [WHY] The flow graph is built for a method; a local function or lambda has none, so every loop of it that holds a
@@ -97,7 +103,7 @@ internal static class ActiveMaskIterationPlanner
         var loopCounters = new Dictionary<StatementSyntax, int>();
         var labelCounterBuilders = new Dictionary<LabeledStatementSyntax, ImmutableArray<int>.Builder>();
         var switchSectionCounters = new Dictionary<SwitchSectionSyntax, int>();
-        var counterCount = 0;
+        var counterCount = firstCounter;
 
         foreach (var loop in loops)
         {
@@ -205,7 +211,7 @@ internal static class ActiveMaskIterationPlanner
 
         if (keyedLoopsBuilder.Count == 0)
         {
-            return ActiveMaskIterationPlan.Empty;
+            return ActiveMaskIterationPlan.EmptyFrom(firstCounter);
         }
 
         var callKeys = new Dictionary<InvocationExpressionSyntax, ImmutableArray<IterationKey>>();
@@ -235,7 +241,8 @@ internal static class ActiveMaskIterationPlanner
 
         return new ActiveMaskIterationPlan(
             keyedLoopsBuilder.ToImmutable(),
-            counterCount,
+            firstCounter,
+            counterCount - firstCounter,
             treeOrdinal,
             callKeys,
             callKeysBySpan,
@@ -315,6 +322,31 @@ internal static class ActiveMaskIterationPlanner
                 semanticModel.GetSymbol(invocation) is IMethodSymbol callee &&
                 (SyncIntrinsicClassifier.IsScopedActiveMask(callee) ||
                  IterationMaskParameters.Takes(callee, dialect, semanticModel.Compilation)))
+            {
+                calls.Add(invocation);
+            }
+        }
+
+        return calls.ToImmutable();
+    }
+
+    // The calls of a macro (Gpu.ForUnroll and the like) whose body reaches Warp.ActiveMask(), outside nested callables. The
+    // body is written in place, so the call stands for the reads of the mask in it: the loops that hold the call hold them
+    private static ImmutableArray<InvocationExpressionSyntax> CollectMacroBodyCalls(
+        BlockSyntax body,
+        SemanticModel semanticModel)
+    {
+        var calls = ImmutableArray.CreateBuilder<InvocationExpressionSyntax>();
+        foreach (var node in RemovedCalls.DescendantNodesThatRun(
+                     body,
+                     semanticModel,
+                     static (n, _) => IsNestedCallable(n)))
+        {
+            if (node is InvocationExpressionSyntax invocation &&
+                semanticModel.GetSymbol(invocation) is IMethodSymbol callee &&
+                GpuMacroClassifier.Classify(callee) is { HasBody: true } macro &&
+                macro.GetBody(invocation.ArgumentList.Arguments) is { } lambda &&
+                SuspensionAnalysis.LambdaReachesActiveMask(lambda, semanticModel.Compilation))
             {
                 calls.Add(invocation);
             }

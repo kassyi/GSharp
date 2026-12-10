@@ -152,6 +152,93 @@ public partial class EmissionShapeTests
         Assert.Contains("__match_any_sync(__activemask(),__gsharp_iteration_0)", kernel, StringComparison.Ordinal);
     }
 
+    // The outer statement is a rewritten copy and so is the loop of the Gpu.SyncGrid body inside it: the counter of the
+    // loop is declared once, incremented by the copy that is emitted, and the read is keyed by it
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMaskIterations_ReturnInLoopOfCopiedNestedSyncGridBody_KeysTheLoopOfTheSecondCopy()
+    {
+        var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "CopiedNestedSyncGridLoopKernel");
+
+        Assert.Contains("__gsharp_sg_done_0=true;", kernel, StringComparison.Ordinal);
+        Assert.Contains("__gsharp_sg_done_1=true;", kernel, StringComparison.Ordinal);
+        Assert.Equal(1, CountOccurrences(kernel, "unsigned long long __gsharp_iteration_0 = 0ull;"));
+        Assert.Equal(1, CountOccurrences(kernel, "++__gsharp_iteration_0;"));
+        Assert.Contains("__match_any_sync(__activemask(),__gsharp_iteration_0)", kernel, StringComparison.Ordinal);
+    }
+
+    // The goto loops of two sibling local functions and of the kernel: each local function declares its own counter from 0
+    // in its own scope, narrows its read to its hidden mask, and the loop of the kernel after them reads no hidden mask
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMaskIterations_LoopsInLocalFunctions_CountFromZeroInEachScope()
+    {
+        var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "LocalFunctionLoopsKernel");
+
+        Assert.Equal(3, CountOccurrences(kernel, "unsigned long long __gsharp_iteration_0 = 0ull;"));
+        Assert.DoesNotContain("__gsharp_iteration_1", kernel, StringComparison.Ordinal);
+        Assert.Equal(3, CountOccurrences(kernel, "++__gsharp_iteration_0;"));
+        Assert.Equal(2, CountOccurrences(
+            kernel, "(__match_any_sync(__activemask(),__gsharp_iteration_0)&__gsharp_iteration_mask)"));
+        var afterSecond = kernel[(kernel.IndexOf("_Second(0xFFFFFFFFu);", StringComparison.Ordinal) + 1)..];
+        Assert.Contains("__match_any_sync(__activemask(),__gsharp_iteration_0)", afterSecond, StringComparison.Ordinal);
+        Assert.DoesNotContain("__gsharp_iteration_mask", afterSecond, StringComparison.Ordinal);
+    }
+
+    // A local function without a loop declares no counter and reads the mask of its caller
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ActiveMaskIterations_LocalFunctionWithoutLoop_DeclaresNoCounter()
+    {
+        var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "LocalFunctionWithoutLoopKernel");
+
+        Assert.DoesNotContain("__gsharp_iteration_0", kernel, StringComparison.Ordinal);
+        Assert.Contains("return (__activemask()&__gsharp_iteration_mask);", kernel, StringComparison.Ordinal);
+    }
+
+    // A loop in the body of a Gpu.ForUnroll inside a keyed loop: the read carries the keys of the loop of the kernel and then
+    // of the loop of the body, whose counter is numbered on from the counter of the kernel
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ActiveMaskIterations_LoopInForUnrollBodyInLoop_NestsTheKeysOfBothLoops()
+    {
+        var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "ForUnrollBodyLoopInLoopKernel");
+
+        Assert.Equal(1, CountOccurrences(kernel, "unsigned long long __gsharp_iteration_0 = 0ull;"));
+        Assert.Equal(1, CountOccurrences(kernel, "unsigned long long __gsharp_iteration_1 = 0ull;"));
+        Assert.Contains(
+            "__match_any_sync(__match_any_sync(__activemask(),__gsharp_iteration_0),__gsharp_iteration_1)",
+            kernel,
+            StringComparison.Ordinal);
+    }
+
+    // The body of a Gpu.SingleThread in the body of a Gpu.ForUnroll in a keyed loop: three nested bodies, the counters 0 and 1,
+    // and the keys of the outer loop in front of the inner one
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ActiveMaskIterations_LoopInSingleThreadInForUnrollInLoop_KeysWithEveryLoopAround()
+    {
+        var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "SingleThreadInForUnrollInLoopKernel");
+
+        Assert.Equal(1, CountOccurrences(kernel, "unsigned long long __gsharp_iteration_0 = 0ull;"));
+        Assert.Equal(1, CountOccurrences(kernel, "unsigned long long __gsharp_iteration_1 = 0ull;"));
+        Assert.Contains(
+            "__match_any_sync(__match_any_sync(__activemask(),__gsharp_iteration_0),__gsharp_iteration_1)",
+            kernel,
+            StringComparison.Ordinal);
+    }
+
+    // The key of a loop around a macro body does not follow a lambda made in the body: the lambda runs where it is called
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ActiveMaskIterations_LambdaInForUnrollBodyInLoop_KeepsNoKeyOfTheLoopAround()
+    {
+        var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "LambdaInForUnrollBodyInLoopKernel");
+
+        Assert.Contains("__activemask()", kernel, StringComparison.Ordinal);
+        Assert.DoesNotContain("__match_any_sync", kernel, StringComparison.Ordinal);
+    }
+
     // The unscoped overload is the plain instruction, in a loop of the kernel and in one of a local function
     [Fact]
     [Scenario(TestScenario.Boundary)]

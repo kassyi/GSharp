@@ -13,16 +13,20 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 /// </param>
 internal readonly record struct IterationMaskExpression(ImmutableArray<IterationKey> Keys, bool UsesOwnMask)
 {
-    /// <summary>The expression of <paramref name="call"/> under <paramref name="plan"/>.</summary>
+    /// <summary>
+    /// The expression of <paramref name="call"/> under <paramref name="plan"/>, after the keys of
+    /// <paramref name="prefix"/>: the loops around the macro whose body holds the call.
+    /// </summary>
     public static IterationMaskExpression For(
         InvocationExpressionSyntax call,
         ActiveMaskIterationPlan? plan,
-        bool ownMaskInScope)
+        bool ownMaskInScope,
+        ImmutableArray<IterationKey> prefix)
     {
-        var keys = ImmutableArray<IterationKey>.Empty;
+        var keys = prefix.IsDefault ? ImmutableArray<IterationKey>.Empty : prefix;
         if (plan != null && plan.TryGetKeys(call, out var planned) && !planned.IsDefaultOrEmpty)
         {
-            keys = planned;
+            keys = keys.IsEmpty ? planned : keys.AddRange(planned);
         }
 
         return new IterationMaskExpression(keys, ownMaskInScope);

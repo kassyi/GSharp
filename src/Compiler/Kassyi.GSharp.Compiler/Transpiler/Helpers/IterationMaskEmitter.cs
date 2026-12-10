@@ -61,7 +61,7 @@ internal static class IterationMaskEmitter
         }
 
         var expression = IterationMaskExpression.For(call, context.Emitter.ActiveMaskIterations,
-            context.Emitter.IterationMaskInScope);
+            context.Emitter.IterationMaskInScope, context.Emitter.ActiveMaskPrefixKeys);
         context.Emitter.Writer.AppendIf(hasPrecedingOperands, ",");
         if (expression.PassesOwnMaskUnchanged)
         {

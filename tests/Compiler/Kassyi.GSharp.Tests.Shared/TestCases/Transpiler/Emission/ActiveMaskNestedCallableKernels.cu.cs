@@ -176,6 +176,165 @@ public static partial class ActiveMaskNestedCallableKernels
         });
     }
 
+    // The statement of the outer Gpu.SyncGrid body that holds a return is emitted as a rewritten copy, and the Gpu.SyncGrid
+    // body inside the copy, which holds a return of its own, is copied again: the loop of the second copy is counted too
+    [GpuKernel(Cooperative = true)]
+    public static void CopiedNestedSyncGridLoopKernel(uint[] result, int n)
+    {
+        int t = ThreadIndex.X;
+        Gpu.SyncGrid(() =>
+        {
+            if (n > 0)
+            {
+                Gpu.SyncGrid(() =>
+                {
+                    for (int j = 0; j < 4; j++)
+                    {
+                        if ((t & 3) < j)
+                        {
+                            return;
+                        }
+
+                        result[t + 32 * j] = Warp.ActiveMask();
+                    }
+                });
+                return;
+            }
+        });
+    }
+
+    // A goto loop in the kernel body (counter 0) and a goto loop in each of two sibling local functions: each local
+    // function declares its counter from 0 in its own scope
+    [GpuKernel]
+    public static void LocalFunctionLoopsKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+
+        void First()
+        {
+            int p = -1;
+        L1:
+            p++;
+            result[t + 32 * p] = Warp.ActiveMask();
+            if (p < 1 && (t & 3) == 1)
+            {
+                goto L1;
+            }
+        }
+
+        void Second()
+        {
+            int p = -1;
+        L2:
+            p++;
+            result[t + 64 + 32 * p] = Warp.ActiveMask();
+            if (p < 1 && (t & 3) == 2)
+            {
+                goto L2;
+            }
+        }
+
+        First();
+        Second();
+
+        int q = -1;
+    L0:
+        q++;
+        result[t + 128 + 32 * q] = Warp.ActiveMask();
+        if (q < 1 && (t & 3) == 3)
+        {
+            goto L0;
+        }
+    }
+
+    // A local function with no loop reads the mask of its caller: it has no counter
+    [GpuKernel]
+    public static void LocalFunctionWithoutLoopKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        uint Read() => Warp.ActiveMask();
+
+        result[t] = Read();
+    }
+
+    // A goto loop of the kernel body (counter 0) around a Gpu.ForUnroll whose body holds a goto loop of its own: the key of
+    // the read is the loop of the kernel and then the loop of the body, named by different counters
+    [GpuKernel]
+    public static void ForUnrollBodyLoopInLoopKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int p = -1;
+    L1:
+        p++;
+        Gpu.ForUnroll(0, 1, _ =>
+        {
+            int q = -1;
+        L2:
+            q++;
+            result[t + 32 * (2 * p + q)] = Warp.ActiveMask();
+            if (q < 1 && (t & 3) == 2)
+            {
+                goto L2;
+            }
+        });
+        if (p < 1 && (t & 3) == 1)
+        {
+            goto L1;
+        }
+    }
+
+    // The same shape through a Gpu.SingleThread in the Gpu.ForUnroll: the goto loop of the SingleThread body is counter 1,
+    // and its read carries the keys of both loops
+    [GpuKernel]
+    public static void SingleThreadInForUnrollInLoopKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int p = -1;
+    L1:
+        p++;
+        Gpu.ForUnroll(0, 1, _ =>
+        {
+            Gpu.SingleThread(() =>
+            {
+                int q = -1;
+            L2:
+                q++;
+                result[q] = Warp.ActiveMask();
+                if (q < 1 && (t & 3) == 2)
+                {
+                    goto L2;
+                }
+            });
+        });
+        if (p < 1 && (t & 3) == 1)
+        {
+            goto L1;
+        }
+    }
+
+    // A lambda made in the body of a Gpu.ForUnroll inside a keyed loop runs where it is called, not where it is made: its
+    // read of the mask keeps no key of the loop around the body
+    [GpuKernel]
+    public static void LambdaInForUnrollBodyInLoopKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int p = -1;
+    L1:
+        p++;
+        Gpu.ForUnroll(0, 1, _ =>
+        {
+            Action read = () =>
+            {
+                result[t + 32 * p] = Warp.ActiveMask();
+            };
+            read();
+        });
+        if (p < 1 && (t & 3) == 1)
+        {
+            goto L1;
+        }
+    }
+
     // The unscoped read keeps the plain instruction in a loop, in a local function and in a lambda
     [GpuKernel]
     public static void AnyIterationKernel(uint[] result)
