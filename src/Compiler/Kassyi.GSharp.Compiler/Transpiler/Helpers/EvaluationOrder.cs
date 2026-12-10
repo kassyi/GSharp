@@ -162,6 +162,17 @@ internal static class EvaluationOrder
         return AppendDeclaredName(ref context);
     }
 
+    /// <summary>
+    /// Writes <c>&lt;type&gt; __gsharp_seq_&lt;n&gt; = </c> and returns <c>n</c>; the caller writes the value and <c>;</c>.
+    /// The temporary has <paramref name="type"/> whatever the type of the value, so that C++ converts it as C# does
+    /// (a <c>Nullable&lt;short&gt;</c> to <c>Nullable&lt;int&gt;</c>).
+    /// </summary>
+    public static int BeginTypedDeclaration(ref TranspileContext context, ITypeSymbol type)
+    {
+        context.Emitter.Dialect.AppendType(ref context, type);
+        return AppendDeclaredName(ref context);
+    }
+
     /// <summary>Writes <c>auto __gsharp_seq_&lt;n&gt; = __gsharp_seq_&lt;source&gt;;</c> (a read of a location) and returns <c>n</c>.</summary>
     public static int DeclareCopy(ref TranspileContext context, int source)
     {
