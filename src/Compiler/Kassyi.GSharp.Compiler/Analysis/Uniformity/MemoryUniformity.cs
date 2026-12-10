@@ -30,6 +30,9 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     // Whether every memory value stays attached to the variable it was read from (RepointsFields)
     private readonly FieldAttachment _attachment = new();
 
+    // The memories that refer to each other in the flow (GetFlowGroups), built on first use
+    private int[][]? _flowGroups;
+
     /// <summary>The number of values the memory takes.</summary>
     public int Count => _values.Count;
 
@@ -166,6 +169,9 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
                 ApplyCall(invocation, current, reader, compilation);
                 break;
         }
+
+        // A write through one member of an alias group writes the memory of every member
+        MemoryAliasGroups.Merge(GetFlowGroups(reader), current);
     }
 
     private void ApplyWrite(IOperation target, ThreadVariance variance, ThreadVariance[] current) =>
@@ -200,57 +206,62 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     /// exit (<see cref="MemoryValues.Summarize"/>), with the memories of each alias merged; whether its fields detach
     /// (<paramref name="check"/>, or an alias it cannot merge), and the aliases it passes on to its caller.
     /// </summary>
-    public (ImmutableArray<ThreadVariance> Parameters, ImmutableArray<FieldVariance> Fields, ThreadVariance OtherFields,
-        ThreadVariance Unfollowed, ThreadVariance BarrierOnEveryPath, bool RepointsFields,
-        ImmutableArray<FieldAlias> Aliases) Summarize(IMethodSymbol method, ThreadVariance[] exit, FieldCheck check)
+    public MemorySummary Summarize(IMethodSymbol method, ThreadVariance[] exit, FieldCheck check)
     {
         if (check.Detaches || !TryGetAliasGroups(check, out var groups, out var exported))
         {
-            return Detached(_values.Summarize(method, exit, repointsFields: true));
-        }
-
-        if (groups.Count == 0)
-        {
-            return Attached(_values.Summarize(method, exit, repointsFields: false), exported);
+            return Complete(_values.Summarize(method, exit, repointsFields: true), true, []);
         }
 
         // A field made to refer to the memory of a value refers to that memory, so each gets what the method leaves in
-        // the other, until no group grows
-        var merged = (ThreadVariance[])exit.Clone();
-        bool changed;
-        do
+        // the other
+        var merged = exit;
+        if (groups.Count > 0)
         {
-            changed = false;
-            foreach (var group in groups)
-            {
-                var variance = ThreadVariance.Uniform;
-                foreach (var memory in group)
-                {
-                    variance |= merged[memory];
-                }
-
-                foreach (var memory in group)
-                {
-                    changed |= merged[memory] != variance;
-                    merged[memory] = variance;
-                }
-            }
+            merged = (ThreadVariance[])exit.Clone();
+            MemoryAliasGroups.Merge(MemoryAliasGroups.Join(groups), merged);
         }
-        while (changed);
 
-        return Attached(_values.Summarize(method, merged, repointsFields: false), exported);
+        return Complete(_values.Summarize(method, merged, repointsFields: false), false, exported);
+    }
 
-        static (ImmutableArray<ThreadVariance>, ImmutableArray<FieldVariance>, ThreadVariance, ThreadVariance,
-            ThreadVariance, bool, ImmutableArray<FieldAlias>) Detached(
-                (ImmutableArray<ThreadVariance> P, ImmutableArray<FieldVariance> F, ThreadVariance O, ThreadVariance U,
-                    ThreadVariance B) summary) =>
-            (summary.P, summary.F, summary.O, summary.U, summary.B, true, ImmutableArray<FieldAlias>.Empty);
+    private static MemorySummary Complete(
+        (ImmutableArray<ThreadVariance> Parameters, ImmutableArray<FieldVariance> Fields, ThreadVariance OtherFields,
+            ThreadVariance Unfollowed, ThreadVariance BarrierOnEveryPath) summary, bool repointsFields,
+        ImmutableArray<FieldAlias> aliases) =>
+        new(summary.Parameters, summary.Fields, summary.OtherFields, summary.Unfollowed, summary.BarrierOnEveryPath,
+            repointsFields, aliases);
 
-        static (ImmutableArray<ThreadVariance>, ImmutableArray<FieldVariance>, ThreadVariance, ThreadVariance,
-            ThreadVariance, bool, ImmutableArray<FieldAlias>) Attached(
-                (ImmutableArray<ThreadVariance> P, ImmutableArray<FieldVariance> F, ThreadVariance O, ThreadVariance U,
-                    ThreadVariance B) summary, ImmutableArray<FieldAlias> aliases) =>
-            (summary.P, summary.F, summary.O, summary.U, summary.B, false, aliases);
+    // The memories that refer to each other in the flow of the method, from its start (a safe reading of the point
+    // where the alias is made): its own aliases (FieldAttachment.Aliases; any memory for one whose value may be any),
+    // those its callees make in the structs it passes them by ref or as a receiver, and every field of such a struct
+    // when the callee does not keep its fields apart. Built on the first event, as it reads the callees' summaries
+    private int[][] GetFlowGroups(UniformityValueReader reader)
+    {
+        if (_flowGroups is { } built)
+        {
+            return built;
+        }
+
+        var groups = new List<HashSet<int>>();
+        foreach (var (assignment, _) in _attachment.Aliases)
+        {
+            var memories = MemoryResolver.ResolveAlias(_values, _references, assignment, out var all);
+            groups.Add(all ? [.. _values.GetAllMemory()] : memories);
+        }
+
+        var aliases = new List<FieldAlias>();
+        var structs = new List<ITypeSymbol>();
+        _attachment.AddFlowAliases(reader, aliases, structs);
+        AddCalleeGroups(aliases, groups);
+        foreach (var type in structs)
+        {
+            var memories = MemoryResolver.ResolveStructFields(_values, type, out var all);
+            groups.Add(all ? [.. _values.GetAllMemory()] : memories);
+        }
+
+        _flowGroups = MemoryAliasGroups.Join(groups);
+        return _flowGroups;
     }
 
     // The memories each alias merges: the field it assigns and the memory of the value (FieldAttachment.Aliases), or
@@ -302,7 +313,7 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
                 return false;
             }
 
-            if (!SymbolEqualityComparer.Default.Equals(field, other))
+            if (!SymbolEqualityComparer.Default.Equals(field, other) && !passed.Contains(new FieldAlias(field, other)))
             {
                 passed.Add(new FieldAlias(field, other));
             }
@@ -311,7 +322,7 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
         return true;
     }
 
-    private void AddCalleeGroups(ImmutableArray<FieldAlias> aliases, List<HashSet<int>> groups)
+    private void AddCalleeGroups(IReadOnlyList<FieldAlias> aliases, List<HashSet<int>> groups)
     {
         foreach (var alias in aliases)
         {

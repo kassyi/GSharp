@@ -110,6 +110,12 @@ internal static class MemoryOperations
             .AsStackEnumerable()
             .Any(property, static (member, p) => member is IFieldSymbol field && field.AssociatedSymbol.IsEqualTo(p));
 
+    // An argument passed by ref, in or ref readonly whose value is a location (an element, a field of one): a call that
+    // returns memory may return a span over it (new Span<T>(ref a[0]), MemoryMarshal.CreateSpan(ref a[0], n))
+    public static bool IsReferenceToLocation(IOperation operand) =>
+        operand is IArgumentOperation { Parameter.RefKind: not RefKind.None, Value: var value } &&
+        IsLocation(ContainingFieldLocation(value));
+
     // A call or construction that returns an array, span or SharedMemory<T>: it refers to the memory of its arguments
     // and receiver (MemoryResolver)
     public static bool IsMemoryCall(IOperation value) =>

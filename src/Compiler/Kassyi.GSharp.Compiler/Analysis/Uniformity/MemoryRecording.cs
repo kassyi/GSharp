@@ -83,7 +83,20 @@ internal static class MemoryRecording
     {
         foreach (var operand in Unwrap(call).ChildOperations)
         {
-            AllocateReference(values, operand is IArgumentOperation argument ? argument.Value : operand);
+            var value = operand is IArgumentOperation argument ? argument.Value : operand;
+            if (IsReferenceToLocation(operand))
+            {
+                AllocateLocation(values, ContainingFieldLocation(value));
+            }
+            else if (value.Type is IPointerTypeSymbol || Unwrap(value).Type is IPointerTypeSymbol)
+            {
+                // A span made over a pointer may be any memory (MemoryResolver), also a field the method does not name
+                values.DefineUnfollowed();
+            }
+            else
+            {
+                AllocateReference(values, value);
+            }
         }
     }
 
@@ -218,6 +231,12 @@ internal static class MemoryRecording
         if (GetName(reference) is { } name)
         {
             AllocateName(values, name);
+            targets.Add(new MemoryCallTarget(kind, Unwrap(reference), Ordinal: ordinal));
+        }
+        else if (IsMemoryCall(reference))
+        {
+            // Memory a call returns passed straight on (M(new Span<int>(a)), M(a.AsSpan())): the memory of its operands
+            AllocateCallOperands(values, reference);
             targets.Add(new MemoryCallTarget(kind, Unwrap(reference), Ordinal: ordinal));
         }
         else if (reference.Type is INamedTypeSymbol { IsValueType: true, IsRefLikeType: false } structType)

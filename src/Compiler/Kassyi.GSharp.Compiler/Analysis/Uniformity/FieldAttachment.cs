@@ -64,11 +64,14 @@ internal sealed class FieldAttachment
     // Whether a struct that holds memory moves into a variable a caller reaches (returned, or stored beyond a local)
     private bool _storesStructs;
 
-    // The calls that take a struct that holds memory by ref or out, with where the struct is: a callee that makes
-    // a field of it refer to other memory (CalleeVariance.FieldAliases) does that to this struct
-    private readonly List<(IMethodSymbol Callee, AliasRoot Root)> _refCalls = [];
+    // The calls that take a struct that holds memory by ref or out (or as the receiver of a member that may write
+    // it), with where the struct is and its type: a callee that makes a field of it refer to other memory
+    // (CalleeVariance.FieldAliases) does that to this struct
+    private readonly List<(IMethodSymbol Callee, AliasRoot Root, ITypeSymbol Type)> _refCalls = [];
 
-    /// <summary>The structs that hold memory passed by ref or out, whose fields a callee may alias.</summary>
+    /// <summary>
+    /// The structs that hold memory passed by ref or out or as a receiver, whose fields a callee may alias.
+    /// </summary>
     public List<ITypeSymbol> RefArgumentTypes { get; } = [];
 
     /// <summary>
@@ -80,13 +83,10 @@ internal sealed class FieldAttachment
     public List<(ISimpleAssignmentOperation Assignment, bool Exported)> Aliases { get; } = [];
 
     /// <summary>Checks each memory value of a top-level operation of the method.</summary>
+    // Every operation is checked, also once the fields detach, so that Aliases and the ref calls are complete for the
+    // flow (AddFlowAliases)
     public void AddTopOperation(IOperation operation)
     {
-        if (_detached)
-        {
-            return;
-        }
-
         foreach (var descendant in operation.DescendantsAndSelf())
         {
             if (descendant is IFlowCaptureOperation
@@ -100,7 +100,6 @@ internal sealed class FieldAttachment
             if (!IsKept(descendant))
             {
                 _detached = true;
-                return;
             }
         }
     }
@@ -115,13 +114,51 @@ internal sealed class FieldAttachment
     /// </summary>
     public FieldCheck Check(UniformityValueReader reader)
     {
-        var detached = new FieldCheck(true, true, [], []);
         var storesStructs = _storesStructs;
+        var held = ImmutableArray.CreateBuilder<FieldAlias>();
+        var exported = ImmutableArray.CreateBuilder<FieldAlias>();
+        if (CalleesDetach(reader, ref storesStructs) || RefCallsDetach(reader, held, exported))
+        {
+            return new FieldCheck(true, true, [], []);
+        }
+
+        var hasAliases = Aliases.Count > 0 || held.Count > 0 || exported.Count > 0;
+        return new FieldCheck(_detached || (storesStructs && hasAliases), storesStructs, held.ToImmutable(),
+            exported.ToImmutable());
+    }
+
+    /// <summary>
+    /// The aliases that hold in the flow of the method, from its start: those its callees make in the structs it
+    /// passes them by ref or as a receiver (<see cref="CalleeVariance.FieldAliases"/>), and the struct types whose
+    /// fields all may alias, as a callee that does not keep its fields apart takes one of them.
+    /// </summary>
+    public void AddFlowAliases(UniformityValueReader reader, List<FieldAlias> aliases, List<ITypeSymbol> structs)
+    {
+        foreach (var (method, _, type) in _refCalls)
+        {
+            if (TryGetAttachedSummary(reader, method, out var summary))
+            {
+                if (!summary.FieldAliases.IsDefaultOrEmpty)
+                {
+                    aliases.AddRange(summary.FieldAliases);
+                }
+            }
+            else
+            {
+                structs.Add(type);
+            }
+        }
+    }
+
+    // Whether a callee may detach the fields: a primary constructor, a function without a body that may store memory,
+    // or one whose summary detaches them (or is not known yet, a recursion cycle)
+    private bool CalleesDetach(UniformityValueReader reader, ref bool storesStructs)
+    {
         foreach (var method in _callees)
         {
             if (method.IsPrimaryConstructor())
             {
-                return detached;
+                return true;
             }
 
             if (!reader.TryGetSummarizedCallee(method, out var callee, out var declaration))
@@ -131,29 +168,29 @@ internal sealed class FieldAttachment
                     continue;
                 }
 
-                return detached;
+                return true;
             }
 
             var summary = reader.GetCalleeSummary(callee, declaration, default);
             if (summary.MemoryAtExit.IsDefault || summary.RepointsFields)
             {
-                return detached;
+                return true;
             }
 
             storesStructs |= summary.StoresStructs;
         }
 
-        var held = ImmutableArray.CreateBuilder<FieldAlias>();
-        var exported = ImmutableArray.CreateBuilder<FieldAlias>();
-        foreach (var (method, root) in _refCalls)
-        {
-            if (!reader.TryGetSummarizedCallee(method, out var callee, out var declaration))
-            {
-                continue;
-            }
+        return false;
+    }
 
-            var aliases = reader.GetCalleeSummary(callee, declaration, default).FieldAliases;
-            if (aliases.IsDefaultOrEmpty)
+    // The aliases callees make in the structs passed them by ref: kept for a struct the method holds, passed on for one
+    // a ref parameter reaches; a struct elsewhere detaches the fields
+    private bool RefCallsDetach(UniformityValueReader reader, ImmutableArray<FieldAlias>.Builder held,
+        ImmutableArray<FieldAlias>.Builder exported)
+    {
+        foreach (var (method, root, _) in _refCalls)
+        {
+            if (!TryGetAttachedSummary(reader, method, out var summary) || summary.FieldAliases.IsDefaultOrEmpty)
             {
                 continue;
             }
@@ -161,19 +198,42 @@ internal sealed class FieldAttachment
             switch (root)
             {
                 case AliasRoot.Held:
-                    held.AddRange(aliases);
+                    AddDistinct(held, summary.FieldAliases);
                     break;
                 case AliasRoot.RefParameter:
-                    exported.AddRange(aliases);
+                    AddDistinct(exported, summary.FieldAliases);
                     break;
                 default:
-                    return detached;
+                    return true;
             }
         }
 
-        var hasAliases = Aliases.Count > 0 || held.Count > 0 || exported.Count > 0;
-        return new FieldCheck(_detached || (storesStructs && hasAliases), storesStructs, held.ToImmutable(),
-            exported.ToImmutable());
+        return false;
+    }
+
+    private static void AddDistinct(ImmutableArray<FieldAlias>.Builder aliases, ImmutableArray<FieldAlias> added)
+    {
+        foreach (var alias in added)
+        {
+            if (!aliases.Contains(alias))
+            {
+                aliases.Add(alias);
+            }
+        }
+    }
+
+    // The summary of a callee with a body that keeps its fields apart
+    private static bool TryGetAttachedSummary(UniformityValueReader reader, IMethodSymbol method,
+        out CalleeVariance summary)
+    {
+        summary = default;
+        if (!reader.TryGetSummarizedCallee(method, out var callee, out var declaration))
+        {
+            return false;
+        }
+
+        summary = reader.GetCalleeSummary(callee, declaration, default);
+        return !summary.MemoryAtExit.IsDefault && !summary.RepointsFields;
     }
 
     private bool IsKept(IOperation operation)
@@ -193,24 +253,45 @@ internal sealed class FieldAttachment
             IPropertyReferenceOperation property => property.Instance == operation &&
                 (IsMemoryType(type) || type is IPointerTypeSymbol || KeepAccessors(property)),
             IFieldReferenceOperation field => field.Instance == operation,
+            IBinaryOperation { OperatorMethod: { } binaryOperator } => KeepCallee(binaryOperator),
+            IUnaryOperation { OperatorMethod: { } unaryOperator } => KeepCallee(unaryOperator),
+            IIncrementOrDecrementOperation { OperatorMethod: { } increment } => KeepCallee(increment),
+            IConversionOperation { OperatorMethod: { } conversionOperator } => KeepCallee(conversionOperator),
+            ICompoundAssignmentOperation { OperatorMethod: { } compoundOperator } compound =>
+                KeepCallee(compoundOperator) && KeepAssigned(compound, operation, type, bare),
             IFlowCaptureOperation or IBinaryOperation or IIsNullOperation or IIsPatternOperation => true,
             IConversionOperation conversion => HoldsMemory(conversion.Type) && IsBare(conversion.Type) == bare,
             ISimpleAssignmentOperation { IsRef: true } => false,
-            IAssignmentOperation assignment when assignment.Target == operation =>
-                !bare || IsPlainLocal(operation) || (IsElement(operation) && type is ITypeParameterSymbol) ||
-                AddAlias(assignment),
-            IAssignmentOperation assignment when !bare => IsPlainLocal(assignment.Target) || StoresStruct(),
-            IAssignmentOperation assignment =>
-                IsPlainLocal(assignment.Target) || (IsElement(assignment.Target) && type is ITypeParameterSymbol) ||
-                IsHeldField(assignment),
+            IAssignmentOperation assignment => KeepAssigned(assignment, operation, type, bare),
             IArgumentOperation { Parent: IInvocationOperation invocation } argument =>
                 KeepCallee(invocation.TargetMethod) && AddRefCall(argument, invocation.TargetMethod, bare),
             IArgumentOperation { Parent: IObjectCreationOperation { Constructor: { } constructor } } argument =>
                 KeepCallee(constructor) && AddRefCall(argument, constructor, bare),
-            IInvocationOperation invocation => invocation.Instance == operation && KeepCallee(invocation.TargetMethod),
+            IInvocationOperation invocation => invocation.Instance == operation &&
+                KeepCallee(invocation.TargetMethod) && AddReceiverCall(operation, invocation.TargetMethod, bare),
             { Kind: OperationKind.None } pointed => IsPointerLocation(pointed),
             _ => false
         };
+    }
+
+    // The target or the value of an assignment: a struct may be assigned to any target (it leaves the method unless
+    // the target is a local); bare memory to a local, a value of a type parameter to an element, or bare memory to a
+    // field of a held struct (an alias)
+    private bool KeepAssigned(IAssignmentOperation assignment, IOperation operation, ITypeSymbol? type, bool bare)
+    {
+        if (assignment.Target == operation)
+        {
+            return !bare || IsPlainLocal(operation) || (IsElement(operation) && type is ITypeParameterSymbol) ||
+                AddAlias(assignment);
+        }
+
+        if (!bare)
+        {
+            return IsPlainLocal(assignment.Target) || StoresStruct();
+        }
+
+        return IsPlainLocal(assignment.Target) || (IsElement(assignment.Target) && type is ITypeParameterSymbol) ||
+            IsHeldField(assignment);
     }
 
     private bool StoresStruct()
@@ -225,14 +306,30 @@ internal sealed class FieldAttachment
         if (!bare && argument.Parameter is { RefKind: RefKind.Ref or RefKind.Out } &&
             callee.MethodKind != MethodKind.LocalFunction)
         {
-            _refCalls.Add((callee, GetRoot(argument.Value)));
-            if (argument.Value.Type is { } type)
-            {
-                RefArgumentTypes.Add(type);
-            }
+            AddRefCall(callee, argument.Value);
         }
 
         return true;
+    }
+
+    // A struct that holds memory as the receiver of a member that may write it
+    private bool AddReceiverCall(IOperation receiver, IMethodSymbol callee, bool bare)
+    {
+        if (!bare && !callee.IsStatic && !callee.IsReadOnly && callee.MethodKind != MethodKind.LocalFunction)
+        {
+            AddRefCall(callee, receiver);
+        }
+
+        return true;
+    }
+
+    private void AddRefCall(IMethodSymbol callee, IOperation value)
+    {
+        if (value.Type is { } type)
+        {
+            _refCalls.Add((callee, GetRoot(value), type));
+            RefArgumentTypes.Add(type);
+        }
     }
 
     // Bare memory assigned to a field of a struct the method holds or a ref parameter reaches: kept, as the summary
@@ -319,7 +416,10 @@ internal sealed class FieldAttachment
         var assigned = reference.Parent is ISimpleAssignmentOperation simple && simple.Target == reference;
         var written = reference.Parent is IAssignmentOperation assignment && assignment.Target == reference ||
             reference.Parent is IIncrementOrDecrementOperation or ITupleOperation;
-        if (!assigned && property.GetMethod is { IsReadOnly: false } getter)
+        // A readonly getter cannot repoint the receiver, but the struct that holds memory it returns may refer to
+        // other memory (a copy with its fields swapped)
+        if (!assigned && property.GetMethod is { } getter &&
+            (!getter.IsReadOnly || (HoldsMemory(property.Type) && !IsBare(property.Type))))
         {
             _callees.Add(getter);
         }

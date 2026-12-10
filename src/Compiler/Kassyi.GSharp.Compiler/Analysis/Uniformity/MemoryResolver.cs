@@ -66,6 +66,27 @@ internal static class MemoryResolver
         return memories;
     }
 
+    /// <summary>
+    /// The memories of every field of a struct (and of the structs it holds), or <paramref name="all"/> when one may
+    /// be any memory.
+    /// </summary>
+    public static HashSet<int> ResolveStructFields(MemoryValues values, ITypeSymbol type, out bool all)
+    {
+        var memories = new HashSet<int>();
+        all = false;
+        if (type is INamedTypeSymbol { IsValueType: true } structType)
+        {
+            CollectStructFields(values, structType, memories, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default),
+                ref all);
+        }
+        else
+        {
+            all = true;
+        }
+
+        return memories;
+    }
+
     private static void CollectLocation(MemoryValues values, MemoryReferences references, IOperation location,
         HashSet<int> memories, HashSet<ILocalSymbol> visited, ref bool all)
     {
@@ -163,14 +184,19 @@ internal static class MemoryResolver
     }
 
     // A call that returns memory (Gpu.NotNull(a), new Span<T>(a), a.Slice(i)) refers to the memory of its arguments
-    // and receiver (each field of a struct among them, which the call may return); a pointer among them to any memory
+    // and receiver (each field of a struct among them, which the call may return; the memory of an element passed by
+    // reference, new Span<T>(ref a[0])); a pointer among them to any memory
     private static void CollectCallOperands(MemoryValues values, MemoryReferences references, IOperation call,
         HashSet<int> memories, HashSet<ILocalSymbol> visited, ref bool all)
     {
         foreach (var operand in call.ChildOperations)
         {
             var value = operand is IArgumentOperation argument ? argument.Value : operand;
-            if (value.Type is IPointerTypeSymbol || Unwrap(value).Type is IPointerTypeSymbol)
+            if (IsReferenceToLocation(operand))
+            {
+                CollectLocation(values, references, ContainingFieldLocation(value), memories, visited, ref all);
+            }
+            else if (value.Type is IPointerTypeSymbol || Unwrap(value).Type is IPointerTypeSymbol)
             {
                 all = true;
             }
@@ -199,33 +225,37 @@ internal static class MemoryResolver
 
         foreach (var member in type.GetMembers())
         {
-            if (member is not IFieldSymbol { IsStatic: false } field)
+            if (member is IFieldSymbol { IsStatic: false } field)
             {
-                continue;
+                CollectField(values, field, memories, visited, ref all);
             }
+        }
+    }
 
-            if (IsMemoryType(field.Type))
+    private static void CollectField(MemoryValues values, IFieldSymbol field, HashSet<int> memories,
+        HashSet<ITypeSymbol> visited, ref bool all)
+    {
+        if (IsMemoryType(field.Type))
+        {
+            var name = StructAbiMembers.TryGetBackingFieldProperty(field, out var property)
+                ? property
+                : (ISymbol)field;
+            if (values.TryGetIndex(name, out var index))
             {
-                var name = StructAbiMembers.TryGetBackingFieldProperty(field, out var property)
-                    ? property
-                    : (ISymbol)field;
-                if (values.TryGetIndex(name, out var index))
-                {
-                    memories.Add(index);
-                }
-                else
-                {
-                    all = true;
-                }
+                memories.Add(index);
             }
-            else if (field.Type is IPointerTypeSymbol or ITypeParameterSymbol { HasUnmanagedTypeConstraint: false })
+            else
             {
                 all = true;
             }
-            else if (field.Type is INamedTypeSymbol { IsValueType: true } nested)
-            {
-                CollectStructFields(values, nested, memories, visited, ref all);
-            }
+        }
+        else if (field.Type is IPointerTypeSymbol or ITypeParameterSymbol { HasUnmanagedTypeConstraint: false })
+        {
+            all = true;
+        }
+        else if (field.Type is INamedTypeSymbol { IsValueType: true } nested)
+        {
+            CollectStructFields(values, nested, memories, visited, ref all);
         }
     }
 

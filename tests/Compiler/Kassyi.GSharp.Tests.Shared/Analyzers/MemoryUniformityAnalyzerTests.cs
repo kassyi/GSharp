@@ -98,40 +98,71 @@ public class MemoryUniformityAnalyzerTests : TranspilerTestBase
             actual);
     }
 
-    // A callee that may make a field refer to the memory of another field leaves every field written. 70: a ref
-    // parameter repointed by the callee. 92 / 191 / 216: a struct built from a field's array by a constructor, passed
-    // straight to a writer, or built by a factory. 114: the struct rebuilt whole. 142 / 164 / 244: a callee of the
-    // callee (a ref parameter, a member of the struct, a deconstruction through ref) repoints a field. 272: a field
-    // passed by ref to a callee that assigns it. 294 / 319 / 344: a write through a pointer element, through a field of
-    // a pointed-to struct returned by reference, and through a pointer read from a ref parameter. 365: the caller reads
-    // a property whose getter returns the field the callee writes. 409 / 432: a span built over a pointer and over a
-    // field's array. 461: a member reached through an interface constraint repoints a field. 483: a tuple holds a
-    // field's array. 580 / 605 / 670: a write through an integer converted to a pointer (an element, a dereference),
-    // and through a reference returned into a pointer passed by in. 627 / 649: a property setter, and a constructor of
-    // a struct without memory, repoint the fields of a struct. A callee that writes First only through a member of the
-    // struct (MemberWritesOneFieldKernel), a readonly member (ReadonlyMemberWritesOneFieldKernel), a function that
-    // takes First by value (FieldPassedByValueKernel) or the struct by ref (StructPassedByRefKernel) is not reported
+    // A callee that may make a field refer to the memory of another field leaves every field written. 59: a ref
+    // parameter repointed by the callee. 81 / 180 / 205: a struct built from a field's array by a constructor, passed
+    // straight to a writer, or built by a factory. 103: the struct rebuilt whole. 131 / 153 / 233: a callee of the
+    // callee (a ref parameter, a member of the struct, a deconstruction through ref) repoints a field. 261: a field
+    // passed by ref to a callee that assigns it. 379: a constructor of a struct without memory repoints the fields of
+    // a ref argument. 407 / 429 / 444: the method whose callee aliases First to Second through ref (a device function,
+    // a kernel), or that aliases them itself, then writes First and reads Second. 468: a member that repoints its
+    // receiver, after which every field of the struct may alias in the kernel. A callee that writes First only
+    // through a member of the struct (MemberWritesOneFieldKernel), a readonly member
+    // (ReadonlyMemberWritesOneFieldKernel), a function that takes First by value (FieldPassedByValueKernel) or the
+    // struct by ref (StructPassedByRefKernel) is not reported
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public async Task FieldsThatMayAlias_CalleeWritesThroughOneField_EveryFieldIsWritten()
     {
-        var diagnostics = await GeneratorTestRunner
-            .TestAnalyzer("Analyzers/BarrierUsage/MemoryUniformityAliasKernels.cu.cs", s_analyzer)
-            .GetDiagnosticsAsync();
+        int[] lines = [59, 81, 103, 131, 153, 180, 205, 233, 261, 379, 407, 429, 444, 468];
+        Assert.Equal(ExpectedBarriers(lines), await GetBarrierDiagnosticsAsync("MemoryUniformityAliasKernels.cu.cs"));
+    }
 
-        var actual = diagnostics
+    // A member a callee calls may make a field refer to the memory of another field. 76: the caller reads a property
+    // whose getter returns the field the callee writes. 105: a member reached through an interface constraint. 127: a
+    // property setter. 149: a user-defined operator that returns a struct built from the operand's other field. 171: a
+    // readonly getter that returns a copy with the fields swapped
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task FieldsThatMayAlias_MemberRepointsAField_EveryFieldIsWritten()
+    {
+        int[] lines = [76, 105, 127, 149, 171];
+        Assert.Equal(ExpectedBarriers(lines),
+            await GetBarrierDiagnosticsAsync("MemoryUniformityAliasMemberKernels.cu.cs"));
+    }
+
+    // A callee that writes memory the analysis reaches through a pointer, a span or a tuple leaves every field it may
+    // be written. 37 / 62 / 87: a write through a pointer element, through a field of a pointed-to struct returned by
+    // reference, and through a pointer read from a ref parameter. 110 / 133: a span built over a pointer and over a
+    // field's array. 155 / 180 / 201: a write through an integer converted to a pointer (an element, a dereference),
+    // and through a reference returned into a pointer passed by in. 224 / 247: a span over an element passed by
+    // reference (new Span<int>(ref a[0]), MemoryMarshal.CreateSpan). 269: a tuple holds a field's array. 291: a span
+    // over a pointer is the only write. 318: a span over a field's array passed straight to a callee that writes it
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task FieldsReachedThroughPointersOrSpans_CalleeWritesThem_EveryFieldIsWritten()
+    {
+        int[] lines = [37, 62, 87, 110, 133, 155, 180, 201, 224, 247, 269, 291, 318];
+        Assert.Equal(ExpectedBarriers(lines),
+            await GetBarrierDiagnosticsAsync("MemoryUniformityAliasPointerKernels.cu.cs"));
+    }
+
+    private static List<(string Id, int StartLine, int StartColumn, int EndLine, int EndColumn)> ExpectedBarriers(
+        int[] lines) =>
+        lines.Select(static line => (GSharpDiagnostics.LaunchDependentDivergentBarrier.Id, line, 13, line, 30))
+            .ToList();
+
+    private static async Task<List<(string Id, int StartLine, int StartColumn, int EndLine, int EndColumn)>>
+        GetBarrierDiagnosticsAsync(string file)
+    {
+        var diagnostics = await GeneratorTestRunner
+            .TestAnalyzer("Analyzers/BarrierUsage/" + file, s_analyzer)
+            .GetDiagnosticsAsync();
+        return diagnostics
             .Select(static d => ReportedDiagnostic.From(DiagnosticOrigin.Analyzer, d))
             .Select(static d => (d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn))
             .OrderBy(static d => d.StartLine)
             .ThenBy(static d => d.StartColumn)
             .ToList();
-
-        var warning = GSharpDiagnostics.LaunchDependentDivergentBarrier.Id;
-        int[] lines =
-        [
-            70, 92, 114, 142, 164, 191, 216, 244, 272, 294, 319, 344, 365, 409, 432, 461, 483, 580, 605, 627, 649, 670
-        ];
-        Assert.Equal(lines.Select(line => (warning, line, 13, line, 30)).ToList(), actual);
     }
 
     // The line of the barrier GSH0083 is reported at in each kernel, 0 when nothing is reported
