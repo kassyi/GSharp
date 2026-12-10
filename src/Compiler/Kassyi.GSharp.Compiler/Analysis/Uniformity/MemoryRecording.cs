@@ -25,6 +25,7 @@ internal static class MemoryRecording
                  IInstanceReferenceOperation))
         {
             references.AddUnknownTarget(refLocal);
+            values.DefineUnfollowed();
         }
     }
 

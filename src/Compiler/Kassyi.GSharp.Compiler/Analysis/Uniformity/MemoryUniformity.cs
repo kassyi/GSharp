@@ -113,6 +113,7 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
         }
 
         _callTargets[invocation] = MemoryRecording.CollectCallTargets(_values, invocation);
+        _values.DefineUnfollowed();
         AddEvent(node, new UniformityEvent(UniformityEventKind.MemoryCall, invocation, null, null));
     }
 
@@ -171,8 +172,9 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     /// exit (<see cref="MemoryValues.Summarize"/>).
     /// </summary>
     public (ImmutableArray<ThreadVariance> Parameters, ImmutableArray<FieldVariance> Fields, ThreadVariance OtherFields,
-        ThreadVariance BarrierOnEveryPath) Summarize(IMethodSymbol method, ThreadVariance[] exit) =>
-        _values.Summarize(method, exit, _references.HasUnknownTargets);
+        ThreadVariance Unfollowed, ThreadVariance BarrierOnEveryPath) Summarize(IMethodSymbol method,
+        ThreadVariance[] exit) =>
+        _values.Summarize(method, exit);
 
     private MemoryCallEffect GetCallEffect(IInvocationOperation invocation,
         UniformityValueReader reader, Compilation compilation)

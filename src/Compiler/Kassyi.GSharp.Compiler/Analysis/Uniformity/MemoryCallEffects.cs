@@ -29,6 +29,12 @@ internal static class MemoryCallEffects
         {
             ApplyTarget(values, references, target, effect, analyzed, current);
         }
+
+        // A callee that writes memory it does not follow may have written any memory of the caller
+        if (analyzed && effect.WritesMemory && summary.UnfollowedMemoryAtExit != ThreadVariance.Uniform)
+        {
+            Write(values.GetAllMemory(), summary.UnfollowedMemoryAtExit, current);
+        }
     }
 
     private static void ApplyTarget(MemoryValues values, MemoryReferences references, MemoryCallTarget target,

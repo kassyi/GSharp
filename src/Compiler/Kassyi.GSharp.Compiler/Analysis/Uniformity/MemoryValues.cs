@@ -23,6 +23,13 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
     // The value index of "a barrier on every path from the start"
     private int _barrierOnEveryPath = -1;
 
+    // The key of "memory reached by a write the analysis does not follow" (a ref local bound to a pointer, or a callee
+    // that writes such memory): the type that holds the method, a symbol no other memory is named by
+    private ISymbol? _unfollowedKey;
+
+    // The value index of that memory, or -1 while nothing writes it
+    private int _unfollowed = -1;
+
     /// <summary>The number of values the memory takes.</summary>
     public int Count => _memory.Count;
 
@@ -31,8 +38,23 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
     /// </summary>
     public int DefineBarrierOnEveryPath(IMethodSymbol method)
     {
+        _unfollowedKey = method.ContainingType;
         _barrierOnEveryPath = MemoryOf(method);
         return _barrierOnEveryPath;
+    }
+
+    /// <summary>
+    /// Defines the memory that a write the analysis does not follow may reach: any memory, also the fields of a struct
+    /// argument the method does not name. It is one of all the memory: such a write writes it, barriers lower it, and
+    /// its value where the method returns is what the method leaves in those fields.
+    /// </summary>
+    public void DefineUnfollowed()
+    {
+        if (_unfollowed < 0)
+        {
+            _unfollowed = MemoryOf(_unfollowedKey ??
+                throw new InvalidOperationException("The start of the method defines the key of its memory."));
+        }
     }
 
     /// <summary>The value index of the memory <paramref name="symbol"/> names, given one on first use.</summary>
@@ -42,6 +64,7 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
         {
             index = recorder.ValueCount;
             _memory.Add(symbol, index);
+            _allMemory = default;
             if (symbol is IFieldSymbol or IPropertySymbol)
             {
                 _fieldMemory.Add(index);
@@ -102,11 +125,14 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
     /// <summary>
     /// How far the memory of each parameter of <paramref name="method"/>, and of each field it names, may differ where
     /// it returns, and the barrier that every path to its return passes, from the state <paramref name="exit"/> at its
-    /// exit. A field it does not name is left as it was, unless <paramref name="writesUnfollowed"/> (a write through a
-    /// location that is not followed, which may reach any memory): then it takes the variance of all field memory.
+    /// exit. Each field is listed by the field a caller's struct argument reaches it by (the property of a backing
+    /// field). A field it does not name gets what a write the analysis does not follow left (Unfollowed, which may
+    /// reach any memory: DefineUnfollowed), and the memory of a property without a backing field, which a caller
+    /// reaches by the field behind it.
     /// </summary>
     public (ImmutableArray<ThreadVariance> Parameters, ImmutableArray<FieldVariance> Fields, ThreadVariance OtherFields,
-        ThreadVariance BarrierOnEveryPath) Summarize(IMethodSymbol method, ThreadVariance[] exit, bool writesUnfollowed)
+        ThreadVariance Unfollowed, ThreadVariance BarrierOnEveryPath) Summarize(IMethodSymbol method,
+        ThreadVariance[] exit)
     {
         var parameters = ImmutableArray.CreateBuilder<ThreadVariance>(method.Parameters.Length);
         foreach (var parameter in method.Parameters)
@@ -114,9 +140,10 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
             parameters.Add(_memory.TryGetValue(parameter, out var index) ? exit[index] : ThreadVariance.Uniform);
         }
 
-        // Only the fields that may differ: a field the summary does not list is read as Uniform
+        // Only the fields that may differ: a field the summary does not list is read as OtherFields
         ImmutableArray<FieldVariance>.Builder? fields = null;
-        var allFields = ThreadVariance.Uniform;
+        var unfollowed = _unfollowed >= 0 ? exit[_unfollowed] : ThreadVariance.Uniform;
+        var otherFields = unfollowed;
         foreach (var pair in _memory)
         {
             if (!_fieldMemory.Contains(pair.Value) || exit[pair.Value] == ThreadVariance.Uniform)
@@ -124,13 +151,41 @@ internal sealed class MemoryValues(UniformityRecorder recorder)
                 continue;
             }
 
-            fields ??= ImmutableArray.CreateBuilder<FieldVariance>();
-            fields.Add(new FieldVariance(pair.Key.OriginalDefinition, exit[pair.Value]));
-            allFields |= exit[pair.Value];
+            if (TryGetFieldKey(pair.Key, out var key))
+            {
+                fields ??= ImmutableArray.CreateBuilder<FieldVariance>();
+                fields.Add(new FieldVariance(key, exit[pair.Value]));
+            }
+            else
+            {
+                otherFields |= exit[pair.Value];
+            }
         }
 
         var barrier = _barrierOnEveryPath >= 0 ? exit[_barrierOnEveryPath] : ThreadVariance.Block;
         return (parameters.MoveToImmutable(), fields?.ToImmutable() ?? ImmutableArray<FieldVariance>.Empty,
-            writesUnfollowed ? allFields : ThreadVariance.Uniform, barrier);
+            otherFields, unfollowed, barrier);
+    }
+
+    // The key a caller's struct argument reaches the memory of member by (MemoryRecording.AddFieldTarget): the field as
+    // declared, or the property of a backing field (an auto-property, or one that uses the field keyword). A property
+    // without a backing field (one that computes the array) has no key: the field behind it is what callers reach
+    private static bool TryGetFieldKey(ISymbol member, [NotNullWhen(true)] out ISymbol? key)
+    {
+        switch (member)
+        {
+            case IFieldSymbol field:
+                key = StructAbiMembers.TryGetBackingFieldProperty(field, out var backed)
+                    ? backed.OriginalDefinition
+                    : field.OriginalDefinition;
+                return true;
+            case IPropertySymbol property when StructAbiMembers.IsAutoProperty(property) ||
+                                               StructAbiMembers.IsFieldBackedProperty(property):
+                key = property.OriginalDefinition;
+                return true;
+            default:
+                key = null;
+                return false;
+        }
     }
 }

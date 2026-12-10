@@ -244,10 +244,10 @@ internal sealed class UniformityValueReader(UniformityState state)
         var self = state.Recorder.TryGetValue(state.Method.ContainingType, out var thisIndex)
             ? state.In[state.Graph.Exit][thisIndex]
             : ThreadVariance.Uniform;
-        var (memory, fieldMemory, otherFieldMemory, barrierOnEveryPath) =
+        var (memory, fieldMemory, otherFieldMemory, unfollowedMemory, barrierOnEveryPath) =
             state.Recorder.Memory.Summarize(state.Method, state.In[state.Graph.Exit]);
         return new CalleeVariance(returned, byReference, state.Barriers.SummarizeBarriers(), memory, fieldMemory,
-            otherFieldMemory, barrierOnEveryPath, self);
+            otherFieldMemory, unfollowedMemory, barrierOnEveryPath, self);
     }
 
     // A parameter of the analyzed method has a value from the start; one of a lambda or local function that is not

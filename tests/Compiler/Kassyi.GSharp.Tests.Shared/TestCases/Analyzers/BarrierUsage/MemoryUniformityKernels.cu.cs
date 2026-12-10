@@ -650,6 +650,57 @@ public static partial class MemoryUniformityKernels
 
         Gpu.SyncThreads();
     }
+
+    // The same when the write through the pointer is in a callee of the callee
+    [GpuDeviceFunction]
+    public static unsafe void WriteThroughPointer(int* pointer)
+    {
+        ref int target = ref *pointer;
+        target = 1;
+    }
+
+    [GpuDeviceFunction]
+    public static unsafe void FillFirstAndCallPointerWriter(MemoryPairSlots pair, int* pointer)
+    {
+        pair.First[ThreadIndex.X] = 1;
+        WriteThroughPointer(pointer);
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static unsafe void NestedPointerFieldThroughCallKernel(MemoryPairSlots pair, int* pointer)
+    {
+        Gpu.SyncThreads();
+        FillFirstAndCallPointerWriter(pair, pointer);
+        if (pair.Second[0] > 0)
+        {
+            Gpu.SyncThreads(); // Nested pointer field through call
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // A callee that writes the array through a property that computes it, before a block barrier: the caller reaches
+    // the same array by the field behind the property
+    [GpuDeviceFunction]
+    public static void FillViewThenWait(MemoryViewSlots slots)
+    {
+        slots.View[ThreadIndex.X] = 1;
+        Gpu.SyncThreads();
+    }
+
+    [GpuKernel(Cooperative = true)]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void ComputedPropertyThroughCallKernel(MemoryViewSlots slots)
+    {
+        FillViewThenWait(slots);
+        if (slots.Values[0] > 0)
+        {
+            Gpu.SyncGrid(); // Computed property through call
+        }
+
+        Gpu.SyncGrid();
+    }
 }
 
 public struct MemoryPairSlots
@@ -661,6 +712,13 @@ public struct MemoryPairSlots
 public struct MemoryGenericSlots<T>
 {
     public T[] Values;
+}
+
+public struct MemoryViewSlots
+{
+    public int[] Values;
+
+    public int[] View => Values;
 }
 
 public struct MemoryPutSlots
