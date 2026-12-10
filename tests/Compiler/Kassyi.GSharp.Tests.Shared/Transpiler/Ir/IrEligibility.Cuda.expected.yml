@@ -2405,10 +2405,9 @@
 - {file: "Runtime/ParallelAggregateKernels.cu.cs", method: "ParallelAggregateKernels.Square", reason: "None", count: 1}
 - {file: "Runtime/ParallelAggregateKernels.cu.cs", method: "ParallelAggregateKernels.Tid", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "Runtime/ParallelAggregateKernels.cu.cs", method: "ParallelAggregateKernels.Tid", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
-- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/-", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", unsupported: "Cuda:IrFieldReference/-", count: 1}
-- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", unsupported: "Cuda:IrVariableReference/This", count: 2}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Deep", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Deep", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
@@ -6474,10 +6473,9 @@
 - {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Once", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Once", unsupported: "Cuda:IrFieldReference/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Once", unsupported: "Cuda:IrVariableReference/This", count: 1}
-- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", reason: "UnsupportedForm", detail: "Cuda:IrSequence/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", unsupported: "Cuda:IrFieldReference/-", count: 1}
-- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", unsupported: "Cuda:IrSequence/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", unsupported: "Cuda:IrVariableReference/This", count: 2}
 - {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Direct", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Direct", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}

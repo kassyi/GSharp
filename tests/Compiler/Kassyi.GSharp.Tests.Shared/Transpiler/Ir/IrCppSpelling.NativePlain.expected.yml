@@ -3157,6 +3157,7 @@
     "IrBinary/Plain": {matched: 1}
     "IrConditional/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 2}
 "Differential/CSharpFormsFollowUpKernels.cu.cs":
   "CSharpFormsFollowUpKernels.FixedStringMemberKernel":
@@ -15764,11 +15765,13 @@
     "IrBinary/Plain": {matched: 1}
     "IrConditional/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 2}
   "RecursionStackKernels.AfterBarrierKernel":
     "IrBinary/Helper": {unobservable: 1}
     "IrBinary/Plain": {matched: 1}
     "IrConstant/Literal": {matched: 5}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 5}
     "IrVariableReference/Parameter": {matched: 2}
   "RecursionStackKernels.Deep":
@@ -15799,6 +15802,7 @@
     "IrBinary/Helper": {unobservable: 1}
     "IrBinary/Plain": {matched: 1}
     "IrConstant/Literal": {matched: 5}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {matched: 1}
   "RecursionStackKernels.LocalFunctionUsingKernel":
@@ -33468,6 +33472,7 @@
     "IrBinary/Plain": {matched: 1}
     "IrConditional/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 2}
   "RecursionStackShapeKernels.Direct":
     "IrBinary/Helper": {matched: 1, unobservable: 1}
@@ -33496,6 +33501,7 @@
   "RecursionStackShapeKernels.ShapeKernel":
     "IrBinary/Helper": {unobservable: 8}
     "IrConstant/Literal": {matched: 12}
+    "IrSequence/Plain": {unobservable: 3}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 12}
 "TestCases/Transpiler/Emission/RecursiveIteratorKernels.cu.cs":
