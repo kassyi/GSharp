@@ -39,7 +39,7 @@ bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_data;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_FileLocalDirectives__CustomNameofKernels__Run(GSharpArray<int> __gsharp_in___gsharp_id_0_data, __gsharp_context_FileLocalDirectives__CustomNameofKernels__Run* __gsharp_ctx){
+extern ""C"" __declspec(dllexport) void __gsharp_k_FileLocalDirectives__CustomNameofKernels__Run(const GSharpArray<int>& __gsharp_in___gsharp_id_0_data, __gsharp_context_FileLocalDirectives__CustomNameofKernels__Run* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
 #define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
@@ -242,7 +242,7 @@ bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_data;
 __gsharp_ty_FileLocalDirectives__LocalValue_f0 __gsharp_id_1_v;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_FileLocalDirectives__DirectiveKernels__Run(GSharpArray<int> __gsharp_in___gsharp_id_0_data, __gsharp_context_FileLocalDirectives__DirectiveKernels__Run* __gsharp_ctx){
+extern ""C"" __declspec(dllexport) void __gsharp_k_FileLocalDirectives__DirectiveKernels__Run(const GSharpArray<int>& __gsharp_in___gsharp_id_0_data, __gsharp_context_FileLocalDirectives__DirectiveKernels__Run* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
 #define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
