@@ -11,9 +11,9 @@
 #   occurrences:  every node the managed writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 5268
-  DeviceFunction: 1883
-  SuspendingDeviceFunction: 666
+  Kernel: 5292
+  DeviceFunction: 1890
+  SuspendingDeviceFunction: 677
   Iterator: 126
 reasons:
   None: 0
@@ -24,7 +24,7 @@ reasons:
   RemovedCall: 1
   Macro: 4
   SharedMemoryLocal: 23
-  UnsupportedForm: 569
+  UnsupportedForm: 571
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 19}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 12}
@@ -50,27 +50,27 @@ opaque:
   - {key: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
 split:
 firstHit:
-  - {key: "Managed:IrBlock/-", count: 569}
+  - {key: "Managed:IrBlock/-", count: 571}
 occurrences:
-  - {key: "Managed:IrVariableReference/-", count: 2550}
-  - {key: "Managed:IrConstant/-", count: 1045}
-  - {key: "Managed:IrBinary/-", count: 945}
-  - {key: "Managed:IrExpressionStatement/-", count: 697}
-  - {key: "Managed:IrBlock/-", count: 577}
-  - {key: "Managed:IrAssignment/-", count: 502}
+  - {key: "Managed:IrVariableReference/-", count: 2580}
+  - {key: "Managed:IrConstant/-", count: 1051}
+  - {key: "Managed:IrBinary/-", count: 961}
+  - {key: "Managed:IrExpressionStatement/-", count: 703}
+  - {key: "Managed:IrBlock/-", count: 579}
+  - {key: "Managed:IrAssignment/-", count: 508}
   - {key: "Managed:IrFieldReference/-", count: 465}
-  - {key: "Managed:IrReturn/-", count: 373}
+  - {key: "Managed:IrReturn/-", count: 375}
   - {key: "Managed:IrElementReference/NullChecked", count: 364}
-  - {key: "Managed:IrConversion/Transparent", count: 313}
-  - {key: "Managed:IrLocalDeclaration/-", count: 192}
+  - {key: "Managed:IrConversion/Transparent", count: 316}
+  - {key: "Managed:IrLocalDeclaration/-", count: 196}
   - {key: "Managed:IrCompoundAssignment/-", count: 156}
-  - {key: "Managed:IrElementReference/None", count: 143}
+  - {key: "Managed:IrElementReference/None", count: 145}
   - {key: "Managed:IrCall/DeviceFunction", count: 100}
   - {key: "Managed:IrStructCreation/-", count: 74}
   - {key: "Managed:IrConditional/-", count: 70}
   - {key: "Managed:IrIncrement/-", count: 63}
   - {key: "Managed:IrConversion/Cast", count: 56}
-  - {key: "Managed:IrUnary/-", count: 38}
+  - {key: "Managed:IrUnary/-", count: 50}
   - {key: "Managed:IrPropertyReference/Other", count: 33}
   - {key: "Managed:IrConversion/FloatToInteger", count: 24}
   - {key: "Managed:IrPropertyReference/DialectIntrinsic", count: 21}
