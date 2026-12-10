@@ -18,14 +18,14 @@ keys:
   - {key: "NativePlain:IrBinary/FloatingRemainder", compared: 7, matched: 7, legacyFailed: 0, unobservable: 9}
   - {key: "NativePlain:IrBinary/Folded", compared: 156, matched: 156, legacyFailed: 0, unobservable: 0}
   - {key: "NativePlain:IrBinary/FoldedBool", compared: 7, matched: 7, legacyFailed: 0, unobservable: 0}
-  - {key: "NativePlain:IrBinary/Helper", compared: 5648, matched: 5648, legacyFailed: 0, unobservable: 4989}
+  - {key: "NativePlain:IrBinary/Helper", compared: 5648, matched: 5648, legacyFailed: 0, unobservable: 4995}
   - {key: "NativePlain:IrBinary/NarrowEnum", compared: 13, matched: 13, legacyFailed: 0, unobservable: 0}
-  - {key: "NativePlain:IrBinary/Plain", compared: 3190, matched: 3190, legacyFailed: 1, unobservable: 2624}
+  - {key: "NativePlain:IrBinary/Plain", compared: 3190, matched: 3190, legacyFailed: 1, unobservable: 2639}
   - {key: "NativePlain:IrBinary/Promoted", compared: 98, matched: 98, legacyFailed: 0, unobservable: 1}
   - {key: "NativePlain:IrBinary/Shift", compared: 109, matched: 109, legacyFailed: 0, unobservable: 24}
   - {key: "NativePlain:IrConditional/Plain", compared: 400, matched: 400, legacyFailed: 0, unobservable: 617}
   - {key: "NativePlain:IrConditional/Promoted", compared: 18, matched: 18, legacyFailed: 0, unobservable: 2}
-  - {key: "NativePlain:IrConstant/Literal", compared: 21865, matched: 21865, legacyFailed: 0, unobservable: 8}
+  - {key: "NativePlain:IrConstant/Literal", compared: 21982, matched: 21982, legacyFailed: 0, unobservable: 8}
   - {key: "NativePlain:IrConstant/Null", compared: 35, matched: 35, legacyFailed: 0, unobservable: 2}
   - {key: "NativePlain:IrConstant/Value", compared: 963, matched: 963, legacyFailed: 0, unobservable: 7}
   - {key: "NativePlain:IrConversion/Cast", compared: 853, matched: 853, legacyFailed: 0, unobservable: 682}
@@ -37,6 +37,6 @@ keys:
   - {key: "NativePlain:IrUnary/NarrowEnum", compared: 4, matched: 4, legacyFailed: 0, unobservable: 0}
   - {key: "NativePlain:IrUnary/Plain", compared: 77, matched: 77, legacyFailed: 0, unobservable: 27}
   - {key: "NativePlain:IrUnary/Promoted", compared: 5, matched: 5, legacyFailed: 0, unobservable: 0}
-  - {key: "NativePlain:IrVariableReference/Local", compared: 24287, matched: 24287, legacyFailed: 0, unobservable: 63}
-  - {key: "NativePlain:IrVariableReference/Parameter", compared: 18594, matched: 18594, legacyFailed: 0, unobservable: 199}
+  - {key: "NativePlain:IrVariableReference/Local", compared: 24289, matched: 24289, legacyFailed: 0, unobservable: 63}
+  - {key: "NativePlain:IrVariableReference/Parameter", compared: 18694, matched: 18694, legacyFailed: 0, unobservable: 199}
   - {key: "NativePlain:IrVariableReference/RefParameter", compared: 1365, matched: 1365, legacyFailed: 0, unobservable: 0}
