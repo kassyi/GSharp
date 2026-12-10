@@ -140,6 +140,41 @@ export function justPositionals(words: readonly string[]): string[] {
   return out;
 }
 
+/**
+ * True when the `just` invocation may read a justfile other than the repository's: a -f / --justfile that does not name
+ * `justfile` here, or a -d / --working-directory (just then looks for the justfile there). The options are read as
+ * justPositionals reads them: before the recipe.
+ */
+export function justUsesOtherJustfile(words: readonly string[]): boolean {
+  const repositoryJustfile = (value: string | undefined): boolean => value === "justfile" || value === "./justfile";
+  for (let i = 1; i < words.length; i++) {
+    const arg = words[i] ?? "";
+    if (arg === "-f" || arg === "--justfile") {
+      if (!repositoryJustfile(words[i + 1])) {
+        return true;
+      }
+      i++;
+    } else if (arg === "-d" || arg === "--working-directory" || arg.startsWith("--working-directory=")) {
+      return true;
+    } else if (arg.startsWith("--justfile=")) {
+      if (!repositoryJustfile(arg.slice("--justfile=".length))) {
+        return true;
+      }
+    } else if (JustValueOptions.has(arg)) {
+      i++;
+    } else if (arg === "--set") {
+      i += 2;
+    } else if (arg === "--") {
+      break;
+    } else if (/^-[A-Za-z]*[fd]/.test(arg)) {
+      return true; // a cluster or an attached value (-fother.just, -dsub): not read
+    } else if (!arg.startsWith("-") && !/^\w[\w-]*=/.test(arg)) {
+      break; // the recipe
+    }
+  }
+  return false;
+}
+
 const SingleProjectJustRecipes: Readonly<Record<string, string>> = {
   "test-differential-cpu": "Kassyi.GSharp.Tests.Cpu",
   "test-native-stack": "Kassyi.GSharp.Tests.Cpu",

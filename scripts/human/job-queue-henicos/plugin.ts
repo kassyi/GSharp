@@ -10,6 +10,7 @@ import {
   type OffloadAnswer,
   type OffloadCheckRequest,
   type QueuePlugin,
+  type ReadStep,
   type ResourceRequest,
   type ShareAnswer,
   isTrivialStep,
@@ -17,7 +18,14 @@ import {
   readCommandLine,
 } from "../job-queue/plugin-api.ts";
 import { isDotnetTest, selectsCategory } from "../job-queue/plugins/dotnet/plugin.ts";
-import { cpuOnlyTestProjects, justPositionals, resolveBudgets, resolveTestsDir, testMemoryMb } from "./budgets.ts";
+import {
+  cpuOnlyTestProjects,
+  justPositionals,
+  justUsesOtherJustfile,
+  resolveBudgets,
+  resolveTestsDir,
+  testMemoryMb,
+} from "./budgets.ts";
 import { nameFilterShare } from "./name-filter.ts";
 import { checkHenicosOffload, classifyOffloadCommand } from "./offload-probe.ts";
 import { sharedTurnRefusal } from "./share-refusal.ts";
@@ -67,9 +75,12 @@ export const ForwardingRecipes: ReadonlyMap<string, number> = new Map([
   ["test-category", 1],
 ]);
 
-/** Whether the step is a forwarding recipe whose arguments (before a `--`) carry --no-build to dotnet test. */
+/**
+ * Whether the step is a forwarding recipe of the repository's justfile whose arguments (before a `--`) carry --no-build
+ * to dotnet test. The table describes that justfile: another one (-f other.just, -d dir) may define `test` as it likes.
+ */
 function isNoBuildRecipe(words: readonly string[]): boolean {
-  if (programOf(words[0] ?? "") !== "just") {
+  if (programOf(words[0] ?? "") !== "just" || justUsesOtherJustfile(words)) {
     return false;
   }
   const positional = justPositionals(words);
@@ -80,6 +91,20 @@ function isNoBuildRecipe(words: readonly string[]): boolean {
   const args = positional.slice(1 + skip);
   const end = args.indexOf("--");
   return (end < 0 ? args : args.slice(0, end)).includes("--no-build");
+}
+
+/** A PowerShell assignment: `$x = 1`, `$x=1`, `$env:A='b'`. */
+function isAssignment(words: readonly string[]): boolean {
+  const first = words[0] ?? "";
+  return /^\$[\w:]+[+\-*/]?=/.test(first) || (/^\$[\w:]+$/.test(first) && /^[+\-*/]?=$/.test(words[1] ?? ""));
+}
+
+/**
+ * A step that cannot run a build: a program that does no work of its own (echo, a change of directory), or an
+ * assignment. A `$` step that is no assignment expands a variable (bash runs `$BUILD_COMMAND`), so it is not one.
+ */
+function cannotBuild(step: ReadStep): boolean {
+  return (step.words[0] ?? "").startsWith("$") ? isAssignment(step.words) : isTrivialStep(step);
 }
 
 /**
@@ -95,7 +120,7 @@ function compilesHenicosTest(command: string): boolean | undefined {
   if (line === null) {
     return true;
   }
-  const work = line.steps.filter((step) => !isTrivialStep(step));
+  const work = line.steps.filter((step) => !cannotBuild(step));
   const building = work.filter((step) => !isNoBuildRecipe(step.words));
   if (building.length === 0 && !line.piped) {
     return false;

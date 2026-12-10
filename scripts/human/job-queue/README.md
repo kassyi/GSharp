@@ -316,8 +316,10 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     estimate keys), and false only when every step is such a step with `--no-build` or a test of an assembly
     (`dotnet test A.dll`); any other step (`just build`, a tool, a script) leaves the answer open. A line with a pipe leaves the answer open (the stage
     after the pipe is not read). The Henicos plugin answers true for the `just` test recipes and the scripts behind
-    them, and false when every step is a recipe that passes its arguments on to `dotnet test` (`test`,
-    `test-differential-cpu`, `test-checked`, ...) with `--no-build` among them. When no plugin answers (or the client sends none), the compile memory is
+    them, and false when every step is a recipe of the repository's justfile (no `-f` other than `justfile`, no `-d`) that
+    passes its arguments on to `dotnet test` (`test`, `test-differential-cpu`, `test-checked`, ...) with `--no-build`
+    among them; other steps are only `cd`, `echo` and the like and assignments (a `$` step that is no assignment, as
+    `$BUILD_COMMAND`, leaves the answer open). When no plugin answers (or the client sends none), the compile memory is
     charged only when it was learned for that command or a similar one (`exact`, `normalized`, `shape`, `kind`), never
     for the `largest` or `default` guess. `compilerMemory.reserveMb` (2048) is the free memory kept back, and
     `compilerMemory.grant` false switches the headroom off (the decision as before it, without a code change). The
