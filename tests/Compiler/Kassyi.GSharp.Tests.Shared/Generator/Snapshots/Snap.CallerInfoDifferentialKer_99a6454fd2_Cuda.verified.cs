@@ -314,7 +314,7 @@ __gsharp_fusion_hi = __gsharp_fusion_lo + __gsharp_clamp_count(__gsharp_stage_0_
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-auto __gsharp_val_1 = ([&](auto __gsharp_id_6_v) {
+auto __gsharp_val_1 = ([&](int __gsharp_id_6_v) {
 return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CallerInfoDifferentialKernels__Line(84);
 }
 )(__gsharp_val_0);

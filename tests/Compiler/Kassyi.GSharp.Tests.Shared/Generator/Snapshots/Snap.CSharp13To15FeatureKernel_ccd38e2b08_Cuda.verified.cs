@@ -1371,7 +1371,7 @@ auto __gsharp_id_2_triple = [&](auto __gsharp_id_3_x) {
 return __gsharp_mul_i32((*__gsharp_id_3_x),3);
 }
 ;
-auto __gsharp_id_4_step = [&](auto __gsharp_id_5_x, auto __gsharp_id_6_r) {
+auto __gsharp_id_4_step = [&](int __gsharp_id_5_x, auto __gsharp_id_6_r) {
 (*__gsharp_id_6_r)=__gsharp_add_i32(__gsharp_id_5_x,1);
 return __gsharp_id_5_x>0;
 }

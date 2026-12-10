@@ -21,7 +21,7 @@ internal static class FieldKeywordExpression
     public static bool TryGetBackingField(ExpressionSyntax expression, SemanticModel model,
         [NotNullWhen(true)] out IFieldSymbol? field)
     {
-        field = IsKeywordOnly(expression) &&
+        field = IsKeyword(expression) &&
                 model.GetSafeOperation(expression) is IFieldReferenceOperation
                 {
                     Field: { IsImplicitlyDeclared: true, AssociatedSymbol: IPropertySymbol } backingField,
@@ -32,8 +32,11 @@ internal static class FieldKeywordExpression
         return field != null;
     }
 
-    // One token and no child node
-    private static bool IsKeywordOnly(ExpressionSyntax expression) =>
+    /// <summary>
+    /// Whether <paramref name="expression"/> has the shape of the <c>field</c> keyword (one token and no child node,
+    /// not a name), checked on the syntax alone.
+    /// </summary>
+    public static bool IsKeyword(ExpressionSyntax expression) =>
         expression is not IdentifierNameSyntax &&
         expression.ChildNodesAndTokens() is [{ IsToken: true } token] &&
         token.AsToken().ValueText == Keyword;
