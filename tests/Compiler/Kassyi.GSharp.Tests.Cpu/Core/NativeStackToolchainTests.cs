@@ -665,6 +665,68 @@ public sealed class NativeStackToolchainTests(ITestOutputHelper output)
         Assert.Equal(0, reset());
     }
 
+    // The fibers of the threads that were started and not finished when a block aborted must be destroyed, not kept:
+    // a kept one would resume the old kernel body in a later launch
+    [SkippableFact]
+    [Platform(TestPlatform.Windows)]
+    [Scenario(TestScenario.Boundary)]
+    public unsafe void StackPool_LaunchAfterABlockAbortedAfterBarriers_DoesNotResumeUnfinishedFibers()
+    {
+        Skip.IfNot(OperatingSystem.IsWindows(), "Unfinished fibers are told apart from finished ones on Windows only.");
+        using var library = NativeStackProbeLibrary.BuildForHostX64("Tasks/NativeStack/StackAbort.cpp", "stack_abort");
+        var launch = (delegate* unmanaged[Cdecl]<int, int, uint, uint, int, int, int*, ulong*, int*, int>)
+            library.GetExport("ProbeAbortLaunch");
+
+        const uint Blocks = 64;
+        const uint ThreadsPerBlock = 64;
+        const int AbortBlock = 5;
+        var out0 = new int[Blocks * ThreadsPerBlock];
+        var wrongRounds = new List<string>();
+        for (int round = 0; round < 6; round++)
+        {
+            int mode = round is 1 or 3 ? 1 : 0;
+            int salt = 1000 * (round + 1);
+            Array.Fill(out0, -1);
+            ulong created = 0;
+            int ends = 0;
+            int aborted;
+            fixed (int* pOut = out0)
+            {
+                aborted = launch(mode, 8, Blocks, ThreadsPerBlock, salt, AbortBlock, pOut, &created, &ends);
+            }
+
+            int wrong = 0;
+            for (uint gid = 0; gid < Blocks * ThreadsPerBlock; gid++)
+            {
+                if (mode == 1 && gid / ThreadsPerBlock == AbortBlock)
+                {
+                    continue;
+                }
+
+                if (out0[gid] != 64 * ((int)gid * 7 + salt) + 2016 + salt)
+                {
+                    wrong++;
+                }
+            }
+
+            int expectedEnds = (int)(Blocks * ThreadsPerBlock) - (mode == 1 ? (int)ThreadsPerBlock : 0);
+            if (ends != expectedEnds || aborted != mode)
+            {
+                wrong++;
+            }
+
+            output.WriteLine($"round={round} mode={mode} aborted={aborted} created={created} wrong={wrong} ends={ends}/{expectedEnds}");
+            if (wrong != 0)
+            {
+                wrongRounds.Add($"round {round}: wrong={wrong} ends={ends}/{expectedEnds} aborted={aborted}");
+            }
+        }
+
+        // mutant: ~__gsharp_stack_block_of keeps every fiber that did not overflow (if (!thread.overflowed) {): the launch
+        // after the abort ends more bodies than it has threads
+        Assert.Empty(wrongRounds);
+    }
+
     private static unsafe void AssertProbeOverflowReuse(NativeStackProbeLibrary library)
     {
         int[] block1Outputs = [-1, -1];
