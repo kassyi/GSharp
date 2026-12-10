@@ -34,7 +34,11 @@ internal static class StatementTranspilers
         context.Emitter.IterationMaskInScope |= takesIterationMask;
         try
         {
-            LambdaTranspilerHelper.TranspileLambdaBody(ref context, node.Body, node.ExpressionBody?.Expression);
+            LambdaTranspilerHelper.TranspileLambdaBody(
+                ref context,
+                node.Body,
+                node.ExpressionBody?.Expression,
+                keepsDefinitionGuards: LambdaCallSites.KeepsDefinitionGuards(node, context.Query.SemanticModel));
         }
         finally
         {

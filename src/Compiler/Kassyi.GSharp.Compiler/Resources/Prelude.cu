@@ -255,16 +255,20 @@ __device__ __noinline__ void __gsharp_record_site(GSharpErrorCode code, unsigned
     __gsharp_record_site_body(code, site_id);
 }
 
-// A failed check inside the scope of a using: records the failure as __gsharp_trap_site does, disposes the guards
-// of the scopes the check leaves, the innermost first, as C# runs the finally blocks while the exception leaves,
-// and ends the thread. [WHY] The thread ends with exit, which runs no destructor, so the guards are called here.
-// The guards are the ones that the C++ block of the check can see, so the call costs the code that does not fail
-// nothing
+// A failed check inside the scope of a using: tells the waiting threads that the launch failed, disposes the guards of
+// the scopes the check leaves, the innermost first, as C# runs the finally blocks while the exception leaves, records
+// the failure as __gsharp_trap_site does and ends the thread. [WHY] The thread ends with exit, which runs no
+// destructor, so the guards are called here. The guards are the ones that the C++ block of the check can see, so the
+// call costs the code that does not fail nothing. [WHY] The record comes after the disposals: a Dispose that fails
+// records and ends the thread first, and __gsharp_record_error keeps the first record, so the failure of the Dispose
+// replaces the failure in flight as C# replaces it when a finally block throws. The abort word is set first, so that a
+// thread that waits at a barrier counting a fixed number of arrivals leaves at once and not after the disposals.
 template <class... Guards>
 [[noreturn]] __device__ __forceinline__ void __gsharp_trap_unwind(GSharpErrorCode code, unsigned int site_id,
     Guards&... guards) {
-    __gsharp_record_site(code, site_id);
+    __gsharp_signal_abort(__gsharp_launch_epoch);
     (guards.__gsharp_unwind(), ...);
+    __gsharp_record_site(code, site_id);
     __gsharp_exit_thread();
 }
 

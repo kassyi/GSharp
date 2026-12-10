@@ -203,7 +203,8 @@ internal sealed class LocalFunctionOrder
                 }
 
                 LambdaTranspilerHelper.TranspileLambdaBody(ref context, function.Body,
-                    function.ExpressionBody?.Expression, returnType is { SpecialType: SpecialType.System_Void });
+                    function.ExpressionBody?.Expression, returnType is { SpecialType: SpecialType.System_Void },
+                    keepsDefinitionGuards: LambdaCallSites.KeepsDefinitionGuards(function, context.Query.SemanticModel));
             }
         }
         finally

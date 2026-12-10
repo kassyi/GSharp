@@ -24,8 +24,8 @@ internal static class UnwindingTrap
     public static void Append(ref TranspileContext context, string trapName, string errorCode, ErrorSiteArgument site)
     {
         var writer = context.Emitter.Writer;
-        IReadOnlyList<string> guards = context.Emitter.Dialect.IsCuda ? context.Emitter.ActiveGuards : [];
-        var unwinds = guards.Count > 0;
+        var unwind = context.Emitter.Unwind;
+        var unwinds = !unwind.IsEmpty;
         var name = unwinds ? GSharpInternalNames.Prelude.TrapUnwind : trapName;
         writer.Append($"{name}(GSharpErrorCode::{errorCode}, ");
         if (site.SiteId != 0u)
@@ -43,12 +43,7 @@ internal static class UnwindingTrap
             CppStringLiteral.Append(writer, site.Message);
         }
 
-        // Innermost first
-        for (var i = guards.Count - 1; i >= 0; i--)
-        {
-            writer.Append($", {guards[i]}");
-        }
-
+        unwind.AppendGuards(writer);
         writer.Append(")");
     }
 }

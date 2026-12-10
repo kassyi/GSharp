@@ -594,4 +594,205 @@ public static partial class UsingFailureKernels
 #pragma warning restore CS8509
         }
     }
+
+    // 10 / (source[1] - mode) in the body of a using: source[1] is 1, so mode 1 divides by zero and mode 0 by one
+    [GpuKernel]
+    public static void DivideInBodyKernel(int[] log, int[] source, int[] outs, int mode)
+    {
+        using (var r = new FailingResource { Log = log, Source = source, Id = 1, Fail = 0 })
+        {
+            outs[0] = 10 / (source[1] - mode);
+            outs[1] = 9;
+        }
+
+        outs[2] = 3;
+    }
+
+    // Math.Abs of the minimum value (mode 1) in the body of a using
+    [GpuKernel]
+    public static void AbsInBodyKernel(int[] log, int[] source, int[] outs, int mode)
+    {
+        using (var r = new FailingResource { Log = log, Source = source, Id = 1, Fail = 0 })
+        {
+            int value = mode == 1 ? int.MinValue : -7;
+            outs[0] = Math.Abs(value);
+            outs[1] = 9;
+        }
+
+        outs[2] = 3;
+    }
+
+    // The length of an array that is null for mode 1, in the body of a using
+    [GpuKernel]
+    public static void NullArrayInBodyKernel(int[] log, int[] source, int[] outs, int mode)
+    {
+        using (var r = new FailingResource { Log = log, Source = source, Id = 1, Fail = 0 })
+        {
+            int[] array = mode == 1 ? null : source;
+            outs[0] = array.Length;
+            outs[1] = 9;
+        }
+
+        outs[2] = 3;
+    }
+
+    // The same failure under a using declaration and a using statement: each resource is disposed once, the inner one first
+    [GpuKernel]
+    public static void DivideUnderNestedKernel(int[] log, int[] source, int[] outs, int mode)
+    {
+        using var a = new FailingResource { Log = log, Source = source, Id = 1, Fail = 0 };
+        using (var b = new FailingResource { Log = log, Source = source, Id = 2, Fail = 0 })
+        {
+            outs[0] = 10 / (source[1] - mode);
+            outs[1] = 9;
+        }
+
+        outs[2] = 3;
+    }
+
+    // The initializer of the second declarator divides by zero for mode 1: the second resource does not exist yet
+    [GpuKernel]
+    public static void DivideInSecondDeclaratorKernel(int[] log, int[] source, int[] outs, int mode)
+    {
+        using (FailingResource a = new FailingResource { Log = log, Source = source, Id = 1, Fail = 0 },
+               b = new FailingResource { Log = log, Source = source, Id = 10 / (source[1] - mode), Fail = 0 })
+        {
+            outs[0] = 4;
+        }
+
+        outs[1] = 9;
+    }
+
+    // A division after the using ended: nothing to dispose any more
+    [GpuKernel]
+    public static void DivideAfterUsingKernel(int[] log, int[] source, int[] outs, int mode)
+    {
+        using (var r = new FailingResource { Log = log, Source = source, Id = 1, Fail = 0 })
+        {
+            outs[0] = 4;
+        }
+
+        outs[1] = 10 / (source[1] - mode);
+    }
+
+    // A switch expression with no matching arm in the body of a using whose Dispose fails (disposeFail 1): the failure
+    // of the Dispose replaces the failure in flight
+    [GpuKernel]
+    public static void SwitchInBodyDisposeFailsKernel(int[] log, int[] source, int[] outs, int mode, int disposeFail)
+    {
+        using (var r = new FailingResource { Log = log, Source = source, Id = 1, Fail = disposeFail })
+        {
+#pragma warning disable CS8509
+            outs[0] = mode switch
+            {
+                0 => 5,
+                1 => 6,
+            };
+#pragma warning restore CS8509
+            outs[1] = 9;
+        }
+
+        outs[2] = 3;
+    }
+
+    // A lambda that is defined and only called in the using that holds it: the failure inside it disposes that resource
+    [GpuKernel]
+    public static void LambdaInOwnUsingKernel(int[] log, int[] source, int[] outs, int mode)
+    {
+        using (var r = new FailingResource { Log = log, Source = source, Id = 1, Fail = 0 })
+        {
+            Func<int, int> divide = v => 10 / (source[1] - v);
+            outs[0] = divide(mode);
+            outs[1] = 9;
+        }
+
+        outs[2] = 3;
+    }
+
+    // A lambda that a library call runs (the compiler does not see the call): the failure inside it disposes the
+    // resource of the using around the call, as it did before the bodies of lambdas were told apart
+    [GpuKernel]
+    public static void LambdaRunByLibraryKernel(int[] log, int[] source, int[] outs, int mode)
+    {
+        using (var r = new FailingResource { Log = log, Source = source, Id = 1, Fail = 0 })
+        {
+            outs[0] = source.AsStackEnumerable().Select(v => 10 / (source[1] - mode)).First();
+            outs[1] = 9;
+        }
+
+        outs[2] = 3;
+    }
+
+    // The same lambda held in a local first
+    [GpuKernel]
+    public static void LambdaStoredRunByLibraryKernel(int[] log, int[] source, int[] outs, int mode)
+    {
+        using (var r = new FailingResource { Log = log, Source = source, Id = 1, Fail = 0 })
+        {
+            Func<int, int> divide = v => 10 / (source[1] - mode);
+            outs[0] = source.AsStackEnumerable().Select(divide).First();
+            outs[1] = 9;
+        }
+
+        outs[2] = 3;
+    }
+
+    // The same two shapes with a switch expression that has no matching arm for mode 2
+    [GpuKernel]
+    public static void LambdaSwitchInOwnUsingKernel(int[] log, int[] source, int[] outs, int mode)
+    {
+        using (var r = new FailingResource { Log = log, Source = source, Id = 1, Fail = 0 })
+        {
+#pragma warning disable CS8509
+            Func<int, int> pick = v => v switch
+            {
+                0 => 5,
+                1 => 6,
+            };
+#pragma warning restore CS8509
+            outs[0] = pick(mode);
+            outs[1] = 9;
+        }
+
+        outs[2] = 3;
+    }
+
+    [GpuKernel]
+    public static void LambdaSwitchRunByLibraryKernel(int[] log, int[] source, int[] outs, int mode)
+    {
+        using (var r = new FailingResource { Log = log, Source = source, Id = 1, Fail = 0 })
+        {
+#pragma warning disable CS8509
+            outs[0] = source.AsStackEnumerable().Select(v => mode switch
+            {
+                0 => 5,
+                1 => 6,
+            }).First();
+#pragma warning restore CS8509
+            outs[1] = 9;
+        }
+
+        outs[2] = 3;
+    }
+
+    // A lambda defined under one using and called under a deeper one (C# disposes b, then a)
+    [GpuKernel]
+    public static void LambdaUnderDeeperUsingKernel(int[] log, int[] source, int[] outs, int mode)
+    {
+        using var a = new FailingResource { Log = log, Source = source, Id = 1, Fail = 0 };
+#pragma warning disable CS8509
+        Func<int, int> pick = v => v switch
+        {
+            0 => 5,
+            1 => 6,
+        };
+#pragma warning restore CS8509
+        using (var b = new FailingResource { Log = log, Source = source, Id = 2, Fail = 0 })
+        {
+            outs[0] = pick(mode);
+            outs[1] = 9;
+        }
+
+        outs[2] = 3;
+    }
 }

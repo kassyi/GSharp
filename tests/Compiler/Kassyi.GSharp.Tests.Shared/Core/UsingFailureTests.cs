@@ -306,6 +306,166 @@ public class UsingFailureTests
         }
     }
 
+    // The checks that Prelude helpers make inside an expression (a divisor, Math.Abs of the minimum, a null array): C#
+    // disposes the resources of the using around them, and the CUDA build does not yet: a check inside an expression
+    // cannot leave the function by a goto, and a check hoisted out of its statement would change the order of
+    // evaluation.
+    // The expected values stay those of C#, so the CUDA path is left out until the checks are written at the place of
+    // the statement (#915 (GSH0038 rejects every try statement; support try/finally, give catch its own reason, and
+    // trap on throw))
+    private const DiffPath StatementCheckPaths = CpuPaths;
+
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(1, typeof(DivideByZeroException), new[] { 1, -1 }, 0, 0, 0)]
+    public void DivideInBody_DivisorIsZero_DisposesTheResourceBeforeTheThreadEnds(int mode, Type? exception,
+        int[] order, int out0, int out1, int out2) =>
+        AssertUsing(exception, order, [out0, out1, out2],
+            (log, source, outs) => UsingFailureKernels.LaunchDivideInBodyKernel(log, source, outs, mode),
+            StatementCheckPaths);
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0, null, new[] { 1, -1 }, 10, 9, 3)]
+    public void DivideInBody_DivisorIsOne_RunsTheBodyAndDisposesOnce(int mode, Type? exception, int[] order,
+        int out0, int out1, int out2) =>
+        AssertUsing(exception, order, [out0, out1, out2],
+            (log, source, outs) => UsingFailureKernels.LaunchDivideInBodyKernel(log, source, outs, mode),
+            AllPaths);
+
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(0, null, new[] { 1, -1 }, 7, 9, 3)]
+    [InlineData(1, typeof(OverflowException), new[] { 1, -1 }, 0, 0, 0)]
+    public void AbsInBody_MinValue_DisposesTheResourceBeforeTheThreadEnds(int mode, Type? exception, int[] order,
+        int out0, int out1, int out2) =>
+        AssertUsing(exception, order, [out0, out1, out2],
+            (log, source, outs) => UsingFailureKernels.LaunchAbsInBodyKernel(log, source, outs, mode),
+            StatementCheckPaths);
+
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(0, null, new[] { 1, -1 }, 3, 9, 3)]
+    [InlineData(1, typeof(NullReferenceException), new[] { 1, -1 }, 0, 0, 0)]
+    public void NullArrayInBody_ReadsNull_DisposesTheResourceBeforeTheThreadEnds(int mode, Type? exception,
+        int[] order, int out0, int out1, int out2) =>
+        AssertUsing(exception, order, [out0, out1, out2],
+            (log, source, outs) => UsingFailureKernels.LaunchNullArrayInBodyKernel(log, source, outs, mode),
+            StatementCheckPaths);
+
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(0, null, new[] { 2, -2, 1, -1 }, 10, 9, 3)]
+    [InlineData(1, typeof(DivideByZeroException), new[] { 2, -2, 1, -1 }, 0, 0, 0)]
+    public void DivideUnderNested_DivisorIsZero_DisposesEveryResourceInnerFirst(int mode, Type? exception,
+        int[] order, int out0, int out1, int out2) =>
+        AssertUsing(exception, order, [out0, out1, out2],
+            (log, source, outs) => UsingFailureKernels.LaunchDivideUnderNestedKernel(log, source, outs, mode),
+            StatementCheckPaths);
+
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(0, null, new[] { 10, -10, 1, -1 }, 4, 9)]
+    [InlineData(1, typeof(DivideByZeroException), new[] { 1, -1 }, 0, 0)]
+    public void DivideInSecondDeclarator_DivisorIsZero_DisposesOnlyTheFirst(int mode, Type? exception, int[] order,
+        int out0, int out1) =>
+        AssertUsing(exception, order, [out0, out1, 0],
+            (log, source, outs) => UsingFailureKernels.LaunchDivideInSecondDeclaratorKernel(log, source, outs, mode),
+            StatementCheckPaths);
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0, null, new[] { 1, -1 }, 4, 10)]
+    [InlineData(1, typeof(DivideByZeroException), new[] { 1, -1 }, 4, 0)]
+    public void DivideAfterUsing_DivisorIsZero_DoesNotDisposeAgain(int mode, Type? exception, int[] order, int out0,
+        int out1) =>
+        AssertUsing(exception, order, [out0, out1, 0],
+            (log, source, outs) => UsingFailureKernels.LaunchDivideAfterUsingKernel(log, source, outs, mode),
+            AllPaths);
+
+    // A Dispose that fails while the thread disposes after a failed check: its failure is the one the launch throws
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(2, 1, typeof(ArgumentException), new[] { 1 })]
+    [InlineData(2, 0, typeof(SwitchExpressionException), new[] { 1, -1 })]
+    public void SwitchInBody_DisposeFails_ThrowsTheDisposeFailure(int mode, int disposeFail, Type? exception,
+        int[] order) =>
+        AssertUsing(exception, order, [0, 0, 0],
+            (log, source, outs) =>
+                UsingFailureKernels.LaunchSwitchInBodyDisposeFailsKernel(log, source, outs, mode, disposeFail),
+            AllPaths);
+
+    // The failure inside a lambda that the compiler calls in the scope that holds it
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(0, null, new[] { 1, -1 }, 10, 9, 3)]
+    [InlineData(1, typeof(DivideByZeroException), new[] { 1, -1 }, 0, 0, 0)]
+    public void LambdaCalledInItsOwnUsing_DivideFails_DisposesTheResource(int mode, Type? exception, int[] order,
+        int out0, int out1, int out2) =>
+        AssertUsing(exception, order, [out0, out1, out2],
+            (log, source, outs) => UsingFailureKernels.LaunchLambdaInOwnUsingKernel(log, source, outs, mode),
+            StatementCheckPaths);
+
+    // The compiler does not see the call of a lambda that a device function calls: it disposes the resource around the
+    // expression that passes the lambda, which is where the call happens
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(0, null, new[] { 1, -1 }, 10, 9, 3)]
+    [InlineData(1, typeof(DivideByZeroException), new[] { 1, -1 }, 0, 0, 0)]
+    public void LambdaRunByLibrary_DivideFails_DisposesTheResourceAroundTheCall(int mode, Type? exception,
+        int[] order, int out0, int out1, int out2) =>
+        AssertUsing(exception, order, [out0, out1, out2],
+            (log, source, outs) =>
+                UsingFailureKernels.LaunchLambdaRunByLibraryKernel(log, source, outs, mode),
+            StatementCheckPaths);
+
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(0, null, new[] { 1, -1 }, 10, 9, 3)]
+    [InlineData(1, typeof(DivideByZeroException), new[] { 1, -1 }, 0, 0, 0)]
+    public void LambdaStoredRunByLibrary_DivideFails_DisposesTheResourceAroundTheCall(int mode, Type? exception,
+        int[] order, int out0, int out1, int out2) =>
+        AssertUsing(exception, order, [out0, out1, out2],
+            (log, source, outs) => UsingFailureKernels.LaunchLambdaStoredRunByLibraryKernel(log, source, outs, mode),
+            StatementCheckPaths);
+
+    // The same lambdas with a failure that the CUDA build disposes for: a switch expression with no matching arm
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(0, null, new[] { 1, -1 }, 5, 9, 3)]
+    [InlineData(2, typeof(SwitchExpressionException), new[] { 1, -1 }, 0, 0, 0)]
+    public void LambdaSwitchInOwnUsing_NoArm_DisposesTheResource(int mode, Type? exception, int[] order, int out0,
+        int out1, int out2) =>
+        AssertUsing(exception, order, [out0, out1, out2],
+            (log, source, outs) => UsingFailureKernels.LaunchLambdaSwitchInOwnUsingKernel(log, source, outs, mode),
+            AllPaths);
+
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(0, null, new[] { 1, -1 }, 5, 9, 3)]
+    [InlineData(2, typeof(SwitchExpressionException), new[] { 1, -1 }, 0, 0, 0)]
+    public void LambdaSwitchRunByLibrary_NoArm_DisposesTheResourceAroundTheCall(int mode, Type? exception,
+        int[] order, int out0, int out1, int out2) =>
+        AssertUsing(exception, order, [out0, out1, out2],
+            (log, source, outs) =>
+                UsingFailureKernels.LaunchLambdaSwitchRunByLibraryKernel(log, source, outs, mode),
+            AllPaths);
+
+    // The call of a lambda in a deeper using disposes the resources around the call, the inner one first. The call
+    // chain that tells the lambda's body which ones those are is PR-X2b's (#1770): until then the CUDA path is left out
+    private const DiffPath CallerChainPaths = CpuPaths;
+
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(0, null, new[] { 2, -2, 1, -1 }, 5, 9, 3)]
+    [InlineData(2, typeof(SwitchExpressionException), new[] { 2, -2, 1, -1 }, 0, 0, 0)]
+    public void LambdaCalledUnderDeeperUsing_SwitchFails_DisposesTheCallersResourcesInnerFirst(int mode,
+        Type? exception, int[] order, int out0, int out1, int out2) =>
+        AssertUsing(exception, order, [out0, out1, out2],
+            (log, source, outs) =>
+                UsingFailureKernels.LaunchLambdaUnderDeeperUsingKernel(log, source, outs, mode),
+            CallerChainPaths);
+
     // Runs the launch on each CPU path of this build and checks the exception, the Dispose order and outs
     private static void AssertUsing(Type? exception, int[] order, int[] outs, Action<int[], int[], int[]> launch,
         DiffPath paths = CpuPaths)

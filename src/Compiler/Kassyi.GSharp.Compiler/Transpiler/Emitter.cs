@@ -1,3 +1,4 @@
+using Kassyi.GSharp.Compiler.Backends.Cpp;
 using Kassyi.GSharp.Compiler.Marshaling;
 
 namespace Kassyi.GSharp.Compiler.Transpiler;
@@ -263,6 +264,19 @@ public struct Emitter(
     /// a failed check there disposes them before the thread ends (<see cref="UnwindingTrap"/>).
     /// </summary>
     internal List<string> ActiveGuards { get; } = [];
+
+    /// <summary>
+    /// The index in <see cref="ActiveGuards"/> of the first guard that belongs to the body being written. A lambda or a
+    /// local function body that the compiler calls itself starts after the guards around its definition: they belong to
+    /// the code that defines it, and C# disposes what is around the call, not around the definition
+    /// (<see cref="LambdaTranspilerHelper"/>).
+    /// </summary>
+    internal int GuardBase { get; set; }
+
+    /// <summary>
+    /// The guards that a failed check written now disposes (empty on the CPU dialects, which unwind through exceptions).
+    /// </summary>
+    internal readonly UnwindScope Unwind => Dialect.IsCuda ? new UnwindScope(ActiveGuards, GuardBase) : UnwindScope.None;
 
     /// <summary>
     /// Forgets the guards declared after the first <paramref name="count"/>: their C++ scope has ended.
