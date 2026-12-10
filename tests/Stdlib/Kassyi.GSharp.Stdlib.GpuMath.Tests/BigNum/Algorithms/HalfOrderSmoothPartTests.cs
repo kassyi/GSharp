@@ -62,7 +62,7 @@ public class HalfOrderSmoothPartTests
     public void Of_KnownExponents_MatchesOracle(int e, string expected)
     {
         // L is the full prime-power part of (N - 1) / 2 up to 2^28; each branch of the algorithm has a named exponent above.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:SmoothPartVisitor.Visit `Result *= power;` -> `Result *= prime;` (E = 7, 27, 87: prime squares)
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:Visit `Result *= power;` -> `Result *= prime;` (E = 7, 27, 87: prime squares)
         // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:PrimeBound `1 << 28` -> `1 << 24` (E = 25, 27, 30, 43, 45, 58, 95, 157)
         // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:PrimeBound `1 << 28` -> `26_843_545` (E = 27, 30, 45, 58: a prime factor above 2^28 / 10)
         Assert.Equal(BigInteger.Parse(expected), HalfOrderSmoothPart.Of(e));
@@ -93,7 +93,7 @@ public class HalfOrderSmoothPartTests
     {
         // N(1) = 17 and (N - 1) / 2 = 8 = 2^3: the only exponent where 2 divides M, with valuation 3. A valuation loop
         // that stops when p^j passes the bit length of N would return 4.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:SmoothPartVisitor.Visit `power = next;` -> `return;`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:Visit `power = next;` -> `return;`
         // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:Compute `visitor.Visit(2);` removed
         Assert.Equal(new BigInteger(8), HalfOrderSmoothPart.Of(1));
         Assert.Equal(new BigInteger(8), HalfOrderSmoothPart.Of(1, 2));

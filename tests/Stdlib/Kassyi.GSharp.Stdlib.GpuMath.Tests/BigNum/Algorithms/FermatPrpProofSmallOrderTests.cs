@@ -113,7 +113,7 @@ public class FermatPrpProofSmallOrderTests
     {
         // E = 87: N is prime, 25 divides (N - 1) / 2 and L = 325 = 5^2 * 13. The forgery claims u_E * h^i and u_K * h^j with
         // h of order 25 and j - i a unit mod 5, so the claimed a^(N-1) has order 25 and is only removed by L, not by 65.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:SmoothPartVisitor.Visit `Result *= power;` -> `Result *= prime;` (L = 65)
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:Visit `Result *= power;` -> `Result *= prime;` (L = 65)
         // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:IsOrderRuleViolated `return verdictPower.AsSpan().SequenceEqual(endpointPower);` -> `return false;`
         const int E = 87;
         using var context = Enter(E);
