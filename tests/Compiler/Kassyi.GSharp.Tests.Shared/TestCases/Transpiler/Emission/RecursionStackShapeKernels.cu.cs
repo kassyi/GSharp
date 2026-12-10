@@ -22,6 +22,11 @@ public partial struct RecursionShapeWalker
     public int Once(int n) => n + Step;
 }
 
+public partial struct RecursionShapePrimary(int n)
+{
+    public int Value = n == 0 ? 0 : 1 + new RecursionShapePrimary(n - 1).Value;
+}
+
 // Which functions start with the stack check (__gsharp_ensure_stack): the ones that can call themselves
 [SkipSnapshotConsistency("Stack checks checked by EmissionShapeTests")]
 public static partial class RecursionStackShapeKernels
@@ -56,9 +61,20 @@ public static partial class RecursionStackShapeKernels
     {
         int Down(int k) => k == 0 ? 0 : 1 + Down(k - 1);
         int Twice(int k) => k * 2;
+
+        // A recursive local function with a using keeps the exception in its catch
+        int Guard(int k)
+        {
+            using (var guard = new RecursionShapeDisposable { Counts = counts })
+            {
+                return k == 0 ? 0 : 1 + Guard(k - 1);
+            }
+        }
+
         var walker = new RecursionShapeWalker { Step = 2 };
         o[0] = Direct(values[0]) + PingA(values[0]) + Entry(values[0]) + Plain(values[0]);
         o[1] = Guarded(values[0], counts) + Down(values[0]) + Twice(values[0]);
-        o[2] = walker.Walk(values[0]) + walker.Once(values[0]);
+        o[2] = walker.Walk(values[0]) + walker.Once(values[0]) + new RecursionShapePrimary(values[0]).Value +
+               Guard(values[0]);
     }
 }

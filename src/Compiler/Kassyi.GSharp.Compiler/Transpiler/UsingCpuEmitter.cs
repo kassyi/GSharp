@@ -301,6 +301,11 @@ internal static class UsingCpuEmitter
                 return RecursionCycles.IsRecursive(declared, model.Compilation);
             }
         }
+        else if (function is LocalFunctionStatementSyntax copy)
+        {
+            // A copy that lowering wrote: its calls resolve to no symbol, so ask about the declaration it was copied from
+            return SuspensionAnalysis.GetRecursiveDeclaration(copy, model) is not null;
+        }
 
         return context.Emitter.MethodSymbol is { } method && RecursionCycles.IsRecursive(method, model.Compilation);
     }

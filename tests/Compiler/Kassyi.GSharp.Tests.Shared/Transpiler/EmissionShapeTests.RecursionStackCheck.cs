@@ -26,6 +26,31 @@ public partial class EmissionShapeTests
 #pragma warning restore RS0030
     }
 
+    // A primary constructor whose field initializer calls itself starts with the check, as an explicit constructor does
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public void RecursionStackCheck_PrimaryConstructorInCycle_StartsWithTheCheck(string dialect)
+    {
+        var source = Generate("RecursionStackShapeKernels", dialect);
+
+#pragma warning disable RS0030 // Category 5: reads the generated C++, which has no syntax tree
+        Assert.Matches("^" + StackCheck + "$", FirstStatementOf(source, "__gsharp_ctor_" + Ns + "RecursionShapePrimary"));
+#pragma warning restore RS0030
+    }
+
+    // A local function that calls itself keeps the exception of its using and disposes after the catch, in the kernel
+    // (which the native build copies when it lowers the kernel)
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void RecursionStackCheck_LocalFunctionWithUsing_KeepsTheExceptionOnTheCpu()
+    {
+        var kernel = KernelSource(Generate("RecursionStackShapeKernels", "Cpu"), "ShapeKernel");
+
+        Assert.Contains("std::current_exception()", kernel, StringComparison.Ordinal);
+    }
+
     // A function that only calls into a cycle, or does not recurse at all, has no check
     [Theory]
     [Scenario(TestScenario.Boundary)]

@@ -21,6 +21,12 @@ public partial struct RecursionDepthWalker
     public int Walk(int n) => n == 0 ? 0 : Step + Walk(n - 1);
 }
 
+/// <summary>A struct whose primary constructor calls itself in a field initializer.</summary>
+public partial struct RecursionPrimaryConstructor(int n)
+{
+    public int Value = n == 0 ? 0 : 1 + new RecursionPrimaryConstructor(n - 1).Value;
+}
+
 /// <summary>
 /// Recursive device functions for <see cref="RecursionStackTests"/>. Thread <c>tid</c> recurses <c>depths[tid]</c>
 /// times, so one thread can run out of stack while the others of the launch finish.
@@ -96,5 +102,53 @@ public static partial class RecursionStackKernels
 
         Gpu.SyncThreads();
         result[tid] = Deep(depths[tid]) + shared[0];
+    }
+
+    [GpuKernel]
+    public static void PrimaryConstructorKernel(int[] depths, int[] result)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        result[tid] = new RecursionPrimaryConstructor(depths[tid]).Value;
+    }
+
+    // A recursive local function with a using, in a kernel that is not recursive itself and has no barrier
+    [GpuKernel]
+    public static void LocalFunctionUsingKernel(int[] depths, int[] counts, int[] result)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+
+        int Down(int n)
+        {
+            using (var guard = new RecursionDisposeCounter { Counts = counts, Slot = tid })
+            {
+                return n == 0 ? 0 : 1 + Down(n - 1);
+            }
+        }
+
+        result[tid] = Down(depths[tid]);
+    }
+
+    // The same after a block barrier: the stack build runs a copy of the local function
+    [GpuKernel]
+    public static void LocalFunctionUsingAfterBarrierKernel(int[] depths, int[] counts, int[] result)
+    {
+        int tid = ThreadIndex.X;
+        var shared = new SharedMemory<int>(1);
+        if (tid == 0)
+        {
+            shared[0] = 1;
+        }
+
+        Gpu.SyncThreads();
+
+        int Down(int n)
+        {
+            using (var guard = new RecursionDisposeCounter { Counts = counts, Slot = tid })
+            {
+                return n == 0 ? 0 : 1 + Down(n - 1);
+            }
+        }
+
+        result[tid] = Down(depths[tid]) + shared[0];
     }
 }

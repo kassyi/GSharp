@@ -145,20 +145,21 @@ internal static class StructConstructorEmitter
     private static void WriteStructConstructor(INamedTypeSymbol structSym, IMethodSymbol constructor,
         SyntaxNode constructorDeclaration, StructBodyPlacement placement, ref TranspileContext context)
     {
-        if (constructorDeclaration is TypeDeclarationSyntax { ParameterList: { } primaryParameters })
+        if (constructorDeclaration is TypeDeclarationSyntax { ParameterList: { } primaryParameters } type)
         {
-            WriteStructConstructorCore(structSym, constructor, primaryParameters, null, placement, ref context);
+            WriteStructConstructorCore(structSym, constructor, primaryParameters, null, type, type.Identifier, placement,
+                ref context);
         }
         else if (constructorDeclaration is ConstructorDeclarationSyntax declaration)
         {
-            WriteStructConstructorCore(structSym, constructor, declaration.ParameterList, declaration, placement,
-                ref context);
+            WriteStructConstructorCore(structSym, constructor, declaration.ParameterList, declaration, declaration,
+                declaration.Identifier, placement, ref context);
         }
     }
 
     private static void WriteStructConstructorCore(INamedTypeSymbol structSym, IMethodSymbol constructor,
-        ParameterListSyntax parameterList, ConstructorDeclarationSyntax? declaration, StructBodyPlacement placement,
-        ref TranspileContext context)
+        ParameterListSyntax parameterList, ConstructorDeclarationSyntax? declaration, SyntaxNode checkPlace,
+        SyntaxToken checkIdentifier, StructBodyPlacement placement, ref TranspileContext context)
     {
         var saved = SemanticModelSwitch.Enter(ref context, parameterList.SyntaxTree);
         var previousSelf = context.Emitter.StructSelf;
@@ -183,10 +184,8 @@ internal static class StructConstructorEmitter
 
             using (context.Emitter.Writer.Scope())
             {
-                if (declaration != null)
-                {
-                    RecursionStackCheck.WriteForMember(constructor, declaration, declaration.Identifier, ref context);
-                }
+                // The type declaration places the failure of a primary constructor, whose initializers can recurse too
+                RecursionStackCheck.WriteForMember(constructor, checkPlace, checkIdentifier, ref context);
 
                 context.Emitter.Dialect.AppendType(ref context, structSym);
                 WriteSelfInitialization(structSym, constructor, declaration, saved.Model, ref context);

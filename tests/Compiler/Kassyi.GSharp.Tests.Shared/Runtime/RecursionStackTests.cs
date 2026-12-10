@@ -132,6 +132,7 @@ public partial class RecursionStackTests
     [InlineData("Mutual")]
     [InlineData("LocalFunction")]
     [InlineData("StructMember")]
+    [InlineData("PrimaryConstructor")]
     public void Recursion_EveryFormOfCycle_ThrowsInsufficientExecutionStack(string form)
     {
         SkipOnCuda();
@@ -139,7 +140,7 @@ public partial class RecursionStackTests
         {
             // A cycle of struct members alone has no check on the managed path: it runs the struct as the user wrote it,
             // and .NET ends the process with StackOverflowException
-            if (form == "StructMember" && path.Path == DiffPath.Managed)
+            if (form is "StructMember" or "PrimaryConstructor" && path.Path == DiffPath.Managed)
             {
                 continue;
             }
@@ -241,6 +242,49 @@ public partial class RecursionStackTests
         }
     }
 
+    // A local function with a using, in a kernel that has no barrier and in one that has: the copy that the stack build
+    // runs keeps the exception and disposes at the depth of its own level
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Recursion_EndlessDepthWithUsingInLocalFunction_DisposesEveryEnteredLevel(bool afterBarrier)
+    {
+        SkipOnCuda();
+        foreach (var path in DiffPaths.Available)
+        {
+            path.Preflight?.Invoke();
+            path.Run(() =>
+            {
+                int[] depths = Fill(Warp, Shallow);
+                depths[0] = Endless;
+                int[] counts = Fill(Warp, 0);
+                int[] result = Fill(Warp, Untouched);
+
+                Assert.Throws<InsufficientExecutionStackException>(() =>
+                {
+                    if (afterBarrier)
+                    {
+                        RecursionStackKernels.LaunchLocalFunctionUsingAfterBarrierKernel(depths, counts, result,
+                            blockDimX: Warp);
+                    }
+                    else
+                    {
+                        RecursionStackKernels.LaunchLocalFunctionUsingKernel(depths, counts, result, blockDimX: Warp);
+                    }
+                });
+
+                Assert.InRange(counts[0], 100, Endless - 1);
+                Assert.Equal(Untouched, result[0]);
+                for (int i = 1; i < Warp; i++)
+                {
+                    Assert.Equal(Shallow + 1, counts[i]);
+                    Assert.Equal(afterBarrier ? Shallow + 1 : Shallow, result[i]);
+                }
+            });
+        }
+    }
+
     private static void Launch(string form, int[] depths, int[] result)
     {
         switch (form)
@@ -253,6 +297,9 @@ public partial class RecursionStackTests
                 break;
             case "LocalFunction":
                 RecursionStackKernels.LaunchLocalFunctionKernel(depths, result, blockDimX: Warp);
+                break;
+            case "PrimaryConstructor":
+                RecursionStackKernels.LaunchPrimaryConstructorKernel(depths, result, blockDimX: Warp);
                 break;
             default:
                 RecursionStackKernels.LaunchStructMemberKernel(depths, result, blockDimX: Warp);
