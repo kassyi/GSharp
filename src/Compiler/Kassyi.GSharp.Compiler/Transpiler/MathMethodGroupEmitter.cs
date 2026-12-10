@@ -22,6 +22,14 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 internal static class MathMethodGroupEmitter
 {
     /// <summary>
+    /// Whether <see cref="TryAppend"/> can write <paramref name="method"/> named as a method group: <c>Math.DivRem</c>
+    /// with the <c>out</c> argument and <c>Sign</c> of a <c>float</c> or <c>double</c>. Any other mapped <c>Math</c>
+    /// member named as a method group is GSH0003.
+    /// </summary>
+    public static bool CanWrite(IMethodSymbol method) =>
+        MathDivRemTranspilerRule.Claims(method) || MathSignFloatTranspilerRule.Claims(method);
+
+    /// <summary>
     /// Writes the lambda when <paramref name="node"/> names such a method without calling it.
     /// </summary>
     /// <returns>Whether it wrote the lambda.</returns>

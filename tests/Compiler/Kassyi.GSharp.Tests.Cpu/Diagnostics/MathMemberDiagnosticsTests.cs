@@ -41,4 +41,39 @@ public class MathMemberDiagnosticsTests
             .ToList();
         Assert.Equal([44, 45], unmapped);
     }
+
+    private const string GroupsTestCase = "Diagnostics/MathMethodGroups.cu.cs";
+
+    // Math.DivRem and Sign of a float or double named as a method group are written as a lambda, so a user project
+    // (the analyzers are off under tests/) gets no GSH0003 for them
+    // mutant: ProhibitedApiRule.AnalyzeMathMember without the MathMethodGroupEmitter.CanWrite test
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.HappyPath)]
+    public async Task Gsh0003_MethodGroupTheEmitterWrites_ReportsNothing(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(GroupsTestCase, dialect);
+
+        // Lines 1 to 26 hold the kernel of the members that the emitter writes
+        Assert.Empty(diagnostics
+            .Where(static d => d.Id == GSharpDiagnostics.UnsupportedSyntax.Id && d.StartLine < 27));
+    }
+
+    // mutant: MathMethodGroupEmitter.CanWrite answering true for every method
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Gsh0003_MethodGroupOfAnotherMappedMember_ReportsOneAtEachName(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(GroupsTestCase, dialect);
+
+        Assert.Equal(
+            [34, 35, 36],
+            diagnostics
+                .Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "(used as a method group)")
+                .Select(static r => r.StartLine)
+                .ToList());
+    }
 }
