@@ -39,6 +39,16 @@ public static class Divisions
 
     public static int DivRemMinusOne(int x, out int r) => Math.DivRem(x, -1, out r);
 
+    // The divisor is written first: named arguments are in the order written, not in that of the parameters
+    public static int DivRemNamedDivisorFirst(int x, int y, out int r) => Math.DivRem(b: y, a: x, result: out r);
+
+    public static int DivRemNamedMinusOneFirst(int x, out int r) => Math.DivRem(b: -1, a: x, result: out r);
+
+    public static int DivRemNamedConstantDivisorFirst(int x, out int r) => Math.DivRem(b: 7, a: x, result: out r);
+
+    public static int DivRemNamedConstantDividendDivisorFirst(int y, out int r) =>
+        Math.DivRem(b: y, a: 7, result: out r);
+
     public static int DivRemConstantDivisor(int x, out int r) => Math.DivRem(x, 7, out r);
 
     public static long DivRemLongConstantDivisor(long x, out long r) => Math.DivRem(x, 1000L, out r);

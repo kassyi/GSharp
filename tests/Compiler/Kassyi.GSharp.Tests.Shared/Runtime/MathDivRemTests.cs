@@ -197,6 +197,43 @@ public class MathDivRemTests : TranspilerTestBase
         Assert.Equal(2, result[2]);
     }
 
+    // mutant: ManagedDivision.PlanDivRem reading the dividend from the first argument written (the managed path throws
+    // OverflowException for MinValue / -1)
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DivRem_NamedArgumentsMinusOneFirst_GivesTheGpuResult(bool forceManaged)
+    {
+        int[] a = [int.MinValue, 10];
+        var quotient = new int[2];
+        var remainder = new int[2];
+
+        Run(forceManaged, () => MathDivRemKernels.LaunchDivRemNamedMinusOneKernel(a, quotient, remainder,
+            blockDimX: 2));
+
+        Assert.Equal([int.MinValue, -10], quotient);
+        Assert.Equal([0, 0], remainder);
+    }
+
+    // mutant: MathDivRemTranspilerRule.Decide reading the divisor from the second argument written (the call then
+    // takes the unchecked form, and the native process ends on the zero divisor)
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DivRem_NamedArgumentsDivisorFirst_ThrowsDivideByZeroException(bool forceManaged)
+    {
+        int[] divisor = [0];
+        var quotient = new int[1];
+        var remainder = new int[1];
+
+        Assert.Throws<DivideByZeroException>(
+            () => Run(forceManaged, () => MathDivRemKernels.LaunchDivRemNamedDivisorKernel(divisor, quotient,
+                remainder, blockDimX: 1))
+        );
+    }
+
     // The managed path exists only on the CPU dialects
     private void Run(bool forceManaged, Action launch)
     {

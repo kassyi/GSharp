@@ -1,3 +1,5 @@
+using Microsoft.CodeAnalysis.Operations;
+
 namespace Kassyi.GSharp.Compiler.Semantics;
 
 /// <summary>
@@ -33,6 +35,33 @@ internal static class InvocationRuleClaims
             ]
         } &&
         symbol.ContainingType is { Name: "Math", ContainingNamespace: { Name: "System", ContainingNamespace.IsGlobalNamespace: true } };
+
+    /// <summary>
+    /// The dividend (parameter 0) and the divisor (parameter 1) of a <c>Math.DivRem</c> call that
+    /// <see cref="ClaimsMathDivRem"/> accepts. <c>IInvocationOperation.Arguments</c> lists the arguments in the order
+    /// they are written, so <c>Math.DivRem(b: d, a: 7, out r)</c> has the divisor first; the parameter ordinal says
+    /// which one each argument is.
+    /// </summary>
+    /// <returns>The two operands, or null when the call has no argument for one of them.</returns>
+    public static (IOperation Dividend, IOperation Divisor)? GetMathDivRemOperands(IInvocationOperation call)
+    {
+        IOperation? dividend = null;
+        IOperation? divisor = null;
+        foreach (var argument in call.Arguments)
+        {
+            switch (argument.Parameter?.Ordinal)
+            {
+                case 0:
+                    dividend = argument.Value;
+                    break;
+                case 1:
+                    divisor = argument.Value;
+                    break;
+            }
+        }
+
+        return dividend is not null && divisor is not null ? (dividend, divisor) : null;
+    }
 
     /// <summary>
     /// Whether <paramref name="symbol"/> is <c>Math.Sign</c>, <c>MathF.Sign</c>, <c>float.Sign</c> or <c>double.Sign</c>

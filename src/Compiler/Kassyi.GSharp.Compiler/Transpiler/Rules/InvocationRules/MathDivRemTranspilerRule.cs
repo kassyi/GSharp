@@ -80,7 +80,8 @@ internal sealed class MathDivRemTranspilerRule : IInvocationTranspilerRule
     /// the check is kept for a call whose operands are not known.
     /// </summary>
     internal static DivisionCheck Decide(IOperation? call) =>
-        call is IInvocationOperation { Arguments: [var dividend, var divisor, _], TargetMethod: { } method }
-            ? IntegerSemantics.DecideDivision(dividend.Value, divisor.Value, method.Parameters[0].Type.SpecialType)
+        call is IInvocationOperation { TargetMethod: { } method } invocation &&
+        InvocationRuleClaims.GetMathDivRemOperands(invocation) is var (dividend, divisor)
+            ? IntegerSemantics.DecideDivision(dividend, divisor, method.Parameters[0].Type.SpecialType)
             : DivisionCheck.Divisor;
 }

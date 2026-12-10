@@ -57,6 +57,23 @@ public static partial class MathDivRemKernels
         result[1] = Math.DivRem(b: Tick(ref tick, 7, log), a: Tick(ref tick, 100, log), result: out result[Tick(ref tick, 2, log)]);
     }
 
+    // The divisor is written first: the dividend is the argument of parameter a, not the first one written
+    [GpuKernel]
+    public static void DivRemNamedMinusOneKernel(int[] a, int[] quotient, int[] remainder)
+    {
+        int i = ThreadIndex.X;
+        quotient[i] = Math.DivRem(b: -1, a: a[i], result: out int r);
+        remainder[i] = r;
+    }
+
+    [GpuKernel]
+    public static void DivRemNamedDivisorKernel(int[] divisor, int[] quotient, int[] remainder)
+    {
+        int i = ThreadIndex.X;
+        quotient[i] = Math.DivRem(b: divisor[i], a: 7, result: out int r);
+        remainder[i] = r;
+    }
+
     [GpuDeviceFunction]
     private static int Tick(ref int tick, int tag, int[] log)
     {

@@ -135,6 +135,9 @@ public class IntegerDivisionPlanTests
     [InlineData("DivRemVariable")]
     [InlineData("DivRemLongVariable")]
     [InlineData("DivRemMinusOne")]
+    [InlineData("DivRemNamedDivisorFirst")]
+    [InlineData("DivRemNamedMinusOneFirst")]
+    [InlineData("DivRemNamedConstantDividendDivisorFirst")]
     public void DivRem_DivisorThatMayBeZeroOrMinusOne_TakesAnErrorSite(string name) =>
         Assert.Equal(DivisionCheck.Divisor, MathDivRemTranspilerRule.Decide(GetOperation(name)));
 
@@ -143,6 +146,7 @@ public class IntegerDivisionPlanTests
     [Scenario(TestScenario.Boundary)]
     [InlineData("DivRemConstantDivisor")]
     [InlineData("DivRemLongConstantDivisor")]
+    [InlineData("DivRemNamedConstantDivisorFirst")]
     public void DivRem_DivisorProvenNeitherZeroNorMinusOne_UsesThePlainFunction(string name) =>
         Assert.Equal(DivisionCheck.None, MathDivRemTranspilerRule.Decide(GetOperation(name)));
 
@@ -152,6 +156,7 @@ public class IntegerDivisionPlanTests
     [InlineData("DivRemVariable", "__gsharp_divrem_out_i32")]
     [InlineData("DivRemLongVariable", "__gsharp_divrem_out_i64")]
     [InlineData("DivRemMinusOne", "__gsharp_divrem_out_i32")]
+    [InlineData("DivRemNamedMinusOneFirst", "__gsharp_divrem_out_i32")]
     public void ManagedPlan_DivRemThatMayDivideMinimumByMinusOne_CallsTheContext(string name, string helper) =>
         Assert.Equal(new ManagedDivisionPlan(helper, ManagedDivisionForm.Call), GetManagedPlan(name));
 
@@ -159,6 +164,7 @@ public class IntegerDivisionPlanTests
     [Scenario(TestScenario.SadPath)]
     [InlineData("DivRemConstantDivisor")]
     [InlineData("DivRemLongConstantDivisor")]
+    [InlineData("DivRemNamedConstantDivisorFirst")]
     public void ManagedPlan_DivRemThatCannotDivideMinimumByMinusOne_KeepsTheCall(string name) =>
         Assert.Null(GetManagedPlan(name));
 

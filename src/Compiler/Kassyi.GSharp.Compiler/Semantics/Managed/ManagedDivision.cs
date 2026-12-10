@@ -59,14 +59,14 @@ internal static class ManagedDivision
     {
         if (model.GetSafeOperation(node) is not IInvocationOperation
             {
-                TargetMethod: { } method,
-                Arguments: [var dividend, var divisor, _]
+                TargetMethod: { } method
             } operation ||
             operation.Syntax.RawKind != node.RawKind ||
             !InvocationRuleClaims.ClaimsMathDivRem(method) ||
+            InvocationRuleClaims.GetMathDivRemOperands(operation) is not var (dividend, divisor) ||
             IntegerSemantics.Canonical(method.Parameters[0].Type.SpecialType) is not
                 (var type and (SpecialType.System_Int32 or SpecialType.System_Int64)) ||
-            !MayNeedHelper(type, OperationRanges.Of(dividend.Value), OperationRanges.Of(divisor.Value)))
+            !MayNeedHelper(type, OperationRanges.Of(dividend), OperationRanges.Of(divisor)))
         {
             return null;
         }
