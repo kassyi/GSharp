@@ -66,4 +66,19 @@ public class RefReturningStructPropertyTests : SpanKernelPathTestBase
         Assert.Equal([2, 3, 9, 4, 6, 7, 21, 8], data);
         Assert.Equal([3, 7], output);
     }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void RefReadOnlyPointer_PropertyFunctionAndLocalFunction_ReadsThePointer(bool managed)
+    {
+        var output = new int[2];
+
+        Run(managed, () => RefReturningStructPropertyKernels.LaunchRefReadOnlyPointerKernel(output, blockDimX: 1));
+
+        // 9 through the property and again through the function; 9 through a local function
+        Assert.Equal([18, 9], output);
+    }
 }

@@ -17,6 +17,14 @@ public struct RefPropertyHolder
     public ref int Next => ref Data[Index++];
 }
 
+/// <summary>A struct whose properties return a pointer location: a read-only reference to a pointer.</summary>
+public unsafe struct PointerRefHolder
+{
+    public int** Ptr;
+
+    public ref readonly int* P => ref *Ptr;
+}
+
 /// <summary>A write through a ref-returning struct property is a write to the location it returns.</summary>
 public static partial class RefReturningStructPropertyKernels
 {
@@ -70,4 +78,21 @@ public static partial class RefReturningStructPropertyKernels
 
     [GpuDeviceFunction]
     public static int NextIndex(ref int i) => i++;
+
+    /// <summary>A ref readonly pointer returned by a property, a device function and a local function.</summary>
+    [GpuKernel]
+    public static unsafe void RefReadOnlyPointerKernel(int[] o)
+    {
+        int v = 9;
+        int* pv = &v;
+        int** pp = &pv;
+        var holder = new PointerRefHolder { Ptr = pp };
+        o[0] = *holder.P + *ReadPointer(pp);
+
+        ref readonly int* LocalRead() => ref *pp;
+        o[1] = *LocalRead();
+    }
+
+    [GpuDeviceFunction]
+    public static unsafe ref readonly int* ReadPointer(int** pointers) => ref *pointers;
 }
