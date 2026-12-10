@@ -183,7 +183,6 @@ internal static class StructConstructorEmitter
 
             using (context.Emitter.Writer.Scope())
             {
-                context.Emitter.Dialect.AppendType(ref context, structSym);
                 WriteSelfInitialization(structSym, constructor, declaration, saved.Model, ref context);
                 WriteConstructorBody(declaration, ref context);
                 context.Emitter.Writer.AppendLine($"return {GSharpInternalNames.Lowering.ConstructorSelf};");
@@ -197,18 +196,22 @@ internal static class StructConstructorEmitter
         }
     }
 
-    // After the struct type: ` __gsharp_self = <chained constructor call>;` for `: this(...)`, otherwise
-    // ` __gsharp_self{};` followed by the member initializers
+    // `<struct type> __gsharp_self = <chained constructor call>;` for `: this(...)`, otherwise
+    // `<struct type> __gsharp_self{};` followed by the member initializers. The variables that the arguments of a
+    // chained call declare (`out var`) are in scope in the whole constructor, so they are declared before the type.
     private static void WriteSelfInitialization(INamedTypeSymbol structSym, IMethodSymbol constructor,
         ConstructorDeclarationSyntax? declaration, SemanticModel model, ref TranspileContext context)
     {
         if (declaration?.Initializer is not { } initializer)
         {
+            context.Emitter.Dialect.AppendType(ref context, structSym);
             context.Emitter.Writer.AppendLine($" {GSharpInternalNames.Lowering.ConstructorSelf}{{}};");
             WriteStructMemberInitializers(structSym, declaration == null ? constructor : null, ref context);
             return;
         }
 
+        StatementPrelude.Emit(initializer.ArgumentList, ref context);
+        context.Emitter.Dialect.AppendType(ref context, structSym);
         var target = ResolveChainedConstructor(structSym, model.GetSymbol(initializer) as IMethodSymbol);
         if (target != null && IsEmittedStructConstructor(target, model.Compilation))
         {
@@ -266,24 +269,48 @@ internal static class StructConstructorEmitter
         }
     }
 
-    // __gsharp_self.<member> = <initializer>; bound with a model of the initializer's own tree
+    // __gsharp_self.<member> = <initializer>; bound with a model of the initializer's own tree. The variables that the
+    // initializer declares (`out var`) are in scope in that initializer only, so it is a block of its own where it
+    // declares any: two initializers may name a variable alike, and so may a parameter of the constructor.
     private static void WriteMemberInitializer(StructAbiMember member, EqualsValueClauseSyntax initializer,
         ref TranspileContext context)
     {
         var saved = SemanticModelSwitch.Enter(ref context, initializer.SyntaxTree);
         try
         {
-            context.Emitter.Writer.Append($"{GSharpInternalNames.Lowering.ConstructorSelf}.")
-                .Append(StructMemberEmitter.GetMemberName(member, ref context))
-                .Append(" = ");
-            context.Visitor.Visit(initializer.Value);
-            context.Emitter.Writer.AppendLine(";");
+            if (!DeclaresVariables(initializer.Value))
+            {
+                AppendMemberAssignment(member, initializer, ref context);
+                return;
+            }
+
+            using (context.Emitter.Writer.Scope())
+            {
+                StatementPrelude.Emit(initializer.Value, ref context);
+                AppendMemberAssignment(member, initializer, ref context);
+            }
         }
         finally
         {
             saved.Restore(ref context);
         }
     }
+
+    private static void AppendMemberAssignment(StructAbiMember member, EqualsValueClauseSyntax initializer,
+        ref TranspileContext context)
+    {
+        context.Emitter.Writer.Append($"{GSharpInternalNames.Lowering.ConstructorSelf}.")
+            .Append(StructMemberEmitter.GetMemberName(member, ref context))
+            .Append(" = ");
+        context.Visitor.Visit(initializer.Value);
+        context.Emitter.Writer.AppendLine(";");
+    }
+
+    // An expression variable (out var, a deconstruction, a pattern variable): StatementPrelude declares it
+    private static bool DeclaresVariables(ExpressionSyntax expression) =>
+        expression.DescendantNodesAndSelf()
+            .AsStackEnumerable()
+            .Any(static node => node is DeclarationExpressionSyntax or SingleVariableDesignationSyntax);
 
     // The parameter of the primary constructor that a member is initialized from without an initializer of its own:
     // the hidden field of a captured parameter, or a positional property of a record struct (declared by the parameter)
