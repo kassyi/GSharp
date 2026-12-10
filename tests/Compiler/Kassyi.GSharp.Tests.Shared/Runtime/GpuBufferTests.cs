@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Runtime;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -334,15 +335,31 @@ public class GpuBufferTests : TranspilerTestBase
             return;
         }
 
+        // The same collection as the watchdog's, so that garbage of earlier tests does not count as held memory
+        GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
         GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
         var neededBytes = ProcessMemory.ReadCurrentBytes() + LargeBudgetGrowth;
-        Skip.If(
-            neededBytes > watchdog.BudgetBytes,
-            $"Both copies would take this host to {neededBytes >> 20} MiB, over its {watchdog.Profile} memory budget of "
-                + $"{watchdog.BudgetBytes >> 20} MiB: run the LargeMemory tests in a host of their own "
-                + "(--filter \"Category=LargeMemory\")."
-        );
+        if (neededBytes <= watchdog.BudgetBytes)
+        {
+            return;
+        }
+
+        var reason = $"Both copies would take this host to {neededBytes >> 20} MiB, over its {watchdog.Profile} memory "
+            + $"budget of {watchdog.BudgetBytes >> 20} MiB: run the LargeMemory tests in a host of their own "
+            + "(--filter \"Category=LargeMemory\").";
+
+        // CI runs these tests in a step of their own: a skip there would leave the copies of 2 GiB or more untested
+        // while the job stays green, so it fails instead
+        if (IsContinuousIntegration())
+        {
+            Assert.Fail(reason);
+        }
+
+        Skip.If(true, reason);
     }
+
+    private static bool IsContinuousIntegration() =>
+        string.Equals(Environment.GetEnvironmentVariable("CI"), "true", StringComparison.OrdinalIgnoreCase);
 
     private static unsafe void AssertLargeRoundTrip(GpuBuffer<PageBlock> buffer)
     {
