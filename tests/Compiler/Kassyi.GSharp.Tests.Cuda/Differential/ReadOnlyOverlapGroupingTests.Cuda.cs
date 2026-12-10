@@ -80,4 +80,20 @@ public sealed class ReadOnlyOverlapGroupingTests
 
         Assert.Equal([99, 99], observed);
     }
+
+    // The same write made by a property getter of the struct that the kernel reads (C# reads 99, 99): a property with a body
+    // is a call, so the kernel is no proof that the held view is only read
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Launch_HeldReadOnlyMemoryPinnedByAPropertyGetter_WriteIsReadThroughTheOverlappingReadOnlySpan()
+    {
+        int[] backing = [1, 2, 3, 4, 5, 6];
+        var bag = new DiffPinningMemoryBag { Data = backing.AsMemory(1, 4) };
+        var observed = new int[2];
+
+        MarshalingFieldOverlapDifferentialKernels.LaunchPropertyGetterPinKernel(
+            bag, backing.AsSpan(0, 4), observed, blockDimX: 1);
+
+        Assert.Equal([99, 99], observed);
+    }
 }

@@ -13,9 +13,12 @@ namespace Kassyi.GSharp.Compiler.Semantics;
 /// write. The launcher may copy two read-only arguments apart only when neither of them escapes. The rule is a
 /// whitelist, so that a form the analysis does not know is an escape: every use of the parameter must be a chain of
 /// element and member accesses that ends in a plain value (an unmanaged type that holds no pointer) which is used as a
-/// value, or a <c>foreach</c> over it. A device function that receives the parameter, a slice of it, a
-/// <c>MemoryMarshal</c> or <c>Unsafe</c> call on it and a pattern over it are escapes, as the callee and the view that
-/// it returns are not followed.
+/// value, or a <c>foreach</c> over it. A property or indexer with a body, and a <c>GetEnumerator</c>, <c>MoveNext</c> or
+/// <c>Current</c> of a <c>foreach</c>, that the user wrote is a call like a device function, and its body may pin the
+/// memory and write through the pointer: it is an escape. So are a device function that receives the parameter, a slice
+/// of it, a <c>MemoryMarshal</c> or <c>Unsafe</c> call on it and a pattern over it, as the callee and the view that it
+/// returns are not followed. Only an auto-property, and a member of <c>System</c>, <c>Microsoft</c> or
+/// <c>Kassyi.GSharp</c> (the types that the library owns), are known to do no more than read.
 /// </remarks>
 internal static class ParameterPointerEscape
 {
@@ -69,11 +72,31 @@ internal static class ParameterPointerEscape
             if (parent is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } member &&
                 ReferenceEquals(member.Expression, end))
             {
+                // A property that the user wrote is a call, and its getter may pin and write
+                if (!IsPlainMember(model.GetSymbolInfo(member).Symbol))
+                {
+                    return false;
+                }
+
                 end = member;
             }
             else if (parent is ElementAccessExpressionSyntax element && ReferenceEquals(element.Expression, end))
             {
+                // An indexer that the user wrote is a call as well
+                var indexer = model.GetSymbolInfo(element).Symbol;
+                if (indexer is null
+                        ? !IsLibraryType(model.GetTypeInfo(element.Expression).Type)
+                        : !IsPlainMember(indexer))
+                {
+                    return false;
+                }
+
                 end = element;
+            }
+            else if (parent is ConditionalAccessExpressionSyntax conditional && ReferenceEquals(conditional.Expression, end))
+            {
+                // a?.X is not followed
+                return false;
             }
             else if (parent is ParenthesizedExpressionSyntax parenthesized)
             {
@@ -87,8 +110,14 @@ internal static class ParameterPointerEscape
 
         if (end.Parent is ForEachStatementSyntax loop && ReferenceEquals(loop.Expression, end))
         {
-            // The variable is a copy of the element when it is no ref variable
+            // The variable is a copy of the element when it is no ref variable; the enumerator that the user wrote is
+            // a call, like a property
+            var info = model.GetForEachStatementInfo(loop);
             return loop.Type is not RefTypeSyntax &&
+                IsPlainMember(info.GetEnumeratorMethod) &&
+                IsPlainMember(info.MoveNextMethod) &&
+                IsPlainMember(info.CurrentProperty) &&
+                IsPlainMember(info.DisposeMethod) &&
                 model.GetDeclaredSymbol(loop) is { } variable &&
                 IsPlainValue(variable.Type, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default));
         }
@@ -112,6 +141,69 @@ internal static class ParameterPointerEscape
             },
             _ => true
         };
+    }
+
+    // A member whose use only reads: no member at all (an array), a field, an auto-property, or a member of a type that the library
+    // owns. A property or indexer with a body, and a method (an enumerator), of the user is a call that may pin and write
+    private static bool IsPlainMember(ISymbol? symbol)
+    {
+        // A field is a read of memory, not a call
+        if (symbol is null or IFieldSymbol)
+        {
+            return true;
+        }
+
+        var definition = symbol.OriginalDefinition;
+        if (definition.DeclaringSyntaxReferences.IsEmpty)
+        {
+            return IsLibraryNamespace(definition.ContainingNamespace);
+        }
+
+        return definition is IPropertySymbol { IsIndexer: false } property && IsAutoProperty(property);
+    }
+
+    private static bool IsLibraryType(ITypeSymbol? type) =>
+        type is IArrayTypeSymbol || (type is not null && type.DeclaringSyntaxReferences.IsEmpty &&
+            IsLibraryNamespace(type.ContainingNamespace));
+
+    private static bool IsLibraryNamespace(INamespaceSymbol? ns)
+    {
+        while (ns is { ContainingNamespace.IsGlobalNamespace: false })
+        {
+            ns = ns.ContainingNamespace;
+        }
+
+        return ns is { Name: "System" or "Microsoft" } ||
+            ns is { Name: "GSharp", ContainingNamespace: { Name: "Kassyi", ContainingNamespace.IsGlobalNamespace: true } };
+    }
+
+    // { get; set; } without a body: the compiler writes the accessors, which only read and write the backing field
+    private static bool IsAutoProperty(IPropertySymbol property)
+    {
+        if (property.IsAbstract || property.IsVirtual || property.IsOverride || property.IsExtern ||
+            property.ContainingType.TypeKind == TypeKind.Interface)
+        {
+            return false;
+        }
+
+        foreach (var reference in property.DeclaringSyntaxReferences)
+        {
+            switch (reference.GetSyntax())
+            {
+                // A positional property of a record
+                case ParameterSyntax:
+                    break;
+                case PropertyDeclarationSyntax { ExpressionBody: null, AccessorList: { } accessors }
+                    when accessors.Accessors
+                        .AsStackEnumerable()
+                        .All(static a => a.Body is null && a.ExpressionBody is null):
+                    break;
+                default:
+                    return false;
+            }
+        }
+
+        return true;
     }
 
     // An unmanaged type that holds no pointer, native integer or function pointer: a copy of it cannot reach the memory

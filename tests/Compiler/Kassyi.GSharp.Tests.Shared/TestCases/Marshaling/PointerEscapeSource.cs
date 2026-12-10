@@ -20,6 +20,45 @@ public struct EscapeWithPointer
     public unsafe int* Address;
 }
 
+public struct EscapeAutoProperty
+{
+    public int Tag { get; set; }
+}
+
+// Its members are calls: a getter, an expression-bodied property, an indexer and an enumerator may pin and write
+public struct EscapeCalls
+{
+    public ReadOnlyMemory<int> Data;
+
+    public readonly unsafe int Poke
+    {
+        get
+        {
+            fixed (int* q = Data.Span)
+            {
+                q[0] = 99;
+            }
+
+            return 1;
+        }
+    }
+
+    public readonly int Count => Data.Length;
+
+    public readonly int this[int index] => Data.Span[index];
+
+    public readonly EscapeEnumerator GetEnumerator() => new(Data);
+}
+
+public struct EscapeEnumerator(ReadOnlyMemory<int> data)
+{
+    private int _index = -1;
+
+    public readonly int Current => data.Span[_index];
+
+    public bool MoveNext() => ++_index < data.Length;
+}
+
 public static unsafe class PointerEscapeCases
 {
     // --- The parameter p is only read: it does not escape ---
@@ -58,6 +97,8 @@ public static unsafe class PointerEscapeCases
     public static int StructFieldRead(in EscapePoint p) => p.X + p.Y;
 
     public static int HeldViewRead(EscapeHolder p) => p.Data.Span[0] + p.Tag;
+
+    public static int AutoPropertyRead(EscapeAutoProperty p) => p.Tag;
 
     public static int NotTheParameter(ReadOnlySpan<int> p, int[] q)
     {
@@ -165,6 +206,25 @@ public static unsafe class PointerEscapeCases
         var address = &p;
         Touch(address->X);
     }
+
+    public static int PropertyWithABody(EscapeCalls p) => p.Poke;
+
+    public static int ExpressionBodiedProperty(EscapeCalls p) => p.Count;
+
+    public static int IndexerOfTheUser(EscapeCalls p) => p[0];
+
+    public static int EnumeratorOfTheUser(EscapeCalls p)
+    {
+        var sum = 0;
+        foreach (var value in p)
+        {
+            sum += value;
+        }
+
+        return sum;
+    }
+
+    public static int ConditionalAccess(EscapeAutoProperty? p) => p?.Tag ?? 0;
 
     public static nint StructWithPointerCopy(ReadOnlySpan<EscapeWithPointer> p) => (nint)p[0].Address;
 

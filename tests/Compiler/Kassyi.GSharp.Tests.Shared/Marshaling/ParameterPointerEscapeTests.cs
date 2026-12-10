@@ -1,5 +1,6 @@
 #nullable enable
 using System.Linq;
+using Kassyi.GSharp.Compiler.Marshaling;
 using Kassyi.GSharp.Compiler.Semantics;
 using Microsoft.CodeAnalysis;
 using Xunit;
@@ -34,6 +35,7 @@ public class ParameterPointerEscapeTests
     [InlineData("ElementPassedByValue")]
     [InlineData("StructFieldRead")]
     [InlineData("HeldViewRead")]
+    [InlineData("AutoPropertyRead")]
     [InlineData("NotTheParameter")]
     public void Escapes_OnlyReadsOfThePlainValues_IsFalse(string method) => Assert.False(Escapes(method));
 
@@ -56,6 +58,11 @@ public class ParameterPointerEscapeTests
     [InlineData("InLocalFunction")]
     [InlineData("PointerToAddressOfStruct")]
     [InlineData("StructWithPointerCopy")]
+    [InlineData("PropertyWithABody")]
+    [InlineData("ExpressionBodiedProperty")]
+    [InlineData("IndexerOfTheUser")]
+    [InlineData("EnumeratorOfTheUser")]
+    [InlineData("ConditionalAccess")]
     public void Escapes_PointerReferenceOrPassedOnView_IsTrue(string method) => Assert.True(Escapes(method));
 
     [Fact]
@@ -68,5 +75,26 @@ public class ParameterPointerEscapeTests
         var symbol = type.GetMembers("ElementRead").OfType<IMethodSymbol>().Single();
 
         Assert.True(ParameterPointerEscape.Escapes(symbol.Parameters[0], null));
+    }
+
+    // The classification that reads the kernel's syntax tree plans the same race ranges as the one without a model
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("ElementRead", false)]
+    [InlineData("PinnedSpan", true)]
+    public void Classify_WithASemanticModel_PlansTheRaceRangeAndTheEscape(string method, bool escapes)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(s_source);
+        var type = compilation.GetTypeByMetadataName("Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.PointerEscapeCases");
+        Assert.NotNull(type);
+        var symbol = type.GetMembers(method).OfType<IMethodSymbol>().Single();
+        var model = compilation.GetSemanticModel(symbol.DeclaringSyntaxReferences.Single().SyntaxTree);
+
+        var shape = KernelParameterShape.Classify(symbol.Parameters[0], model);
+
+        Assert.Equal(RaceRangeKind.Span, shape.RaceRange);
+        Assert.Equal(escapes, shape.PointerEscapes);
+        Assert.Equal(RaceRangeKind.Span, KernelParameterShape.Classify(symbol.Parameters[0]).RaceRange);
+        Assert.True(KernelParameterShape.Classify(symbol.Parameters[0]).PointerEscapes);
     }
 }
