@@ -11,8 +11,8 @@
 #   occurrences:  every node the managed writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 5298
-  DeviceFunction: 1913
+  Kernel: 5310
+  DeviceFunction: 1929
   SuspendingDeviceFunction: 671
   Iterator: 126
 reasons:
@@ -20,16 +20,16 @@ reasons:
   IrNotBuilt: 0
   StrykerMutant: 1
   SplitCall: 0
-  OpaqueNode: 97
+  OpaqueNode: 100
   RemovedCall: 1
   Macro: 4
   SharedMemoryLocal: 23
-  UnsupportedForm: 589
+  UnsupportedForm: 599
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 19}
+  - {key: "UnsupportedOperation/ElementAccessExpression", count: 12}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 12}
-  - {key: "UnsupportedOperation/ElementAccessExpression", count: 11}
-  - {key: "UnsupportedOperation/PointerIndirectionExpression", count: 9}
+  - {key: "UnsupportedOperation/PointerIndirectionExpression", count: 10}
   - {key: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 7}
   - {key: "UnsupportedOperation/IdentifierName", count: 5}
   - {key: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 5}
@@ -47,32 +47,33 @@ opaque:
   - {key: "UnsupportedOperation/LocalFunctionStatement", count: 1}
   - {key: "UnsupportedOperation/RangeExpression", count: 1}
   - {key: "UnsupportedOperation/ThrowStatement", count: 1}
+  - {key: "UnsupportedOperation/TupleExpression", count: 1}
   - {key: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
 split:
 firstHit:
-  - {key: "Managed:IrBlock/-", count: 589}
+  - {key: "Managed:IrBlock/-", count: 599}
 occurrences:
-  - {key: "Managed:IrVariableReference/-", count: 2592}
-  - {key: "Managed:IrConstant/-", count: 1064}
+  - {key: "Managed:IrVariableReference/-", count: 2611}
+  - {key: "Managed:IrConstant/-", count: 1076}
   - {key: "Managed:IrBinary/-", count: 945}
-  - {key: "Managed:IrExpressionStatement/-", count: 728}
-  - {key: "Managed:IrBlock/-", count: 597}
-  - {key: "Managed:IrAssignment/-", count: 527}
-  - {key: "Managed:IrFieldReference/-", count: 495}
-  - {key: "Managed:IrElementReference/NullChecked", count: 381}
+  - {key: "Managed:IrExpressionStatement/-", count: 743}
+  - {key: "Managed:IrBlock/-", count: 607}
+  - {key: "Managed:IrAssignment/-", count: 539}
+  - {key: "Managed:IrFieldReference/-", count: 505}
+  - {key: "Managed:IrElementReference/NullChecked", count: 389}
   - {key: "Managed:IrReturn/-", count: 373}
   - {key: "Managed:IrConversion/Transparent", count: 313}
-  - {key: "Managed:IrLocalDeclaration/-", count: 195}
+  - {key: "Managed:IrLocalDeclaration/-", count: 198}
   - {key: "Managed:IrCompoundAssignment/-", count: 156}
   - {key: "Managed:IrElementReference/None", count: 143}
-  - {key: "Managed:IrCall/DeviceFunction", count: 108}
-  - {key: "Managed:IrStructCreation/-", count: 77}
+  - {key: "Managed:IrCall/DeviceFunction", count: 112}
+  - {key: "Managed:IrStructCreation/-", count: 80}
   - {key: "Managed:IrConditional/-", count: 70}
   - {key: "Managed:IrIncrement/-", count: 63}
   - {key: "Managed:IrConversion/Cast", count: 56}
-  - {key: "Managed:IrPropertyReference/DialectIntrinsic", count: 40}
+  - {key: "Managed:IrPropertyReference/DialectIntrinsic", count: 51}
   - {key: "Managed:IrUnary/-", count: 38}
-  - {key: "Managed:IrPropertyReference/Other", count: 33}
+  - {key: "Managed:IrPropertyReference/Other", count: 36}
   - {key: "Managed:IrConversion/FloatToInteger", count: 24}
   - {key: "Managed:IrPropertyReference/Getter", count: 22}
   - {key: "Managed:IrCall/TargetNull", count: 18}
@@ -80,8 +81,8 @@ occurrences:
   - {key: "Managed:IrInitializedObject/-", count: 15}
   - {key: "Managed:IrArrayCreation/-", count: 11}
   - {key: "Managed:IrIf/-", count: 8}
+  - {key: "Managed:IrConversion/Unsupported", count: 6}
   - {key: "Managed:IrCall/DialectIntrinsic", count: 5}
-  - {key: "Managed:IrConversion/Unsupported", count: 5}
   - {key: "Managed:IrCall/BclIntrinsicMap", count: 4}
   - {key: "Managed:IrPropertyReference/ArrayMember", count: 4}
   - {key: "Managed:IrPropertyReference/StackArrayLength", count: 3}
