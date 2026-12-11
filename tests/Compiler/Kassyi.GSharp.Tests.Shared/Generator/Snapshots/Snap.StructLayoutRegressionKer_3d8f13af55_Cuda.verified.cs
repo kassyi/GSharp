@@ -1923,7 +1923,11 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__LayoutReproInlineOuter* __gshar
 __gsharp_array_at(__gsharp_id_1_o, 3, 1073514823u)=(float)((unsigned char*)(__gsharp_id_3_p+1)-(unsigned char*)__gsharp_id_3_p);
 __gsharp_array_at(__gsharp_id_1_o, 4, 311670921u)=(float)((unsigned char*)&__gsharp_id_2_s.__gsharp_mb_C-(unsigned char*)__gsharp_id_3_p);
 }
-(*__gsharp_id_0_x).__gsharp_mb_Items[1].__gsharp_mb_V=float2{9.0f, 10.0f};
+([&]() {
+auto&& __gsharp_seq_0 = (*__gsharp_id_0_x).__gsharp_mb_Items[1].__gsharp_mb_V;
+float2 __gsharp_seq_1 = float2{9.0f, 10.0f};
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
 (*__gsharp_id_0_x).__gsharp_mb_C=__gsharp_add_i32((*__gsharp_id_0_x).__gsharp_mb_C,1);
 }
 ";
@@ -4078,7 +4082,7 @@ __gsharp_alias_ranges[8] = sizeof(global::System.Int32);
 __gsharp_alias_ranges[9] = sizeof(global::System.Int32);
 __gsharp_alias_ranges[10] = 4;
 __gsharp_alias_ranges[11] = 0;
-__gsharp_aliases = global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.Find(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 12), new byte[] {1, 11}, "t,o");
+__gsharp_aliases = global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.Find(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 12), new byte[] {5, 11}, "t,o");
 if (__gsharp_aliases != null)
 {
 __gsharp_aliases.CopyToDevice(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 12), hStream);
@@ -4316,7 +4320,7 @@ __gsharp_alias_ranges[8] = sizeof(global::System.Int32);
 __gsharp_alias_ranges[9] = sizeof(global::System.Int32);
 __gsharp_alias_ranges[10] = 4;
 __gsharp_alias_ranges[11] = 0;
-__gsharp_aliases = global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.Find(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 12), new byte[] {1, 11}, "t,o");
+__gsharp_aliases = global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.Find(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 12), new byte[] {5, 11}, "t,o");
 if (__gsharp_aliases != null)
 {
 __gsharp_aliases.CopyToDevice(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 12), hStream);
@@ -5688,6 +5692,7 @@ void** __gsharp_kernel_params = stackalloc void*[3];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Core.LayoutReproArrOuter), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Core.StructLayoutRegressionKernels.AotContexts.LayoutReproArrOuter));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Core.StructLayoutRegressionKernels.AotContexts.AliasHeldArrays_LayoutReproArrOuter(ref x, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref x), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(o))

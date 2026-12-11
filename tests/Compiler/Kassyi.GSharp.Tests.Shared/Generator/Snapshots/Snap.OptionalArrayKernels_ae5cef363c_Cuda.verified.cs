@@ -144,7 +144,11 @@ public static partial class AotContexts
 public const string IsNullBiasKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__OptionalArrayKernels__IsNullBiasKernel(GSharpArray<float> __gsharp_id_0_x, GSharpArray<float> __gsharp_id_1_bias, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_i = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 1660760387u)=((__gsharp_id_1_bias.data == nullptr)?__gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 2043320102u):__gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 2022978636u)+__gsharp_array_at(__gsharp_id_1_bias, __gsharp_id_2_i, 384419095u));
+__gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 1660760387u)=((__gsharp_id_1_bias.data == nullptr)?__gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 2043320102u):([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 2022978636u);
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_bias, __gsharp_id_2_i, 384419095u);
+return __gsharp_seq_0+__gsharp_seq_1;
+}()));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1110,7 +1114,15 @@ finally
 public const string MemoryAddKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__OptionalArrayKernels__MemoryAddKernel(GSharpArray<float> __gsharp_id_0_x, GSharpArray<float> __gsharp_id_1_y, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_i = (int)threadIdx.x;
-__gsharp_id_0_x[__gsharp_id_2_i]=__gsharp_id_0_x[__gsharp_id_2_i]+__gsharp_id_1_y[__gsharp_id_2_i];
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_id_0_x[__gsharp_id_2_i];
+float __gsharp_seq_1 = ([&]() {
+auto __gsharp_seq_2 = __gsharp_id_0_x[__gsharp_id_2_i];
+auto __gsharp_seq_3 = __gsharp_id_1_y[__gsharp_id_2_i];
+return __gsharp_seq_2+__gsharp_seq_3;
+}());
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1156,7 +1168,7 @@ __gsharp_alias_ranges[8] = sizeof(global::System.Single);
 __gsharp_alias_ranges[9] = sizeof(global::System.Single);
 __gsharp_alias_ranges[10] = 4;
 __gsharp_alias_ranges[11] = 0;
-__gsharp_aliases = global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.Find(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 12), new byte[] {3, 1}, "x,y");
+__gsharp_aliases = global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.Find(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 12), new byte[] {3, 5}, "x,y");
 if (__gsharp_aliases != null)
 {
 __gsharp_aliases.CopyToDevice(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 12), hStream);
@@ -1312,7 +1324,15 @@ finally
 public const string SegmentScaleKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__OptionalArrayKernels__SegmentScaleKernel(GSharpArray<float> __gsharp_id_0_segment, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_i = (int)threadIdx.x;
-__gsharp_id_0_segment[__gsharp_id_1_i]=__gsharp_id_0_segment[__gsharp_id_1_i]*2.0f+__gsharp_id_0_segment.length;
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_id_0_segment[__gsharp_id_1_i];
+float __gsharp_seq_1 = ([&]() {
+auto __gsharp_seq_2 = __gsharp_id_0_segment[__gsharp_id_1_i]*2.0f;
+auto __gsharp_seq_3 = __gsharp_id_0_segment.length;
+return __gsharp_seq_2+__gsharp_seq_3;
+}());
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1428,7 +1448,11 @@ finally
 public const string ImmutableAddKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__OptionalArrayKernels__ImmutableAddKernel(GSharpArray<float> __gsharp_id_0_x, GSharpArray<float> __gsharp_id_1_y, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_i = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 1279754681u)=__gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 1075699668u)+__gsharp_array_at(__gsharp_id_1_y, __gsharp_id_2_i, 1400638278u);
+__gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 1279754681u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 1075699668u);
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_y, __gsharp_id_2_i, 1400638278u);
+return __gsharp_seq_0+__gsharp_seq_1;
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1474,7 +1498,7 @@ __gsharp_alias_ranges[8] = sizeof(global::System.Single);
 __gsharp_alias_ranges[9] = sizeof(global::System.Single);
 __gsharp_alias_ranges[10] = 4;
 __gsharp_alias_ranges[11] = 0;
-__gsharp_aliases = global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.Find(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 12), new byte[] {11, 1}, "x,y");
+__gsharp_aliases = global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.Find(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 12), new byte[] {11, 5}, "x,y");
 if (__gsharp_aliases != null)
 {
 __gsharp_aliases.CopyToDevice(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 12), hStream);
@@ -1632,7 +1656,11 @@ __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_i = (int)threadIdx.x;
 if(__gsharp_id_1_bias.HasValue)
 {
-__gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 1634038542u)=__gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 1218725668u)+__gsharp_id_1_bias.Value[__gsharp_id_2_i];
+__gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 1634038542u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 1218725668u);
+auto __gsharp_seq_1 = __gsharp_id_1_bias.Value[__gsharp_id_2_i];
+return __gsharp_seq_0+__gsharp_seq_1;
+}());
 }
 }
 ";
@@ -1849,7 +1877,11 @@ __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_i = (int)threadIdx.x;
 if((__gsharp_id_1_bias.HasValue))
 {
-__gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 247601666u)=__gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 1765075708u)+__gsharp_id_1_bias.Value[__gsharp_id_2_i];
+__gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 247601666u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 1765075708u);
+auto __gsharp_seq_1 = __gsharp_id_1_bias.Value[__gsharp_id_2_i];
+return __gsharp_seq_0+__gsharp_seq_1;
+}());
 }
 }
 ";

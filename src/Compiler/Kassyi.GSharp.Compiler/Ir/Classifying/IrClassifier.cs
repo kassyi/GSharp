@@ -6,9 +6,10 @@ namespace Kassyi.GSharp.Compiler.Ir.Classifying;
 
 /// <summary>
 /// The classify pass: decides, once per call of a built method, whether the call splits the state machine of the CPU
-/// paths (<see cref="IrSplitClassifier"/>) and what it may write (<see cref="DeviceFunctionEffects"/>), and records
-/// both in <see cref="IrCall.Classification"/>; records on each opaque node whether its syntax holds a split point
-/// (<see cref="IrOpaqueSplit"/>). The decisions do not depend on the dialect.
+/// paths (<see cref="IrSplitClassifier"/>), what it may write (<see cref="DeviceFunctionEffects"/>) and whether it may
+/// throw (<see cref="DeviceFunctionTraps"/>), and records them in <see cref="IrCall.Classification"/>; records on each
+/// opaque node whether its syntax holds a split point (<see cref="IrOpaqueSplit"/>). The decisions do not depend on
+/// the dialect.
 /// </summary>
 /// <remarks>
 /// The later passes read the decision about a call from the node and never ask its symbol again; a call they find
@@ -37,7 +38,8 @@ internal sealed class IrClassifier : IrRewriter
         var method = call.Method;
         var classification = IrCallClassification.Of(
             IrSplitClassifier.Classify(method, _compilation),
-            DeviceFunctionEffects.Classify(method, _compilation)
+            DeviceFunctionEffects.Classify(method, _compilation),
+            DeviceFunctionTraps.CallMayThrow(method, _compilation)
         );
         return call.Update(VisitOptional(call.Receiver), VisitArguments(call.Arguments), classification);
     }

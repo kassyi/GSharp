@@ -1,6 +1,7 @@
 using Kassyi.GSharp.Compiler.Ir;
 using Kassyi.GSharp.Compiler.Ir.Decisions;
 using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.GSharp.Compiler.Ir.Statements;
 using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.GSharp.Compiler.Backends.Cpp;
@@ -33,8 +34,19 @@ internal static class IrCppSpacing
     /// parenthesized when negative, and an operator written as a Prelude call begins with its name, so neither begins
     /// with a sign.
     /// </summary>
-    public static bool StartsWithSign(IrExpression expression, char sign)
+    public static bool StartsWithSign(IrExpression expression, char sign) =>
+        StartsWithSign(expression, sign, out _);
+
+    /// <summary>
+    /// Whether the C++ of <paramref name="expression"/> begins with <paramref name="sign"/> where the walk passes a
+    /// sequence (<paramref name="throughSequence"/>). The syntax route looks at the leftmost operand of the source
+    /// expression the sequence was made of, which the sequence no longer holds: a parenthesis around the first
+    /// operand of a flattened operator is lost, so the answer through a sequence is only a guess when it is
+    /// <see langword="true"/>, and the support row declines the operator in that case.
+    /// </summary>
+    public static bool StartsWithSign(IrExpression expression, char sign, out bool throughSequence)
     {
+        throughSequence = false;
         while (true)
         {
             if (expression.Parentheses > 0 || IsWrittenAsCallOrConstant(expression))
@@ -44,6 +56,17 @@ internal static class IrCppSpacing
 
             switch (expression)
             {
+                case IrSequence sequence:
+                    // The value is the operator over the temporaries; the leftmost operand is the first temporary
+                    throughSequence = true;
+                    if (IsWrittenAsCallOrConstant(sequence.Value) || sequence.SideEffects.Length == 0 ||
+                        sequence.SideEffects[0] is not IrLocalDeclaration { Initializer: { } first })
+                    {
+                        return false;
+                    }
+
+                    expression = first;
+                    break;
                 case IrConversion { IsImplicit: true } conversion
                     when conversion.Decided.Form == IrConversionForm.Transparent:
                     expression = conversion.Operand;

@@ -49,66 +49,109 @@ internal sealed class PietrzakProverSession : IChainLeafRecorder, IDisposable
         ThrowIfLeafMissing();
 
         // The tree is folded on raw residues; what the proof states and hashes is in the signed form |x|, which the
-        // verifier recomputes up to sign.
+        // verifier recomputes up to sign. The raw and the signed form are the same element of Z_N^* / {+-1}, so folding
+        // either gives the same |x|.
         var math = new PietrzakArithmetic(modulus);
         var words = _schedule.ResidueWords;
+        var copies = PietrzakSchedule.Repetitions;
+        var leafCount = _schedule.SegmentLeafCount;
         var residueE = math.Abs(endpoints.X);
         var residueK = math.Abs(endpoints.Y);
-        var alpha = _schedule.DeriveMergeChallenge(residueE, residueK);
-        var leafCount = _schedule.SegmentLeafCount;
-        var workBase = _schedule.TotalLeafSlots;
 
-        var leftBuffer = new uint[words];
-        var rightBuffer = new uint[words];
-        uint[] currentX = [];
+        // The claims start as the two segments: a_0 -> u_E and b_0 -> u_K, with a_0 and b_0 the first leaf of each.
+        var leaf = new uint[words];
+        _store.ReadSlot(0, leaf);
+        var segmentA = math.Abs(leaf);
+        leaf = new uint[words];
+        _store.ReadSlot(leafCount, leaf);
+        uint[][] xs = [segmentA, math.Abs(leaf)];
+        uint[][] ys = [residueE, residueK];
 
-        for (var j = 0; j < leafCount; j++)
-        {
-            _store.ReadSlot(j, leftBuffer);
-            _store.ReadSlot(leafCount + j, rightBuffer);
-            var merged = math.MulPow128(rightBuffer, alpha, leftBuffer);
-            _store.WriteSlot(workBase + j, merged);
-            if (j == 0)
-            {
-                currentX = merged;
-            }
-        }
-
-        var claim = new PietrzakClaim(math.Abs(currentX), math.Abs(math.MulPow128(residueK, alpha, residueE)));
-        var witnesses = new ReadOnlyMemory<uint>[_schedule.ProofPower];
-
+        var witnesses = new ReadOnlyMemory<uint>[_schedule.WitnessCount];
+        var witnessCount = 0;
         for (var round = 0; round < _schedule.ProofPower; round++)
         {
-            var half = 1 << (_schedule.ProofPower - 1 - round);
-            var rawMu = new uint[words];
-            _store.ReadSlot(workBase + half, rawMu);
-            var witnessMu = math.Abs(rawMu);
-            witnesses[round] = witnessMu;
+            var m = xs.Length;
+            var half = leafCount >> (round + 1);
+            var rawWitnesses = new uint[m][];
+            var signedWitnesses = new uint[m][];
+            for (var l = 0; l < m; l++)
+            {
+                rawWitnesses[l] = new uint[words];
+                _store.ReadSlot(SlotOf(round, l, half), rawWitnesses[l]);
+                signedWitnesses[l] = math.Abs(rawWitnesses[l]);
+                witnesses[witnessCount++] = signedWitnesses[l];
+            }
 
             if (round == _schedule.ProofPower - 1)
             {
                 break;
             }
 
-            var challenge = _schedule.DeriveRoundChallenge(round, claim, witnessMu);
-            var nextY = math.Abs(math.MulPow128(witnessMu, challenge, claim.Y));
+            var challenges = new ulong[copies * m];
+            _schedule.DeriveRoundChallenges(round, xs, ys, signedWitnesses, challenges);
+            FoldArrays(math, round, half, challenges);
 
-            for (var j = 0; j < half; j++)
-            {
-                _store.ReadSlot(workBase + j, leftBuffer);
-                _store.ReadSlot(workBase + j + half, rightBuffer);
-                var folded = math.MulPow128(leftBuffer, challenge, rightBuffer);
-                _store.WriteSlot(workBase + j, folded);
-                if (j == 0)
-                {
-                    currentX = folded;
-                }
-            }
-
-            claim = new PietrzakClaim(math.Abs(currentX), nextY);
+            var nextXs = new uint[copies][];
+            var nextYs = new uint[copies][];
+            math.FoldClaims(xs, ys, signedWitnesses, challenges, nextXs, nextYs);
+            xs = nextXs;
+            ys = nextYs;
         }
 
         return new FermatPrpProof(_schedule.Header, residueE, residueK, witnesses);
+    }
+
+    /// <summary>
+    /// Returns the slot of residue <paramref name="index"/> of array <paramref name="array"/> in <paramref name="round"/>:
+    /// round 0 reads the two segments of leaves (arrays 0 and 1), later rounds the folded copies in the workspace.
+    /// </summary>
+    private int SlotOf(int round, int array, int index) =>
+        round == 0 ? array * _schedule.SegmentLeafCount + index : _schedule.GetWorkSlot(array, index);
+
+    /// <summary>
+    /// Folds the <c>m</c> arrays of <paramref name="round"/> (length <c>2 * half</c>) into the <c>rho</c> workspace
+    /// arrays of length <paramref name="half"/>: <c>W'_i[j] = W_(i mod m)[j + half] * prod_l W_l[j]^c[i][l]</c>. The
+    /// workspace copies are written in place; every <c>j</c> reads before it writes and no other <c>j</c> reads its slots.
+    /// </summary>
+    private void FoldArrays(PietrzakArithmetic math, int round, int half, ReadOnlySpan<ulong> challenges)
+    {
+        var words = _schedule.ResidueWords;
+        var copies = PietrzakSchedule.Repetitions;
+        var m = challenges.Length / copies;
+        var lower = new uint[m][];
+        var upper = new uint[m][];
+        for (var l = 0; l < m; l++)
+        {
+            lower[l] = new uint[words];
+            upper[l] = new uint[words];
+        }
+
+        var folded = new uint[copies][];
+        for (var j = 0; j < half; j++)
+        {
+            for (var l = 0; l < m; l++)
+            {
+                _store.ReadSlot(SlotOf(round, l, j), lower[l]);
+                _store.ReadSlot(SlotOf(round, l, j + half), upper[l]);
+            }
+
+            for (var i = 0; i < copies; i++)
+            {
+                var acc = upper[i % m];
+                for (var l = 0; l < m; l++)
+                {
+                    acc = math.MulPow64(lower[l], challenges[i * m + l], acc);
+                }
+
+                folded[i] = acc;
+            }
+
+            for (var i = 0; i < copies; i++)
+            {
+                _store.WriteSlot(_schedule.GetWorkSlot(i, j), folded[i]);
+            }
+        }
     }
 
     public void Flush() => _store.Flush();

@@ -53,6 +53,14 @@ public static class Forms
     public static void ShiftKeepsTheOrder(int x, uint[] r) { r[0] = (uint)Bump(ref x) << x; }
     public static void FloatRemainder(double v, double[] d) { d[0] = Next(ref v) % v; }
     public static void NestedBinary(int x, int[] r) { r[0] = (Bump(ref x) + x) + Bump(ref x); }
+    public static void IncrementChain(int x, int[] r) { r[0] = x++ + x++ + x++; }
+    public static void IncrementOnTheRight(int x, int[] r) { r[0] = x++ + (x++ + x++); }
+    public static void IncrementChainInSuppression(int x, int[] r) { r[0] = (x++ + x++)! + x++; }
+    public static void IncrementChainInParentheses(int x, int[] r) { r[0] = (x++ + x++) + x++; }
+    public static void RemainderChain(double d, double[] r) { r[0] = (d += 100.0) % (d -= 90.0) % (d -= 14.0); }
+    public static void DivisionChain(int x, int[] r) { r[0] = (x += 1000) / (x -= 990) / (x -= 2); }
+    public static void PromotedChain(int i, long[] r) { r[0] = i + BumpL(ref i) + BumpL(ref i); }
+
     public static void WhileCondition(int x) { while (Bump(ref x) + x < 10) { x++; } }
     public static void ElementAssignment(int i, int[] r) { r[Bump(ref i)] = i; }
     public static void FieldAssignment(int i, Cell[] cells) { cells[Bump(ref i)].V = i; }
@@ -63,6 +71,12 @@ public static class Forms
     public static void TargetPart(int k, Cell[] cells) { cells[k++].V += 3; }
     public static void StepTargetPart(int k, int[] data) { data[k++]++; }
     public static void CheckedElement(int[] m, int[]?[] arrs, int[] r) { r[0] = arrs[0]![Touch(m)]; }
+    public static void BinaryCheckThenCheck(int[] a, int d, int[] r) { r[0] = a[0] / (10 / d); }
+    public static void CompoundCheckThenCheck(int[] a, int i, int d) { a[i] += 10 / d; }
+    public static void FieldAssignmentCheckThenCheck(Cell[] cells, int i, int d) { cells[i].V = 10 / d; }
+    public static void CheckedElementCheckThenCheck(int[]?[] arrs, int[] a, int d, int[] r) { r[0] = arrs[a[0]]![10 / d]; }
+    public static void ElementAssignmentCheckValue(int[] a, int i, int d) { a[i] = 10 / d; }
+    public static void BinaryNullableValueThenCheck(int? n, int[] a, int[] r) { r[0] = n.Value + a[0]; }
     public static void StackArrayLength(int[] m, int[] r) { int[] s = new int[4]; r[0] = Touch(m) + s.Length; }
     public static void CompoundFloatRemainder(int i, double[] d) { d[i] %= NextD(d); }
     public static void FloatRemainderTargetPart(int k, double[] d) { d[k++] %= 2.0; }

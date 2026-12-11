@@ -128,23 +128,16 @@ function setWeight(connection: Connection, message: Incoming): void {
 }
 
 /**
- * start: grants a waiting job at once, over the pools; refused for a GPU turn, for a job whose client is away (nobody
- * would receive the grant), before its predecessor ended, and for `--remote` when no accepting remote is free.
+ * start: grants a waiting job at once, over the pools; refused for a job whose client is away (nobody would receive
+ * the grant), before its predecessor ended, and for `--remote` when no accepting remote is free. A GPU turn becomes the
+ * next turn of its resource: granted at once when the resource has room, else as soon as it has (`waitsFor` names it),
+ * also while the queue is paused.
  */
 function startNow(server: JobServer, message: Incoming): ServerMessage {
   const id = idField(message, "id") ?? 0;
   const job = server.find(id);
   if (job === undefined || job.phase !== "waiting") {
     return { type: "error", code: "not-waiting", message: `no waiting job ${formatJobId(id)}` };
-  }
-  if (job.gpuTurn) {
-    return {
-      type: "error",
-      code: "not-started",
-      message:
-        `${formatJobId(id)} waits for the GPU, which runs one job at a time; ` +
-        `move ${formatJobId(id)} --first puts it next`,
-    };
   }
   if (job.detached) {
     return {
@@ -172,7 +165,8 @@ function startNow(server: JobServer, message: Incoming): ServerMessage {
   job.startNow = true;
   server.log(`start ${formatJobId(job.id)} over the pools`);
   // Granted by the settle that follows every message (Connection), like a move
-  return { type: "start-result", id: job.id };
+  const waitsFor = server.scheduler.turnWaitsFor(job, Date.now());
+  return { type: "start-result", id: job.id, ...(waitsFor !== undefined ? { waitsFor } : {}) };
 }
 
 function start(connection: Connection, message: Incoming): void {
@@ -187,12 +181,14 @@ function setPaused(server: JobServer, paused: boolean): ServerMessage {
   const scheduler = server.scheduler;
   const changed = scheduler.paused !== paused;
   if (changed) {
-    scheduler.paused = paused;
-    scheduler.pausedAt = paused ? Date.now() : 0;
+    scheduler.setPaused(paused);
     server.log(paused ? "pause: nothing new is granted" : "resume");
     if (paused) {
       // Each waiting client hears of it once; a client queued later is told in its "queued"
-      scheduler.waiting.forEach((job) => server.tell(job, { type: "paused", at: scheduler.pausedAt }));
+      // (not a turn started by hand: the pause does not hold it)
+      scheduler.waiting
+        .filter((job) => !scheduler.isStartedTurn(job))
+        .forEach((job) => server.tell(job, { type: "paused", at: scheduler.pausedAt }));
     }
   }
   return {

@@ -8,6 +8,20 @@ extern "C" __declspec(dllexport) GSHARP_EXPORT_INLINE void __gsharp_set_thread_i
     gridDim.x = gx; gridDim.y = gy; gridDim.z = gz;
 }
 
+// The block and grid values of a block: a launcher sets them once, before the threads of the block run
+extern "C" __declspec(dllexport) GSHARP_EXPORT_INLINE void __gsharp_set_block_idx(
+    uint32_t bx, uint32_t by, uint32_t bz, uint32_t dx, uint32_t dy, uint32_t dz,
+    uint32_t gx, uint32_t gy, uint32_t gz) {
+    blockIdx.x = bx; blockIdx.y = by; blockIdx.z = bz;
+    blockDim.x = dx; blockDim.y = dy; blockDim.z = dz;
+    gridDim.x = gx; gridDim.y = gy; gridDim.z = gz;
+}
+// The thread index of the thread that runs next, on a block whose values __gsharp_set_block_idx set
+extern "C" __declspec(dllexport) GSHARP_EXPORT_INLINE void __gsharp_set_thread_only_idx(
+    uint32_t tx, uint32_t ty, uint32_t tz) {
+    threadIdx.x = tx; threadIdx.y = ty; threadIdx.z = tz;
+}
+
 // --- Gpu.GridStrideLoop ---
 // The first index and the step over the linear rank of the whole launch, in the order of cooperative_groups
 // grid::thread_rank() / num_threads() (x fastest, blocks in the same order). Both saturate at 2^31: no int index
@@ -179,6 +193,42 @@ inline void __gsharp_reset_smem(uint32_t sharedMemBytes) {
 inline void __gsharp_bind_smem(__gsharp_block_smem* arena) {
     __gsharp_bound_smem = arena;
 }
+
+// The frames (state machine contexts) of the blocks that one OpenMP thread runs in one launch: allocated for the first
+// block, or again for a larger one, and value-initialized for each block, as std::vector<TContext>(n) initializes them.
+// Only default construction is required of TContext, as for that vector. A frame is destroyed when the next block
+// resets it or the launch ends, not at the end of its block: a context member with a destructor would observe it
+template <typename TContext>
+struct __gsharp_block_frames {
+    TContext* items = nullptr;
+    size_t count = 0;
+    size_t capacity = 0;
+    __gsharp_block_frames() = default;
+    __gsharp_block_frames(const __gsharp_block_frames&) = delete;
+    __gsharp_block_frames& operator=(const __gsharp_block_frames&) = delete;
+    ~__gsharp_block_frames() { delete[] items; }
+    // n frames, each TContext(). Throws std::bad_alloc, which the try of the block reports, as for the vector
+    void reset(size_t n) {
+        if (n > capacity) {
+            delete[] items;
+            items = nullptr;
+            count = 0;
+            capacity = 0;
+            items = new TContext[n]();
+            capacity = n;
+        } else {
+            for (size_t i = 0; i < n; i++) {
+                items[i].~TContext();
+                ::new (static_cast<void*>(items + i)) TContext();
+            }
+        }
+        count = n;
+    }
+    TContext* data() noexcept { return items; }
+    TContext* begin() noexcept { return items; }
+    TContext* end() noexcept { return items + count; }
+    TContext& operator[](size_t i) noexcept { return items[i]; }
+};
 
 // A declaration whose count is a C# constant: a buffer of its own, not counted in sharedMemBytes
 inline void* __gsharp_allocate_smem_static(unsigned long long siteKey, size_t bytes, size_t alignment) {

@@ -216,6 +216,13 @@ internal readonly record struct KernelParameterShape
     public bool TakesInReference { get; init; }
 
     /// <summary>
+    /// Whether the kernel can reach the parameter's memory other than by reading it (<c>ParameterPointerEscape</c>): through
+    /// a pointer or a reference, or a view that it passes on. Such a read-only argument is not read-only for the launcher,
+    /// which then does not copy it apart from the arguments that overlap it.
+    /// </summary>
+    public bool PointerEscapes { get; init; }
+
+    /// <summary>
     /// Whether the kernel receives the parameter by address: <c>ref</c>, <c>out</c>, or an <c>in</c> parameter that is
     /// <see cref="IsInReference"/>.
     /// </summary>
@@ -325,9 +332,14 @@ internal readonly record struct KernelParameterShape
     /// </summary>
     public EquatableArray<RaceArrayField> RaceFields { get; init; }
 
+    /// <summary>Classifies <paramref name="parameter"/>, without a semantic model: it <see cref="PointerEscapes"/>.</summary>
+    public static KernelParameterShape Classify(IParameterSymbol parameter) => Classify(parameter, null);
+
     /// <summary>Classifies <paramref name="parameter"/>.</summary>
-    public static KernelParameterShape Classify(IParameterSymbol parameter) =>
-        PlanRaceRanges(ClassifyParameter(parameter), parameter);
+    /// <param name="parameter">The kernel parameter.</param>
+    /// <param name="model">The semantic model of the kernel's syntax tree; without it every parameter <see cref="PointerEscapes"/>.</param>
+    public static KernelParameterShape Classify(IParameterSymbol parameter, SemanticModel? model) =>
+        PlanRaceRanges(ClassifyParameter(parameter, model), parameter);
 
     // The ranges that the managed launch hands to the race detector: an array, a span or a reference that is no ref struct
     // of its own and holds unmanaged elements, and the array fields of a struct passed by value. A variable the launcher
@@ -393,7 +405,7 @@ internal readonly record struct KernelParameterShape
         return fields.ToImmutable().AsEquatableArray();
     }
 
-    private static KernelParameterShape ClassifyParameter(IParameterSymbol parameter)
+    private static KernelParameterShape ClassifyParameter(IParameterSymbol parameter, SemanticModel? model)
     {
         var kernelClass = parameter.ContainingSymbol?.ContainingType;
         var marshaledType = parameter.Type.UnwrapNullableArrayLike() ?? parameter.Type;
@@ -407,6 +419,7 @@ internal readonly record struct KernelParameterShape
             RefKind = parameter.RefKind,
             IsInReference = isInReference,
             TakesInReference = InParameterAliasing.IsInReferenceOfKernel(parameter),
+            PointerEscapes = ParameterPointerEscape.Escapes(parameter, model),
             Kind = parameter.RefKind is RefKind.Ref or RefKind.Out || isInReference
                 ? KernelParameterKind.RefScalar
                 : KernelParameterKind.Scalar,

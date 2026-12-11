@@ -1011,15 +1011,39 @@ auto __gsharp_id_1_inner = (*__gsharp_id_0_holder).__gsharp_mb_Inner();
 GSharpArray<int> __gsharp_id_2_data = (*__gsharp_id_0_holder).__gsharp_mb_Data();
 for(int __gsharp_id_3_i = 0;__gsharp_id_3_i<__gsharp_array_ref(__gsharp_id_2_data, 18859245u).length;__gsharp_id_3_i++)
 {
-__gsharp_array_at(__gsharp_id_2_data, __gsharp_id_3_i, 1349721412u)=__gsharp_add_i32(__gsharp_mul_i32(__gsharp_array_at(__gsharp_id_2_data, __gsharp_id_3_i, 51050434u),(*__gsharp_id_0_holder).__gsharp_mb_Scale()),__gsharp_id_1_inner.__gsharp_mb_Bias());
+__gsharp_array_at(__gsharp_id_2_data, __gsharp_id_3_i, 1349721412u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_2_data, __gsharp_id_3_i, 51050434u);
+auto __gsharp_seq_1 = (*__gsharp_id_0_holder).__gsharp_mb_Scale();
+auto __gsharp_seq_2 = __gsharp_mul_i32(__gsharp_seq_0,__gsharp_seq_1);
+auto __gsharp_seq_3 = __gsharp_id_1_inner.__gsharp_mb_Bias();
+return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
+}());
 }
-__gsharp_array_at(__gsharp_id_1_inner.__gsharp_mb_Values(), 0, 1551553450u)=__gsharp_add_i32((*__gsharp_id_0_holder).__gsharp_mb_First(),(*__gsharp_id_0_holder).__gsharp_mb_Last());
+([&]() {
+auto __gsharp_seq_4 = __gsharp_id_1_inner.__gsharp_mb_Values();
+auto __gsharp_seq_5 = 0;
+int __gsharp_seq_6 = ([&]() {
+auto __gsharp_seq_7 = (*__gsharp_id_0_holder).__gsharp_mb_First();
+auto __gsharp_seq_8 = (*__gsharp_id_0_holder).__gsharp_mb_Last();
+return __gsharp_add_i32(__gsharp_seq_7,__gsharp_seq_8);
+}());
+return __gsharp_array_at(__gsharp_seq_4, __gsharp_seq_5, 1551553450u) = __gsharp_seq_6;
+}());
 __gsharp_id_1_inner.__gsharp_mb_Bias(__gsharp_add_i32(__gsharp_id_1_inner.__gsharp_mb_Bias(),10));
 (*__gsharp_id_0_holder).__gsharp_mb_Inner(__gsharp_id_1_inner);
 (*__gsharp_id_0_holder).__gsharp_mb_First(__gsharp_add_i32((*__gsharp_id_0_holder).__gsharp_mb_First(),1));
 (*__gsharp_id_0_holder).__gsharp_mb_Last(__gsharp_add_i32((*__gsharp_id_0_holder).__gsharp_mb_Last(),1));
 GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__PfInner> __gsharp_id_4_items = (*__gsharp_id_0_holder).__gsharp_mb_Items();
-__gsharp_array_at(__gsharp_array_at(__gsharp_id_4_items, 1, 26178826u).__gsharp_mb_Values(), 0, 1863257421u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_4_items, 0, 1174903371u).__gsharp_mb_Bias(),__gsharp_array_at(__gsharp_id_4_items, 1, 70353666u).__gsharp_mb_Bias());
+([&]() {
+auto __gsharp_seq_9 = __gsharp_array_at(__gsharp_id_4_items, 1, 26178826u).__gsharp_mb_Values();
+auto __gsharp_seq_10 = 0;
+int __gsharp_seq_11 = ([&]() {
+auto __gsharp_seq_12 = __gsharp_array_at(__gsharp_id_4_items, 0, 1174903371u).__gsharp_mb_Bias();
+auto __gsharp_seq_13 = __gsharp_array_at(__gsharp_id_4_items, 1, 70353666u).__gsharp_mb_Bias();
+return __gsharp_add_i32(__gsharp_seq_12,__gsharp_seq_13);
+}());
+return __gsharp_array_at(__gsharp_seq_9, __gsharp_seq_10, 1863257421u) = __gsharp_seq_11;
+}());
 __gsharp_array_at(__gsharp_id_4_items, 0, 354348742u).__gsharp_mb_Bias(__gsharp_add_i32(__gsharp_array_at(__gsharp_id_4_items, 0, 779976392u).__gsharp_mb_Bias(),1));
 (*__gsharp_id_0_holder).__gsharp_mb_Scale(__gsharp_neg_i32((*__gsharp_id_0_holder).__gsharp_mb_Scale()));
 }
@@ -1058,6 +1082,7 @@ void** __gsharp_kernel_params = stackalloc void*[2];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Syntax.PfHolder), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Syntax.PrivateFieldStructKernels.AotContexts.PfHolder));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Syntax.PrivateFieldStructKernels.AotContexts.AliasHeldArrays_PfHolder(ref holder, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref holder))

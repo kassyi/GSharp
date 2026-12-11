@@ -32,6 +32,13 @@ internal static class EvaluationOrder
         OperandEvaluationOrder.LastSpilledOperand(operands);
 
     /// <summary>
+    /// The index of the last operand that must be evaluated into a temporary when two operands that each run a check
+    /// also keep the C# order, or -1. <paramref name="operands"/> are in the C# order of evaluation.
+    /// </summary>
+    public static int LastSequencedOperand(ReadOnlySpan<ExpressionEffects> operands) =>
+        OperandEvaluationOrder.LastSequencedOperand(operands);
+
+    /// <summary>
     /// Opens the lambda of a sequence: <c>([&amp;]() {</c>, or <c>([&amp;]() -&gt; &lt;returnType&gt; {</c>.
     /// <see cref="SequenceScope.Return"/> starts its value and <see cref="SequenceScope.Dispose"/> closes it:
     /// <c>; }())</c>.
@@ -58,16 +65,7 @@ internal static class EvaluationOrder
     public static int DeclareTemp(ref TranspileContext context, ExpressionSyntax expression, bool reference,
         ITypeSymbol? type = null, bool lineBreak = true)
     {
-        if (!reference && type is not { TypeKind: TypeKind.Enum } && TypeMapping.HasDirectCppType(type))
-        {
-            context.Emitter.Dialect.AppendType(ref context, type);
-        }
-        else
-        {
-            context.Emitter.Writer.Append(reference ? "auto&&" : "auto");
-        }
-
-        var temp = AppendDeclaredName(ref context);
+        var temp = BeginDeclaration(ref context, type, reference);
         context.Visitor.Visit(expression);
         if (lineBreak)
         {
@@ -159,6 +157,26 @@ internal static class EvaluationOrder
     public static int BeginDeclaration(ref TranspileContext context)
     {
         context.Emitter.Writer.Append("auto");
+        return AppendDeclaredName(ref context);
+    }
+
+    /// <summary>
+    /// Writes the start of the declaration of a temporary, <c>&lt;type&gt; __gsharp_seq_&lt;n&gt; = </c>, and returns
+    /// <c>n</c>; the caller writes the value and <c>;</c>. The type is written as <see cref="DeclareTemp"/> writes it:
+    /// <paramref name="type"/> when it has a C++ type that is not an enum, <c>auto</c> otherwise, <c>auto&amp;&amp;</c>
+    /// for a <paramref name="reference"/>.
+    /// </summary>
+    public static int BeginDeclaration(ref TranspileContext context, ITypeSymbol? type, bool reference = false)
+    {
+        if (!reference && type is not { TypeKind: TypeKind.Enum } && TypeMapping.HasDirectCppType(type))
+        {
+            context.Emitter.Dialect.AppendType(ref context, type);
+        }
+        else
+        {
+            context.Emitter.Writer.Append(reference ? "auto&&" : "auto");
+        }
+
         return AppendDeclaredName(ref context);
     }
 

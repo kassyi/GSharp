@@ -63,6 +63,9 @@ Thrown when `mod` is zero.
 
 A concrete example demonstrating how `ModPow` is used to orchestrate RSA decryption ($Message = Ciphertext^d \pmod n$) across the GPU. This is highly effective when batch-processing thousands of payloads simultaneously.
 
+> [!CAUTION]
+> `ModPow` is not constant-time: its running time depends on the bit length and the set bits of the exponent (see Remarks). Do not pass a secret exponent, such as an RSA private key, when an attacker can measure the time or count the GPU launches.
+
 > [!NOTE]
 > Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
 
@@ -93,6 +96,15 @@ Console.WriteLine($"Computed payload: {result.ToBigInteger(false)}");
 ## Remarks
 
 This orchestration leverages Montgomery/Barrett reduction to prevent massive allocation of intermediate memory during exponentiation.
+
+**Timing.** `ModPow` is not constant-time, on any path. The work and the number of kernel launches depend on the exponent's value:
+
+| Path | What the time depends on |
+| :- | :- |
+| NTT mega kernel | The bit length of the exponent (the kernel stops after the top bit) and its number of set bits (it multiplies only on set bits) |
+| Wide ladder | The bit length and the number of set bits (one step per set bit and one per bit below the top bit) |
+
+A constant-time overload for secret exponents is tracked in #2749 (a constant-time ModPow overload for secret exponents).
 
 ## See also
 

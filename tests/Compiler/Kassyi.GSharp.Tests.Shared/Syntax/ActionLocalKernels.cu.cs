@@ -4,8 +4,8 @@ using Kassyi.GSharp.Core;
 namespace Kassyi.GSharp.Tests.Shared.Syntax;
 
 /// <summary>
-/// An <c>Action</c> without type arguments as a local: the CPU dialect writes it as <c>System_Action&lt;&gt;</c>, the
-/// alias of the Prelude with an empty argument list, and the CUDA dialect as <c>auto</c>.
+/// An <c>Action</c> without type arguments as a local: the CPU dialect writes it as <c>std::function&lt;void()&gt;</c>
+/// (every delegate type is written from its <c>Invoke</c> signature), and the CUDA dialect as <c>auto</c>.
 /// </summary>
 public static partial class ActionLocalKernels
 {
@@ -27,7 +27,7 @@ public static partial class ActionLocalKernels
         void Set() => dst[t] = t + 3;
     }
 
-    // An Action with a type argument stays System_Action<int>: only the one without type arguments is System_Action<>
+    // An Action with a type argument is std::function<void(int)>: it keeps its argument, which the one without lacks
     [GpuKernel]
     public static void ActionOfIntLocalKernel(int[] dst)
     {

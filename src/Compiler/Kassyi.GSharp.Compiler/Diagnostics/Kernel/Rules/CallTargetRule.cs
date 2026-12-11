@@ -20,7 +20,8 @@ internal sealed class CallTargetRule :
     ISyntaxValidationRule<MemberAccessExpressionSyntax>,
     ISyntaxValidationRule<IdentifierNameSyntax>,
     ISyntaxValidationRule<CollectionExpressionSyntax>,
-    ISyntaxValidationRule<VariableDeclaratorSyntax>
+    ISyntaxValidationRule<VariableDeclaratorSyntax>,
+    ISyntaxValidationRule<ElementAccessExpressionSyntax>
 {
     public static readonly CallTargetRule Instance = new();
 
@@ -68,10 +69,23 @@ internal sealed class CallTargetRule :
         }
     }
 
+    // v[i] on a vector has no C++ subscript
+    public void Analyze(ElementAccessExpressionSyntax node, ref ValidationContext context)
+    {
+        if (UnmappedVectorIndexer.Classify(node, context.SemanticModel, context.Dialect) is { } plan &&
+            !RemovedCalls.IsInRemovedCall(node, context.SemanticModel))
+        {
+            context.ReportDiagnostic(plan.Descriptor, node, plan.MessageArgs);
+        }
+    }
+
     // Coll c = [a, b] calls the [CollectionBuilder] method of Coll
     public void Analyze(CollectionExpressionSyntax node, ref ValidationContext context)
     {
-        if (CollectionBuilderMethod.Find(context.SemanticModel.GetConvertedTypeSymbol(node)) is { } builder)
+        // A class that has [CollectionBuilder] is not built on a device (GSH0001, reported where it is written)
+        if (CollectionExpressionTargets.Classify(node, context.SemanticModel) is
+                { Kind: CollectionExpressionTargetKind.Builder, Type: { } type } &&
+            CollectionBuilderMethod.Find(type) is { } builder)
         {
             Report(node, builder, ref context, reportsUnsupportedIntrinsic: true);
         }

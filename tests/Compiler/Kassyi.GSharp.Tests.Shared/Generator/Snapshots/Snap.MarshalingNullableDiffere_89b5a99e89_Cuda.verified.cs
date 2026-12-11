@@ -808,7 +808,11 @@ int __gsharp_id_6_o = __gsharp_mul_i32(__gsharp_id_5_tid,7);
 __gsharp_array_at(__gsharp_id_4_probe, __gsharp_id_6_o+0, 223287868u)=(__gsharp_id_0_v.HasValue?1.0f:0.0f);
 __gsharp_array_at(__gsharp_id_4_probe, __gsharp_add_i32(__gsharp_id_6_o,1), 47774528u)=(__gsharp_id_0_v.HasValue?__gsharp_id_0_v.Value:__gsharp_type<float2>()).y;
 __gsharp_array_at(__gsharp_id_4_probe, __gsharp_add_i32(__gsharp_id_6_o,2), 1505986880u)=(__gsharp_id_1_inner.HasValue?1.0f:0.0f);
-__gsharp_array_at(__gsharp_id_4_probe, __gsharp_add_i32(__gsharp_id_6_o,3), 704215116u)=(__gsharp_id_1_inner.HasValue?__gsharp_id_1_inner.Value:__gsharp_type<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__NullableDiffInner>()).__gsharp_mb_V.y+(__gsharp_id_1_inner.HasValue?__gsharp_id_1_inner.Value:__gsharp_type<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__NullableDiffInner>()).__gsharp_mb_X;
+__gsharp_array_at(__gsharp_id_4_probe, __gsharp_add_i32(__gsharp_id_6_o,3), 704215116u)=([&]() {
+auto __gsharp_seq_0 = (__gsharp_id_1_inner.HasValue?__gsharp_id_1_inner.Value:__gsharp_type<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__NullableDiffInner>()).__gsharp_mb_V.y;
+auto __gsharp_seq_1 = (__gsharp_id_1_inner.HasValue?__gsharp_id_1_inner.Value:__gsharp_type<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__NullableDiffInner>()).__gsharp_mb_X;
+return __gsharp_seq_0+__gsharp_seq_1;
+}());
 __gsharp_array_at(__gsharp_id_4_probe, __gsharp_add_i32(__gsharp_id_6_o,4), 918842388u)=(__gsharp_id_2_bag.HasValue?1.0f:0.0f);
 float __gsharp_id_7_sum = 0.0f;
 if(__gsharp_id_2_bag.HasValue)
@@ -2505,8 +2509,10 @@ __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBag>), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.__gsharp_nullable_of_NullableDiffBag));
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBagHolder), 2, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.NullableDiffBagHolder));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.AliasHeldArrays___gsharp_nullable_of_NullableDiffBag(ref bag, __gsharp_alias_held);
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < holders.Length; __gsharp_alias_index++)
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.AliasHeldArrays_NullableDiffBagHolder(ref holders[__gsharp_alias_index], __gsharp_alias_held);

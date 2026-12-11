@@ -28,6 +28,8 @@ public class ExpressionTrapsTests
     [InlineData("Assignment")]
     [InlineData("CompoundAddition")]
     [InlineData("Lambda")]
+    [InlineData("CallOfFunctionThatCannotThrow")]
+    [InlineData("LiteralLength")]
     public void MayTrap_TrapFreeExpression_IsFalse(string name) =>
         Assert.False(MayTrap(name));
 
@@ -47,6 +49,10 @@ public class ExpressionTrapsTests
     [InlineData("Length")]
     [InlineData("NullableValue")]
     [InlineData("CompoundDivision")]
+    [InlineData("CallOfFunctionThatMayThrow")]
+    [InlineData("StringLength")]
+    [InlineData("ClampedValue")]
+    [InlineData("StaticComputedProperty")]
     public void MayTrap_ExpressionThatMayRaise_IsTrue(string name) =>
         Assert.True(MayTrap(name));
 
