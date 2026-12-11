@@ -26,6 +26,73 @@ public struct DiffMemoryBag
     public int Tag;
 }
 
+/// <summary>A struct that holds a <see cref="ReadOnlyMemory{T}"/> of <see cref="long"/>.</summary>
+public struct DiffReadOnlyLongMemoryBag
+{
+    public ReadOnlyMemory<long> Data;
+}
+
+/// <summary>A struct that holds a <see cref="ReadOnlyMemory{T}"/> of <see cref="int"/>.</summary>
+public struct DiffReadOnlyIntMemoryBag
+{
+    public ReadOnlyMemory<int> Data;
+}
+
+/// <summary>
+/// A struct that holds a <see cref="ReadOnlyMemory{T}"/> of <see cref="int"/>; reading <see cref="Poke"/> pins the view and
+/// writes through the pointer.
+/// </summary>
+public struct DiffPinningMemoryBag
+{
+    public ReadOnlyMemory<int> Data;
+
+    public unsafe int Poke
+    {
+        get
+        {
+            fixed (int* p = Data.Span)
+            {
+                p[0] = 99;
+            }
+
+            return 1;
+        }
+    }
+}
+
+/// <summary>
+/// A struct that holds a <see cref="ReadOnlyMemory{T}"/> of <see cref="int"/>; reading the partial property
+/// <see cref="Poke"/> runs an implementing part that pins the view and writes through the pointer.
+/// </summary>
+public partial struct DiffPartialPinningMemoryBag
+{
+    public ReadOnlyMemory<int> Data;
+
+    public unsafe partial int Poke { get; }
+}
+
+public partial struct DiffPartialPinningMemoryBag
+{
+    public unsafe partial int Poke
+    {
+        get
+        {
+            fixed (int* p = Data.Span)
+            {
+                p[0] = 99;
+            }
+
+            return 1;
+        }
+    }
+}
+
+/// <summary>A struct that holds a writable <see cref="Memory{T}"/> of <see cref="long"/>.</summary>
+public struct DiffLongMemoryBag
+{
+    public Memory<long> Data;
+}
+
 /// <summary>A struct that holds an <see cref="ArraySegment{T}"/> view.</summary>
 public struct DiffSegmentBag
 {
@@ -656,6 +723,104 @@ public static partial class MarshalingFieldOverlapDifferentialKernels
             bag.Data[0] = new Vector2(bag.Data[0].X + 1f, bag.Data[0].Y + 2f);
             observed[0] = slice[0].X;
             observed[1] = slice[0].Y;
+        }
+    }
+
+    // --- A view that a struct holds, and a read-only view of the same memory at an offset that no device address
+    // aligns for both (long elements 4 bytes apart) ---
+    [GpuKernel]
+    public static void ReadOnlyLongMemoryFieldAndReadOnlySpanKernel(
+        DiffReadOnlyLongMemoryBag bag,
+        ReadOnlySpan<long> view,
+        [Out] long[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            observed[0] = bag.Data.Span[0];
+            observed[1] = bag.Data.Span[1];
+            observed[2] = view[0];
+            observed[3] = view[1];
+        }
+    }
+
+    // The held view is writable (the kernel does not write it, but could)
+    [GpuKernel]
+    public static void LongMemoryFieldAndReadOnlySpanKernel(
+        DiffLongMemoryBag bag,
+        ReadOnlySpan<long> view,
+        [Out] long[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            observed[0] = bag.Data.Span[0];
+            observed[1] = bag.Data.Span[1];
+            observed[2] = view[0];
+            observed[3] = view[1];
+        }
+    }
+
+    // An [In] array of structs is not copied back, but its held view is still one that the kernel can write
+    [GpuKernel]
+    public static void InLongMemoryOfBagsAndReadOnlySpanKernel(
+        [In] DiffLongMemoryBag[] bags,
+        ReadOnlySpan<long> view,
+        [Out] long[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            observed[0] = bags[0].Data.Span[0];
+            observed[1] = bags[0].Data.Span[1];
+            observed[2] = view[0];
+            observed[3] = view[1];
+        }
+    }
+
+    // --- A held read-only view that the kernel pins: a write through the pointer is seen through the other view ---
+    [GpuKernel]
+    public static unsafe void FixedWriteHeldReadOnlyMemoryKernel(
+        DiffReadOnlyIntMemoryBag bag,
+        ReadOnlySpan<int> view,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            fixed (int* p = bag.Data.Span)
+            {
+                p[0] = 99;
+            }
+
+            observed[0] = view[1];
+            observed[1] = bag.Data.Span[0];
+        }
+    }
+
+    // The write is made by the getter of a property that the kernel reads: the kernel body has no fixed statement
+    [GpuKernel]
+    public static void PropertyGetterPinKernel(
+        DiffPinningMemoryBag bag,
+        ReadOnlySpan<int> view,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            var poke = bag.Poke;
+            observed[0] = view[1];
+            observed[1] = bag.Data.Span[0] + poke - 1;
+        }
+    }
+
+    // The same through a partial property: the call binds to the part without a body
+    [GpuKernel]
+    public static void PartialPropertyPinKernel(
+        DiffPartialPinningMemoryBag bag,
+        ReadOnlySpan<int> view,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            var poke = bag.Poke;
+            observed[0] = view[1];
+            observed[1] = bag.Data.Span[0] + poke - 1;
         }
     }
 }
