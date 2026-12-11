@@ -6,17 +6,24 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
 /// </summary>
 internal static class ModPowNttHostController
 {
-    public static void Execute(GpuBigUInt baseVal, GpuBigUInt exp, GpuBigUInt mod, GpuBigUInt resultBuffer)
+    public static void Execute(
+        GpuBigUInt baseVal, GpuBigUInt exp, GpuBigUInt mod, GpuBigUInt resultBuffer,
+        Action<ModPowIterationBuffers>? afterLaunches = null)
     {
         var workspace = baseVal.Workspace;
         var n = mod.NumWords;
 
         // 1. Precompute Reciprocal of Modulus (D)
-        var bActualBits = GpuBigIntDivRem.GetActualBits(mod);
+        // One wait for the stream gives the bit length of the modulus and of the exponent: the walk over the exponent
+        // stops at its top set bit, so no second read-back (and no second wait) is added to the call.
+        GSharpKernelProvider.Instance.KernelBasicMath.GetBitLengths(
+            workspace, mod, exp, out var bActualBits, out var exponentBits);
         if (bActualBits == 0)
         {
             throw new DivideByZeroException();
         }
+
+        var plan = ModPowExponentPlan.FromBitLength(exponentBits);
 
         var lz = n * 32 - bActualBits;
         using var bNorm = new GpuBigUInt(workspace, n);
@@ -49,10 +56,10 @@ internal static class ModPowNttHostController
             CooperativeMegaKernelLauncher.ModPowKernelName,
             smCount: 1);
 
-        GSharpKernelProvider.Instance.KernelAdvancedMath.ExecuteModPowNttMegaKernel(
+        GSharpKernelProvider.Instance.KernelAdvancedMath.ExecuteModPowNttMegaKernelPlanned(
             workspace,
-            baseVal, resultBuffer, mod, reciprocalOfB, exp,
+            baseVal, resultBuffer, mod, reciprocalOfB, exp, in plan,
             n, targetBits,
-            gridDim: 1, blockDim: shape.BlockDim);
+            gridDim: 1, blockDim: shape.BlockDim, afterLaunches);
     }
 }

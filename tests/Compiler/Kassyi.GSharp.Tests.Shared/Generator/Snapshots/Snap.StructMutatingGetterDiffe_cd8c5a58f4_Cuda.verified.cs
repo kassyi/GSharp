@@ -140,8 +140,8 @@ public partial class StructMutatingGetterDifferentialKernels
 public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughIn(in global::Kassyi.GSharp.Tests.Shared.Differential.MutGetCounter c) => global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in c, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughIn).Next + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in c, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughIn + 1).Next;
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughIn = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 132, 65, "ReadTwiceThroughIn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 132, 74, "ReadTwiceThroughIn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 132, 65, "ReadTwiceThroughIn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 132, 74, "ReadTwiceThroughIn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughIn = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughIn);
 
@@ -149,8 +149,8 @@ private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tes
 public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughRef(ref global::Kassyi.GSharp.Tests.Shared.Differential.MutGetCounter c) => global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref c, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughRef).Next + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref c, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughRef + 1).Next;
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughRef = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 135, 67, "ReadTwiceThroughRef", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 135, 76, "ReadTwiceThroughRef", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 135, 67, "ReadTwiceThroughRef", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 135, 76, "ReadTwiceThroughRef", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughRef = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughRef);
 
@@ -317,9 +317,9 @@ return __gsharp_mb_N;
 }
 __device__ inline int __gsharp_mb_PeekNext() const {
 return ([&]() {
-auto __gsharp_seq_4 = __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetBox_g1_bSystem__Single_e((*this)).__gsharp_mb_Next();
-auto __gsharp_seq_5 = __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetBox_g1_bSystem__Single_e((*this)).__gsharp_mb_Next();
-return __gsharp_add_i32(__gsharp_seq_4,__gsharp_seq_5);
+auto __gsharp_seq_6 = __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetBox_g1_bSystem__Single_e((*this)).__gsharp_mb_Next();
+auto __gsharp_seq_7 = __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetBox_g1_bSystem__Single_e((*this)).__gsharp_mb_Next();
+return __gsharp_add_i32(__gsharp_seq_6,__gsharp_seq_7);
 }());
 }
 }
@@ -336,9 +336,9 @@ struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetPair_g1_bS
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetBox_g1_bSystem__Single_e __gsharp_mb_Inner;
 __device__ inline int __gsharp_mb_PeekInner() const {
 return ([&]() {
-auto __gsharp_seq_6 = __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetBox_g1_bSystem__Single_e(__gsharp_mb_Inner).__gsharp_mb_Next();
-auto __gsharp_seq_7 = __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetBox_g1_bSystem__Single_e(__gsharp_mb_Inner).__gsharp_mb_Next();
-return __gsharp_add_i32(__gsharp_seq_6,__gsharp_seq_7);
+auto __gsharp_seq_8 = __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetBox_g1_bSystem__Single_e(__gsharp_mb_Inner).__gsharp_mb_Next();
+auto __gsharp_seq_9 = __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetBox_g1_bSystem__Single_e(__gsharp_mb_Inner).__gsharp_mb_Next();
+return __gsharp_add_i32(__gsharp_seq_8,__gsharp_seq_9);
 }());
 }
 }
@@ -405,7 +405,11 @@ return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
 }()));
 }
 __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_4_o,16), 128988460u)=__gsharp_id_10_sum;
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_4_o,17), 1186416924u)=__gsharp_add_i32(__gsharp_id_9_counters[0].__gsharp_mb_N,__gsharp_id_9_counters[1].__gsharp_mb_N);
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_4_o,17), 1186416924u)=([&]() {
+auto __gsharp_seq_4 = __gsharp_id_9_counters[0].__gsharp_mb_N;
+auto __gsharp_seq_5 = __gsharp_id_9_counters[1].__gsharp_mb_N;
+return __gsharp_add_i32(__gsharp_seq_4,__gsharp_seq_5);
+}());
 __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_4_o,18), 976553936u)=__gsharp_id_6_c.__gsharp_mb_Doubled();
 auto __gsharp_id_12_box = ([&]() {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetBox_g1_bSystem__Single_e __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_N = __gsharp_id_3_x; __gsharp_tmp.__gsharp_mb_Tag = 1.5f; return __gsharp_tmp; }

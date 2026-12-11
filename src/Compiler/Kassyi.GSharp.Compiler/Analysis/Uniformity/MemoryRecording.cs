@@ -25,12 +25,14 @@ internal static class MemoryRecording
                  IInstanceReferenceOperation))
         {
             references.AddUnknownTarget(refLocal);
+            values.DefineUnfollowed();
         }
     }
 
     // <local> = <value> for a local of array, span or SharedMemory<T> type: a copy of a reference to memory is the same
-    // memory, also through a flow capture (c ? a : b); a SharedMemory<T> made here is a memory of its own; any other
-    // array (a stack array) belongs to the thread
+    // memory, also through a flow capture (c ? a : b) or a call that returns memory (Gpu.NotNull(a), new Span<T>(a),
+    // a.Slice(i)), which refers to the memory of its arguments (MemoryResolver); a SharedMemory<T> made here is a
+    // memory of its own; any other array (a stack array) belongs to the thread
     public static void Hold(MemoryValues values, MemoryReferences references, ILocalSymbol local, IOperation value)
     {
         if (GetName(value) is { } name)
@@ -45,6 +47,57 @@ internal static class MemoryRecording
         else if (local.Type.IsSharedMemoryType())
         {
             values.MemoryOf(local);
+        }
+        else if (IsMemoryCall(value))
+        {
+            AllocateCallOperands(values, value);
+            references.AddSource(local, value);
+        }
+    }
+
+    /// <summary>
+    /// <c>s.Field = value</c> on a struct only the method holds (FieldAttachment.Aliases): the field and the memory of
+    /// the value, which the summary merges.
+    /// </summary>
+    public static void AllocateAlias(MemoryValues values, ISimpleAssignmentOperation alias)
+    {
+        AllocateReference(values, alias.Target);
+        AllocateReference(values, alias.Value);
+    }
+
+    /// <summary>
+    /// The memory of each field of a struct passed by ref (and of the structs it holds), whose fields a callee may
+    /// alias (FieldAttachment).
+    /// </summary>
+    public static void AllocateFields(MemoryValues values, ITypeSymbol type)
+    {
+        if (type is INamedTypeSymbol { IsValueType: true, IsRefLikeType: false } structType)
+        {
+            AddFieldTargets(values, structType, ImmutableArray.CreateBuilder<MemoryCallTarget>(),
+                new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default));
+        }
+    }
+
+    // The memories that the operands of a call returning memory name, also through a nested call
+    private static void AllocateCallOperands(MemoryValues values, IOperation call)
+    {
+        foreach (var operand in Unwrap(call).ChildOperations)
+        {
+            var value = operand is IArgumentOperation argument ? argument.Value : operand;
+            // A pointer first, also one passed by reference: a span made over it may be any memory (MemoryResolver),
+            // also a field the method does not name
+            if (value.Type is IPointerTypeSymbol || Unwrap(value).Type is IPointerTypeSymbol)
+            {
+                values.DefineUnfollowed();
+            }
+            else if (IsReferenceToLocation(operand))
+            {
+                AllocateLocation(values, ContainingFieldLocation(value));
+            }
+            else
+            {
+                AllocateReference(values, value);
+            }
         }
     }
 
@@ -62,6 +115,10 @@ internal static class MemoryRecording
         else if (IsLocation(ContainingFieldLocation(value)) && capture.Syntax.Parent is not WithExpressionSyntax)
         {
             AllocateLocation(values, ContainingFieldLocation(value));
+        }
+        else if (IsMemoryCall(value))
+        {
+            AllocateCallOperands(values, value);
         }
         else if (Unwrap(value) is not IFlowCaptureReferenceOperation)
         {
@@ -145,6 +202,9 @@ internal static class MemoryRecording
             case IInvocationOperation invocation:
                 AllocateArguments(values, invocation);
                 break;
+            case var pointed when IsPointerLocation(pointed):
+                values.DefineUnfollowed();
+                break;
         }
     }
 
@@ -174,6 +234,12 @@ internal static class MemoryRecording
             AllocateName(values, name);
             targets.Add(new MemoryCallTarget(kind, Unwrap(reference), Ordinal: ordinal));
         }
+        else if (IsMemoryCall(reference))
+        {
+            // Memory a call returns passed straight on (M(new Span<int>(a)), M(a.AsSpan())): the memory of its operands
+            AllocateCallOperands(values, reference);
+            targets.Add(new MemoryCallTarget(kind, Unwrap(reference), Ordinal: ordinal));
+        }
         else if (reference.Type is INamedTypeSymbol { IsValueType: true, IsRefLikeType: false } structType)
         {
             AddFieldTargets(values, structType, targets, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default));
@@ -199,7 +265,8 @@ internal static class MemoryRecording
     }
 
     // A field that holds memory is a target (an auto-property is named by the property, as its readers name it); a
-    // struct field is followed into its own fields
+    // struct field is followed into its own fields. The property of a backing field whose getter returns another field
+    // has no key of the callee's summary (MemoryValues.TryGetFieldKey): its readers may reach any field
     private static void AddFieldTarget(MemoryValues values, IFieldSymbol field,
         ImmutableArray<MemoryCallTarget>.Builder targets, HashSet<ITypeSymbol> visited)
     {
@@ -208,7 +275,8 @@ internal static class MemoryRecording
             var name = StructAbiMembers.TryGetBackingFieldProperty(field, out var property)
                 ? property
                 : (ISymbol)field;
-            targets.Add(new MemoryCallTarget(MemoryCallTargetKind.Field, null, values.MemoryOf(name)));
+            targets.Add(new MemoryCallTarget(MemoryCallTargetKind.Field, null, values.MemoryOf(name),
+                Field: MemoryValues.TryGetFieldKey(name, out var key) ? key : null));
         }
         else if (field.Type is INamedTypeSymbol { IsValueType: true, IsRefLikeType: false } nested)
         {
@@ -221,6 +289,10 @@ internal static class MemoryRecording
         if (GetName(reference) is { } name)
         {
             AllocateName(values, name);
+        }
+        else if (IsMemoryCall(reference))
+        {
+            AllocateCallOperands(values, reference);
         }
     }
 

@@ -69,6 +69,11 @@ export interface JobRequest {
   turn?: number | null;
   /** Memory budget the job takes from the test memory pool, in MB (absent from older clients). */
   memoryMb?: number;
+  /**
+   * Whether the command compiles, as the plugins' `compiles` hook answered (absent when no plugin knew it, and from
+   * older clients): the scheduler counts the compile memory of a job that does (memory headroom).
+   */
+  compiles?: boolean;
   /** Estimate fallback keys computed by the client (absent from older clients). */
   keys?: CommandKeys;
   /** The turn resource of a --gpu run or a holder (a name of resources.ts; absent from older clients: "gpu"). */
@@ -162,6 +167,16 @@ export interface JobView {
   gpuTurn: boolean;
   /** The memory budget it takes from the pool, in MB (absent from older schedulers). */
   memoryMb?: number;
+  /** Whether its command compiles, as its client's plugins said; absent when they did not know (JobRequest.compiles). */
+  compiles?: boolean;
+  /**
+   * The memory the compiler server of its worktree is learned to grow by for this command, in MB, and where the value
+   * came from (exact, normalized, shape, kind, largest, default); absent for a job with nothing to say (older schedulers too).
+   */
+  compileMb?: number;
+  compileFrom?: string;
+  /** While it runs: how far the compiler servers tied to its worktree have grown since it started, in MB. */
+  compileGrowthMb?: number;
   /** The turn resource it uses and how it shares it (absent from older schedulers, and when none was asked). */
   resource?: string;
   share?: "shared";
@@ -280,7 +295,8 @@ export type ServerMessage =
   | { type: "cancel-result"; cancelled: number[] }
   | { type: "stopping"; running: number; waiting: number }
   | { type: "move-result"; id: number; position: number }
-  | { type: "start-result"; id: number }
+  /** `waitsFor`: the resource a started GPU turn still waits for (absent when the next grant takes it). */
+  | { type: "start-result"; id: number; waitsFor?: string }
   | { type: "resolved"; id: number }
   /** The answer of pause and resume: the queue's state now, and whether this call changed it. */
   | { type: "pause-result"; paused: boolean; changed: boolean; running: number; waiting: number; pausedAt: number }
@@ -424,6 +440,11 @@ export function isCommandKeys(value: unknown): value is CommandKeys {
 /** The `memoryMb` of a JobRequest; undefined when missing or invalid. */
 export function memoryMbField(message: Incoming): number | undefined {
   return isMemoryMb(message.memoryMb) ? message.memoryMb : undefined;
+}
+
+/** The `compiles` of a JobRequest; undefined when missing or not a boolean. */
+export function compilesField(message: Incoming): boolean | undefined {
+  return typeof message.compiles === "boolean" ? message.compiles : undefined;
 }
 
 /** The `keys` of a JobRequest, copied without other fields; undefined when missing or invalid. */

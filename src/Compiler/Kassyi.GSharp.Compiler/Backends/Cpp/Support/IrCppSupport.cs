@@ -11,9 +11,11 @@ internal static class IrCppSupport
     // A new family of nodes adds its group here
     private static readonly SupportGroup[] s_groups =
     [
+        IrCppSupportBarriers.TryOf,
         IrCppSupportStatements.TryOf,
         IrCppSupportLeaves.TryOf,
-        IrCppSupportOperators.TryOf
+        IrCppSupportOperators.TryOf,
+        IrCppSupportSequences.TryOf
     ];
 
     /// <summary>
@@ -47,6 +49,12 @@ internal static class IrCppSupport
         if (!support.IsSupported)
         {
             unsupported.Add(IrSupportKey.Of(profile.Route, node, support));
+        }
+
+        // A node written as its value writes none of its operands: what is below it needs no row
+        if (support.WritesNoOperands)
+        {
+            return;
         }
 
         foreach (var child in IrNodeChildren.Of(node))

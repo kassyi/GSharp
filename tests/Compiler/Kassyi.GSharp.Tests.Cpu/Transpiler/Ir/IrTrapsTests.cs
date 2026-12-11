@@ -96,6 +96,27 @@ public class IrTrapsTests
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
+    public void MayTrap_CallOfAFunctionThatCannotThrow_ReturnsFalse()
+    {
+        // mutant: IrTraps without the classification of the call counts every call as a check
+        var (irMethod, _, _, _) = GetMethod("QuietCall");
+
+        Assert.False(IrTraps.MayTrap(IrTestCases.Result(irMethod)));
+    }
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("ThrowingCall")]
+    [InlineData("ArrayArgumentCall")]
+    public void MayTrap_CallThatMayThrow_ReturnsTrue(string name)
+    {
+        var (irMethod, _, _, _) = GetMethod(name);
+
+        Assert.True(IrTraps.MayTrap(IrTestCases.Result(irMethod)));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
     public void MayTrap_IsNullTest_ReturnsFalse()
     {
         var (irMethod, _, _, _) = GetMethod("IsNullTest");
@@ -161,7 +182,10 @@ public class IrTrapsTests
             "ElementRead",
             "LengthRead",
             "UnwrapNullable",
-            "FloatMath"
+            "FloatMath",
+            "QuietCall",
+            "ThrowingCall",
+            "ArrayArgumentCall"
         ];
 
         foreach (var caseName in cases)
@@ -175,6 +199,54 @@ public class IrTrapsTests
 
             Assert.Equal(syntaxEffects.MayThrow, irEffects.MayThrow);
         }
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("NullableValue")]
+    [InlineData("UnwrapNullable")]
+    public void EmitsCheck_NullableValueOrUnwrap_ReturnsFalse(string method)
+    {
+        var (irMethod, _, _, compilation) = GetMethod(method);
+        var result = IrTestCases.Result(irMethod);
+
+        // mutant: removing the matching line of IrTraps.IsUnchecked makes EmitsCheck true here
+        Assert.True(IrTraps.MayTrap(result));
+        Assert.False(IrTraps.EmitsCheck(result, IrTrapReading.Undecided));
+        Assert.False(IrEffects.Of(result, compilation).EmitsCheck);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("PointerRead")]
+    [InlineData("PointerElementRead")]
+    [InlineData("SharedMemoryElementRead")]
+    public void EmitsCheck_PointerOrSharedMemoryAccess_ReturnsFalse(string method)
+    {
+        var (irMethod, syntax, model, compilation) = GetMethod(method);
+        var result = IrTestCases.Result(irMethod);
+
+        // mutant: removing the pointer or the SharedMemory line of IrTraps.IsUnchecked makes EmitsCheck true here
+        Assert.False(IrTraps.EmitsCheck(result, IrTrapReading.Undecided));
+        Assert.False(IrEffects.Of(result, compilation).EmitsCheck);
+        Assert.False(ExpressionEffects.Of(GetResultInitializerSyntax(syntax), model).EmitsCheck);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("ElementRead")]
+    [InlineData("DivideByAny")]
+    [InlineData("ElementAtNullableValue")]
+    [InlineData("PointerAtElement")]
+    [InlineData("SharedMemoryAtElement")]
+    public void EmitsCheck_ElementOrDivision_ReturnsTrue(string method)
+    {
+        var (irMethod, _, _, compilation) = GetMethod(method);
+        var result = IrTestCases.Result(irMethod);
+
+        // mutant: passing false as the second argument of WithThrow in IrEffects.Of makes the effects miss it
+        Assert.True(IrTraps.EmitsCheck(result, IrTrapReading.Undecided));
+        Assert.True(IrEffects.Of(result, compilation).EmitsCheck);
     }
 
     private static (IrMethod Method, MethodDeclarationSyntax Syntax, SemanticModel Model, Compilation Compilation)

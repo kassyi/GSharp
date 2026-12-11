@@ -15,6 +15,10 @@ internal static class IrCppSupportOperators
     private const string Location = "Location";
     private const string NoOperator = "NoOperator";
 
+    // An operator that ends in a sign, over a sequence whose first operand begins with that sign: the syntax route
+    // puts a space between them by the leftmost operand of the source, which the sequence no longer holds exactly
+    private const string SignedSequence = "SignedSequence";
+
     /// <summary>
     /// Whether <paramref name="node"/> is an operator, a conditional or a conversion and, when it is, whether the C++
     /// writer spells it on <paramref name="profile"/>; the operands are counted on their own.
@@ -55,8 +59,15 @@ internal static class IrCppSupportOperators
         }
 
         var decided = unary.Decided;
+        if (decided.Folded is null && decided.Helper is null && !decided.ConvertsOperand &&
+            IrCppOperatorText.Of(unary.Operator.Kind) is [.., ('-' or '+') and var sign] &&
+            IrCppSpacing.StartsWithSign(unary.Operand, sign, out var throughSequence) && throughSequence)
+        {
+            return IrSupport.Unspelled(SignedSequence);
+        }
+
         return IrSupport.Spelled(
-            decided.Folded is not null ? "Folded"
+            decided.Folded is not null ? IrSupport.FoldedShape
             : decided.Helper is not null ? "Helper"
             : decided.NarrowEnumType is not null ? "NarrowEnum"
             : decided.PromotedType is not null ? "Promoted"
@@ -75,10 +86,11 @@ internal static class IrCppSupportOperators
             return IrSupport.Unspelled(Location);
         }
 
-        var decided = binary.Decided;
-        if (decided.Folded is not null)
+        // The shape the writer spells; the rows below add only what the writer cannot spell in that shape
+        var shape = IrCppBinaryShapes.Of(binary);
+        if (shape == IrCppBinaryShape.Folded)
         {
-            return IrSupport.Spelled("Folded");
+            return IrSupport.Spelled(IrSupport.FoldedShape);
         }
 
         // The syntax route writes the operands of a delegate operator as they are; a delegate has no C++ operator
@@ -87,52 +99,34 @@ internal static class IrCppSupportOperators
             return IrSupport.Unspelled("Delegate");
         }
 
-        if (IrCppBinaryWriter.IsStringComparisonFoldedToBool(binary, out _))
+        var kind = binary.Operator.Kind;
+        if (shape is IrCppBinaryShape.Plain or IrCppBinaryShape.NarrowEnum or IrCppBinaryShape.Promoted &&
+            !(shape == IrCppBinaryShape.Promoted && binary.Decided.ConvertsRight) &&
+            IrCppOperatorText.TryOf(kind, out var text) && text is [.., ('-' or '+') and var sign] &&
+            IrCppSpacing.StartsWithSign(binary.Right, sign, out var throughSequence) && throughSequence)
         {
-            return IrSupport.Spelled("FoldedBool");
+            return IrSupport.Unspelled(SignedSequence);
         }
 
-        if (!IrCppOperatorText.TryOf(binary.Operator.Kind, out _) &&
-            binary.Operator.Kind != BinaryOperatorKind.UnsignedRightShift && decided.Helper is null &&
-            decided.FloatingRemainder is null)
+        return shape switch
         {
-            return IrSupport.Unspelled(NoOperator);
-        }
-
-        // The decision holds the type of a folded integer only: where C# folds a floating-point division by zero, the
-        // value would be written in the type of the place that uses it, which the decision does not hold
-        if (IrCppBinaryWriter.IsFloatingDivisionByConstantZero(binary))
-        {
-            return IrSupport.Unspelled("FloatDivisionByZero");
-        }
-
-        if (decided.FloatingRemainder is not null)
-        {
-            return IrSupport.Spelled("FloatingRemainder");
-        }
-
-        if (decided.Helper is not null)
-        {
-            return IrSupport.Spelled("Helper");
-        }
-
-        if (decided.ShiftMask != 0)
-        {
+            IrCppBinaryShape.FoldedBool => IrSupport.Spelled(IrSupport.FoldedBoolShape),
+            IrCppBinaryShape.Remainder => IrSupport.Spelled("FloatingRemainder"),
+            IrCppBinaryShape.Helper => IrSupport.Spelled("Helper"),
+            // The decision holds the type of a folded integer only: where C# folds a floating-point division by zero,
+            // the value would be written in the type of the place that uses it, which the decision does not hold
+            IrCppBinaryShape.Unsupported => IrSupport.Unspelled("FloatDivisionByZero"),
+            _ when !IrCppOperatorText.TryOf(kind, out _) && kind != BinaryOperatorKind.UnsignedRightShift =>
+                IrSupport.Unspelled(NoOperator),
             // A >>> of a signed type is not the C++ operator >>, whatever the decision says about its count
-            return IrCppBinaryWriter.IsShiftOperator(binary)
+            IrCppBinaryShape.Shift => IrCppShift.IsShiftOperator(binary)
                 ? IrSupport.Spelled("Shift")
-                : IrSupport.Unspelled("UnsignedShift");
-        }
-
-        if (binary.Operator.Kind == BinaryOperatorKind.UnsignedRightShift)
-        {
-            return IrSupport.Unspelled("UnsignedShift");
-        }
-
-        return IrSupport.Spelled(
-            decided.NarrowEnumType is not null ? "NarrowEnum"
-            : decided.PromotedType is not null ? "Promoted"
-            : "Plain");
+                : IrSupport.Unspelled("UnsignedShift"),
+            _ when kind == BinaryOperatorKind.UnsignedRightShift => IrSupport.Unspelled("UnsignedShift"),
+            IrCppBinaryShape.NarrowEnum => IrSupport.Spelled("NarrowEnum"),
+            IrCppBinaryShape.Promoted => IrSupport.Spelled("Promoted"),
+            _ => IrSupport.Spelled("Plain")
+        };
     }
 
     private static IrSupport OfConditional(IrConditional conditional)
@@ -160,9 +154,11 @@ internal static class IrCppSupportOperators
     private static IrSupport OfConversion(IrConversion conversion, CppBodyProfile profile)
     {
         var decided = conversion.Decided;
-        if (decided.Form == IrConversionForm.Unsupported)
+        // Only the forms IrCppConversionWriter spells: a form added to the decision is not spelled until it is listed
+        if (decided.Form is not (IrConversionForm.Transparent or IrConversionForm.Folded or
+            IrConversionForm.FloatToInteger or IrConversionForm.Cast))
         {
-            return IrSupport.Unspelled("Unsupported");
+            return IrSupport.Unspelled(decided.Form.ToString());
         }
 
         if (conversion.Category == IrCategory.Location)

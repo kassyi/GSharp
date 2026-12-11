@@ -1,3 +1,5 @@
+using Kassyi.GSharp.Compiler.Backends.Cpp;
+
 namespace Kassyi.GSharp.Compiler.Transpiler;
 
 /// <summary>
@@ -29,8 +31,16 @@ internal static class RefLocals
     public static bool TryWriteDeclaration(VariableDeclaratorSyntax declarator, ref bool hasEmittedAny,
         ref TranspileContext context)
     {
-        if (declarator.Parent is not VariableDeclarationSyntax { Type: RefTypeSyntax } declaration ||
-            context.Query.SemanticModel.GetDeclaredSymbol<ILocalSymbol>(declarator) is not { } local)
+        if (declarator.Parent is not VariableDeclarationSyntax declaration ||
+            RefTypeOf(declaration) is not { } refType)
+        {
+            return false;
+        }
+
+        // A reference that a lowering pass made has no symbol: it is a pointer of the type of what it selects
+        var compilerMade = IsCompilerMade(declarator);
+        var local = context.Query.SemanticModel.GetDeclaredSymbol<ILocalSymbol>(declarator);
+        if (local is null && !compilerMade)
         {
             return false;
         }
@@ -43,14 +53,22 @@ internal static class RefLocals
         hasEmittedAny = true;
 
         // The block around the switch declares the pointer that another switch section uses: <name> = <pointer>
-        if (SwitchSectionLocals.IsDeclaredBeforeSwitch(declarator, context.Query.SemanticModel))
+        if (!compilerMade && SwitchSectionLocals.IsDeclaredBeforeSwitch(declarator, context.Query.SemanticModel))
         {
             CppNameResolver.AppendDeclaredName(declarator, declarator.Identifier, ref context);
             DeclarationTranspilerHelper.WriteDeclaratorInitializer(declarator, ref context);
             return true;
         }
 
-        WriteType(local, ref context);
+        if (local is null)
+        {
+            WriteCompilerMadeType(declarator, refType, ref context);
+        }
+        else
+        {
+            WriteType(local, ref context);
+        }
+
         CppNameResolver.AppendDeclaredName(declarator, declarator.Identifier, ref context);
         if (declarator.Initializer == null)
         {
@@ -66,6 +84,68 @@ internal static class RefLocals
         }
 
         DeclarationTranspilerHelper.WriteDeclaratorInitializer(declarator, ref context);
+        return true;
+    }
+
+    /// <summary>
+    /// Whether <paramref name="declaration"/> declares ref locals: <c>ref int x = ref y</c>, also <c>scoped ref</c> and
+    /// <c>ref readonly</c>.
+    /// </summary>
+    public static bool IsRefDeclaration(VariableDeclarationSyntax declaration) => RefTypeOf(declaration) is not null;
+
+    private static RefTypeSyntax? RefTypeOf(VariableDeclarationSyntax declaration) =>
+        declaration.Type switch
+        {
+            RefTypeSyntax refType => refType,
+            ScopedTypeSyntax { Type: RefTypeSyntax refType } => refType,
+            _ => null,
+        };
+
+    /// <summary>
+    /// Writes <c>[const ]&lt;type&gt; *&lt;name&gt; = &lt;pointer&gt;, *&lt;name&gt; = &lt;pointer&gt;</c>, the ref
+    /// locals that a <c>for</c> statement declares (<c>for (ref int x = ref p, y = ref q; ...)</c>), or
+    /// <see langword="false"/> when <paramref name="declaration"/> declares no ref local. A declaration of C++ names
+    /// the type of its declarators once, so a pointer type is split: the type it points at is written once and each
+    /// declarator carries the stars (<c>for (ref int* x = ref p, y = ref q; ...)</c> is <c>int **x = p, **y = q</c>),
+    /// with the <c>const</c> of a <c>ref readonly</c> pointer after the stars of the pointer that it makes constant
+    /// (<c>int *const *x</c>).
+    /// </summary>
+    public static bool TryWriteForDeclaration(VariableDeclarationSyntax declaration, ref TranspileContext context)
+    {
+        if (!IsRefDeclaration(declaration) ||
+            declaration.Variables is not [var first, ..] ||
+            context.Query.SemanticModel.GetDeclaredSymbol<ILocalSymbol>(first) is not { } local)
+        {
+            return false;
+        }
+
+        var isReadOnly = local.RefKind == RefKind.RefReadOnly;
+        var pointedAt = local.Type;
+        var depth = 0;
+        while (pointedAt is IPointerTypeSymbol pointer)
+        {
+            pointedAt = pointer.PointedAtType;
+            depth++;
+        }
+
+        context.Emitter.Writer.AppendIf(isReadOnly && depth == 0, "const ");
+        context.Emitter.Dialect.AppendType(ref context, pointedAt);
+        context.Emitter.Writer.Append(' ');
+        for (var i = 0; i < declaration.Variables.Count; i++)
+        {
+            var variable = declaration.Variables[i];
+            context.Emitter.Writer.AppendIf(i > 0, ",");
+            for (var star = 0; star < depth; star++)
+            {
+                context.Emitter.Writer.Append('*');
+            }
+
+            context.Emitter.Writer.AppendIf(isReadOnly && depth > 0, "const ");
+            context.Emitter.Writer.Append('*');
+            CppNameResolver.AppendDeclaredName(variable, variable.Identifier, ref context);
+            DeclarationTranspilerHelper.WriteDeclaratorInitializer(variable, ref context);
+        }
+
         return true;
     }
 
@@ -125,20 +205,54 @@ internal static class RefLocals
         context.Emitter.Writer.Append(' ');
     }
 
-    /// <summary><c>[const ]&lt;type&gt;[&amp;]</c>: the C++ return type of a local function.</summary>
+    /// <summary><c>[const ]&lt;type&gt;[&amp;]</c> (<c>&lt;type&gt; const[&amp;]</c> for a pointer): the C++ return type of a local function.</summary>
     public static void AppendReturnType(IMethodSymbol? method, ref TranspileContext context)
     {
         var isReadOnly = method is { RefKind: RefKind.RefReadOnly };
-        context.Emitter.Writer.AppendIf(isReadOnly, "const ");
+        CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, isReadOnly, method?.ReturnType);
         context.Emitter.Dialect.AppendType(ref context, method?.ReturnType);
+        CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, isReadOnly, method?.ReturnType);
         context.Emitter.Writer.AppendIf(method is { RefKind: RefKind.Ref or RefKind.RefReadOnly }, "&");
+    }
+
+    /// <summary>
+    /// Whether <paramref name="node"/>, the declarator or a use of a reference that a lowering pass made, is one: it
+    /// has no symbol to say that it is a ref local, so the pass marks it
+    /// (<see cref="LoweringAnnotations.RefTempAnnotationKind"/>), as it records the type of a temporary
+    /// (<see cref="LoweringAnnotations.SpilledTypeSpanAnnotationKind"/>).
+    /// </summary>
+    internal static bool IsCompilerMade(SyntaxNode node) =>
+        node.HasAnnotations(LoweringAnnotations.RefTempAnnotationKind);
+
+    // [const ]<type>* , the type of the pointer that a compiler-made reference holds: the type of what it selects, which
+    // its declarator records, or auto* (the address of the initializer) when that is not known
+    private static void WriteCompilerMadeType(VariableDeclaratorSyntax declarator, RefTypeSyntax refType,
+        ref TranspileContext context)
+    {
+        var isReadOnly = refType.ReadOnlyKeyword.IsKind(SyntaxKind.ReadOnlyKeyword);
+        var type = context.Query.SemanticModel.GetTypeSymbol(declarator);
+        CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, isReadOnly, type);
+        if (type is not null)
+        {
+            context.Emitter.Dialect.AppendType(ref context, type);
+            CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, isReadOnly, type);
+        }
+        else
+        {
+            context.Emitter.Writer.AppendIf(isReadOnly, "const ");
+            context.Emitter.Writer.Append("auto");
+        }
+
+        context.Emitter.Writer.Append("* ");
     }
 
     // [const ]<type>* , the type of the pointer that the ref local holds
     internal static void WriteType(ILocalSymbol local, ref TranspileContext context)
     {
-        context.Emitter.Writer.AppendIf(local.RefKind == RefKind.RefReadOnly, "const ");
+        var isReadOnly = local.RefKind == RefKind.RefReadOnly;
+        CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, isReadOnly, local.Type);
         context.Emitter.Dialect.AppendType(ref context, local.Type);
+        CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, isReadOnly, local.Type);
         context.Emitter.Writer.Append("* ");
     }
 }

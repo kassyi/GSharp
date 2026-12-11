@@ -136,11 +136,50 @@ internal static class IrCppStatementWriter
     // return; or return <value>;
     private static void WriteReturn(IrReturn jump, in IrCppContext context)
     {
-        if (context.ReturnForm != IrCppReturnForm.DeviceFunction)
+        switch (context.ReturnForm)
         {
-            throw new InvalidOperationException($"The writer does not spell a return of {context.ReturnForm}.");
+            case IrCppReturnForm.DeviceFunction:
+                WriteDeviceFunctionReturn(jump, in context);
+                break;
+            case IrCppReturnForm.KernelVoid:
+                if (jump.Value is not null)
+                {
+                    throw new InvalidOperationException("A kernel without a result returns no value.");
+                }
+
+                context.Environment.Writer.Append("return;");
+                break;
+            case IrCppReturnForm.KernelResultBuffer:
+                WriteKernelResultBufferReturn(jump, in context);
+                break;
+            default:
+                throw new InvalidOperationException($"The writer does not spell a return of {context.ReturnForm}.");
+        }
+    }
+
+    // <result buffer>[<global thread index>] = <value>;  then return;
+    private static void WriteKernelResultBufferReturn(IrReturn jump, in IrCppContext context)
+    {
+        if (jump.Value is not { } value)
+        {
+            throw new InvalidOperationException("A kernel with a result returns a value.");
         }
 
+        var writer = context.Environment.Writer;
+        writer.Append(GSharpInternalNames.ReturnValue.Buffer);
+        using (writer.Brackets())
+        {
+            writer.Append(GSharpInternalNames.ReturnValue.GlobalThreadIndex);
+        }
+
+        writer.Append(" = ");
+        IrCppExpressionWriter.Write(value, in context);
+        writer.AppendLine(";");
+        writer.Append("return;");
+    }
+
+    private static void WriteDeviceFunctionReturn(IrReturn jump, in IrCppContext context)
+    {
         var writer = context.Environment.Writer;
         if (jump.Value is not { } value)
         {

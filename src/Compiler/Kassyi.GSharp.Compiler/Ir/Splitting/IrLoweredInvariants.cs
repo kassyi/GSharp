@@ -264,17 +264,13 @@ internal sealed class IrLoweredInvariants
     // The statement that stores the read temporary of compound in its target: <target> = t;
     private int IndexOfStore(IrCompoundAssignment compound)
     {
-        var temporary = TemporaryOf(compound.Target);
+        var temporary = TemporaryOf(compound.Target, reference: false);
         for (var index = 0; index < _lowered.Statements.Length; index++)
         {
             if (temporary is not null && _lowered.Statements[index] is IrExpressionStatement
                 {
-                    Expression: IrAssignment
-                    {
-                        Target: not IrVariableReference { Variable.Kind: IrVariableKind.Temporary },
-                        Value: IrVariableReference read
-                    }
-                } && read.Variable == temporary)
+                    Expression: IrAssignment { Target: var target, Value: IrVariableReference read }
+                } && read.Variable == temporary && IsStoreTarget(target))
             {
                 return index;
             }
@@ -283,10 +279,19 @@ internal sealed class IrLoweredInvariants
         return -1;
     }
 
+    // [WHY] A store writes the location of the target: a variable that lowering declared is the target only when it
+    // is a reference temporary (the stack form selects the location once, into a reference, and stores through it)
+    private bool IsStoreTarget(IrExpression target) =>
+        target is not IrVariableReference { Variable.Kind: IrVariableKind.Temporary } reference ||
+        _lowered.Temporaries
+            .AsStackEnumerable()
+            .Any(reference.Variable, static (temporary, variable) =>
+                temporary.Kind == IrTemporaryKind.Reference && temporary.Variable == variable);
+
     // The top-level statement a step wrote: the declaration of its temporary, or its check; -1 when it wrote none
     private int IndexOfOutput(IrSpillStep step)
     {
-        var temporary = TemporaryOf(step.Node);
+        var temporary = TemporaryOf(step.Node, step is IrSpillReference);
         for (var index = 0; index < _lowered.Statements.Length; index++)
         {
             var statement = _lowered.Statements[index];
@@ -308,10 +313,13 @@ internal sealed class IrLoweredInvariants
         statement is IrExpressionStatement { Expression: IrAssignment { Target: IrDiscard, Value: var value } } &&
         value.Source == location.Source;
 
-    private IrVariable? TemporaryOf(IrExpression origin) =>
+    // [WHY] One location can have both a reference temporary and a read temporary (a compound assignment to a
+    // returned reference), so the lookup names which of the two it wants
+    private IrVariable? TemporaryOf(IrExpression origin, bool reference) =>
         _lowered.Temporaries
             .AsStackEnumerable()
-            .Where(origin, static (temporary, node) => temporary.Origin == node)
+            .Where((origin, reference), static (temporary, key) =>
+                temporary.Origin == key.origin && (temporary.Kind == IrTemporaryKind.Reference) == key.reference)
             .Select(static temporary => temporary.Variable)
             .FirstOrDefault();
 

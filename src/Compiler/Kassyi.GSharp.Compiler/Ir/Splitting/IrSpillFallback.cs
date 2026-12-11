@@ -26,13 +26,15 @@ internal enum IrSpillFallback
     /// <summary>
     /// A location that must be evaluated before a split, or that holds one, cannot be rebuilt from parts: a property or
     /// call that returns a reference, a <see langword="ref"/> conditional, a <see langword="ref"/> local or
-    /// assignment, an address.
+    /// assignment, an address. The frame form only for a property, a call or an inline array element that returns a
+    /// reference: the stack form keeps a reference (<see cref="IrSpillReference"/>), unless the location holds a split
+    /// itself.
     /// </summary>
     LocationNotRebuildable,
 
     /// <summary>
-    /// A value of a ref struct type (a span) other than a local must be evaluated before a split: no temporary can keep
-    /// it across the split.
+    /// A value of a ref struct type (a span) other than a local must be evaluated before a split: no temporary of the
+    /// frame form can keep it across the split (the stack form keeps it in a local).
     /// </summary>
     RefLikeOperand,
 

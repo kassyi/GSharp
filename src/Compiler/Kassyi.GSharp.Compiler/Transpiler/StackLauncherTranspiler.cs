@@ -13,8 +13,8 @@ using static GSharpInternalNames.StateMachine;
 /// </summary>
 internal static class StackLauncherTranspiler
 {
-    // Runs each block's GPU threads on their own native stacks while keeping the OpenMP thread's stack pool
-    // for the launch
+    // Runs each block's GPU threads on their own native stacks; the OpenMP thread's pool lives for the launch, and the
+    // stacks it frees stay with the OS thread for the next launch, up to a cap (StackThreads.hpp)
     public static void WriteIndependentBlocks(in HostLauncherTranspiler.KernelStep step, ref TranspileContext context)
     {
         context.Emitter.Writer.Append($"auto {Body} = [&]() ");
@@ -43,7 +43,7 @@ internal static class StackLauncherTranspiler
                 {
                     HostLauncherTranspiler.WriteBlockCoordinates(ref context);
                     context.Emitter.Writer.AppendLine($"{ResetSharedMemory}({SharedMemBytes});");
-                    context.Emitter.Writer.AppendLine($"{ActiveErrorSlot} = &{Error};");
+                    HostLauncherTranspiler.WriteBlockState(ref context);
                     // The threads of a kernel that reaches a warp collective carry the warp state of the state machine
                     var (blockType, threadType) = step.ReachesWarpShuffle
                         ? (GSharpInternalNames.StackWarp.BlockType, GSharpInternalNames.StackWarp.ThreadType)
@@ -54,7 +54,7 @@ internal static class StackLauncherTranspiler
                     context.Emitter.Writer.AppendLine(");");
                     context.Emitter.Writer.AppendLine(
                         $"{threadType}* {Contexts} = {Block}.threads.data();");
-                    context.Emitter.Writer.AppendLine($"std::atomic<bool> {AnyActive}{{true}};");
+                    context.Emitter.Writer.AppendLine($"bool {AnyActive} = true;");
                     HostLauncherTranspiler.WriteRoundDeclaration(step, ref context);
                     context.Emitter.Writer.AppendLine($"while ({AnyActive})");
                     using (context.Emitter.Writer.Scope())

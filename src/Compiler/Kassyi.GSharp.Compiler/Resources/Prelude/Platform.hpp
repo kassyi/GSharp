@@ -14,6 +14,7 @@ static_assert(__cplusplus >= 201703L, "G#: the generated C++ relies on the C++17
 #endif
 #include <vector>
 #include <functional>
+#include <type_traits>
 #include <atomic>
 #include <chrono>
 #include <cstring>

@@ -8,6 +8,20 @@ extern "C" __declspec(dllexport) GSHARP_EXPORT_INLINE void __gsharp_set_thread_i
     gridDim.x = gx; gridDim.y = gy; gridDim.z = gz;
 }
 
+// The block and grid values of a block: a launcher sets them once, before the threads of the block run
+extern "C" __declspec(dllexport) GSHARP_EXPORT_INLINE void __gsharp_set_block_idx(
+    uint32_t bx, uint32_t by, uint32_t bz, uint32_t dx, uint32_t dy, uint32_t dz,
+    uint32_t gx, uint32_t gy, uint32_t gz) {
+    blockIdx.x = bx; blockIdx.y = by; blockIdx.z = bz;
+    blockDim.x = dx; blockDim.y = dy; blockDim.z = dz;
+    gridDim.x = gx; gridDim.y = gy; gridDim.z = gz;
+}
+// The thread index of the thread that runs next, on a block whose values __gsharp_set_block_idx set
+extern "C" __declspec(dllexport) GSHARP_EXPORT_INLINE void __gsharp_set_thread_only_idx(
+    uint32_t tx, uint32_t ty, uint32_t tz) {
+    threadIdx.x = tx; threadIdx.y = ty; threadIdx.z = tz;
+}
+
 // --- Gpu.GridStrideLoop ---
 // The first index and the step over the linear rank of the whole launch, in the order of cooperative_groups
 // grid::thread_rank() / num_threads() (x fastest, blocks in the same order). Both saturate at 2^31: no int index
@@ -180,6 +194,42 @@ inline void __gsharp_bind_smem(__gsharp_block_smem* arena) {
     __gsharp_bound_smem = arena;
 }
 
+// The frames (state machine contexts) of the blocks that one OpenMP thread runs in one launch: allocated for the first
+// block, or again for a larger one, and value-initialized for each block, as std::vector<TContext>(n) initializes them.
+// Only default construction is required of TContext, as for that vector. A frame is destroyed when the next block
+// resets it or the launch ends, not at the end of its block: a context member with a destructor would observe it
+template <typename TContext>
+struct __gsharp_block_frames {
+    TContext* items = nullptr;
+    size_t count = 0;
+    size_t capacity = 0;
+    __gsharp_block_frames() = default;
+    __gsharp_block_frames(const __gsharp_block_frames&) = delete;
+    __gsharp_block_frames& operator=(const __gsharp_block_frames&) = delete;
+    ~__gsharp_block_frames() { delete[] items; }
+    // n frames, each TContext(). Throws std::bad_alloc, which the try of the block reports, as for the vector
+    void reset(size_t n) {
+        if (n > capacity) {
+            delete[] items;
+            items = nullptr;
+            count = 0;
+            capacity = 0;
+            items = new TContext[n]();
+            capacity = n;
+        } else {
+            for (size_t i = 0; i < n; i++) {
+                items[i].~TContext();
+                ::new (static_cast<void*>(items + i)) TContext();
+            }
+        }
+        count = n;
+    }
+    TContext* data() noexcept { return items; }
+    TContext* begin() noexcept { return items; }
+    TContext* end() noexcept { return items + count; }
+    TContext& operator[](size_t i) noexcept { return items[i]; }
+};
+
 // A declaration whose count is a C# constant: a buffer of its own, not counted in sharedMemBytes
 inline void* __gsharp_allocate_smem_static(unsigned long long siteKey, size_t bytes, size_t alignment) {
     __gsharp_block_smem& arena = __gsharp_current_smem();
@@ -264,6 +314,12 @@ inline void* __gsharp_allocate_smem_dynamic(unsigned long long siteKey, long lon
 // completes; the CPU paths report both.
 constexpr uint8_t __gsharp_block_at_grid_sync = 1;
 constexpr uint8_t __gsharp_block_finished = 2;
+// A block whose threads wait at Gpu.SyncThreads and at Gpu.SyncGrid at once (#2421): on the GPU the grid barrier waits at
+// __syncthreads inside, which the block barrier of the other threads would pair with, so the launch may never complete
+constexpr uint8_t __gsharp_block_barrier_split = 3;
+// A block whose thread 0 finished while its other threads wait at the grid sync: it is reported after the phase too, in
+// block order with the split blocks, so that the lowest block is named whatever the schedule
+constexpr uint8_t __gsharp_block_representative_finished = 4;
 
 // Reports thread 0 of a block that finished while the block's other threads wait at a grid sync
 inline void __gsharp_report_representative_finished(GSharpErrorSlot* error, int32_t bx, int32_t by, int32_t bz,
@@ -272,7 +328,7 @@ inline void __gsharp_report_representative_finished(GSharpErrorSlot* error, int3
     std::snprintf(text, sizeof(text),
                   "G#: thread (0,0,0) of block (%d,%d,%d) of %s finished while other threads of its block wait at Gpu.SyncGrid; on the GPU the grid sync never completes",
                   bx, by, bz, kernel);
-    error->Report(GSharpErrorCode::InvalidOperation, text);
+    error->ReportAt(GSharpErrorCode::InvalidOperation, text, 0, 0, 0, (uint32_t)bx, (uint32_t)by, (uint32_t)bz);
 }
 
 // Ends a phase of the grid: true when every block waits at a grid sync, so that the next phase starts; false when every
@@ -299,10 +355,86 @@ inline bool __gsharp_end_grid_phase(GSharpErrorSlot* error, const uint8_t* statu
         std::snprintf(text, sizeof(text),
                       "G#: block (%d,%d,%d) of %s finished while other blocks wait at Gpu.SyncGrid; on the GPU the grid sync never completes",
                       x, y, z, kernel);
-        error->Report(GSharpErrorCode::InvalidOperation, text);
+        error->ReportAt(GSharpErrorCode::InvalidOperation, text, 0, 0, 0, (uint32_t)x, (uint32_t)y, (uint32_t)z);
         return false;
     }
     return anyWaiting;
+}
+
+// Whether a thread of the block waits at Gpu.SyncThreads while another waits at Gpu.SyncGrid; the launcher asks it where no
+// thread of the block can run, before it releases the block barrier
+template <typename TContext>
+inline bool __gsharp_block_barrier_meets_grid_sync(const TContext* contexts, int32_t threads) {
+    bool atBarrier = false;
+    bool atGridSync = false;
+    for (int32_t t = 0; t < threads; t++) {
+        if (contexts[t].__gsharp_yielded_for_block_barrier) {
+            atBarrier = true;
+        } else if (contexts[t].__gsharp_yielded_for_grid_sync) {
+            atGridSync = true;
+        }
+    }
+    return atBarrier && atGridSync;
+}
+
+// Reports the lowest block of the phase that __gsharp_block_barrier_split or __gsharp_block_representative_finished
+// marks, unless the launch already failed: a split block names its lowest thread of each kind, a block whose thread 0
+// finished names that thread. The blocks run in parallel and the error slot keeps the report that came first in time, so
+// the report is made after the phase, in block order, as __gsharp_end_grid_phase does; the text of a split is the one of
+// ManagedGpuContext.BlockBarrierWhileGridSync
+template <typename TContext>
+inline void __gsharp_report_phase_blocks(GSharpErrorSlot* error, const uint8_t* status, int64_t totalBlocks,
+                                         const TContext* gridContexts, int32_t threadsPerBlock,
+                                         uint32_t gridDimX, uint32_t gridDimY, uint32_t blockDimX,
+                                         uint32_t blockDimY, const char* kernel, const char* barrierPlaces,
+                                         const char* gridSyncPlaces) {
+    if (error->HasError()) {
+        return;
+    }
+    for (int64_t block = 0; block < totalBlocks; block++) {
+        if (status[block] != __gsharp_block_barrier_split && status[block] != __gsharp_block_representative_finished) {
+            continue;
+        }
+        int32_t x = (int32_t)(block % gridDimX);
+        int32_t y = (int32_t)((block / gridDimX) % gridDimY);
+        int32_t z = (int32_t)(block / ((int64_t)gridDimX * gridDimY));
+        if (status[block] == __gsharp_block_representative_finished) {
+            __gsharp_report_representative_finished(error, x, y, z, kernel);
+            return;
+        }
+        const TContext* contexts = gridContexts + (size_t)block * threadsPerBlock;
+        int32_t barrierThread = -1;
+        int32_t gridSyncThread = -1;
+        for (int32_t t = 0; t < threadsPerBlock; t++) {
+            if (contexts[t].__gsharp_yielded_for_block_barrier) {
+                if (barrierThread < 0) {
+                    barrierThread = t;
+                }
+            } else if (contexts[t].__gsharp_yielded_for_grid_sync && gridSyncThread < 0) {
+                gridSyncThread = t;
+            }
+        }
+        uint32_t b = (uint32_t)barrierThread;
+        uint32_t g = (uint32_t)gridSyncThread;
+        // The error slot keeps 511 bytes of a message. The advice that ends the text is left out when the text does not
+        // fit with it, as ManagedGpuContext.BlockBarrierWhileGridSync does, so that every path words the report alike
+        constexpr size_t slotTextBytes = 511;
+        const char advice[] = "; every thread of a block must wait at the same barrier, or the GPU may never complete the launch. Move Gpu.SyncThreads out of the branch that depends on the thread; remove it only where Gpu.SyncGrid follows it directly";
+        char text[2048];
+        int head = std::snprintf(text, sizeof(text),
+                                 "G#: thread (%u,%u,%u) of block (%d,%d,%d) of %s waits at Gpu.SyncThreads at %s while thread (%u,%u,%u) of its block waits at Gpu.SyncGrid at %s",
+                                 b % blockDimX, b / blockDimX % blockDimY, b / (blockDimX * blockDimY), x, y, z, kernel,
+                                 barrierPlaces, g % blockDimX, g / blockDimX % blockDimY, g / (blockDimX * blockDimY),
+                                 gridSyncPlaces);
+        if (head >= 0 && (size_t)head + sizeof(advice) - 1 <= slotTextBytes) {
+            std::memcpy(text + head, advice, sizeof(advice));
+        }
+        // The coordinates of the slot are those of the block that the text names and of the thread that it names first:
+        // the calling thread ran some other block last
+        error->ReportAt(GSharpErrorCode::InvalidOperation, text, b % blockDimX, b / blockDimX % blockDimY,
+                        b / (blockDimX * blockDimY), (uint32_t)x, (uint32_t)y, (uint32_t)z);
+        return;
+    }
 }
 
 // Gpu.ThreadFence, ThreadFenceBlock and ThreadFenceSystem: the threads of a launch share host memory, so each is a full

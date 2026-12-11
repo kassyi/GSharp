@@ -186,6 +186,38 @@ internal static class GpuCodeConstraints
     /// </summary>
     public const string ExpressionTreeLambda = "lambda converted to an expression tree (heap allocation)";
 
+    /// <summary>The GSH0003 text for a class in the type arguments of a delegate type.</summary>
+    public const string ClassInDelegateType =
+        "class type in a delegate type (a class has no device representation)";
+
+    /// <summary>The GSH0003 text for an array of delegates.</summary>
+    public const string ArrayOfDelegates =
+        "array of delegates (each delegate has a type of its own on the device, so the elements cannot share one)";
+
+    /// <summary>The GSH0003 text for a delegate that is assigned, or merged by ?:, ??, ??= or a switch expression, from anything but static methods.</summary>
+    public const string ReassignedDelegate =
+        "delegate variable that takes more than one lambda, local function or value (each lambda and local function has a type of its own on the device; only static methods can be reassigned or merged, and ?? and ??= are not supported)";
+
+    /// <summary>The GSH0003 text for f.Invoke, as a method group, of a delegate that may be null.</summary>
+    public const string InvokeGroupOfNullableDelegate =
+        "Invoke method group of a delegate that may be null (C# throws where the delegate is created, which the device does not)";
+
+    /// <summary>The GSH0003 text for a lambda that returns a lambda.</summary>
+    public const string LambdaReturningLambda =
+        "lambda that returns a lambda (the inner lambda keeps the variables of the outer one by reference, which no longer exist when the outer one has returned)";
+
+    /// <summary>The GSH0003 text for a delegate local that has no initial value.</summary>
+    public const string DelegateWithoutInitialValue =
+        "delegate variable without an initial value (its device type is the type of its initializer)";
+
+    /// <summary>The GSH0003 text for a ref or out parameter of a delegate type.</summary>
+    public const string ReferenceToDelegate =
+        "ref or out delegate parameter (the device type of a delegate is the type of its initializer, which the callee cannot name)";
+
+    /// <summary>The GSH0003 text for the null literal of a delegate type whose result is a delegate.</summary>
+    public const string NullDelegateOfDelegateResult =
+        "null of a delegate type whose result is a delegate (a delegate on the device has no type to write for it)";
+
     /// <summary>
     /// Whether <paramref name="lambda"/> is converted to an expression tree (<c>Expression&lt;Func&lt;int&gt;&gt; e =
     /// () =&gt; 1</c>, also <c>LambdaExpression</c> and <c>Expression</c>) rather than a delegate (GSH0003).
@@ -373,6 +405,24 @@ internal static class GpuCodeConstraints
     public const string SharedMemoryGenericDefault =
         "generic method that uses default of a type parameter, instantiated with SharedMemory<T> " +
         "(a SharedMemory<T> has no size until it is declared with new SharedMemory<T>(count))";
+
+    /// <summary>
+    /// The GSH0003 text for a store through the pointer of <c>fixed (char* p = "text")</c>: C# changes the interned
+    /// string, which the device holds as a read-only constant.
+    /// </summary>
+    public const string FixedStringWrite =
+        "write through the pointer of a fixed statement over a string (the device holds a string as a read-only constant)";
+
+    /// <summary>
+    /// The GSH0003 text for a use of the pointer of <c>fixed (char* p = "text")</c> other than reading its characters:
+    /// a callee or a later store may write through it, and the device holds a string as a read-only constant.
+    /// </summary>
+    public const string FixedStringEscape =
+        "use of the pointer of a fixed statement over a string other than reading its characters (p[i], *p, a comparison, or a local pointer read from it); the device holds a string as a read-only constant";
+
+    /// <summary>The GSH0003 text for a local function declared <c>extern</c>, which has no body to run on the device.</summary>
+    public const string ExternLocalFunction =
+        "extern local function (an external call cannot run on the device; declare the function with a body)";
 
     /// <summary>The GSH0003 text for a stack array whose size is not a constant.</summary>
     public const string DynamicArraySize = "dynamic array size";

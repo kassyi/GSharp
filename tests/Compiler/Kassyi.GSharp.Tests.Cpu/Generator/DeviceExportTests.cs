@@ -69,6 +69,37 @@ public class DeviceExportTests
         });
     }
 
+    // The record of a function that cannot throw says so; the trait left out means a function that may throw (the
+    // default of a record written before the trait existed)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.HappyPath)]
+    public void DeviceExport_LibraryCompilation_RecordsWhetherAFunctionMayThrow(string dialect)
+    {
+        var records = Run(dialect, out _, out _);
+        ExportedRecord Find(string id) => records.Single(r => r.Id == id);
+
+        foreach (var id in new[]
+                 {
+                     "M:DeviceExportCase.LibMath.Mu(System.UInt32)", "M:DeviceExportCase.LibMath.Twice(System.Int32)",
+                     "M:DeviceExportCase.LibMath.TakeOne(System.Int32@)", "M:DeviceExportCase.LibMath.Scale(System.Int32)"
+                 })
+        {
+            Assert.True(Find(id).HasNamedArgument("MayThrow"), id);
+            Assert.False(Find(id).GetBool("MayThrow"), id);
+        }
+
+        foreach (var id in new[]
+                 {
+                     "M:DeviceExportCase.LibMath.ReadAndClear(System.Int32@,System.Int32[])",
+                     "M:DeviceExportCase.LibMath.WriteThrough(System.Int32@,System.Int32[])"
+                 })
+        {
+            Assert.False(Find(id).HasNamedArgument("MayThrow"), id);
+        }
+    }
+
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]

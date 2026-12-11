@@ -102,19 +102,81 @@ public class IrSequenceFormsTests
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public void Sequence_NestedBinary_NumbersInSpellingOrder()
+    public void Sequence_NestedBinary_DeclaresTheInnerTemporariesInTheOuterSequence()
     {
         var (_, sequenced) = Run("NestedBinary");
-        var sequences = SequencesOf(sequenced.Body);
+        var sequence = Assert.Single(SequencesOf(sequenced.Body));
+        var declarations = DeclarationsOf(sequence);
 
-        Assert.Equal(2, sequences.Length);
-        var outer = DeclarationsOf(sequences[0]);
-        var inner = DeclarationsOf(sequences[1]);
-        Assert.Same(sequences[1], outer[0].Initializer);
+        // (Bump(ref x) + x) + Bump(ref x): the left call, x, their sum, then the right call
+        Assert.Equal(4, declarations.Length);
+        Assert.IsType<IrCall>(declarations[0].Initializer);
+        Assert.IsType<IrVariableReference>(declarations[1].Initializer);
+        var sum = Assert.IsType<IrBinary>(declarations[2].Initializer);
+        AssertReads(sum.Left, declarations[0]);
+        AssertReads(sum.Right, declarations[1]);
+        Assert.IsType<IrCall>(declarations[3].Initializer);
+        var binary = Assert.IsType<IrBinary>(sequence.Value);
+        AssertReads(binary.Left, declarations[2]);
+        AssertReads(binary.Right, declarations[3]);
         var numbered = IrSequenceNumbering.Of(sequenced.Body);
-        Assert.Equal([0, 1, 2, 3],
-            new[] { outer[0], inner[0], inner[1], outer[1] }.Select(d => numbered.IndexOf(d.Variable)).ToArray());
+        Assert.Equal([0, 1, 2, 3], declarations.Select(d => numbered.IndexOf(d.Variable)).ToArray());
         Assert.Equal(4, numbered.Length);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Sequence_ChainOfIncrements_IsOneSequenceWithTheTemporariesInOrder()
+    {
+        var (_, sequenced) = Run("IncrementChain");
+        var sequence = Assert.Single(SequencesOf(sequenced.Body));
+        var declarations = DeclarationsOf(sequence);
+
+        // x++ + x++ + x++: x++, x++, their sum, x++
+        Assert.Equal(4, declarations.Length);
+        Assert.IsType<IrBinary>(declarations[2].Initializer);
+        var numbered = IrSequenceNumbering.Of(sequenced.Body);
+        Assert.Equal([0, 1, 2, 3], declarations.Select(d => numbered.IndexOf(d.Variable)).ToArray());
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void SyntaxPath_ChainOfIncrements_WritesOneLambdaWithFourTemporariesInOrder()
+    {
+        var compilation = IrTestCases.Compile(Forms);
+        var type = compilation.GetTypeByMetadataName(FormsType) ??
+                   throw new InvalidOperationException("The form cases are missing.");
+        var declaration = type.GetMembers("IncrementChain").OfType<IMethodSymbol>().Single()
+            .DeclaringSyntaxReferences.Single().GetSyntax() as MethodDeclarationSyntax ??
+            throw new InvalidOperationException("IncrementChain has no declaration.");
+
+        // x++ + x++ + x++ declares __gsharp_seq_0 to __gsharp_seq_3 in one lambda; the sum of the first two is the
+        // initializer of the third
+        var written = IrSequenceTemporaries.OfSyntaxPath(declaration, compilation.GetSemanticModel(declaration.SyntaxTree));
+
+        Assert.Equal([0], written.Firsts.ToArray());
+        Assert.Equal(0, written.OtherLambdas);
+        Assert.Equal([0, 1, 2, 3], written.Declarations.Select(static d => d.Number).ToArray());
+        Assert.Equal([0, 1, 2, 3], written.WrittenOrder.ToArray());
+
+        // the third declaration is the sum of the first two, and it comes before the operand on the right
+        Assert.Equal([[], [], [0, 1], []], written.WrittenReads.Select(static r => r.ToArray()).ToArray());
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Sequence_SequencedBinaryOnTheRight_DeclaresItsTemporariesAfterTheLeftOne()
+    {
+        var (_, sequenced) = Run("IncrementOnTheRight");
+        var sequence = Assert.Single(SequencesOf(sequenced.Body));
+        var declarations = DeclarationsOf(sequence);
+
+        // x++ + (x++ + x++): x++, x++, x++, the sum of the last two
+        Assert.Equal(4, declarations.Length);
+        Assert.IsType<IrBinary>(declarations[3].Initializer);
+        var binary = Assert.IsType<IrBinary>(sequence.Value);
+        AssertReads(binary.Left, declarations[0]);
+        AssertReads(binary.Right, declarations[3]);
     }
 
     [Fact]
@@ -253,6 +315,85 @@ public class IrSequenceFormsTests
         var element = Assert.IsType<IrElementReference>(sequence.Value);
         Assert.Equal(IrElementCheck.NullChecked, element.Decided.Check);
         Assert.Equal(original.Category, sequence.Category);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Sequence_BinaryOfTwoChecks_SpillsBothOperands()
+    {
+        // mutant: IrBinarySequencing asking IrSequenceGate.Interferes instead of MustSequence adds no sequence
+        var (_, sequenced) = Run("BinaryCheckThenCheck");
+        var sequence = Assert.Single(SequencesOf(sequenced.Body));
+        var declarations = DeclarationsOf(sequence);
+
+        Assert.Equal(2, declarations.Length);
+        AssertDeclaration(declarations[0], SpecialType.System_Int32, IrDeclaredTypeForm.Deduced, RefKind.None);
+        AssertDeclaration(declarations[1], SpecialType.System_Int32, IrDeclaredTypeForm.Deduced, RefKind.None);
+        Assert.IsType<IrElementReference>(declarations[0].Initializer);
+        Assert.IsType<IrBinary>(declarations[1].Initializer);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Sequence_CompoundOfTwoChecks_BindsTheTargetFirst()
+    {
+        // mutant: IrCompoundSequencing asking IrSequenceGate.Interferes instead of MustSequence adds no sequence
+        var (_, sequenced) = Run("CompoundCheckThenCheck");
+        var sequence = Assert.Single(SequencesOf(sequenced.Body));
+        var declarations = DeclarationsOf(sequence);
+
+        Assert.Equal(2, declarations.Length);
+        Assert.Equal(RefKind.Ref, declarations[0].Variable.RefKind);
+        Assert.IsType<IrElementReference>(declarations[0].Initializer);
+        AssertDeclaration(declarations[1], SpecialType.System_Int32, IrDeclaredTypeForm.Deduced, RefKind.None);
+        Assert.IsType<IrBinary>(declarations[1].Initializer);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Sequence_FieldOfElementAssignedACheckedValue_BindsTheTargetFirst()
+    {
+        // mutant: IrAssignmentSequencing asking IrSequenceGate.Interferes instead of MustSequence adds no sequence
+        var (_, sequenced) = Run("FieldAssignmentCheckThenCheck");
+        var sequence = Assert.Single(SequencesOf(sequenced.Body));
+        var declarations = DeclarationsOf(sequence);
+
+        Assert.Equal(2, declarations.Length);
+        Assert.Equal(RefKind.Ref, declarations[0].Variable.RefKind);
+        Assert.IsType<IrFieldReference>(declarations[0].Initializer);
+        Assert.NotNull(declarations[1].Initializer);
+        Assert.NotEmpty(IrNodeChildren.DescendantsAndSelf(declarations[1].Initializer).OfType<IrBinary>());
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Sequence_CheckedElementOfTwoChecks_SpillsTheArrayThenTheIndex()
+    {
+        // mutant: IrElementSequencing asking IrSequenceGate.Interferes instead of MustSequence adds no sequence
+        var (_, sequenced) = Run("CheckedElementCheckThenCheck");
+        var sequence = Assert.Single(
+            SequencesOf(sequenced.Body),
+            s => s.Value is IrElementReference { Decided.Check: IrElementCheck.NullChecked });
+        var declarations = DeclarationsOf(sequence);
+
+        Assert.Equal(2, declarations.Length);
+        Assert.IsAssignableFrom<IArrayTypeSymbol>(declarations[0].Variable.Type);
+        Assert.IsType<IrElementReference>(declarations[0].Initializer);
+        Assert.IsType<IrBinary>(declarations[1].Initializer);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("ElementAssignmentCheckValue")]
+    [InlineData("BinaryNullableValueThenCheck")]
+    public void Sequence_OnlyOneSideRunsACheck_AddsNothing(string name)
+    {
+        // mutant: IrTraps.IsUnchecked always false sequences the second form; dropping the element branch of
+        // MayTrapBeforeStore sequences the first
+        var (decided, sequenced) = Run(name);
+
+        Assert.Same(decided, sequenced);
+        Assert.Empty(SequencesOf(sequenced.Body));
     }
 
     [Fact]

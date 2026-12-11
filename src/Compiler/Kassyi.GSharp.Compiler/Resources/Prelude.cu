@@ -105,13 +105,19 @@ __device__ __forceinline__ GSharpDeviceErrorSlot* __gsharp_launch_record(unsigne
         : __gsharp_error_slot;
 }
 
+// The abort word of a launch whose epoch is not 0. [WHY] A caller that has tested the epoch itself reads the word
+// without the null test of __gsharp_launch_abort_word, which nvcc keeps as a 64-bit compare in front of the load
+__device__ __forceinline__ unsigned int* __gsharp_launch_abort_word_of(unsigned int epoch) {
+    return (epoch & __GSHARP_CAPTURE_EPOCH) != 0u
+        ? &__gsharp_capture_abort[epoch % __GSHARP_CAPTURE_ABORT_WORDS]
+        : &__gsharp_launch_abort[epoch % __GSHARP_LAUNCH_ABORT_WORDS];
+}
+
 // The abort word of the running launch. None for epoch 0, which only a captured launch of a kernel that waits at no
 // barrier counting a fixed number of arrivals has
 __device__ __forceinline__ unsigned int* __gsharp_launch_abort_word(unsigned int epoch) {
     if (epoch == 0u) { return nullptr; }
-    return (epoch & __GSHARP_CAPTURE_EPOCH) != 0u
-        ? &__gsharp_capture_abort[epoch % __GSHARP_CAPTURE_ABORT_WORDS]
-        : &__gsharp_launch_abort[epoch % __GSHARP_LAUNCH_ABORT_WORDS];
+    return __gsharp_launch_abort_word_of(epoch);
 }
 
 // Claims a record for the error of the running launch and writes it (first writer wins). A launch that records into
@@ -899,6 +905,57 @@ __device__ __forceinline__ float __gsharp_max_number_f32(float a, float b) { ret
 __device__ __forceinline__ float __gsharp_min_number_f32(float a, float b) { return fminf(a, b); }
 __device__ __forceinline__ double __gsharp_max_number_f64(double a, double b) { return fmax(a, b); }
 __device__ __forceinline__ double __gsharp_min_number_f64(double a, double b) { return fmin(a, b); }
+// Math.CopySign, Math.ILogB, Math.MaxMagnitude and Math.MinMagnitude, written as the .NET implementation on the bits.
+// CopySign and ILogB are bit operations: copysign / ilogb of the libraries differ from .NET in the NaN cases (CUDA ilogb
+// gives INT_MIN for NaN, .NET int.MaxValue). MaxMagnitude and MinMagnitude return x or y itself, so the payload of a NaN
+// and the sign of a zero are kept (the Max / Min above build a new NaN from a + b).
+__device__ __forceinline__ float __gsharp_copysign_f32(float x, float y) {
+    return __int_as_float((__float_as_int(x) & 0x7FFFFFFF) | (__float_as_int(y) & (int)0x80000000u));
+}
+__device__ __forceinline__ double __gsharp_copysign_f64(double x, double y) {
+    return __longlong_as_double((__double_as_longlong(x) & 0x7FFFFFFFFFFFFFFFll) |
+                                (__double_as_longlong(y) & (long long)0x8000000000000000ull));
+}
+__device__ __forceinline__ int __gsharp_ilogb_f32(float x) {
+    unsigned int bits = (unsigned int)__float_as_int(x) & 0x7FFFFFFFu;
+    int e = (int)(bits >> 23);
+    if (e == 0xFF) { return 0x7FFFFFFF; }
+    if (e != 0) { return e - 127; }
+    if (bits == 0u) { return (int)0x80000000u; }
+    return -118 - __clz((int)bits);
+}
+__device__ __forceinline__ int __gsharp_ilogb_f64(double x) {
+    unsigned long long bits = (unsigned long long)__double_as_longlong(x) & 0x7FFFFFFFFFFFFFFFull;
+    int e = (int)(bits >> 52);
+    if (e == 0x7FF) { return 0x7FFFFFFF; }
+    if (e != 0) { return e - 1023; }
+    if (bits == 0ull) { return (int)0x80000000u; }
+    return -1011 - __clzll((long long)bits);
+}
+__device__ __forceinline__ float __gsharp_max_magnitude_f32(float x, float y) {
+    float ax = fabsf(x), ay = fabsf(y);
+    if (ax > ay || isnan(ax)) { return x; }
+    if (ax == ay) { return signbit(x) ? y : x; }
+    return y;
+}
+__device__ __forceinline__ double __gsharp_max_magnitude_f64(double x, double y) {
+    double ax = fabs(x), ay = fabs(y);
+    if (ax > ay || isnan(ax)) { return x; }
+    if (ax == ay) { return signbit(x) ? y : x; }
+    return y;
+}
+__device__ __forceinline__ float __gsharp_min_magnitude_f32(float x, float y) {
+    float ax = fabsf(x), ay = fabsf(y);
+    if (ax < ay || isnan(ax)) { return x; }
+    if (ax == ay) { return signbit(x) ? x : y; }
+    return y;
+}
+__device__ __forceinline__ double __gsharp_min_magnitude_f64(double x, double y) {
+    double ax = fabs(x), ay = fabs(y);
+    if (ax < ay || isnan(ax)) { return x; }
+    if (ax == ay) { return signbit(x) ? x : y; }
+    return y;
+}
 
 // --- Gpu.GridStrideLoop ---
 // The first index and the step over the linear rank of the whole launch, in the order of cooperative_groups
@@ -1117,6 +1174,82 @@ __device__ __forceinline__ A __gsharp_array_ref(A&& array, S site)
     }
     return static_cast<A&&>(array);
 }
+// The null of a delegate type on the device: a delegate is the closure or the function pointer it was made from, which
+// is never null, so only the literal null (and default) of a delegate type is this tag, whose call fails as C# throws
+// NullReferenceException (the delegate type is the result type R). __gsharp_delegate_call(<delegate>)(<site>, <arguments>)
+// calls the delegate; for the tag the call is the trap, so a delegate that is not null costs nothing: no compare and no
+// branch is added to it. The place is as for __gsharp_array_ref
+template <typename R>
+struct __gsharp_null_delegate {};
+
+template <typename T> T&& __gsharp_delegate_declval();
+
+template <typename F, typename... A>
+struct __gsharp_delegate_result
+{
+    using type = decltype(__gsharp_delegate_declval<F&>()(__gsharp_delegate_declval<A>()...));
+};
+template <typename R, typename... A>
+struct __gsharp_delegate_result<__gsharp_null_delegate<R>, A...>
+{
+    using type = R;
+};
+
+template <typename T> struct __gsharp_delegate_kind { static constexpr int value = 0; };
+template <typename T> struct __gsharp_delegate_kind<T*> { static constexpr int value = 1; };
+template <typename R> struct __gsharp_delegate_kind<__gsharp_null_delegate<R>> { static constexpr int value = 2; };
+
+template <typename F>
+struct __gsharp_delegate_target
+{
+    F delegate_value;
+
+    template <typename S, typename... A>
+    __device__ __forceinline__ typename __gsharp_delegate_result<F, A...>::type operator()(S site, A&&... args) const
+    {
+        if constexpr (__gsharp_delegate_kind<F>::value == 2)
+        {
+            __gsharp_inline_trap(GSharpErrorCode::NullReference, __gsharp_inline_site(site));
+        }
+        else
+        {
+            return delegate_value(static_cast<A&&>(args)...);
+        }
+    }
+};
+
+template <typename F>
+__device__ __forceinline__ __gsharp_delegate_target<F> __gsharp_delegate_call(F delegate_value)
+{
+    return __gsharp_delegate_target<F>{delegate_value};
+}
+
+// A copy of a delegate whose type has no name to write (a closure): the value that an argument held when it was
+// evaluated, not the variable that a later write changes (an in argument written as an assignment)
+template <typename F>
+__device__ __forceinline__ F __gsharp_delegate_copy(F delegate_value)
+{
+    return delegate_value;
+}
+
+// delegate == null and delegate is null: a closure is never null, a function pointer is when it is nullptr, and the tag
+// is
+template <typename F>
+__device__ __forceinline__ bool __gsharp_delegate_is_null(F delegate_value)
+{
+    if constexpr (__gsharp_delegate_kind<F>::value == 2)
+    {
+        return true;
+    }
+    else if constexpr (__gsharp_delegate_kind<F>::value == 1)
+    {
+        return delegate_value == nullptr;
+    }
+    else
+    {
+        return false;
+    }
+}
 // The ArraySegment<T> that a foreach reads: a default one has no array, which C# reports as InvalidOperationException
 // ("The underlying array is null.") when the loop starts. The place is as for __gsharp_array_ref
 template <typename A, typename S>
@@ -1316,6 +1449,13 @@ __device__ __forceinline__ void __gsharp_grid_barrier(const bool arriveFirst) {
         // Block 0 adds 2^31 - (blocks - 1), every other block 1
         const unsigned int blocks = gridDim.x * gridDim.y * gridDim.z;
         const unsigned int add = blockIdx.x + blockIdx.y + blockIdx.z == 0u ? 0x80000000u - (blocks - 1u) : 1u;
+        // [WHY] A launch of one block has no other block to wait for: the __syncthreads around this branch already wait
+        // for every thread, so the block does not poll, and in Deterministic it does not arrive either (in Fast its
+        // add of 2^31 completes the barrier by itself). The arriving thread still reads the abort word and makes the
+        // block leave after a failure. Only the one block of such a launch adds 2^31, so the test reads the add, which
+        // the path of several blocks computes anyway, and not the block count: testing blocks == 1 raised the
+        // registers of ModPowNttMega from 72 to 78
+        const bool alone = add == 0x80000000u;
         unsigned int old = 0u;
         if (arriveFirst) {
             asm volatile("atom.add.release.gpu.u32 %0,[%1],%2;" : "=r"(old) : "l"(arrived), "r"(add) : "memory");
@@ -1323,14 +1463,23 @@ __device__ __forceinline__ void __gsharp_grid_barrier(const bool arriveFirst) {
         // Deterministic: a block whose launch failed does not arrive (the release add would wait for this load anyway).
         // Fast: the block has arrived and leaves without waiting, taking its arrival back
         const unsigned int epoch = __gsharp_launch_epoch;
-        const unsigned int* abortWord = __gsharp_launch_abort_word(epoch);
-        const unsigned int aborted =
-            abortWord != nullptr ? *reinterpret_cast<const volatile unsigned int*>(abortWord) : 0u;
-        if (aborted != 0u && aborted == epoch) {
-            if (arriveFirst) {
-                __gsharp_grid_unarrive(old);
+        // The word holds the epoch after a failure of this launch; without a word (epoch 0) ~epoch stands for it,
+        // which never equals the epoch
+        unsigned int aborted = ~epoch;
+        if (epoch != 0u) {
+            aborted = *reinterpret_cast<const volatile unsigned int*>(__gsharp_launch_abort_word_of(epoch));
+        }
+        const bool failed = aborted == epoch;
+        // [WHY] One branch for both reasons not to wait, with | and not ||: the path of several blocks takes the
+        // same two compares and one branch after the load as the test of the failure alone (ISETP, ISETP.EQ.OR, BRA
+        // on sm_86), so the test of the one-block launch costs it nothing
+        if (failed | alone) {
+            if (failed) {
+                if (arriveFirst) {
+                    __gsharp_grid_unarrive(old);
+                }
+                *reinterpret_cast<volatile unsigned int*>(&leader) = __GSHARP_WAIT_LEAVE;
             }
-            *reinterpret_cast<volatile unsigned int*>(&leader) = __GSHARP_WAIT_LEAVE;
         } else {
             if (!arriveFirst) {
                 asm volatile("atom.add.release.gpu.u32 %0,[%1],%2;" : "=r"(old) : "l"(arrived), "r"(add) : "memory");

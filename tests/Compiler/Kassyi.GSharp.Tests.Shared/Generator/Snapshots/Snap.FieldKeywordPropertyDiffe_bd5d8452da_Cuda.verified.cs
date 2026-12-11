@@ -192,7 +192,7 @@ return 1;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffFieldKeywordOrder__Bump = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("FieldKeywordPropertyDifferentialKernels.cs", 202, 9, "Bump", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FieldKeywordPropertyDifferentialKernels.cs", 202, 9, "Bump", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffFieldKeywordOrder__Bump = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffFieldKeywordOrder__Bump);
 
@@ -216,8 +216,8 @@ public partial class FieldKeywordPropertyDifferentialKernels
 public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__FieldKeywordPropertyDifferentialKernels__ReadTwice(in global::Kassyi.GSharp.Tests.Shared.Differential.DiffFieldKeywordCounting counting) => global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in counting, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__FieldKeywordPropertyDifferentialKernels__ReadTwice).X + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in counting, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__FieldKeywordPropertyDifferentialKernels__ReadTwice + 1).X;
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__FieldKeywordPropertyDifferentialKernels__ReadTwice = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("FieldKeywordPropertyDifferentialKernels.cs", 247, 74, "ReadTwice", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("FieldKeywordPropertyDifferentialKernels.cs", 247, 87, "ReadTwice", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FieldKeywordPropertyDifferentialKernels.cs", 247, 74, "ReadTwice", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FieldKeywordPropertyDifferentialKernels.cs", 247, 87, "ReadTwice", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__FieldKeywordPropertyDifferentialKernels__ReadTwice = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__FieldKeywordPropertyDifferentialKernels__ReadTwice);
 
@@ -3667,8 +3667,16 @@ return;
 }
 __gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 175798111u)=__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 2068165853u).__gsharp_mb_P();
 __gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 531819423u).__gsharp_mb_P(__gsharp_add_i64(__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 163580816u).__gsharp_mb_P(),3));
-__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 1230156691u).__gsharp_mb_B=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 2106360978u).__gsharp_mb_B,1);
-__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 778757919u).__gsharp_mb_Q=(short)(__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 1267352046u).__gsharp_mb_Q+1);
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 1230156691u).__gsharp_mb_B;
+int __gsharp_seq_1 = __gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 2106360978u).__gsharp_mb_B,1);
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
+([&]() {
+auto&& __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 778757919u).__gsharp_mb_Q;
+short __gsharp_seq_3 = (short)(__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 1267352046u).__gsharp_mb_Q+1);
+return __gsharp_seq_2 = __gsharp_seq_3;
+}());
 }
 ";
 private static bool __gsharp_layout_checked_FieldKeywordPropertyBlockCopy;
@@ -3861,9 +3869,17 @@ if(__gsharp_id_2_tid>=__gsharp_array_ref(__gsharp_id_0_items, 1003229396u).lengt
 {
 return;
 }
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 438639503u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 1428594509u).__gsharp_mb_P(),__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 753975000u).__gsharp_mb_Data, 0, 1914003379u));
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 438639503u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 1428594509u).__gsharp_mb_P();
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 753975000u).__gsharp_mb_Data, 0, 1914003379u);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 __gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 199234691u).__gsharp_mb_P(1);
-__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 443254967u).__gsharp_mb_P(__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 1655235102u).__gsharp_mb_P(),__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 1022180941u).__gsharp_mb_Data, 0, 1434142404u)));
+__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 443254967u).__gsharp_mb_P(([&]() {
+auto __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 1655235102u).__gsharp_mb_P();
+auto __gsharp_seq_3 = __gsharp_array_at(__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_tid, 1022180941u).__gsharp_mb_Data, 0, 1434142404u);
+return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
+}()));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

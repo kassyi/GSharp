@@ -21,6 +21,8 @@ namespace Kassyi.GSharp.Compiler.Ir.Splitting;
 /// <item><description>A <c>?:</c>: <c>var t = default; if (cond) { ...; t = a; } else { ...; t = b; }</c>;
 /// <c>&amp;&amp;</c> and <c>||</c>: <c>var t = left; if (t) { ...; t = right; }</c> (<c>if (!t)</c> for
 /// <c>||</c>).</description></item>
+/// <item><description>A location that a stack keeps by reference: <c>ref var t = ref loc;</c>, and <c>loc</c> reads
+/// <c>t</c> afterwards (<c>ref readonly var</c> for a read-only one).</description></item>
 /// <item><description>A check of a location: <c>_ = loc;</c>.</description></item>
 /// <item><description>A compound assignment whose target was read: <c>t op= value; target = t;</c>, written where its
 /// <see cref="IrSpillCompoundStore"/> step is.</description></item>
@@ -122,6 +124,13 @@ internal static class IrSpillRewriter
                     case IrSpillValue:
                         // A compound assignment that its store step already replaced by its temporary
                         break;
+                    case IrSpillReference reference when !_replaced.ContainsKey(reference.Node):
+                        _replaced[reference.Node] = Declare(reference.Node, Substitute(reference.Node),
+                            IrTemporaryKind.Reference, statements, locals,
+                            reference.IsReadOnly ? RefKind.RefReadOnly : RefKind.Ref);
+                        break;
+                    case IrSpillReference:
+                        break;
                     case IrSpillSplit split:
                         WriteSplit((IrCall)split.Node, statements, locals);
                         break;
@@ -174,10 +183,10 @@ internal static class IrSpillRewriter
             Declare(node, Substitute(node), kind, statements, locals);
 
         private IrVariable Declare(IrExpression origin, IrExpression initializer, IrTemporaryKind kind,
-            ImmutableArray<IrStatement>.Builder statements, List<IrVariable>? locals)
+            ImmutableArray<IrStatement>.Builder statements, List<IrVariable>? locals, RefKind refKind = RefKind.None)
         {
             var source = origin.Source.AsSynthesized();
-            var temporary = IrVariable.CreateTemporary(origin.Type, RefKind.None, kind.ToString(), source);
+            var temporary = IrVariable.CreateTemporary(origin.Type, refKind, kind.ToString(), source);
             Temporaries.Add(new IrSpillTemporary(temporary, kind, origin));
             locals?.Add(temporary);
             statements.Add(new IrLocalDeclaration(temporary, initializer, source));
@@ -288,6 +297,14 @@ internal static class IrSpillRewriter
     // Replaces each node of the table, found by reference, with a read of its temporary
     private sealed class Substitution : IrRewriter
     {
+        // The reference of a stack stands for the location it was taken from
+        private static IrCategory CategoryOf(IrVariable temporary) => temporary.RefKind switch
+        {
+            RefKind.None => IrCategory.Value,
+            RefKind.RefReadOnly => IrCategory.ReadOnlyLocation,
+            _ => IrCategory.Location
+        };
+
         private Dictionary<IrExpression, IrVariable> _table = [];
 
         public IrExpression Apply(IrExpression expression, Dictionary<IrExpression, IrVariable> table)
@@ -299,7 +316,7 @@ internal static class IrSpillRewriter
         public override IrExpression VisitExpression(IrExpression expression) =>
             _table.TryGetValue(expression, out var temporary)
                 ? IrExpression.WithSpelling(
-                    new IrVariableReference(temporary, false, IrCategory.Value, default,
+                    new IrVariableReference(temporary, false, CategoryOf(temporary), default,
                         expression.Source.AsSynthesized()),
                     0, expression.SpellingSpan, expression.SpellingHasNullForgiving)
                 : base.VisitExpression(expression);

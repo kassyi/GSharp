@@ -1862,7 +1862,11 @@ inline __device__ int __gsharp_fn_FileLocalRepro__DivisionFunctions__Divide(int 
 __gsharp_ty_FileLocalRepro__LocalValue_f0 __gsharp_id_2_v = ([&]() {
 __gsharp_ty_FileLocalRepro__LocalValue_f0 __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_A = __gsharp_id_0_a; return __gsharp_tmp; }
 ());
-return __gsharp_add_i32(__gsharp_div_i32(__gsharp_id_2_v.__gsharp_mb_A,__gsharp_id_1_b,""Attempted to divide by zero. at FileLocalType_ManagedBody.cs(209,20)""),__gsharp_rem_i32(__gsharp_id_2_v.__gsharp_mb_A,__gsharp_id_1_b,""Attempted to divide by zero. at FileLocalType_ManagedBody.cs(209,30)""));
+return ([&]() {
+auto __gsharp_seq_0 = __gsharp_div_i32(__gsharp_id_2_v.__gsharp_mb_A,__gsharp_id_1_b,""Attempted to divide by zero. at FileLocalType_ManagedBody.cs(209,20)"");
+auto __gsharp_seq_1 = __gsharp_rem_i32(__gsharp_id_2_v.__gsharp_mb_A,__gsharp_id_1_b,""Attempted to divide by zero. at FileLocalType_ManagedBody.cs(209,30)"");
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 
 ";

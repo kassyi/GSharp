@@ -9,6 +9,7 @@ using Kassyi.GSharp.Compiler.Ir.Bodies;
 using Kassyi.GSharp.Compiler.Ir.Decisions;
 using Kassyi.GSharp.Compiler.Ir.Expressions;
 using Kassyi.GSharp.Compiler.Ir.Sequencing;
+using Kassyi.GSharp.Compiler.Ir.Statements;
 
 namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
 
@@ -96,11 +97,29 @@ internal static class IrCppSpellingComparer
             return;
         }
 
+        // The value of a sequence is the form the sequence was made of, at the span of the whole form: the syntax
+        // route writes that span as the lambda around it, which the comparison of the sequence itself covers
+        if (parent is IrSequence { Value: var value } && value == expression)
+        {
+            spelling.Report.AddUnobservable(key);
+            return;
+        }
+
+        // A binary operator whose sequence was flattened into the sequence of the operator around it is the initializer
+        // of a temporary there, over temporaries of its own. The syntax route writes it only as the combination inside
+        // the lambda of the outer operator, never as a text of its own
+        if (IsFlattenedOperand(expression, parent, grandparent))
+        {
+            spelling.Report.AddUnobservable(key);
+            return;
+        }
+
         // The syntax route spells an operand it has no row for as the whole text; the IR writer stops at it, so the
         // text of the expression is not one that the IR writer can give until every operand below it has a row. A
         // form written as its value does not write its operands (the comparison of two constant strings is the bool
         // C# folds it to), so it is compared whatever its operands are
-        if (key.Shape is not ("Folded" or "FoldedBool") && HasUnspellableOperand(expression, spelling.Profile))
+        if (!IrCppSupport.Of(expression, parent, spelling.Profile).WritesNoOperands &&
+            HasUnspellableOperand(expression, spelling.Profile))
         {
             spelling.Report.AddUnobservable(key);
             return;
@@ -146,6 +165,23 @@ internal static class IrCppSpellingComparer
             spelling.Method + " [" + Describe(expression, syntax) + "]");
     }
 
+    // A binary operator that reads a temporary and is the initializer of a temporary (below its implicit conversions)
+    private static bool IsFlattenedOperand(IrExpression expression, IrNode? parent, IrNode? grandparent) =>
+        expression is IrBinary binary &&
+        (parent is IrLocalDeclaration { Variable.Kind: IrVariableKind.Temporary } ||
+         (parent is IrConversion && grandparent is IrLocalDeclaration { Variable.Kind: IrVariableKind.Temporary })) &&
+        (ReadsTemporary(binary.Left) || ReadsTemporary(binary.Right));
+
+    private static bool ReadsTemporary(IrExpression operand)
+    {
+        while (operand is IrConversion conversion)
+        {
+            operand = conversion.Operand;
+        }
+
+        return operand is IrVariableReference { Variable.Kind: IrVariableKind.Temporary };
+    }
+
     // Whether a node below the expression is one the writer has no row for on the route of the profile. A child
     // written as its value does not write its own operands, so the walk does not go below it
     private static bool HasUnspellableOperand(IrNode node, CppBodyProfile profile)
@@ -153,8 +189,7 @@ internal static class IrCppSpellingComparer
         foreach (var child in IrNodeChildren.Of(node))
         {
             var support = IrCppSupport.Of(child, node, profile);
-            if (!support.IsSupported ||
-                (support.Shape is not ("Folded" or "FoldedBool") && HasUnspellableOperand(child, profile)))
+            if (!support.IsSupported || (!support.WritesNoOperands && HasUnspellableOperand(child, profile)))
             {
                 return true;
             }

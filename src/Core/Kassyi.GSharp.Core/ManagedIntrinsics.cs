@@ -69,7 +69,19 @@ internal static class ManagedIntrinsics
         Active(0);
         try
         {
-            return NativeMemory.Alloc((nuint)(nint)size);
+            var block = NativeMemory.Alloc((nuint)(nint)size);
+            try
+            {
+                ManagedGpuContext.RaceRegisterHeapBlock(block, size);
+            }
+            catch (OutOfMemoryException)
+            {
+                // The detector could not grow its table: the block goes back, and the allocation fails as a whole
+                NativeMemory.Free(block);
+                throw;
+            }
+
+            return block;
         }
         catch (OutOfMemoryException)
         {
@@ -80,7 +92,15 @@ internal static class ManagedIntrinsics
     public static unsafe void Free(void* ptr)
     {
         Active(0);
-        NativeMemory.Free(ptr);
+        try
+        {
+            ManagedGpuContext.RaceUnregisterHeapBlock(ptr);
+        }
+        finally
+        {
+            // The block goes back also when the detector could not drop its range (it failed to allocate)
+            NativeMemory.Free(ptr);
+        }
     }
 
     private static ulong ReadNanoseconds() =>

@@ -111,7 +111,7 @@ GPU context initialization fails.
 | `GetState()` / `GetStateAsync(CancellationToken)` | Returns the canonical state `u mod N`, `ResidueWords` words. |
 | `GetModulus()` | Returns `N` as a `BigInteger` (allocates `O(E)` bits). |
 | `Dispose()` | Releases the residues, the scratch buffers, the CUDA Graphs and the workspace. |
-| `static VerifyProof(FermatPrpProof)` | Verifies a proof modulo `N(E)` in `2 * (E mod 2^k) + 1 + floor(E / 2^k) + 254 * (k + 1)` modular squarings and returns a `FermatPrpVerificationResult`. Throws `ArgumentNullException` for a `null` proof. |
+| `static VerifyProof(FermatPrpProof)` | Verifies a proof modulo `N(E)` in `2 * (E mod 2^k) + 1 + 3 * floor(E / 2^k) + 756 + 1134 * (k - 1)` modular squarings (plus `2 * (bitLength(L) - 1)` for a composite verdict, see `IsValid`; that verdict first finds `L` by trial division of `(N - 1) / 2` by every prime up to `2^28`, which takes seconds on one thread, once per exponent) and returns a `FermatPrpVerificationResult`. Throws `ArgumentNullException` for a `null` proof. |
 
 Every member throws `ObjectDisposedException` after `Dispose`.
 
@@ -123,7 +123,7 @@ Every member throws `ObjectDisposedException` after `Dispose`.
 | `CheckIntervalBlocks` | 0 (`B` blocks) | The blocks between checks. The chain always ends with a check. |
 | `MaxConsecutiveRollbacks` | 3 | The failed checks in a row that end the run with an exception. |
 | `OnVerifiedCheckpoint` | `null` | Receives every point that passed a check, for example to save it to a file. |
-| `ProofPower` | 0 (no proof) | The Pietrzak halving tree depth `k`, from 1 to `FermatPrpProof.MaxProofPower` (20) with `2^k <= E`. A positive value records `3 * 2^k` residue slots during the run (in host RAM unless `ProofLeafFile` is set) and stores the proof in `LastProof`. |
+| `ProofPower` | 0 (no proof) | The Pietrzak halving tree depth `k`, from 1 to `FermatPrpProof.MaxProofPower` (20) with `2^k <= E`. A positive value records `7 * 2^(k-1)` residue slots during the run (in host RAM unless `ProofLeafFile` is set) and stores the proof in `LastProof`. |
 | `ProofLeafFile` | `null` | A file that holds the proof slots on disk instead of host RAM, and keeps them across checkpoint restarts. Ignored when `ProofPower` is 0; an empty or whitespace path throws `ArgumentException`. |
 
 ## FermatPrpResult Struct
@@ -140,12 +140,12 @@ Every member throws `ObjectDisposedException` after `Dispose`.
 
 ## FermatPrpProof Class
 
-A dual-segment batched Pietrzak proof that the squaring chain modulo `N(E)` produced `u_E = a^(2^E) mod N` and `u_K = a^(2^(2E+1)) mod N`, up to sign. Immutable; the residue buffers are copied on construction.
+A dual-segment batched Pietrzak proof (format version 3) that the squaring chain modulo `N(E)` produced `u_E = a^(2^E) mod N` and `u_K = a^(2^(2E+1)) mod N`, up to sign. Each halving round turns its claims into three mixed copies, and the verifier checks the three on their own. For a prime `N`, an accepted proof that reports a composite has probability about `2^-84` per challenge the prover draws; a probable-prime report is not certified (confirm it with another run). Files of version 2 are refused with `InvalidDataException`. Immutable; the residue buffers are copied on construction.
 
 | Member | Description |
 | --- | --- |
 | `MaxProofPower` | The largest supported depth, 20. |
-| `FermatPrpProof(FermatPrpProofHeader, ReadOnlyMemory<uint>, ReadOnlyMemory<uint>, IReadOnlyList<ReadOnlyMemory<uint>>)` | Builds a proof from its header, `ResidueE`, `ResidueK` and the `k` halving witnesses, all in the signed form `min(x, N - x)`. |
+| `FermatPrpProof(FermatPrpProofHeader, ReadOnlyMemory<uint>, ReadOnlyMemory<uint>, IReadOnlyList<ReadOnlyMemory<uint>>)` | Builds a proof from its header, `ResidueE`, `ResidueK` and the `3k - 1` halving witnesses (two for round 0, three for each later round), all in the signed form `min(x, N - x)`. |
 | `Header`, `E`, `Base`, `ProofPower`, `ResidueWords` | The modulus, base, depth and residue word count. |
 | `ResidueE`, `ResidueK`, `Witnesses` | The residues and the witnesses. |
 | `Save(string)` | Writes the proof atomically (temporary file and rename) with a trailing SHA-256 digest. |
@@ -159,7 +159,7 @@ A dual-segment batched Pietrzak proof that the squaring chain modulo `N(E)` prod
 
 | Property | Description |
 | --- | --- |
-| `IsValid` | Whether the proof passed every domain guard and the final squaring check. |
+| `IsValid` | Whether the proof passed every domain guard and the final squaring check of each of the three copies. A composite verdict also needs the order rule: with `L` the part of `(N - 1) / 2` made of primes up to `2^28`, the claimed `a^(N-1)` must not have an order that divides `L`, the order taken up to sign (`x` and `-x` count as one residue, as in the signed form) (`\|(u_K * a^10)^L\| != \|u_E^L\|`), because a prover can reach a composite verdict for a prime `N` through an element of such a small order. A proof that fails the rule is invalid; repeat the test with another base. The rule covers a prime `N` only, where every order divides `N - 1`; orders with a prime factor above `2^28` are covered by the three mixed copies of the proof. |
 | `IsProbablePrime` | `IsValid` and `u_K * a^10 = u_E (mod N)`, that is `a^(N-1) = 1 (mod N)`. |
 | `Residue64`, `CheckResidue64` | The low 64 bits of `u_K * a^10 mod N` and `u_E mod N` in the signed form `min(x, N - x)` when valid; otherwise 0. |
 | `Squarings` | The modular squarings of the verification. |

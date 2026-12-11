@@ -50,4 +50,23 @@ internal static class SyntaxExtensions
 
         return expression;
     }
+
+    /// <summary>
+    /// Strips outer parentheses and null-forgiving operators (<c>x!</c>) from <paramref name="expression"/>, the
+    /// wrappers that change neither the value nor the type of what they enclose.
+    /// </summary>
+    public static ExpressionSyntax UnwrapParenthesesAndNullForgiving(this ExpressionSyntax expression)
+    {
+        while (true)
+        {
+            expression = expression.UnwrapParentheses();
+            if (expression is not PostfixUnaryExpressionSyntax postfix ||
+                !postfix.IsKind(SyntaxKind.SuppressNullableWarningExpression))
+            {
+                return expression;
+            }
+
+            expression = postfix.Operand;
+        }
+    }
 }

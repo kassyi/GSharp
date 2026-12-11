@@ -21,7 +21,10 @@ internal static class IdentifierNameTranspiler
             return;
         }
 
-        if (TryAppendUnqualifiedIntrinsic(symbol, ref context))
+        // A Math method named as a method group (using static System.Math) is the lambda that carries its place, as the
+        // qualified form is; the intrinsic below would write the function name alone, which converts to no delegate
+        if (MathMethodGroupEmitter.TryAppend(node, symbol, ref context) ||
+            TryAppendUnqualifiedIntrinsic(symbol, ref context))
         {
             return;
         }
@@ -40,12 +43,19 @@ internal static class IdentifierNameTranspiler
             return;
         }
 
-        if (IsDereferencedReference(symbol, ref context))
+        if (IsDereferencedReference(node, symbol, ref context))
         {
             using (context.Emitter.Writer.Parentheses())
             {
                 context.Emitter.Writer.Append('*');
-                CppNameResolver.AppendSymbolName(symbol, ref context);
+                if (symbol is null)
+                {
+                    AppendName(node, symbol, ref context);
+                }
+                else
+                {
+                    CppNameResolver.AppendSymbolName(symbol, ref context);
+                }
             }
 
             return;
@@ -65,8 +75,10 @@ internal static class IdentifierNameTranspiler
 
     // A ref or out parameter (but a kernel's ref array that the kernel never assigns, a value), a ref local, an in /
     // ref readonly parameter of a device function, or an in parameter of a kernel that another argument may write the
-    // memory of (InParameterAliasing) is a C++ pointer
-    private static bool IsDereferencedReference([NotNullWhen(true)] ISymbol? symbol, ref TranspileContext context) =>
+    // memory of (InParameterAliasing) is a C++ pointer; so is a reference that a lowering pass made, which has no symbol
+    private static bool IsDereferencedReference(IdentifierNameSyntax node, ISymbol? symbol,
+        ref TranspileContext context) =>
+        RefLocals.IsCompilerMade(node) ||
         symbol switch
         {
             IParameterSymbol { RefKind: RefKind.Ref or RefKind.Out } parameter =>
@@ -130,12 +142,14 @@ internal static class IdentifierNameTranspiler
         // (#610)
         if (copyType != null)
         {
+            var named = ReceiverCopyStorage.Begin(node, symbol, ref context);
             context.Emitter.Dialect.AppendType(ref context, copyType);
             using (context.Emitter.Writer.Parentheses())
             {
                 ThisExpressionTranspilerRule.AppendSelf(ref context);
             }
 
+            ReceiverCopyStorage.End(named, ref context);
             context.Emitter.Writer.Append('.');
         }
 

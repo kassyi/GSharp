@@ -243,10 +243,10 @@ public static partial class GpuBigIntNttKernels
         {
             ulong transformMask = (ulong)(args.Grid.M - 1);
             ulong twiddleIndex1 = ((ulong)rowIndex * (ulong)threadId) & transformMask;
-            value1 = ModMul(value1, args.Twiddle[twiddleIndex1 + (ulong)residueBase], modulus);
+            value1 = ModMul(value1, args.Twiddle[(twiddleIndex1 + (ulong)residueBase) << args.TwiddleShift], modulus);
 
             ulong twiddleIndex2 = ((ulong)rowIndex * (ulong)(threadId + (currentLength >> 1))) & transformMask;
-            value2 = ModMul(value2, args.Twiddle[twiddleIndex2 + (ulong)residueBase], modulus);
+            value2 = ModMul(value2, args.Twiddle[(twiddleIndex2 + (ulong)residueBase) << args.TwiddleShift], modulus);
         }
 
         sRows[rowBase + (int)(reversedThreadId1 + (reversedThreadId1 >> 5))] = value1;
@@ -264,7 +264,7 @@ public static partial class GpuBigIntNttKernels
         int position = (blockIndex << (step + 1)) + elementIndex;
 
         int twiddleFactorIndex = elementIndex * (args.Grid.M >> (step + 1));
-        uint twiddleFactor = args.Twiddle[residueBase + twiddleFactorIndex];
+        uint twiddleFactor = args.Twiddle[(residueBase + twiddleFactorIndex) << args.TwiddleShift];
 
         int padPos = rowBase + position + (position >> 5);
         int posHalf = position + halfLength;
@@ -296,10 +296,10 @@ public static partial class GpuBigIntNttKernels
         {
             ulong transformMask = (ulong)(args.Grid.M - 1);
             ulong twiddleIndex1 = ((ulong)rowIndex * (ulong)threadId) & transformMask;
-            output1 = ModMul(output1, args.Twiddle[twiddleIndex1 + (ulong)residueBase], modulus);
+            output1 = ModMul(output1, args.Twiddle[(twiddleIndex1 + (ulong)residueBase) << args.TwiddleShift], modulus);
 
             ulong twiddleIndex2 = ((ulong)rowIndex * (ulong)(threadId + (currentLength >> 1))) & transformMask;
-            output2 = ModMul(output2, args.Twiddle[twiddleIndex2 + (ulong)residueBase], modulus);
+            output2 = ModMul(output2, args.Twiddle[(twiddleIndex2 + (ulong)residueBase) << args.TwiddleShift], modulus);
         }
 
         args.TemporaryBuffer[ElementIndex(args, rowIndex, threadId, residueBase)] = output1;

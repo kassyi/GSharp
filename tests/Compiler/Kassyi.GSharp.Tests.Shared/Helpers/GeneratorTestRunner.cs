@@ -29,14 +29,15 @@ public static class GeneratorTestRunner
 
     /// <summary>Executes the GpuKernelGenerator on the given compilation and produces the output compilation and diagnostics.</summary>
     public static (GeneratorDriver Driver, Compilation Compilation, ImmutableArray<Diagnostic> Diagnostics)
-        RunGenerator(Compilation compilation, string targetDialect = "Cuda", Dictionary<string, string>? additionalOptions = null)
+        RunGenerator(Compilation compilation, string targetDialect = "Cuda", Dictionary<string, string>? additionalOptions = null,
+            CSharpParseOptions? parseOptions = null)
     {
         var generator = new GpuKernelGenerator();
 
         GeneratorDriver driver = CSharpGeneratorDriver.Create(
             generators: new[] { generator.AsSourceGenerator() },
             additionalTexts: null,
-            parseOptions: new CSharpParseOptions(LanguageVersion.Preview),
+            parseOptions: parseOptions ?? new CSharpParseOptions(LanguageVersion.Preview),
             optionsProvider: new TestAnalyzerConfigOptionsProvider(targetDialect, additionalOptions));
 
         driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out var outputCompilation, out var diagnostics);

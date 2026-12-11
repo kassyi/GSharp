@@ -18,6 +18,8 @@ import {
   ShellVariable,
   StateDirectoryVariable,
   DigestVariable,
+  MemoryHeadroomVariable,
+  MemoryWatchVariable,
   TurnVariable,
 } from "./constants.ts";
 import { connect, request } from "./client-connect.ts";
@@ -406,6 +408,8 @@ export class QueueFixture {
     env.GSHARP_GPU_POOL_WATCH = "0";
     env.GSHARP_GPU_HOLD_WATCH = "0";
     env[DigestVariable] = "0"; // the clients run in the developer's worktree: no git add -A over it for every job
+    env[MemoryWatchVariable] = "0"; // the schedulers of the self-test sample no compiler servers of the machine
+    env[MemoryHeadroomVariable] = "0"; // and do not hold a job for the free memory of the machine
     this.env = env;
   }
 

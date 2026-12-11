@@ -76,6 +76,48 @@ internal static class CppStringLiteral
         writer.Append('"');
     }
 
+    /// <summary>
+    /// Writes <paramref name="value"/> as the text of a message that stays in one string literal and is read by a
+    /// person only (the message of a <c>static_assert</c>): a printable ASCII character as it is, any other character
+    /// as <c>_x</c> and its code point in six lowercase hexadecimal digits, so that the source stays ASCII and no
+    /// numeric escape (which C++26 refuses in such a literal) is written.
+    /// </summary>
+    public static void AppendAsciiMessage(SourceWriter writer, string value)
+    {
+        for (var i = 0; i < value.Length; i++)
+        {
+            var c = value[i];
+            if (c >= 0x20 && c <= 0x7E && c != '"' && c != '\\')
+            {
+                writer.Append(c);
+                continue;
+            }
+
+            AppendCodePointEscape(writer, value, ref i);
+        }
+    }
+
+    /// <summary>
+    /// Writes the character at <paramref name="index"/> of <paramref name="value"/> as <c>_x</c> and its code point in
+    /// six lowercase hexadecimal digits, and moves <paramref name="index"/> to the last code unit that it wrote (a
+    /// surrogate pair is one code point; a lone surrogate is written as its UTF-16 code unit).
+    /// </summary>
+    public static void AppendCodePointEscape(SourceWriter writer, string value, ref int index)
+    {
+        var c = value[index];
+        int codePoint = c;
+        if (char.IsHighSurrogate(c) && index + 1 < value.Length && char.IsLowSurrogate(value[index + 1]))
+        {
+            codePoint = char.ConvertToUtf32(c, value[++index]);
+        }
+
+        writer.Append("_x");
+        for (var shift = 20; shift >= 0; shift -= 4)
+        {
+            writer.Append(HexDigits[(codePoint >> shift) & 0xF]);
+        }
+    }
+
     private static bool IsHexDigit(char c) => c is >= '0' and <= '9' or >= 'a' and <= 'f' or >= 'A' and <= 'F';
 
     // The UTF-8 bytes of one code point, each as \ooo (an octal escape ends after three digits, so a following digit is

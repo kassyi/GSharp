@@ -325,12 +325,6 @@ inline GSharpArray<T> __gsharp_stackalloc_zero(T (&storage)[N]) {
     return GSharpArray<T>(storage, N);
 }
 
-template <typename R, typename... Args>
-using System_Func = std::function<R(Args...)>;
-
-template <typename... Args>
-using System_Action = std::function<void(Args...)>;
-
 template <typename T>
 struct Kassyi_GSharp_Core_SharedMemory {
     T* data;
