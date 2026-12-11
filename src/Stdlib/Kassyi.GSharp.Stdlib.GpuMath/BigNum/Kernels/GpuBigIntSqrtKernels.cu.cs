@@ -114,12 +114,8 @@ public static partial class GpuBigIntSqrtKernels
         var dims = core.Dimensions;
         var ops = core.Operands;
         var iterScratch = core.Workspace.Iteration;
-        var nttScratch = core.Workspace.NttScratch;
         uint[] levels = Gpu.NotNull(core.LadderLevels);
-        uint[] trace = core.LadderTrace;
-        uint[] wide = Gpu.NotNull(iterScratch.AxSquared);
-        uint[] diff = iterScratch.Diff;
-        uint[] small = Gpu.NotNull(iterScratch.XSquared);
+        uint[]? trace = core.LadderTrace;
         uint[] y0 = Gpu.NotNull(iterScratch.NextXUnshifted);
         uint[] y1 = Gpu.NotNull(iterScratch.NextXShifted);
         int levelCount = (int)levels[LadderLevelCountWord];
@@ -136,84 +132,13 @@ public static partial class GpuBigIntSqrtKernels
 
         for (int level = dims.LadderFirstLevel; level < dims.LadderLevelEnd; level++)
         {
-            int row = LadderHeaderWords + level * LadderLevelWords;
-            int p = (int)levels[row];
-            int q = (int)levels[row + 1];
-            int dw = (int)levels[row + 2];
-            int aWords = (int)levels[row + 3];
-            int aFirstWord = (int)levels[row + 4];
-            int sFirstWord = (int)levels[row + 5];
-            var length = new NttLevelLength
-            {
-                Length = (int)levels[row + 6],
-                TwiddleShift = (int)levels[row + 7],
-                InverseLength1 = levels[row + 8],
-                InverseLength2 = levels[row + 9],
-                InverseLength3 = levels[row + 10]
-            };
-            int oneBit = (int)levels[row + 11];
-            int dShiftBits = (int)levels[row + 12];
-            int dyShiftBits = (int)levels[row + 13];
-            int productWords = p + 1 + aWords;
+            LadderLevelRow row = ReadLadderLevel(levels, level);
             uint[] yIn = (level & 1) == 0 ? y0 : y1;
             uint[] yOut = (level & 1) == 0 ? y1 : y0;
 
-            // T(Y_q) serves the square here and Y_q * D below; the square Y_q^2 goes to wide.
-            GpuBigIntDivRemKernels.ExecuteNttTransformOperand32(core, length, yIn, 0, q, nttScratch.Kept1);
-            GpuBigIntDivRemKernels.ExecuteNttPointwiseResidues(
-                core, length.Length, nttScratch.Kept1, nttScratch.Kept1, nttScratch.Product);
-            GpuBigIntDivRemKernels.ExecuteNttResiduesToWords32(
-                core, length, nttScratch.Product, wide, 2 * q, chunkSize);
-
-            // A_k changes with the level, so it is transformed again; S is the p + 1 words of the square from
-            // sFirstWord, and the product S * A_k replaces the square in wide.
-            GpuBigIntDivRemKernels.ExecuteNttTransformOperand32(
-                core, length, ops.TargetOperand, aFirstWord, aWords, nttScratch.Kept2);
-            GpuBigIntDivRemKernels.ExecuteNttTransformOperand32(
-                core, length, wide, sFirstWord, p + 1, nttScratch.Product);
-            GpuBigIntDivRemKernels.ExecuteNttPointwiseResidues(
-                core, length.Length, nttScratch.Product, nttScratch.Kept2, nttScratch.Product);
-            GpuBigIntDivRemKernels.ExecuteNttResiduesToWords32(
-                core, length, nttScratch.Product, wide, productWords, chunkSize);
-
-            // R = 2^oneBit - A_k * S
-            Gpu.GridStrideLoop(productWords, i =>
-            {
-                diff[i] = i == (oneBit >> 5) ? 1u << (oneBit & 31) : 0u;
-            });
-            Gpu.SyncGrid();
-            GpuBigIntKernels.DeviceAddSubAlignedParallel(diff, productWords, wide, productWords, diff,
-                productWords, 0, 0, -1, true);
-            Gpu.SyncGrid();
-
-            if (checksResidual && BlockIndex.X == 0)
-            {
-                ReportLadderResidualOutOfRange(diff, productWords, aWords + dw, Gpu.NotNull(core.CorrectionStatus));
-            }
-
-            // D = floor(R / 2^dShiftBits), then dY = floor(Y_q * D / 2^dyShiftBits), which replaces D
-            GpuBigIntDivRemKernels.ShiftRightIntoResult(diff, productWords, small, dw, dShiftBits);
-            GpuBigIntDivRemKernels.ExecuteNttTransformOperand32(core, length, small, 0, dw, nttScratch.Product);
-            GpuBigIntDivRemKernels.ExecuteNttPointwiseResidues(
-                core, length.Length, nttScratch.Product, nttScratch.Kept1, nttScratch.Product);
-            GpuBigIntDivRemKernels.ExecuteNttResiduesToWords32(
-                core, length, nttScratch.Product, wide, q + dw, chunkSize);
-            GpuBigIntDivRemKernels.ShiftRightIntoResult(wide, q + dw, small, dw, dyShiftBits);
-
-            // Y' = Y_q * 2^(32 (p - q)) + dY - 1
-            GpuBigIntKernels.DeviceAddSubAlignedParallel(small, dw, yIn, q, yOut, p, q - p, 0, 1, true);
-            Gpu.SingleThread(() => GpuBigIntDivRemKernels.AddSmallSigned(yOut, p, -1));
-            Gpu.SyncGrid();
-
-            if (trace != null && BlockIndex.X == 0)
-            {
-                for (int idx = ThreadIndex.X; idx < p; idx += BlockDimension.X)
-                {
-                    trace[traceOffset + idx] = yOut[idx];
-                }
-            }
-
-            traceOffset += p;
+            ExecuteLadderLevel(core, row, yIn, yOut, checksResidual, chunkSize);
+            WriteLadderTrace(trace, yOut, row.P, traceOffset);
+            traceOffset += row.P;
         }
 
         // Every thread reads the same count, so all take the same branch.
@@ -226,10 +151,115 @@ public static partial class GpuBigIntSqrtKernels
         }
     }
 
+    // The row of a level of the table, with the transform length it runs at
+    [GpuDeviceFunction]
+    private static LadderLevelRow ReadLadderLevel(uint[] levels, int level)
+    {
+        int row = LadderHeaderWords + level * LadderLevelWords;
+        var result = new LadderLevelRow
+        {
+            P = (int)levels[row],
+            Q = (int)levels[row + 1],
+            Dw = (int)levels[row + 2],
+            AWords = (int)levels[row + 3],
+            AFirstWord = (int)levels[row + 4],
+            SFirstWord = (int)levels[row + 5],
+            OneBit = (int)levels[row + 11],
+            DShiftBits = (int)levels[row + 12],
+            DyShiftBits = (int)levels[row + 13]
+        };
+        result.Length.Length = (int)levels[row + 6];
+        result.Length.TwiddleShift = (int)levels[row + 7];
+        result.Length.InverseLength1 = levels[row + 8];
+        result.Length.InverseLength2 = levels[row + 9];
+        result.Length.InverseLength3 = levels[row + 10];
+        return result;
+    }
+
+    // One level: Y' of p words from yIn of q words
+    [GpuDeviceFunction]
+    private static void ExecuteLadderLevel(NewtonRaphsonContext core, LadderLevelRow row, uint[] yIn, uint[] yOut,
+        bool checksResidual, int chunkSize)
+    {
+        var ops = core.Operands;
+        var iterScratch = core.Workspace.Iteration;
+        var nttScratch = core.Workspace.NttScratch;
+        uint[] wide = Gpu.NotNull(iterScratch.AxSquared);
+        uint[] diff = iterScratch.Diff;
+        uint[] small = Gpu.NotNull(iterScratch.XSquared);
+        var length = row.Length;
+        int p = row.P;
+        int q = row.Q;
+        int dw = row.Dw;
+        int aWords = row.AWords;
+        int oneBit = row.OneBit;
+        int productWords = p + 1 + aWords;
+
+        // T(Y_q) serves the square here and Y_q * D below; the square Y_q^2 goes to wide.
+        GpuBigIntDivRemKernels.ExecuteNttTransformOperand32(core, length, yIn, 0, q, nttScratch.Kept1);
+        GpuBigIntDivRemKernels.ExecuteNttPointwiseResidues(
+            core, length.Length, nttScratch.Kept1, nttScratch.Kept1, nttScratch.Product);
+        GpuBigIntDivRemKernels.ExecuteNttResiduesToWords32(
+            core, length, nttScratch.Product, wide, 2 * q, chunkSize);
+
+        // A_k changes with the level, so it is transformed again; S is the p + 1 words of the square from
+        // sFirstWord, and the product S * A_k replaces the square in wide.
+        GpuBigIntDivRemKernels.ExecuteNttTransformOperand32(
+            core, length, ops.TargetOperand, row.AFirstWord, aWords, nttScratch.Kept2);
+        GpuBigIntDivRemKernels.ExecuteNttTransformOperand32(
+            core, length, wide, row.SFirstWord, p + 1, nttScratch.Product);
+        GpuBigIntDivRemKernels.ExecuteNttPointwiseResidues(
+            core, length.Length, nttScratch.Product, nttScratch.Kept2, nttScratch.Product);
+        GpuBigIntDivRemKernels.ExecuteNttResiduesToWords32(
+            core, length, nttScratch.Product, wide, productWords, chunkSize);
+
+        // R = 2^oneBit - A_k * S
+        Gpu.GridStrideLoop(productWords, i =>
+        {
+            diff[i] = i == (oneBit >> 5) ? 1u << (oneBit & 31) : 0u;
+        });
+        Gpu.SyncGrid();
+        GpuBigIntKernels.DeviceAddSubAlignedParallel(diff, productWords, wide, productWords, diff,
+            productWords, 0, 0, -1, true);
+        Gpu.SyncGrid();
+
+        if (checksResidual && BlockIndex.X == 0)
+        {
+            ReportLadderResidualOutOfRange(diff, productWords, aWords + dw, Gpu.NotNull(core.CorrectionStatus));
+        }
+
+        // D = floor(R / 2^dShiftBits), then dY = floor(Y_q * D / 2^dyShiftBits), which replaces D
+        GpuBigIntDivRemKernels.ShiftRightIntoResult(diff, productWords, small, dw, row.DShiftBits);
+        GpuBigIntDivRemKernels.ExecuteNttTransformOperand32(core, length, small, 0, dw, nttScratch.Product);
+        GpuBigIntDivRemKernels.ExecuteNttPointwiseResidues(
+            core, length.Length, nttScratch.Product, nttScratch.Kept1, nttScratch.Product);
+        GpuBigIntDivRemKernels.ExecuteNttResiduesToWords32(
+            core, length, nttScratch.Product, wide, q + dw, chunkSize);
+        GpuBigIntDivRemKernels.ShiftRightIntoResult(wide, q + dw, small, dw, row.DyShiftBits);
+
+        // Y' = Y_q * 2^(32 (p - q)) + dY - 1
+        GpuBigIntKernels.DeviceAddSubAlignedParallel(small, dw, yIn, q, yOut, p, q - p, 0, 1, true);
+        Gpu.SingleThread(() => GpuBigIntDivRemKernels.AddSmallSigned(yOut, p, -1));
+        Gpu.SyncGrid();
+    }
+
+    // Copies the p words of the level to the trace at its offset, when a trace is asked for
+    [GpuDeviceFunction]
+    private static void WriteLadderTrace(uint[]? trace, uint[] yOut, int p, int traceOffset)
+    {
+        if (trace != null && BlockIndex.X == 0)
+        {
+            for (int idx = ThreadIndex.X; idx < p; idx += BlockDimension.X)
+            {
+                trace[traceOffset + idx] = yOut[idx];
+            }
+        }
+    }
+
     // R is at most 2^(32 (a + dw) + 6) - 1 when D = floor(R / 2^(32 a + 28)) fits dw words with 22 bits to spare, and
     // never negative (a negative R sets the top words): any other word of R is reported as an out-of-range residual.
     [GpuDeviceFunction]
-    private static void ReportLadderResidualOutOfRange(uint[] residual, int residualWords, int windowEnd,
+    internal static void ReportLadderResidualOutOfRange(uint[] residual, int residualWords, int windowEnd,
         uint[] status)
     {
         for (int idx = windowEnd + ThreadIndex.X; idx < residualWords; idx += BlockDimension.X)

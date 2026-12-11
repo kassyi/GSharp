@@ -210,7 +210,7 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         GpuBigUInt targetOperand, GpuBigUInt resultBuffer, int marginWords, BigInteger seed)
     {
         CooperativeMegaKernelLauncher.InverseSqrtLadderMega(
-            this, workspace, targetOperand, resultBuffer, seed, marginWords);
+            this, workspace, targetOperand, resultBuffer, marginWords, seed);
         return true;
     }
 

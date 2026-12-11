@@ -93,32 +93,127 @@ internal static class CooperativeMegaKernelLauncher
         GpuWorkspace workspace,
         GpuBigUInt targetOperand,
         GpuBigUInt resultBuffer,
-        BigInteger seed,
-        int marginWords)
+        int marginWords,
+        BigInteger seed)
     {
         var h = targetOperand.NumWords;
-        var schedule = InverseSqrtLadderSchedule.Build(h, marginWords);
+        var plan = PlanLadderLaunches(workspace, InverseSqrtLadderSchedule.Build(h, marginWords));
+        var trace = InverseSqrtLadderTraceOverride;
+        if (trace is { } traceBuffer && traceBuffer.NumWords < plan.TraceWords)
+        {
+            throw new ArgumentException(
+                $"The ladder trace needs {plan.TraceWords} words for {plan.Schedule.LevelCount} levels, but the "
+                + $"buffer has {traceBuffer.NumWords}.");
+        }
+
+        using var buffers = new NttWorkspaceBuffers(
+            workspace, NttWorkspaceBuffers.MegaKernelResidueCount32, plan.MaxProductWords, plan.MaxProductWords,
+            plan.CarryChunkSize, handler);
+        plan.ThrowIfBlockCarriesTooSmall(buffers.BlockCarries.NumWords);
+
+        var checksResidual = InverseSqrtLadderCheckOverride ?? IsDebugBuild;
+        using var levelTable = CreateDeviceWords(
+            workspace, InverseSqrtLadderTable.Create(plan.Schedule, buffers.TransformLength, checksResidual));
+        using var scratch = InverseSqrtLadderScratch.Create(
+            workspace, plan.MaxProductWords, plan.MaxDw, plan.Schedule.Levels[^1].P);
+        WriteSeed(workspace, scratch.YEven, seed);
+
+        var ctx = BuildSqrtContext(targetOperand, resultBuffer, null, h, marginWords, 32 * h, 0, buffers,
+            scratch.ToSqrtScratch());
+        ctx.CorrectionStatus = workspace.CorrectionStatusProxy;
+        ctx.LadderLevels = levelTable.ToProxy();
+        if (trace is { } tracePointer)
+        {
+            ctx.LadderTrace = tracePointer.ToProxy();
+        }
+
+        // The seed is words 0 and 1 of the trace, then the levels one after the other
+        ctx.Dimensions.LadderFirstLevel = 0;
+        ctx.Dimensions.LadderLevelEnd = plan.FirstFullLevel;
+        ctx.Dimensions.LadderTraceOffset = 2;
+        LaunchInverseSqrtLadderMegaKernel(workspace, in ctx, plan.SingleBlockShape);
+
+        if (plan.FullShape is { } fullLaunch)
+        {
+            ctx.Dimensions.LadderFirstLevel = plan.FirstFullLevel;
+            ctx.Dimensions.LadderLevelEnd = plan.Schedule.LevelCount;
+            ctx.Dimensions.LadderTraceOffset = plan.FullTraceOffset;
+            LaunchInverseSqrtLadderMegaKernel(workspace, in ctx, fullLaunch);
+        }
+
+        workspace.RecordInverseSqrtLadderLaunchShapes(plan.SingleBlockShape, plan.FullShape);
+        workspace.CountInverseSqrtLadder();
+        workspace.CorrectionStatus?.MarkPending();
+    }
+
+    /// <summary>
+    /// The launches of one ladder: the levels below the break run in one block, the others, if any, in the widest
+    /// level's shape, with the sizes that the scratch of both needs.
+    /// </summary>
+    /// <param name="Schedule">The levels.</param>
+    /// <param name="FirstFullLevel">The index of the first level of the second launch, or the level count when there
+    /// is none.</param>
+    /// <param name="SingleBlockShape">The shape of the first launch, of one block.</param>
+    /// <param name="FullShape">The shape of the second launch, or null when the ladder ends below the break.</param>
+    /// <param name="TraceWords">The words of a trace that holds the seed and every level.</param>
+    /// <param name="FullTraceOffset">The trace word where the second launch writes its first level.</param>
+    /// <param name="MaxProductWords">The words of the widest product.</param>
+    /// <param name="MaxDw">The words of the widest correction.</param>
+    internal sealed record LadderLaunchPlan(
+        InverseSqrtLadderSchedule Schedule,
+        int FirstFullLevel,
+        LaunchShape SingleBlockShape,
+        LaunchShape? FullShape,
+        int TraceWords,
+        int FullTraceOffset,
+        int MaxProductWords,
+        int MaxDw)
+    {
+        /// <summary>
+        /// The kernel resolves carries in chunks of one launch block, so the smaller block sizes the block carries.
+        /// </summary>
+        public int CarryChunkSize => (int)(FullShape is { } full
+            ? Math.Min(SingleBlockShape.BlockDim, full.BlockDim)
+            : SingleBlockShape.BlockDim);
+
+        /// <summary>
+        /// Throws when the block carries of <paramref name="blockCarryWords"/> words are too small for the last
+        /// product of either launch.
+        /// </summary>
+        public void ThrowIfBlockCarriesTooSmall(int blockCarryWords)
+        {
+            KernelAdvancedMathHandler.ThrowIfBlockCarriesTooSmall(
+                blockCarryWords, ProductWords(Schedule.Levels[FirstFullLevel - 1]), (int)SingleBlockShape.BlockDim);
+            if (FullShape is { } full)
+            {
+                KernelAdvancedMathHandler.ThrowIfBlockCarriesTooSmall(
+                    blockCarryWords, MaxProductWords, (int)full.BlockDim);
+            }
+        }
+    }
+
+    // Splits the levels into the launch of one block and the launch of the widest shape, and sizes what both need
+    internal static LadderLaunchPlan PlanLadderLaunches(GpuWorkspace workspace, InverseSqrtLadderSchedule schedule)
+    {
         var levelCount = schedule.LevelCount;
         var singleBlockMaxLength = InverseSqrtLadderSingleBlockMaxLengthOverride
             ?? InverseSqrtLadderSingleBlockMaxLength;
         var firstFullLevel = FirstLevelAbove(schedule, singleBlockMaxLength);
-        var lastLevel = schedule.Levels[levelCount - 1];
-        var maxWords = lastLevel.P;
-        var maxProductWords = ProductWords(lastLevel);
+        var maxProductWords = ProductWords(schedule.Levels[levelCount - 1]);
+
+        // The seed is words 0 and 1 of the trace; the second launch starts after the levels of the first
         var maxDw = 0;
         var traceWords = 2;
-        foreach (var level in schedule.Levels)
+        var fullTraceOffset = 2;
+        for (var i = 0; i < levelCount; i++)
         {
-            maxDw = Math.Max(maxDw, level.Dw);
-            traceWords += level.P;
-        }
+            if (i == firstFullLevel)
+            {
+                fullTraceOffset = traceWords;
+            }
 
-        var trace = InverseSqrtLadderTraceOverride;
-        if (trace is { } traceBuffer && traceBuffer.NumWords < traceWords)
-        {
-            throw new ArgumentException(
-                $"The ladder trace needs {traceWords} words for {levelCount} levels, but the buffer has "
-                + $"{traceBuffer.NumWords}.");
+            maxDw = Math.Max(maxDw, schedule.Levels[i].Dw);
+            traceWords += schedule.Levels[i].P;
         }
 
         // Levels below the break take one block; a ladder that ends below it has one launch only
@@ -137,66 +232,9 @@ internal static class CooperativeMegaKernelLauncher
                 static () => GpuBigIntSqrtKernels.ResolveInverseSqrtLadderMegaKernel(),
                 InverseSqrtLadderKernelName)
             : (LaunchShape?)null;
-
-        // The kernel resolves carries in chunks of one launch block, so the smaller block sizes the block carries
-        var carryChunkSize = (int)(fullShape is { } full ? Math.Min(singleBlockShape.BlockDim, full.BlockDim)
-            : singleBlockShape.BlockDim);
-        using var buffers = new NttWorkspaceBuffers(
-            workspace, NttWorkspaceBuffers.MegaKernelResidueCount32, maxProductWords, maxProductWords, carryChunkSize,
-            handler);
-        using var carryBuffer = workspace.RentTemp(2);
-
-        KernelAdvancedMathHandler.ThrowIfBlockCarriesTooSmall(
-            buffers.BlockCarries.NumWords, ProductWords(schedule.Levels[firstFullLevel - 1]),
-            (int)singleBlockShape.BlockDim);
-        if (fullShape is { } fullShapeChecked)
-        {
-            KernelAdvancedMathHandler.ThrowIfBlockCarriesTooSmall(
-                buffers.BlockCarries.NumWords, maxProductWords, (int)fullShapeChecked.BlockDim);
-        }
-
-        var checksResidual = InverseSqrtLadderCheckOverride ?? IsDebugBuild;
-        using var levelTable = CreateDeviceWords(
-            workspace, InverseSqrtLadderTable.Create(schedule, buffers.TransformLength, checksResidual));
-        using var product = new GpuBigUInt(workspace, maxProductWords);
-        using var diff = new GpuBigUInt(workspace, maxProductWords);
-        using var small = new GpuBigUInt(workspace, Math.Max(2, maxDw));
-        using var yEven = new GpuBigUInt(workspace, maxWords);
-        using var yOdd = new GpuBigUInt(workspace, maxWords);
-        WriteSeed(workspace, yEven, seed);
-
-        var ctx = BuildSqrtContext(targetOperand, resultBuffer, null, h, marginWords, 32 * h, 32 * marginWords, 0,
-            buffers, small, product, diff, yEven, yOdd, carryBuffer);
-        ctx.CorrectionStatus = workspace.CorrectionStatusProxy;
-        ctx.LadderLevels = levelTable.ToProxy();
-        if (trace is { } tracePointer)
-        {
-            ctx.LadderTrace = tracePointer.ToProxy();
-        }
-
-        // The seed is words 0 and 1 of the trace, then the levels one after the other
-        ctx.Dimensions.LadderFirstLevel = 0;
-        ctx.Dimensions.LadderLevelEnd = firstFullLevel;
-        ctx.Dimensions.LadderTraceOffset = 2;
-        LaunchInverseSqrtLadderMegaKernel(workspace, in ctx, singleBlockShape);
-
-        if (fullShape is { } fullLaunch)
-        {
-            var traceOffset = 2;
-            for (var i = 0; i < firstFullLevel; i++)
-            {
-                traceOffset += schedule.Levels[i].P;
-            }
-
-            ctx.Dimensions.LadderFirstLevel = firstFullLevel;
-            ctx.Dimensions.LadderLevelEnd = levelCount;
-            ctx.Dimensions.LadderTraceOffset = traceOffset;
-            LaunchInverseSqrtLadderMegaKernel(workspace, in ctx, fullLaunch);
-        }
-
-        workspace.RecordInverseSqrtLadderLaunchShapes(singleBlockShape, fullShape);
-        workspace.CountInverseSqrtLadder();
-        workspace.CorrectionStatus?.MarkPending();
+        return new LadderLaunchPlan(
+            schedule, firstFullLevel, singleBlockShape, fullShape, traceWords, fullTraceOffset, maxProductWords,
+            maxDw);
     }
 
     private static bool IsDebugBuild =>
@@ -210,22 +248,17 @@ internal static class CooperativeMegaKernelLauncher
     private static int ProductWords(in InverseSqrtLadderLevel level) => level.P + 1 + level.AWords;
 
     // The index of the first level whose transform is longer than maxLength, or the level count when none is; the
-    // lengths never decrease, so the levels before it are one launch. The first level must fit.
+    // schedule keeps the lengths from decreasing, so the levels before it are one launch. The first level must fit.
     private static int FirstLevelAbove(InverseSqrtLadderSchedule schedule, int maxLength)
     {
         var levels = schedule.Levels;
         var first = levels.Length;
         for (var i = 0; i < levels.Length; i++)
         {
-            if (i > 0 && levels[i].Length < levels[i - 1].Length)
-            {
-                throw new InvalidOperationException(
-                    $"The transform length of ladder level {i} ({levels[i].Length}) is below the one before it.");
-            }
-
-            if (first == levels.Length && levels[i].Length > maxLength)
+            if (levels[i].Length > maxLength)
             {
                 first = i;
+                break;
             }
         }
 
@@ -305,8 +338,8 @@ internal static class CooperativeMegaKernelLauncher
         KernelAdvancedMathHandler.ThrowIfBlockCarriesTooSmall(buffers.BlockCarries.NumWords, maxOutWords,
             (int)shape.BlockDim);
 
-        var ctx = BuildSqrtContext(targetOperand, resultBuffer, constant3, n, marginWords, actualBits, marginBits,
-            iterations, buffers, xSquared, axSquared, diff, nextXUnshifted, nextXShifted, carryBuffer);
+        var ctx = BuildSqrtContext(targetOperand, resultBuffer, constant3, n, marginWords, actualBits, iterations,
+            buffers, new SqrtScratch(xSquared, axSquared, diff, nextXUnshifted, nextXShifted, carryBuffer));
         ctx.CorrectionStatus = workspace.CorrectionStatusProxy;
         ctx.Dimensions.SkipsFloorCorrection = !correctsToFloor;
 
@@ -676,9 +709,8 @@ internal static class CooperativeMegaKernelLauncher
 
     private static GpuBigIntSqrtKernels.AotContexts.NewtonRaphson BuildSqrtContext(
         GpuBigUInt targetOperand, GpuBigUInt resultBuffer, GpuBigUInt? constant3,
-        int n, int marginWords, int actualBits, int marginBits, int iterations,
-        in NttWorkspaceBuffers buffers, GpuBigUInt xSquared, GpuBigUInt axSquared,
-        GpuBigUInt diff, GpuBigUInt nextXUnshifted, GpuBigUInt nextXShifted, GpuBigUInt carryBuffer)
+        int n, int marginWords, int actualBits, int iterations,
+        in NttWorkspaceBuffers buffers, in SqrtScratch scratch)
     {
         return new GpuBigIntSqrtKernels.AotContexts.NewtonRaphson
         {
@@ -693,7 +725,7 @@ internal static class CooperativeMegaKernelLauncher
                 NumberOfWords = n,
                 MarginWords = marginWords,
                 ActualBits = actualBits,
-                MarginBits = marginBits,
+                MarginBits = 32 * marginWords,
                 Iterations = iterations
             },
             Ntt = new GpuBigIntSqrtKernels.AotContexts.Ntt
@@ -713,15 +745,15 @@ internal static class CooperativeMegaKernelLauncher
             {
                 Iteration = new GpuBigIntSqrtKernels.AotContexts.IterationScratch
                 {
-                    XSquared = xSquared.ToProxy(),
-                    AxSquared = axSquared.ToProxy(),
-                    Diff = diff.ToProxy(),
-                    NextXUnshifted = nextXUnshifted.ToProxy(),
-                    NextXShifted = nextXShifted.ToProxy()
+                    XSquared = scratch.XSquared.ToProxy(),
+                    AxSquared = scratch.AxSquared.ToProxy(),
+                    Diff = scratch.Diff.ToProxy(),
+                    NextXUnshifted = scratch.NextXUnshifted.ToProxy(),
+                    NextXShifted = scratch.NextXShifted.ToProxy()
                 },
                 NttScratch = buffers.ToSqrtScratch()
             },
-            CarryBuffer = new GSharpArrayProxy(carryBuffer.DevicePointer, carryBuffer.NumWords / 2)
+            CarryBuffer = new GSharpArrayProxy(scratch.CarryBuffer.DevicePointer, scratch.CarryBuffer.NumWords / 2)
         };
     }
 
