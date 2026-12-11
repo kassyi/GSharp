@@ -283,6 +283,25 @@ public class EvaluationOrderDifferentialTests
             _ => null,
         });
 
+    internal static readonly DifferentialCase s_parenthesizedNullElementDivide = Create(
+        nameof(K.ParenthesizedNullElementDivideKernel),
+        seeds: [0, 1, 2],
+        inputs: static seed => seed switch
+        {
+            0 => Scalars(0, 0).InNullable<int>("a", null, readOnly: true).InScalar("i", 0).InScalar("x", 8).InScalar("y", 0),
+            1 => Scalars(0, 0).InNullable("a", new[] { 1 }, OutputPolicy.Exact).InScalar("i", 0).InScalar("x", 8).InScalar("y", 2),
+            _ => Scalars(0, 0).InNullable<int>("a", null, readOnly: true).InScalar("i", 0).InScalar("x", 8).InScalar("y", 2),
+        },
+        launch: static (b, s) => K.LaunchParenthesizedNullElementDivideKernel(
+            b.Get<int>("o"), b.GetNullable<int>("a"), b.GetScalar<int>("i"), b.GetScalar<int>("x"),
+            b.GetScalar<int>("y"), gridDimX: s.GridX, blockDimX: s.BlockX),
+        thrown: static seed => seed switch
+        {
+            0 => Throws<DivideByZeroException>(),
+            2 => Throws<NullReferenceException>(),
+            _ => null,
+        });
+
     // C#: a[0] is read (1) with k = 0, k becomes 1, b[0] = 5 writes the same element: 1 + 5 = 6 (10 if the value ran first)
     internal static readonly DifferentialCase s_aliasedSequence = Create(
         nameof(K.AliasedSequenceKernel),
@@ -497,6 +516,11 @@ public class EvaluationOrderDifferentialTests
     [Scenario(TestScenario.SadPath)]
     public void ElementAssignment_NullArrayAndZeroDivisor_ThrowsDivideByZeroFirst() =>
         DifferentialRunner.Run(s_nullElementDivide);
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void ElementAssignment_ParenthesizedNullArrayAndZeroDivisor_ThrowsDivideByZeroFirst() =>
+        DifferentialRunner.Run(s_parenthesizedNullElementDivide);
 
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]

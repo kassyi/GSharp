@@ -575,7 +575,7 @@ public static class Order
     public static void ValueOfNullableElement(int?[] d, int i) { var result = d[i].Value; }
     public static void ParenthesizedNullableValuePlusElement(int? n, int[] d) { var result = (n.Value) + d[0]; }
     public static void FieldOfElementTarget(OrderInner[] d, int i) { var result = d[i].V; }
-    public static unsafe void PointerRead(int* p) { var result = *p; }
+    public static void ParenthesizedElementTarget(int[] d, int i) { var result = (d[i]); }
     public static unsafe void PointerElementRead(int* p, int i) { var result = p[i]; }
     public static void SharedMemoryElementRead(SharedMemory<int> s, int i) { var result = s[i]; }
     public static unsafe void PointerReadPlusElement(int* p, int[] d) { var result = *p + d[0]; }

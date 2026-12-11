@@ -562,6 +562,9 @@
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NullElementDivide", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NullThenDivide", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NullThenDivide", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ParenthesizedNullElementDivide", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ParenthesizedNullElementDivide", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ParenthesizedNullElementDivide", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.PostIncrementAssign", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.PostIncrementAssign", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.PostIncrementAssign", unsupported: "Cuda:IrIncrement/-", count: 1}

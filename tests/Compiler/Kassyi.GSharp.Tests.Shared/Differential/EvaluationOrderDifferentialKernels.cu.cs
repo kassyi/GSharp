@@ -421,4 +421,16 @@ public static partial class EvaluationOrderDifferentialKernels
 
     [GpuKernel]
     public static void LongAlternatingChainKernel(int[] o, int x) => o[0] = LongAlternatingChain(x);
+
+    // Parentheses around the element change nothing: the division still throws before the null check of the array
+    [GpuDeviceFunction]
+    private static int ParenthesizedNullElementDivide(int[]? a, int i, int x, int y)
+    {
+        (a[i]) = x / y;
+        return 0;
+    }
+
+    [GpuKernel]
+    public static void ParenthesizedNullElementDivideKernel(int[] o, int[]? a, int i, int x, int y) =>
+        o[0] = ParenthesizedNullElementDivide(a, i, x, y);
 }

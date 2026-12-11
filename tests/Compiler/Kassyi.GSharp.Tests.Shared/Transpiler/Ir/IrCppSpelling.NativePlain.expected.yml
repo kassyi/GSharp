@@ -4246,6 +4246,13 @@
   "EvaluationOrderDifferentialKernels.NullThenDivideKernel":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 4}
+  "EvaluationOrderDifferentialKernels.ParenthesizedNullElementDivide":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "EvaluationOrderDifferentialKernels.ParenthesizedNullElementDivideKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 5}
   "EvaluationOrderDifferentialKernels.PostIncrementAssign":
     "IrBinary/Helper": {matched: 2}
     "IrConstant/Literal": {matched: 1}

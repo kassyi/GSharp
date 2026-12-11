@@ -303,6 +303,17 @@ public class EvaluationOrderAnalysisTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
+    public void OfAssignmentTarget_ParenthesizedElement_LeavesTheCheckToTheStore()
+    {
+        var (target, model) = GetResult("ParenthesizedElementTarget");
+
+        // (d[i]) = x / y stores like d[i] = x / y: C# runs the division before the null and bounds checks of the store
+        Assert.False(ExpressionEffects.OfAssignmentTarget(target, model).MayThrow);
+        Assert.False(ExpressionEffects.OfAssignmentTarget(target, model).EmitsCheck);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
     public void EmitsCheck_WithoutMayThrow_IsNeverSet()
     {
         var effects = new ExpressionEffects(default, default, mayThrow: false, emitsCheck: true);
