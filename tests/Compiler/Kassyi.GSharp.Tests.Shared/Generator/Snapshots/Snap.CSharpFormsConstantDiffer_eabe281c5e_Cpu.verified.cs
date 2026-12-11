@@ -41,6 +41,8 @@ inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsC
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitch(int __gsharp_id_0_v);
 
+inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerArmsSwitch(int __gsharp_id_0_v);
+
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalNullableEnum(int __gsharp_id_0_t, System_Nullable<int> __gsharp_id_1_e);
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalNullableNull(int __gsharp_id_0_t, System_Nullable<int> __gsharp_id_1_e);
@@ -161,6 +163,17 @@ int* __gsharp_seq_0 = __gsharp_id_2_p;
 if(__gsharp_seq_0==nullptr) return 100;
 return __gsharp_add_i32(200,*__gsharp_id_2_p);
 }());
+}
+
+inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerArmsSwitch(int __gsharp_id_0_v){
+int __gsharp_id_1_local = __gsharp_id_0_v;
+int* __gsharp_id_2_p = ((__gsharp_id_0_v&1)==0?nullptr:&__gsharp_id_1_local);
+void* __gsharp_id_3_q = ([&]() {
+int* __gsharp_seq_0 = __gsharp_id_2_p;
+if(__gsharp_seq_0==nullptr) return (void*)nullptr;
+return static_cast<void*>(__gsharp_id_2_p);
+}());
+return (__gsharp_id_3_q==nullptr?100:__gsharp_add_i32(200,*(int*)__gsharp_id_3_q));
 }
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalNullableEnum(int __gsharp_id_0_t, System_Nullable<int> __gsharp_id_1_e){
@@ -312,6 +325,24 @@ new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialK
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitch = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitch);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static unsafe int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerArmsSwitch(int v)
+{
+int local = v;
+int* p = (v & 1) == 0 ? null : &local;
+void* q = p switch
+{
+null => (void*)null,
+_ => p
+};
+return q == null ? 100 : 200 + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in *(int*)q, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerArmsSwitch);
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerArmsSwitch = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 165, 40, "PointerArmsSwitch", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerArmsSwitch = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerArmsSwitch);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int? __gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNullable(ref int k)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref k, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNullable)++;
@@ -319,8 +350,8 @@ return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in k, __g
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNullable = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 280, 9, "StepNullable", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 281, 16, "StepNullable", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 295, 9, "StepNullable", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 296, 16, "StepNullable", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNullable = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNullable);
 
@@ -332,7 +363,7 @@ return double.NaN;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNotANumber = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 287, 9, "StepNotANumber", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 302, 9, "StepNotANumber", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNotANumber = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNotANumber);
 
@@ -392,48 +423,49 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1501227367u, "CSharpFormsC
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1485426283u, "CSharpFormsConstantDifferentialKernels.cs", 135, 9, "OptionalDefaultKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(607534159u, "CSharpFormsConstantDifferentialKernels.cs", 136, 9, "OptionalDefaultKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(933291579u, "CSharpFormsConstantDifferentialKernels.cs", 137, 9, "OptionalDefaultKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(943086744u, "CSharpFormsConstantDifferentialKernels.cs", 164, 17, "PointerSwitchKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(753720227u, "CSharpFormsConstantDifferentialKernels.cs", 166, 9, "PointerSwitchKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2136435019u, "CSharpFormsConstantDifferentialKernels.cs", 167, 9, "PointerSwitchKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1842160652u, "CSharpFormsConstantDifferentialKernels.cs", 229, 18, "OptionalExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(424054211u, "CSharpFormsConstantDifferentialKernels.cs", 236, 9, "OptionalExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1530634775u, "CSharpFormsConstantDifferentialKernels.cs", 237, 9, "OptionalExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(908750035u, "CSharpFormsConstantDifferentialKernels.cs", 238, 9, "OptionalExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1795532103u, "CSharpFormsConstantDifferentialKernels.cs", 239, 9, "OptionalExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(93261919u, "CSharpFormsConstantDifferentialKernels.cs", 240, 9, "OptionalExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1406898595u, "CSharpFormsConstantDifferentialKernels.cs", 241, 9, "OptionalExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(903805139u, "CSharpFormsConstantDifferentialKernels.cs", 242, 9, "OptionalExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1012832975u, "CSharpFormsConstantDifferentialKernels.cs", 243, 9, "OptionalExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(639535927u, "CSharpFormsConstantDifferentialKernels.cs", 244, 9, "OptionalExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1343670547u, "CSharpFormsConstantDifferentialKernels.cs", 245, 9, "OptionalExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(104494227u, "CSharpFormsConstantDifferentialKernels.cs", 246, 9, "OptionalExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(171710935u, "CSharpFormsConstantDifferentialKernels.cs", 247, 9, "OptionalExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1744906095u, "CSharpFormsConstantDifferentialKernels.cs", 248, 9, "OptionalExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1153305811u, "CSharpFormsConstantDifferentialKernels.cs", 249, 9, "OptionalExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(601609527u, "CSharpFormsConstantDifferentialKernels.cs", 250, 9, "OptionalExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2135406794u, "CSharpFormsConstantDifferentialKernels.cs", 178, 17, "PointerSwitchKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(755124927u, "CSharpFormsConstantDifferentialKernels.cs", 180, 9, "PointerSwitchKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(923422195u, "CSharpFormsConstantDifferentialKernels.cs", 181, 9, "PointerSwitchKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1139556707u, "CSharpFormsConstantDifferentialKernels.cs", 182, 9, "PointerSwitchKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(620119442u, "CSharpFormsConstantDifferentialKernels.cs", 244, 18, "OptionalExtraKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1410567319u, "CSharpFormsConstantDifferentialKernels.cs", 251, 9, "OptionalExtraKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1157796567u, "CSharpFormsConstantDifferentialKernels.cs", 252, 9, "OptionalExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(827237472u, "CSharpFormsConstantDifferentialKernels.cs", 308, 17, "IsConstantExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1068068615u, "CSharpFormsConstantDifferentialKernels.cs", 318, 9, "IsConstantExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1894218351u, "CSharpFormsConstantDifferentialKernels.cs", 319, 9, "IsConstantExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1443159747u, "CSharpFormsConstantDifferentialKernels.cs", 321, 9, "IsConstantExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(173645871u, "CSharpFormsConstantDifferentialKernels.cs", 323, 9, "IsConstantExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(871229875u, "CSharpFormsConstantDifferentialKernels.cs", 324, 9, "IsConstantExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(953781803u, "CSharpFormsConstantDifferentialKernels.cs", 325, 9, "IsConstantExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1333983807u, "CSharpFormsConstantDifferentialKernels.cs", 326, 9, "IsConstantExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(767345311u, "CSharpFormsConstantDifferentialKernels.cs", 327, 9, "IsConstantExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(475768539u, "CSharpFormsConstantDifferentialKernels.cs", 328, 9, "IsConstantExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1167859075u, "CSharpFormsConstantDifferentialKernels.cs", 331, 9, "IsConstantExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(118214535u, "CSharpFormsConstantDifferentialKernels.cs", 332, 9, "IsConstantExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1659447167u, "CSharpFormsConstantDifferentialKernels.cs", 253, 9, "OptionalExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1071279639u, "CSharpFormsConstantDifferentialKernels.cs", 254, 9, "OptionalExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(639581751u, "CSharpFormsConstantDifferentialKernels.cs", 255, 9, "OptionalExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1720430471u, "CSharpFormsConstantDifferentialKernels.cs", 256, 9, "OptionalExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1449188847u, "CSharpFormsConstantDifferentialKernels.cs", 257, 9, "OptionalExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1796827143u, "CSharpFormsConstantDifferentialKernels.cs", 258, 9, "OptionalExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1847306471u, "CSharpFormsConstantDifferentialKernels.cs", 259, 9, "OptionalExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(986634483u, "CSharpFormsConstantDifferentialKernels.cs", 260, 9, "OptionalExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1216823715u, "CSharpFormsConstantDifferentialKernels.cs", 261, 9, "OptionalExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1382349487u, "CSharpFormsConstantDifferentialKernels.cs", 262, 9, "OptionalExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(89404991u, "CSharpFormsConstantDifferentialKernels.cs", 263, 9, "OptionalExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(318405331u, "CSharpFormsConstantDifferentialKernels.cs", 264, 9, "OptionalExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1149205315u, "CSharpFormsConstantDifferentialKernels.cs", 265, 9, "OptionalExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2006650151u, "CSharpFormsConstantDifferentialKernels.cs", 266, 9, "OptionalExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1248690615u, "CSharpFormsConstantDifferentialKernels.cs", 267, 9, "OptionalExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(172045014u, "CSharpFormsConstantDifferentialKernels.cs", 323, 17, "IsConstantExtraKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1312412027u, "CSharpFormsConstantDifferentialKernels.cs", 333, 9, "IsConstantExtraKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(562383919u, "CSharpFormsConstantDifferentialKernels.cs", 334, 9, "IsConstantExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(289704995u, "CSharpFormsConstantDifferentialKernels.cs", 335, 9, "IsConstantExtraKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2018014374u, "CSharpFormsConstantDifferentialKernels.cs", 350, 17, "NullableSwitchKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1838867111u, "CSharpFormsConstantDifferentialKernels.cs", 356, 9, "NullableSwitchKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1129932627u, "CSharpFormsConstantDifferentialKernels.cs", 361, 9, "NullableSwitchKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(46393135u, "CSharpFormsConstantDifferentialKernels.cs", 367, 9, "NullableSwitchKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(839088863u, "CSharpFormsConstantDifferentialKernels.cs", 391, 9, "LauncherDefaultKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1523965221u, "CSharpFormsConstantDifferentialKernels.cs", 391, 19, "LauncherDefaultKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2119489567u, "CSharpFormsConstantDifferentialKernels.cs", 336, 9, "IsConstantExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1268696679u, "CSharpFormsConstantDifferentialKernels.cs", 338, 9, "IsConstantExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1959901955u, "CSharpFormsConstantDifferentialKernels.cs", 339, 9, "IsConstantExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1396251043u, "CSharpFormsConstantDifferentialKernels.cs", 340, 9, "IsConstantExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1347162095u, "CSharpFormsConstantDifferentialKernels.cs", 341, 9, "IsConstantExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1158575591u, "CSharpFormsConstantDifferentialKernels.cs", 342, 9, "IsConstantExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(12641915u, "CSharpFormsConstantDifferentialKernels.cs", 343, 9, "IsConstantExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(238027999u, "CSharpFormsConstantDifferentialKernels.cs", 346, 9, "IsConstantExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(350771467u, "CSharpFormsConstantDifferentialKernels.cs", 347, 9, "IsConstantExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2082129155u, "CSharpFormsConstantDifferentialKernels.cs", 348, 9, "IsConstantExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1814300079u, "CSharpFormsConstantDifferentialKernels.cs", 349, 9, "IsConstantExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(702499119u, "CSharpFormsConstantDifferentialKernels.cs", 350, 9, "IsConstantExtraKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1025053886u, "CSharpFormsConstantDifferentialKernels.cs", 365, 17, "NullableSwitchKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1183024899u, "CSharpFormsConstantDifferentialKernels.cs", 371, 9, "NullableSwitchKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(843003687u, "CSharpFormsConstantDifferentialKernels.cs", 376, 9, "NullableSwitchKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1836876479u, "CSharpFormsConstantDifferentialKernels.cs", 382, 9, "NullableSwitchKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(496735863u, "CSharpFormsConstantDifferentialKernels.cs", 406, 9, "LauncherDefaultKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(187599379u, "CSharpFormsConstantDifferentialKernels.cs", 406, 19, "LauncherDefaultKernel", "G#: a null array is read"),
 };
 }
 }
@@ -1244,10 +1276,11 @@ if(__gsharp_id_3_t>=__gsharp_id_2_n)
 {
 __gsharp_state = -1;return;
 }
-int __gsharp_id_4_x = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_t, 943086744u)&255;
-int __gsharp_id_5_col = __gsharp_mul_i32(__gsharp_id_3_t,2);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_5_col+0, 753720227u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitch(__gsharp_id_4_x);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_5_col,1), 2136435019u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitch(__gsharp_add_i32(__gsharp_id_4_x,1));
+int __gsharp_id_4_x = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_t, 2135406794u)&255;
+int __gsharp_id_5_col = __gsharp_mul_i32(__gsharp_id_3_t,3);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_5_col+0, 755124927u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitch(__gsharp_id_4_x);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_5_col,1), 923422195u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitch(__gsharp_add_i32(__gsharp_id_4_x,1));
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_5_col,2), 1139556707u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerArmsSwitch(__gsharp_id_4_x);
 __gsharp_state=-1;
 return;
 }
@@ -1369,9 +1402,10 @@ return;
 }
 
 int x = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitchKernel) & 255;
-int col = t * 2;
+int col = t * 3;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, col + 0, global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitch(x), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitchKernel + 1);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, col + 1, global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitch(x + 1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitchKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, col + 2, global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerArmsSwitch(x), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitchKernel + 3);
 __gsharp_ctx->__gsharp_state = -1;
 return;
 }
@@ -1381,9 +1415,10 @@ return;
 #pragma warning restore CS8500
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitchKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 164, 17, "PointerSwitchKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 166, 9, "PointerSwitchKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 167, 9, "PointerSwitchKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 178, 17, "PointerSwitchKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 180, 9, "PointerSwitchKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 181, 9, "PointerSwitchKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 182, 9, "PointerSwitchKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitchKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitchKernel);
 
@@ -1596,7 +1631,7 @@ if(__gsharp_id_3_t>=__gsharp_id_2_n)
 {
 __gsharp_state = -1;return;
 }
-int __gsharp_id_4_x = __gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_t, 1842160652u)&255,1);
+int __gsharp_id_4_x = __gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_t, 620119442u)&255,1);
 auto __gsharp_id_5_Local = [&](int __gsharp_id_6_v, int __gsharp_id_7_e, long long __gsharp_id_8_c) {
 return __gsharp_add_i32(__gsharp_add_i32(__gsharp_id_6_v,(int)__gsharp_id_7_e),(int)(__gsharp_id_8_c>>62));
 }
@@ -1614,27 +1649,27 @@ return __gsharp_add_i32(__gsharp_id_15_v,__gsharp_id_16_p.__gsharp_mb_A);
 }
 ;
 int __gsharp_id_17_col = __gsharp_mul_i32(__gsharp_id_3_t,17);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_17_col+0, 424054211u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalNullableEnum(__gsharp_id_4_x,1);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,1), 1530634775u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalNullableNull(__gsharp_id_4_x,{});
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,2), 908750035u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalNegativeZero((-0.0));
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,3), 1795532103u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalUnsignedMax(__gsharp_id_4_x,18446744073709551615ULL);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,4), 93261919u)=__gsharp_id_5_Local(__gsharp_id_4_x,2,(-9223372036854775807LL-1));
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,5), 1406898595u)=([&]() {
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_17_col+0, 1410567319u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalNullableEnum(__gsharp_id_4_x,1);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,1), 1157796567u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalNullableNull(__gsharp_id_4_x,{});
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,2), 1659447167u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalNegativeZero((-0.0));
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,3), 1071279639u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalUnsignedMax(__gsharp_id_4_x,18446744073709551615ULL);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,4), 639581751u)=__gsharp_id_5_Local(__gsharp_id_4_x,2,(-9223372036854775807LL-1));
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,5), 1720430471u)=([&]() {
 auto __gsharp_seq_0 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__FormsOptionalLibrary__Combine(__gsharp_id_4_x,2,(-9223372036854775807LL-1),15);
 auto __gsharp_seq_1 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__FormsOptionalLibrary__Combine(__gsharp_id_4_x,0,(-9223372036854775807LL-1),15);
 return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
 }());
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,6), 903805139u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalNotANumber(__gsharp_nan_d);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,7), 1012832975u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalPositiveInfinity(__gsharp_inf_d);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,8), 639535927u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalNegativeInfinityFloat((-__gsharp_inf_f));
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,9), 1343670547u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalFloatEpsilon(1e-45f);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,10), 104494227u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalLongMinimum((-9223372036854775807LL-1));
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,11), 171710935u)=__gsharp_id_9_LocalLongMinimum((-9223372036854775807LL-1));
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,12), 1744906095u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalDefaultWithFieldInitializer(__gsharp_id_4_x,{});
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,13), 1153305811u)=__gsharp_id_11_LocalDefaultStruct(__gsharp_id_4_x,{});
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,14), 601609527u)=__gsharp_id_14_LocalDefaultInitialized(__gsharp_id_4_x,{});
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,15), 1410567319u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__FormsOptionalLibrary__CombineStatic(__gsharp_id_4_x,2);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,16), 1157796567u)=__gsharp_add_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OverloadWithDefault_o0(__gsharp_id_4_x,{}),__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OverloadWithDefault_o1(__gsharp_id_4_x,2));
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,6), 1449188847u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalNotANumber(__gsharp_nan_d);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,7), 1796827143u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalPositiveInfinity(__gsharp_inf_d);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,8), 1847306471u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalNegativeInfinityFloat((-__gsharp_inf_f));
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,9), 986634483u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalFloatEpsilon(1e-45f);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,10), 1216823715u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalLongMinimum((-9223372036854775807LL-1));
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,11), 1382349487u)=__gsharp_id_9_LocalLongMinimum((-9223372036854775807LL-1));
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,12), 89404991u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalDefaultWithFieldInitializer(__gsharp_id_4_x,{});
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,13), 318405331u)=__gsharp_id_11_LocalDefaultStruct(__gsharp_id_4_x,{});
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,14), 1149205315u)=__gsharp_id_14_LocalDefaultInitialized(__gsharp_id_4_x,{});
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,15), 2006650151u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__FormsOptionalLibrary__CombineStatic(__gsharp_id_4_x,2);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,16), 1248690615u)=__gsharp_add_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OverloadWithDefault_o0(__gsharp_id_4_x,{}),__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OverloadWithDefault_o1(__gsharp_id_4_x,2));
 __gsharp_state=-1;
 return;
 }
@@ -1787,24 +1822,24 @@ return;
 #pragma warning restore CS8500
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalExtraKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 229, 18, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 236, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 237, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 238, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 239, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 240, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 241, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 242, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 243, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 244, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 245, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 246, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 247, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 248, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 249, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 250, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 244, 18, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 251, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
 new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 252, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 253, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 254, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 255, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 256, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 257, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 258, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 259, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 260, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 261, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 262, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 263, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 264, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 265, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 266, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 267, 9, "OptionalExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalExtraKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalExtraKernel);
 
@@ -1993,7 +2028,7 @@ if(__gsharp_id_3_t>=__gsharp_id_2_n)
 {
 __gsharp_state = -1;return;
 }
-int __gsharp_id_7_w = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_t, 827237472u)&7;
+int __gsharp_id_7_w = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_t, 172045014u)&7;
 int __gsharp_id_8_k = __gsharp_id_7_w;
 int __gsharp_id_9_j = __gsharp_id_7_w;
 System_Nullable<double> __gsharp_id_10_maybeNotANumber = (__gsharp_id_7_w==3?System_Nullable<double>(__gsharp_nan_d):System_Nullable<double>((((__gsharp_id_7_w&1)==0?System_Nullable<double>():System_Nullable<double>(__gsharp_id_7_w)))));
@@ -2002,29 +2037,29 @@ long long __gsharp_id_12_l = __gsharp_id_7_w;
 unsigned char __gsharp_id_13_by = (unsigned char)__gsharp_id_7_w;
 auto __gsharp_id_14_flags = (unsigned char)(__gsharp_id_7_w&7);
 int __gsharp_id_15_col = __gsharp_mul_i32(__gsharp_id_3_t,14);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_15_col+0, 1068068615u)=(__gsharp_id_7_w%3==0?__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StringIsEmpty(__gsharp_string{}):((__gsharp_id_7_w%3==1?__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StringIsEmpty(__gsharp_string_of(u"""")):__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StringIsEmpty(__gsharp_string_of(u""a"")))));
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,1), 1894218351u)=(__gsharp_id_7_w%3==0?__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StringIsA(__gsharp_string{}):((__gsharp_id_7_w%3==1?__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StringIsA(__gsharp_string_of(u"""")):__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StringIsA(__gsharp_string_of(u""a"")))));
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_15_col+0, 1312412027u)=(__gsharp_id_7_w%3==0?__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StringIsEmpty(__gsharp_string{}):((__gsharp_id_7_w%3==1?__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StringIsEmpty(__gsharp_string_of(u"""")):__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StringIsEmpty(__gsharp_string_of(u""a"")))));
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,1), 562383919u)=(__gsharp_id_7_w%3==0?__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StringIsA(__gsharp_string{}):((__gsharp_id_7_w%3==1?__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StringIsA(__gsharp_string_of(u"""")):__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StringIsA(__gsharp_string_of(u""a"")))));
 int __gsharp_id_16_onceNullable = (([&]() {
 System_Nullable<int> __gsharp_seq_0 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNullable(&__gsharp_id_8_k);
 return __gsharp_seq_0.HasValue&&__gsharp_seq_0.Value==2;
 }())?100:0);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,2), 1443159747u)=__gsharp_add_i32(__gsharp_id_16_onceNullable,__gsharp_id_8_k);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,2), 2119489567u)=__gsharp_add_i32(__gsharp_id_16_onceNullable,__gsharp_id_8_k);
 int __gsharp_id_17_onceNotANumber = (([&]() {
 double __gsharp_seq_1 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNotANumber(&__gsharp_id_9_j);
 return __gsharp_seq_1!=__gsharp_seq_1;
 }())?100:0);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,3), 173645871u)=__gsharp_add_i32(__gsharp_id_17_onceNotANumber,__gsharp_id_9_j);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,4), 871229875u)=(([&]() {
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,3), 1268696679u)=__gsharp_add_i32(__gsharp_id_17_onceNotANumber,__gsharp_id_9_j);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,4), 1959901955u)=(([&]() {
 System_Nullable<double> __gsharp_seq_2 = __gsharp_id_10_maybeNotANumber;
 return __gsharp_seq_2.HasValue&&__gsharp_seq_2.Value!=__gsharp_seq_2.Value;
 }())?1:0);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,5), 953781803u)=((__gsharp_id_11_d==2.0)?1:0);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,6), 1333983807u)=((__gsharp_id_12_l==2LL)?1:0);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,7), 767345311u)=((__gsharp_id_13_by==(unsigned char)2)?1:0);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,8), 475768539u)=((__gsharp_id_14_flags==(unsigned char)0)?1:0);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,5), 1396251043u)=((__gsharp_id_11_d==2.0)?1:0);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,6), 1347162095u)=((__gsharp_id_12_l==2LL)?1:0);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,7), 1158575591u)=((__gsharp_id_13_by==(unsigned char)2)?1:0);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,8), 12641915u)=((__gsharp_id_14_flags==(unsigned char)0)?1:0);
 int __gsharp_id_18_orderK = __gsharp_id_7_w;
 int __gsharp_id_19_orderJ = __gsharp_id_7_w;
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,9), 1167859075u)=([&]() {
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,9), 238027999u)=([&]() {
 auto __gsharp_seq_3 = ((([&]() {
 System_Nullable<int> __gsharp_seq_4 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNullable(&__gsharp_id_18_orderK);
 return __gsharp_seq_4.HasValue&&__gsharp_seq_4.Value==2;
@@ -2032,7 +2067,7 @@ return __gsharp_seq_4.HasValue&&__gsharp_seq_4.Value==2;
 auto __gsharp_seq_5 = __gsharp_id_18_orderK;
 return __gsharp_add_i32(__gsharp_seq_3,__gsharp_seq_5);
 }());
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,10), 118214535u)=([&]() {
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,10), 350771467u)=([&]() {
 auto __gsharp_seq_6 = ((([&]() {
 double __gsharp_seq_7 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNotANumber(&__gsharp_id_19_orderJ);
 return __gsharp_seq_7!=__gsharp_seq_7;
@@ -2040,9 +2075,9 @@ return __gsharp_seq_7!=__gsharp_seq_7;
 auto __gsharp_seq_8 = __gsharp_id_19_orderJ;
 return __gsharp_add_i32(__gsharp_seq_6,__gsharp_seq_8);
 }());
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,11), 1312412027u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StringConditionalIsA(__gsharp_id_7_w%2==0);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,12), 562383919u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StringCoalesceIsA((__gsharp_id_7_w%3==0?__gsharp_string{}:(__gsharp_id_7_w%3==1?__gsharp_string_of(u""""):__gsharp_string_of(u""a""))));
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,13), 289704995u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StringConditionalParameterIsA((__gsharp_id_7_w%3==0?__gsharp_string{}:(__gsharp_id_7_w%3==1?__gsharp_string_of(u""""):__gsharp_string_of(u""a""))),__gsharp_id_7_w%2==0);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,11), 2082129155u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StringConditionalIsA(__gsharp_id_7_w%2==0);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,12), 1814300079u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StringCoalesceIsA((__gsharp_id_7_w%3==0?__gsharp_string{}:(__gsharp_id_7_w%3==1?__gsharp_string_of(u""""):__gsharp_string_of(u""a""))));
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_15_col,13), 702499119u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StringConditionalParameterIsA((__gsharp_id_7_w%3==0?__gsharp_string{}:(__gsharp_id_7_w%3==1?__gsharp_string_of(u""""):__gsharp_string_of(u""a""))),__gsharp_id_7_w%2==0);
 __gsharp_state=-1;
 return;
 }
@@ -2202,21 +2237,21 @@ return;
 #pragma warning restore CS8500
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantExtraKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 308, 17, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 318, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 319, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 321, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 323, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 324, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 325, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 326, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 327, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 328, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 331, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 332, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 323, 17, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 333, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
 new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 334, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 335, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 336, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 338, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 339, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 340, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 341, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 342, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 343, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 346, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 347, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 348, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 349, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 350, 9, "IsConstantExtraKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantExtraKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantExtraKernel);
 
@@ -2418,25 +2453,25 @@ if(__gsharp_id_3_t>=__gsharp_id_2_n)
 {
 __gsharp_state = -1;return;
 }
-int __gsharp_id_4_w = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_t, 2018014374u)&7;
+int __gsharp_id_4_w = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_t, 1025053886u)&7;
 System_Nullable<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsPair> __gsharp_id_5_pair = ((__gsharp_id_4_w&1)==0?System_Nullable<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsPair>():System_Nullable<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsPair>(([&]() {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsPair __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_A = __gsharp_id_4_w; return __gsharp_tmp; }
 ())));
 System_Nullable<int> __gsharp_id_6_number = ((__gsharp_id_4_w&1)==0?System_Nullable<int>():System_Nullable<int>(__gsharp_id_4_w));
 System_Nullable<double> __gsharp_id_7_real = (__gsharp_id_4_w==3?System_Nullable<double>(__gsharp_nan_d):System_Nullable<double>((((__gsharp_id_4_w&1)==0?System_Nullable<double>():System_Nullable<double>(__gsharp_id_4_w)))));
 int __gsharp_id_8_col = __gsharp_mul_i32(__gsharp_id_3_t,3);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_8_col+0, 1838867111u)=([&]() {
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_8_col+0, 1183024899u)=([&]() {
 System_Nullable<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsPair> __gsharp_seq_0 = __gsharp_id_5_pair;
 if(!__gsharp_seq_0.HasValue) return 1;
 return 2;
 }());
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_8_col,1), 1129932627u)=([&]() {
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_8_col,1), 843003687u)=([&]() {
 System_Nullable<int> __gsharp_seq_1 = __gsharp_id_6_number;
 if(!__gsharp_seq_1.HasValue) return 10;
 if(__gsharp_seq_1.HasValue&&__gsharp_seq_1.Value==3) return 30;
 return 40;
 }());
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_8_col,2), 46393135u)=([&]() {
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_8_col,2), 1836876479u)=([&]() {
 System_Nullable<double> __gsharp_seq_2 = __gsharp_id_7_real;
 if(!__gsharp_seq_2.HasValue) return 100;
 if(__gsharp_seq_2.HasValue&&__gsharp_seq_2.Value!=__gsharp_seq_2.Value) return 200;
@@ -2596,10 +2631,10 @@ return;
 #pragma warning restore CS8500
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__NullableSwitchKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 350, 17, "NullableSwitchKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 356, 9, "NullableSwitchKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 361, 9, "NullableSwitchKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 367, 9, "NullableSwitchKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 365, 17, "NullableSwitchKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 371, 9, "NullableSwitchKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 376, 9, "NullableSwitchKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 382, 9, "NullableSwitchKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__NullableSwitchKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__NullableSwitchKernel);
 
@@ -2788,7 +2823,7 @@ if(__gsharp_id_6_t>=__gsharp_id_2_n)
 {
 __gsharp_state = -1;return;
 }
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_6_t, 839088863u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_6_t, 1523965221u)&255,__gsharp_mul_i32((int)__gsharp_id_3_e,100)),__gsharp_id_4_k),((unsigned long long)__gsharp_id_5_c==9223372036854775808ULL?1000:0));
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_6_t, 496735863u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_6_t, 187599379u)&255,__gsharp_mul_i32((int)__gsharp_id_3_e,100)),__gsharp_id_4_k),((unsigned long long)__gsharp_id_5_c==9223372036854775808ULL?1000:0));
 __gsharp_state=-1;
 return;
 }
@@ -2919,8 +2954,8 @@ return;
 #pragma warning restore CS8500
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__LauncherDefaultKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 391, 9, "LauncherDefaultKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 391, 19, "LauncherDefaultKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 406, 9, "LauncherDefaultKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 406, 19, "LauncherDefaultKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__LauncherDefaultKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__LauncherDefaultKernel);
 

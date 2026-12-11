@@ -137,7 +137,7 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
         dst[col + 10] = OptionalFlags(x, FormsFlags.Second);
     }
 
-    public static readonly string[] PointerSwitchColumns = ["null_arm", "discard_arm"];
+    public static readonly string[] PointerSwitchColumns = ["null_arm", "discard_arm", "pointer_arms"];
 
     [GpuDeviceFunction]
     public static int PointerSwitch(int v)
@@ -151,6 +151,20 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
         };
     }
 
+    // The arms are a void* and an int*: the switch has the type void*, which the int* arm converts to
+    [GpuDeviceFunction]
+    public static int PointerArmsSwitch(int v)
+    {
+        int local = v;
+        int* p = (v & 1) == 0 ? null : &local;
+        void* q = p switch
+        {
+            null => (void*)null,
+            _ => p
+        };
+        return q == null ? 100 : 200 + *(int*)q;
+    }
+
     /// <summary>A switch expression on a pointer matches its <c>null</c> arm only for a null pointer.</summary>
     [GpuKernel]
     public static void PointerSwitchKernel(int[] a, int[] dst, int n)
@@ -162,9 +176,10 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
         }
 
         int x = a[t] & 255;
-        int col = t * 2;
+        int col = t * 3;
         dst[col + 0] = PointerSwitch(x);
         dst[col + 1] = PointerSwitch(x + 1);
+        dst[col + 2] = PointerArmsSwitch(x);
     }
 
     public static readonly string[] OptionalExtraColumns =

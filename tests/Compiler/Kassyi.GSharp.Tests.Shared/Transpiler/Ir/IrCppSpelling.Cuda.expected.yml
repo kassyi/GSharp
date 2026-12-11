@@ -3319,6 +3319,13 @@
     "IrBinary/Helper": {matched: 2, unobservable: 1}
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 4}
+  "CSharpFormsConstantDifferentialKernels.PointerArmsSwitch":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrBinary/Plain": {matched: 2}
+    "IrConditional/Plain": {unobservable: 2}
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
   "CSharpFormsConstantDifferentialKernels.PointerSwitch":
     "IrBinary/Plain": {matched: 2}
     "IrConditional/Plain": {unobservable: 1}
@@ -3326,11 +3333,11 @@
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
   "CSharpFormsConstantDifferentialKernels.PointerSwitchKernel":
-    "IrBinary/Helper": {matched: 3, unobservable: 2}
+    "IrBinary/Helper": {matched: 4, unobservable: 2}
     "IrBinary/Plain": {matched: 2, unobservable: 1}
-    "IrConstant/Literal": {matched: 5}
-    "IrVariableReference/Local": {matched: 7}
-    "IrVariableReference/Parameter": {matched: 4}
+    "IrConstant/Literal": {matched: 6}
+    "IrVariableReference/Local": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 5}
   "CSharpFormsConstantDifferentialKernels.Step":
     "IrVariableReference/RefParameter": {matched: 2}
   "CSharpFormsConstantDifferentialKernels.StepNotANumber":
@@ -34238,6 +34245,12 @@
     "IrBinary/Plain": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Transpiler/Emission/ActiveMaskNestedCallableKernels.cu.cs":
+  "ActiveMaskNestedCallableKernels.ExpressionLambdaInForUnrollBodyInLoopKernel":
+    "IrBinary/Plain": {matched: 3}
+    "IrConstant/Literal": {matched: 6}
+    "IrLogical/Logical": {matched: 1}
+    "IrUnary/Folded": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
   "ActiveMaskNestedCallableKernels.ForUnrollBodyLoopInLoopInForEachBodyKernel":
     "IrBinary/Plain": {matched: 3}
     "IrConstant/Literal": {matched: 4}

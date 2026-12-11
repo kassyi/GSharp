@@ -158,6 +158,12 @@ public sealed class SwitchExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             return source.SpecialType.IsPrimitiveValue() ? ArmConversion.Primitive : ArmConversion.AsWritten;
         }
 
+        // C++ deduces no return type from an int* arm and a void* arm
+        if (type.TypeKind == TypeKind.Pointer && source.TypeKind == TypeKind.Pointer)
+        {
+            return ArmConversion.Pointer;
+        }
+
         return type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T
             ? ArmConversion.Construct
             : ArmConversion.AsWritten;
@@ -279,6 +285,16 @@ public sealed class SwitchExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
                 }
 
                 break;
+            case ArmConversion.Pointer when plan.Operation is { Type: { } type }:
+                writer.Append("static_cast<");
+                context.Emitter.Dialect.AppendType(ref context, type);
+                writer.Append(">");
+                using (writer.Parentheses())
+                {
+                    context.Visitor.Visit(arm.Expression);
+                }
+
+                break;
             default:
                 // A stack array arm is the span it converts to, as the arms of a conditional are
                 StackArrayLocalsEmitter.AppendView(arm.Expression, ref context);
@@ -354,6 +370,9 @@ public sealed class SwitchExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         DefaultValue,
 
         /// <summary>A value wrapped in the <c>Nullable&lt;T&gt;</c> it converts to: <c>System_Nullable&lt;int&gt;(x)</c>.</summary>
-        Construct
+        Construct,
+
+        /// <summary>A pointer converted to the pointer type of the switch (<c>void*</c>): <c>static_cast&lt;void*&gt;(p)</c>.</summary>
+        Pointer
     }
 }

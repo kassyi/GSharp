@@ -386,6 +386,7 @@
 - {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OverloadWithDefault", reason: "None", count: 1}
 - {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OverloadWithDefault", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/-", count: 1}
 - {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OverloadWithDefault", unsupported: "Cuda:IrFieldReference/-", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.PointerArmsSwitch", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchExpression", count: 1}
 - {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.PointerSwitch", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchExpression", count: 1}
 - {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.Step", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.Step", unsupported: "Cuda:IrIncrement/-", count: 1}
