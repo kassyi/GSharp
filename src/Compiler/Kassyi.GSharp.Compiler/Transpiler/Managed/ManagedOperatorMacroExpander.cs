@@ -21,8 +21,8 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// <para>
 /// A C# call evaluates its arguments from left to right, which is the order of the operator (result, then operands).
 /// An inner operator macro is computed into a temporary before the outer call, so the operands before it that
-/// interfere with it are evaluated into temporaries first, in the C# order, as the C++ emitter does
-/// (<see cref="EvaluationOrder.LastSpilledOperand"/>).
+/// interfere with it, or that run a check as it does, are evaluated into temporaries first, in the C# order, as the C++
+/// emitter does (<see cref="EvaluationOrder.LastSequencedOperand"/>).
 /// </para>
 /// <para>
 /// An operand passed by reference is passed as the storage it names, as the C++ emitter passes its address: a variable,
@@ -293,7 +293,7 @@ internal static class ManagedOperatorMacroExpander
             if (!macro.Nested.IsDefaultOrEmpty)
             {
                 effects = GetOperandEffects(call, macro, site, semanticModel);
-                last = EvaluationOrder.LastSpilledOperand(effects);
+                last = EvaluationOrder.LastSequencedOperand(effects);
             }
 
             var plan = PlanArguments(call, macro, effects, last, semanticModel);
