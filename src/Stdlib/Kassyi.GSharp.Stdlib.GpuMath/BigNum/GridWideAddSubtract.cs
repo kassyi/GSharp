@@ -11,7 +11,7 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
 internal static class GridWideAddSubtract
 {
     /// <summary>The word count above which the two passes replace the one-block kernel.</summary>
-    internal const int DefaultMinWords = 16384;
+    internal const int DefaultMinWords = 28672;
 
     /// <summary>The words of one tile, a multiple of 32.</summary>
     internal const int DefaultTileWords = 8192;
@@ -38,7 +38,7 @@ internal static class GridWideAddSubtract
         get => s_tileWordsOverride.Value;
         set
         {
-            if (value is <= 0 || value % 32 != 0)
+            if (value is { } words && (words <= 0 || words % 32 != 0))
             {
                 throw new ArgumentOutOfRangeException(nameof(value), value, "A tile is a positive multiple of 32 words.");
             }
@@ -55,5 +55,48 @@ internal static class GridWideAddSubtract
     {
         var tileWords = TileWordsOverride ?? DefaultTileWords;
         return (words + tileWords - 1) / tileWords;
+    }
+
+    /// <summary>
+    /// Queues the two passes of <c>result = a + b</c> or <c>a - b</c> (<see cref="BigIntWideOps.AddSubtract(GpuBigUInt, GpuBigUInt, GpuBigUInt, bool)"/>)
+    /// over <paramref name="words"/> words on the stream of the workspace. The kernel flags are the
+    /// <c>subtract</c> argument of <see cref="GpuBigIntWideKernels.AddSubWideKernel"/>.
+    /// </summary>
+    internal static void AddSubtract(GpuWorkspace workspace, GpuBigUInt a, GpuBigUInt b, GpuBigUInt result, int words,
+        int kernelFlags)
+    {
+        var tileWords = TileWordsOverride ?? DefaultTileWords;
+        var tileCount = TileCount(words);
+        var blockDim = (uint)Math.Min(1024, tileWords);
+
+        // The first pass writes every summary, so the buffer needs no clearing
+        using var summary = workspace.RentTemp(tileCount);
+        GpuBigIntWideKernels.LaunchAddSubWideTileKernelPtr(
+            a.ToProxy(), a.NumWords, b.ToProxy(), b.NumWords, result.ToProxy(), result.NumWords, words, kernelFlags,
+            tileWords, summary.ToProxy(), gridDimX: (uint)tileCount, blockDimX: blockDim, hStream: workspace.Stream);
+        GpuBigIntWideKernels.LaunchAddSubWideCarryKernelPtr(
+            result.ToProxy(), result.NumWords, words, kernelFlags, tileWords, tileCount, summary.ToProxy(),
+            workspace.CorrectionStatusProxy, gridDimX: (uint)tileCount, blockDimX: blockDim, hStream: workspace.Stream);
+        workspace.AddSubtractLaunches.CountGridWide(tileCount);
+    }
+
+    /// <summary>
+    /// Queues the two passes of <c>result = a - scalar</c> (the scalar kernel contract: words above the difference
+    /// are cleared, a difference below zero is reported) on the stream of the workspace.
+    /// </summary>
+    internal static void SubtractScalar(GpuWorkspace workspace, GpuBigUInt a, uint scalar, GpuBigUInt result)
+    {
+        var tileWords = TileWordsOverride ?? DefaultTileWords;
+        var tileCount = TileCount(a.NumWords);
+        var blockDim = (uint)Math.Min(1024, tileWords);
+
+        using var summary = workspace.RentTemp(tileCount);
+        GpuBigIntScalarKernels.LaunchScalarSubTileKernelPtr(
+            a.ToProxy(), scalar, result.ToProxy(), a.NumWords, tileWords, summary.ToProxy(),
+            gridDimX: (uint)tileCount, blockDimX: blockDim, hStream: workspace.Stream);
+        GpuBigIntScalarKernels.LaunchScalarSubCarryKernelPtr(
+            result.ToProxy(), a.NumWords, result.NumWords, tileWords, tileCount, summary.ToProxy(),
+            workspace.CorrectionStatusProxy, gridDimX: (uint)tileCount, blockDimX: blockDim, hStream: workspace.Stream);
+        workspace.ScalarSubtractLaunches.CountGridWide(tileCount);
     }
 }

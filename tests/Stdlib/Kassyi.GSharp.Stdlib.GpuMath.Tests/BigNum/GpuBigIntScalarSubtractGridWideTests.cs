@@ -8,6 +8,14 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 // - a difference below zero is reported once, whatever the result width, as the scalar subtraction reports it;
 // - the result may be the operand itself.
 // Every expected value is computed on the host from the input values.
+//
+// Each check fails under a one-line change of the scalar passes; the input that makes it fail is named by the shape:
+// - the borrow is not reported (ZeroMinusOne, OneWordBelowZero):
+//   // mutant: GpuBigIntScalarKernels.cu.cs:ScalarSubCarryKernel `topCarry == 0u` -> `topCarry != 0u`
+// - the words of a wider result above the difference are cleared by one block only (the result 2048 + words wide):
+//   // mutant: GpuBigIntScalarKernels.cu.cs:ScalarSubCarryKernel `i = numWords + (tile * bDim) + tid;` -> `i = numWords + tid;`
+// - the +1 of the two's complement is not carried into tile 0 (every shape):
+//   // mutant: GpuBigIntScalarKernels.cu.cs:ScalarSubCarryKernel `ScanTileSummaries(summary, tileCount, true, false, chain)` -> `ScanTileSummaries(summary, tileCount, false, false, chain)`
 
 /// <summary>The scalar subtraction as two passes over the whole grid, on the GPU.</summary>
 [Category(TestCategory.Stdlib)]
@@ -33,11 +41,13 @@ public sealed class GpuBigIntScalarSubtractGridWideTests : IDisposable
     [Scenario(TestScenario.Boundary)]
     public void Sub_ShapesAcrossTileBoundaries_FollowBigInteger(int tileWords)
     {
-        using var scope = new GridWideAddSubtractScope(minWords: 4, tileWords);
+        using var scope = new GridWideAddSubtractScope(minWords: 0, tileWords);
+        var calls = 0;
         foreach (var (name, value, words, scalar) in Shapes(tileWords))
         {
             foreach (var resultWords in new[] { words, words + 1, words + tileWords })
             {
+                calls++;
                 var label = $"{name} result {resultWords} words, tile {tileWords}";
                 using var a = WideCases.Operand(Workspace, value, words);
                 using var result = GridWideCases.Filled(Workspace, resultWords);
@@ -51,6 +61,8 @@ public sealed class GpuBigIntScalarSubtractGridWideTests : IDisposable
                 GridWideCases.AssertOutcome(Workspace, label, expected, result);
             }
         }
+
+        AssertEveryCallRanGridWide(calls);
     }
 
     [Theory]
@@ -58,7 +70,8 @@ public sealed class GpuBigIntScalarSubtractGridWideTests : IDisposable
     [Scenario(TestScenario.Boundary)]
     public void Sub_ResultIsTheOperand_FollowsBigInteger(int tileWords)
     {
-        using var scope = new GridWideAddSubtractScope(minWords: 4, tileWords);
+        using var scope = new GridWideAddSubtractScope(minWords: 0, tileWords);
+        var calls = 0;
         foreach (var (name, value, words, scalar) in Shapes(tileWords))
         {
             if (value < scalar)
@@ -66,6 +79,7 @@ public sealed class GpuBigIntScalarSubtractGridWideTests : IDisposable
                 continue;
             }
 
+            calls++;
             using var a = WideCases.Operand(Workspace, value, words);
 
             GpuBigIntMath.Sub(a, scalar, a);
@@ -75,6 +89,14 @@ public sealed class GpuBigIntScalarSubtractGridWideTests : IDisposable
         }
 
         Workspace.ThrowIfDeviceErrors();
+        AssertEveryCallRanGridWide(calls);
+    }
+
+    // The tests are worth nothing when the one-block kernel ran: every call of the test took the two passes
+    private void AssertEveryCallRanGridWide(int calls)
+    {
+        Assert.Equal(calls, Workspace.ScalarSubtractLaunches.GridWideRuns);
+        Assert.Equal(0, Workspace.ScalarSubtractLaunches.SingleBlockRuns);
     }
 
     private static IEnumerable<(string Name, BigInteger Value, int Words, uint Scalar)> Shapes(int w)

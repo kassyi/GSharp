@@ -14,6 +14,27 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 // - in ModuloMode the result is the value modulo 2^(32 resultWords) and nothing is reported;
 // - the result may be an operand (in place) or both operands may be the same buffer.
 // Every expected value is computed on the host from the input values.
+//
+// Each check fails under a one-line change of the kernels or of the choice of path; the input that makes it fail is
+// named by the shape (GridWideCases.Shapes) and the result width (GridWideCases.ResultWords):
+// - the carry into a tile includes the tile's own summary (CarryThroughEveryTile, CarryEndsAtTileBoundary):
+//   // mutant: GpuBigIntWideKernels.GridWide.cu.cs:ScanTileSummaries `chain[TileFlagWord] = carryIn;` -> `chain[TileFlagWord] = g | (p & carryIn);`
+// - a tile that passes a carry through is not seen as one (CarryThroughEveryTile, BorrowThroughEveryTile):
+//   // mutant: GpuBigIntWideKernels.GridWide.cu.cs:ScanTileSummaries `uint p = valid ? (packed >> 1) & 1u : 1u;` -> `uint p = valid ? 0u : 1u;`
+// - the +1 of a two's complement difference is not carried into tile 0 (any subtraction):
+//   // mutant: GpuBigIntWideKernels.GridWide.cu.cs:ScanTileSummaries `uint blockCarryIn = subtract ? 1u : 0u;` -> `uint blockCarryIn = 0u;`
+// - the words above the result are judged as if no carry came in (the zero high words of a difference that fits):
+//   // mutant: GpuBigIntWideKernels.GridWide.cu.cs:ScanTileSummaries `(carryIn != 0u ? packed >> 3 : packed >> 2)` -> `packed >> 2`
+// - the tile flag of "every word passes a carry" is always set:
+//   // mutant: GpuBigIntWideKernels.GridWide.cu.cs:AddTileWords `uint propagate = chain[TileFlagWord] == 0u ? TilePropagateBit : 0u;` -> `uint propagate = TilePropagateBit;`
+// - the carry that a tile passes on to the words above the result ignores the words before:
+//   // mutant: GpuBigIntWideKernels.GridWide.cu.cs:AddTileWords `carryWithCarry = carryBefore | (notAllPropagate == 0u ? 1u : 0u);` -> `carryWithCarry = carryBefore;`
+// - the carry ripples past the end of its tile into the next tile's words (CarryEndsAtTileBoundary):
+//   // mutant: GpuBigIntWideKernels.GridWide.cu.cs:AddSubWideCarryKernel `int lowEnd = tileEnd < resultWords ? tileEnd : resultWords;` -> `int lowEnd = resultWords;`
+// - the choice of path is reversed (BigIntWideOpsGridWidePathTests):
+//   // mutant: GridWideAddSubtract.cs:Applies `words > (MinWordsOverride ?? DefaultMinWords)` -> `words <= (MinWordsOverride ?? DefaultMinWords)`
+// Equivalent: the loop of an increment that stops when the carry is gone (a time saving only):
+//   // mutant: GpuBigIntWideKernels.GridWide.cu.cs:IncrementTileWords `offset < end && blockCarryIn != 0u` -> `offset < end` (the words after the carry is gone are written back unchanged)
 
 /// <summary>Runs a test body with the grid-wide addition and subtraction forced on small operands.</summary>
 internal sealed class GridWideAddSubtractScope : IDisposable
@@ -208,12 +229,14 @@ public sealed class BigIntWideOpsGridWideTests : IDisposable
     public void AddSubtract_ShapesAcrossTileBoundaries_FollowBigInteger(int tileWords)
     {
         using var scope = new GridWideAddSubtractScope(minWords: 4, tileWords);
+        var calls = 0;
         foreach (var shape in GridWideCases.Shapes(tileWords))
         {
             foreach (var resultWords in GridWideCases.ResultWords(shape, tileWords))
             {
                 foreach (var subtract in new[] { false, true })
                 {
+                    calls++;
                     var label = $"{shape.Name} {(subtract ? "a-b" : "a+b")} result {resultWords} words, tile {tileWords}";
                     using var a = WideCases.Operand(Workspace, shape.A, shape.AWords);
                     using var b = WideCases.Operand(Workspace, shape.B, shape.BWords);
@@ -226,6 +249,8 @@ public sealed class BigIntWideOpsGridWideTests : IDisposable
                 }
             }
         }
+
+        AssertEveryCallRanGridWide(calls);
     }
 
     [Theory]
@@ -234,12 +259,14 @@ public sealed class BigIntWideOpsGridWideTests : IDisposable
     public void AddSubtractModulo_ShapesAcrossTileBoundaries_WrapsAndReportsNothing(int tileWords)
     {
         using var scope = new GridWideAddSubtractScope(minWords: 4, tileWords);
+        var calls = 0;
         foreach (var shape in GridWideCases.Shapes(tileWords))
         {
             foreach (var resultWords in GridWideCases.ResultWords(shape, tileWords))
             {
                 foreach (var subtract in new[] { false, true })
                 {
+                    calls++;
                     var label = $"{shape.Name} {(subtract ? "a-b" : "a+b")} modulo {resultWords} words, tile {tileWords}";
                     using var a = WideCases.Operand(Workspace, shape.A, shape.AWords);
                     using var b = WideCases.Operand(Workspace, shape.B, shape.BWords);
@@ -252,6 +279,8 @@ public sealed class BigIntWideOpsGridWideTests : IDisposable
                 }
             }
         }
+
+        AssertEveryCallRanGridWide(calls);
     }
 
     [Theory]
@@ -302,6 +331,7 @@ public sealed class BigIntWideOpsGridWideTests : IDisposable
         }
 
         Workspace.ThrowIfDeviceErrors();
+        AssertEveryCallRanGridWide(4);
     }
 
     [Theory]
@@ -322,5 +352,13 @@ public sealed class BigIntWideOpsGridWideTests : IDisposable
         BigIntWideOps.AddSubtract(a, a, a, subtract: true);
         Assert.True(new uint[words].AsSpan().SequenceEqual(a.ToHostArray()), "a -= a in place");
         Workspace.ThrowIfDeviceErrors();
+        AssertEveryCallRanGridWide(2);
+    }
+
+    // The tests are worth nothing when the one-block kernel ran: every call of the test took the two passes
+    private void AssertEveryCallRanGridWide(int calls)
+    {
+        Assert.Equal(calls, Workspace.AddSubtractLaunches.GridWideRuns);
+        Assert.Equal(0, Workspace.AddSubtractLaunches.SingleBlockRuns);
     }
 }

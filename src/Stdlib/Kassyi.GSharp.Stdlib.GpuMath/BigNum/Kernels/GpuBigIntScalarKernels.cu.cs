@@ -32,6 +32,60 @@ public static partial class GpuBigIntScalarKernels
             GpuDomainErrors.ScalarSubtractBelowZero);
     }
 
+    /// <summary>
+    /// First pass of <see cref="ScalarSubKernel"/> over the whole grid: block <c>j</c> subtracts <c>s</c> from the
+    /// words <c>j * tileWords</c> up to <c>(j + 1) * tileWords</c> as if no borrow came in, and writes its summary to
+    /// <c>summary[j]</c>. Launch <c>ceil(numWords / tileWords)</c> blocks of <c>min(1024, tileWords)</c> threads, with
+    /// <paramref name="tileWords"/> a multiple of 32. The result may be <paramref name="a"/> itself. Followed by
+    /// <see cref="ScalarSubCarryKernel"/>.
+    /// </summary>
+    [GpuKernel]
+    public static void ScalarSubTileKernel(uint[] a, uint s, uint[] result, int numWords, int tileWords,
+        uint[] summary)
+    {
+        SharedMemory<uint> chain = new SharedMemory<uint>(GpuBigIntWideKernels.TileChainWords);
+        GpuBigIntWideKernels.AddTileWords(a, numWords, a, 0, s, true, result, numWords, numWords, false, tileWords,
+            summary, chain);
+    }
+
+    /// <summary>
+    /// Second pass of <see cref="ScalarSubKernel"/> over the whole grid: block <c>j</c> applies the borrow into its
+    /// tile, the blocks together clear the words of the result above <paramref name="numWords"/>, and the last block
+    /// reports <see cref="GpuDomainErrors.ScalarSubtractBelowZero"/> for a difference below zero. Launch it with the
+    /// shape of <see cref="ScalarSubTileKernel"/>, after it on the same stream.
+    /// </summary>
+    [GpuKernel]
+    public static void ScalarSubCarryKernel(uint[] result, int numWords, int resultWords, int tileWords,
+        int tileCount, uint[] summary, uint[] status)
+    {
+        SharedMemory<uint> chain = new SharedMemory<uint>(GpuBigIntWideKernels.TileChainWords);
+        int tid = ThreadIndex.X;
+        int bDim = BlockDimension.X;
+        int tile = BlockIndex.X;
+
+        for (int i = numWords + (tile * bDim) + tid; i < resultWords; i += tileCount * bDim)
+        {
+            result[i] = 0u;
+        }
+
+        bool reporter = tile == tileCount - 1;
+        uint topCarry = GpuBigIntWideKernels.ScanTileSummaries(summary, tileCount, true, false, chain);
+        uint carryIn = chain[GpuBigIntWideKernels.TileFlagWord];
+
+        int tileStart = tile * tileWords;
+        int tileEnd = tileStart + tileWords < numWords ? tileStart + tileWords : numWords;
+        if (carryIn != 0u)
+        {
+            GpuBigIntWideKernels.IncrementTileWords(result, tileStart, tileEnd, chain);
+        }
+
+        // No carry out of a + ~s + 1 is a borrow
+        if (reporter && tid == 0 && topCarry == 0u)
+        {
+            GpuDomainErrors.Report(status, GpuDomainErrors.ScalarSubtractBelowZero);
+        }
+    }
+
     // a + s (subtract = 0) or a - s (subtract = 1) over numWords words, then the word above them. The array a may be
     // the result itself (x++): each thread reads its word before it writes it.
     [GpuDeviceFunction]
