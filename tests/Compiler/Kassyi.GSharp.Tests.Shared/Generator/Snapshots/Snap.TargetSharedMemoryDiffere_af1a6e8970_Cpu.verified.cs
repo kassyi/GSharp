@@ -68,7 +68,7 @@ bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<unsigned int> __gsharp_id_0_output;
 int __gsharp_id_1_n;
-Kassyi_GSharp_Core_SharedMemory<unsigned int> __gsharp_id_2_s;
+unsigned int* __gsharp_id_2_s;
 int __gsharp_id_3_tid;
 int __gsharp_id_4_i;
 };

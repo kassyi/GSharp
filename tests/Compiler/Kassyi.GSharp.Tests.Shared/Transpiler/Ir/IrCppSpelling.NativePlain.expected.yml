@@ -1297,6 +1297,85 @@
   "SharedMemoryOutKernels.PickOut":
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 1}
+"Core/SharedMemoryRefFormsKernels.cu.cs":
+  "SharedMemoryRefFormsKernels.AssignThenStoreThroughIn":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "SharedMemoryRefFormsKernels.DynamicLocalRefKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 3}
+  "SharedMemoryRefFormsKernels.InAndRefOfOneLocalKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 7}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.InCreationArgumentKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.InElementWriteDynamicKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 2}
+  "SharedMemoryRefFormsKernels.InElementWriteKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.InFrameLocalKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.InWithoutKeywordKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.PickReadOnly":
+    "IrVariableReference/RefParameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.PickRef":
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.RefReadOnlyElementWriteKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.RefReadOnlyReturnElementWriteKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.StaticLocalReassignedKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 11}
+    "IrVariableReference/Parameter": {matched: 2}
+  "SharedMemoryRefFormsKernels.StaticLocalRefKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.StaticLocalRefLocalKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.StoreAndLoadThroughIn":
+    "IrVariableReference/Parameter": {matched: 3}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "SharedMemoryRefFormsKernels.StoreThroughIn":
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.StoreThroughRefReadOnly":
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
 "Core/SharedMemoryRefIndexerKernels.cu.cs":
   "SharedMemoryRefIndexerKernels.AtomicAddSharedMemoryKernel":
     "IrBinary/Plain": {matched: 2}

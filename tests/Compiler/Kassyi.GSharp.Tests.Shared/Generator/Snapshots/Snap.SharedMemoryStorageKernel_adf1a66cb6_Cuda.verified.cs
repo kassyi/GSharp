@@ -100,7 +100,8 @@ public static partial class AotContexts
 public const string PatternVariableKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryStorageKernels__PatternVariableKernel(GSharpArray<int> __gsharp_id_0_output, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_tid = (int)threadIdx.x;
-__shared__ int __gsharp_id_2_a[8];
+__shared__ int __gsharp_smem_0[8];
+int* __gsharp_id_2_a = __gsharp_smem_0;
 int* __gsharp_id_3_v;
 if(([&]() {
 auto __gsharp_seq_0 = __gsharp_id_2_a;

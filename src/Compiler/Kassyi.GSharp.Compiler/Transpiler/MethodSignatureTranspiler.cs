@@ -207,7 +207,8 @@ internal static class MethodSignatureTranspiler
             if (!methodSymbol.ReturnsVoid)
             {
                 context.Emitter.Writer.Append(", ");
-                context.Emitter.Dialect.AppendType(ref context, methodSymbol.ReturnType);
+                // A SharedMemory<T> result slot is a T*, as the frame slot the caller passes (#2406)
+                SharedMemoryStorageType.Append(ref context, methodSymbol.ReturnType);
                 context.Emitter.Writer.Append($"* {GSharpInternalNames.SuspendingCall.Result}");
             }
         }
@@ -276,7 +277,10 @@ internal static class MethodSignatureTranspiler
                               p.Modifiers.Any(SyntaxKind.ReadOnlyKeyword)));
         var isArray = typeSymbol.IsArrayLikeType();
 
-        if ((isReadOnly && !isArray) || isReadOnlyRef || byConstReference)
+        // A readonly SharedMemory<T> is a readonly ref struct: the handle cannot be assigned, the elements it holds can
+        // be written. The const that the dialect writes after the element type (T* const) is on the handle, not on
+        // the elements (#2406).
+        if ((((isReadOnly && !isArray) || isReadOnlyRef) && !typeSymbol.IsSharedMemoryType()) || byConstReference)
         {
             context.Emitter.Writer.Append("const ");
         }
@@ -382,16 +386,19 @@ internal static class MethodSignatureTranspiler
         var returnType = methodSymbol?.ReturnType;
         if (returnType is { SpecialType: not SpecialType.System_Void })
         {
+            // A SharedMemory<T> is the pointer to its memory, as it is for a parameter and a local. A readonly
+            // reference to it is readonly on the handle, not on the elements it holds: T* const& (#2406)
+            var isSharedMemory = returnType is INamedTypeSymbol { TypeArguments.Length: 1 } && returnType.IsSharedMemoryType();
+
             // C# ref returns map onto C++ lvalue references; 'ref readonly' adds const.
             var isReadOnlyReturn = methodSymbol is { RefKind: RefKind.RefReadOnly };
-            CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, isReadOnlyReturn, returnType);
+            CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, isReadOnlyReturn && !isSharedMemory, returnType);
 
-            // A SharedMemory<T> is the pointer to its memory, as it is for a parameter and a local
-            if (returnType is INamedTypeSymbol { TypeArguments.Length: 1 } sharedMemory &&
-                sharedMemory.IsSharedMemoryType())
+            if (isSharedMemory && returnType is INamedTypeSymbol { TypeArguments.Length: 1 } sharedMemory)
             {
                 context.Emitter.Dialect.AppendType(ref context, sharedMemory.TypeArguments[0]);
                 context.Emitter.Writer.Append('*');
+                context.Emitter.Writer.AppendIf(methodSymbol is { RefKind: RefKind.RefReadOnly }, " const");
             }
             else
             {
