@@ -16,22 +16,6 @@ namespace Kassyi.GSharp.Tests.Shared.Differential;
 [Collection(TestCollections.DeviceExclusive)]
 public class EvaluationOrderDifferentialTests
 {
-    private static readonly Dictionary<DiffPath, string> s_nativeChecksTheValueFirst = new()
-    {
-        [DiffPath.Native] = "the native build runs a division by zero before the null check that C# runs first: #2667 (an assignment runs a throwing value before the element null check)",
-    };
-
-    private static readonly Dictionary<DiffPath, string> s_nativeAndCudaCheckTheValueFirst = new()
-    {
-        [DiffPath.Native] = "the native build runs a division by zero before the null check that C# runs first: #2667 (an assignment runs a throwing value before the element null check)",
-        [DiffPath.Cuda] = "the CUDA build runs a division by zero before the null check that C# runs first: #2667 (an assignment runs a throwing value before the element null check)",
-    };
-
-    private static readonly Dictionary<DiffPath, string> s_nativeRunsTheRightOperandFirst = new()
-    {
-        [DiffPath.Native] = "the native build throws the exception of the right operand, C# that of the left: #2666 (the native path throws the right operand exception first)",
-    };
-
     // The first output is the result of the device function, the second the variable a ref parameter names
     private const int Cells = 2;
 
@@ -173,7 +157,7 @@ public class EvaluationOrderDifferentialTests
     // array with y = 0 throws DivideByZeroException; 3 + 8 / 2 = 7
     internal static readonly DifferentialCase s_elementThenDivision = Create(
         nameof(K.ElementThenDivisionKernel),
-        seeds: [1, 2, 3],
+        seeds: [0, 1, 2, 3],
         inputs: static seed => seed switch
         {
             0 => Scalars(0, 0).InNullable<int>("a", null, readOnly: true).InScalar("i", 0).InScalar("x", 8).InScalar("y", 0),
@@ -191,19 +175,11 @@ public class EvaluationOrderDifferentialTests
             _ => null,
         });
 
-    // The native build runs the division before the null check of the array in a compound assignment (#2667); seed 0
-    // stays out of the case above until it is fixed
-    internal static readonly DifferentialCase s_elementThenDivisionDivergent = s_elementThenDivision with
-    {
-        Seeds = [0],
-        SkippedPaths = s_nativeChecksTheValueFirst,
-    };
-
     // C#: a[i].X = x / y checks the element first: a null array throws NullReferenceException even when y is 0, and an
     // array with y = 0 throws DivideByZeroException; 8 / 2 = 4
     internal static readonly DifferentialCase s_fieldOfElementThenDivision = Create(
         nameof(K.FieldOfElementThenDivisionKernel),
-        seeds: [1, 2, 3],
+        seeds: [0, 1, 2, 3],
         inputs: static seed => seed switch
         {
             0 => Scalars(0, 0).InNullable<EvalOrderHolder>("a", null, readOnly: true).InScalar("i", 0).InScalar("x", 8).InScalar("y", 0),
@@ -221,19 +197,11 @@ public class EvaluationOrderDifferentialTests
             _ => null,
         });
 
-    // The native build and the CUDA build run the division before the null check of the array in an assignment to a
-    // field of an element (#2667); seed 0 stays out of the case above until it is fixed
-    internal static readonly DifferentialCase s_fieldOfElementThenDivisionDivergent = s_fieldOfElementThenDivision with
-    {
-        Seeds = [0],
-        SkippedPaths = s_nativeAndCudaCheckTheValueFirst,
-    };
-
     // C#: a[0] is read before the division, and the null check comes first: a null array throws NullReferenceException
     // even when y is 0; with an array and y = 0 the division throws DivideByZeroException; 10 / (8 / 2) = 2
     internal static readonly DifferentialCase s_nullThenDivide = Create(
         nameof(K.NullThenDivideKernel),
-        seeds: [1, 2],
+        seeds: [0, 1, 2],
         inputs: static seed => seed switch
         {
             0 => Scalars(0, 0).InNullable<int>("a", null, readOnly: true).InScalar("x", 8).InScalar("y", 0),
@@ -250,19 +218,11 @@ public class EvaluationOrderDifferentialTests
             _ => null,
         });
 
-    // The native build runs the divisor before the null check of the array in the dividend (#2666); seed 0 stays out of
-    // the case above until it is fixed
-    internal static readonly DifferentialCase s_nullThenDivideDivergent = s_nullThenDivide with
-    {
-        Seeds = [0],
-        SkippedPaths = s_nativeRunsTheRightOperandFirst,
-    };
-
     // C#: the division runs first: a null array with y = 0 throws DivideByZeroException, with y = 2 NullReferenceException;
     // 8 / 2 + 10 = 14
     internal static readonly DifferentialCase s_divideThenNull = Create(
         nameof(K.DivideThenNullKernel),
-        seeds: [1, 2],
+        seeds: [0, 1, 2],
         inputs: static seed => seed switch
         {
             0 => Scalars(0, 0).InNullable<int>("a", null, readOnly: true).InScalar("x", 8).InScalar("y", 0),
@@ -279,13 +239,28 @@ public class EvaluationOrderDifferentialTests
             _ => null,
         });
 
-    // The native build reads the array before the division on its left (#2666); seed 0 stays out of the case above
-    // until it is fixed
-    internal static readonly DifferentialCase s_divideThenNullDivergent = s_divideThenNull with
-    {
-        Seeds = [0],
-        SkippedPaths = s_nativeRunsTheRightOperandFirst,
-    };
+    // C#: c[0] is checked before the index runs: a null c throws NullReferenceException even when y is 0; with c
+    // non-null the index x / y runs before the null check of the chosen array: a = { 10 } with y = 0 throws
+    // DivideByZeroException, a = null with 8 / 8 throws NullReferenceException; 8 / 2 = 4 reads a[4] = 50
+    internal static readonly DifferentialCase s_checkedArrayThenDivision = Create(
+        nameof(K.CheckedArrayThenDivisionKernel),
+        seeds: [0, 1, 2, 3],
+        inputs: static seed => seed switch
+        {
+            0 => Scalars(0, 0).InNullable<int>("c", null, readOnly: true).InNullable("a", new[] { 10 }, OutputPolicy.Exact).InScalar("x", 8).InScalar("y", 0),
+            1 => Scalars(50, 0).InNullable("c", new[] { 1 }, OutputPolicy.Exact).InNullable("a", new[] { 10, 20, 30, 40, 50 }, OutputPolicy.Exact).InScalar("x", 8).InScalar("y", 2),
+            2 => Scalars(0, 0).InNullable("c", new[] { 1 }, OutputPolicy.Exact).InNullable("a", new[] { 10 }, OutputPolicy.Exact).InScalar("x", 8).InScalar("y", 0),
+            _ => Scalars(0, 0).InNullable("c", new[] { 1 }, OutputPolicy.Exact).InNullable<int>("a", null, readOnly: true).InScalar("x", 8).InScalar("y", 8),
+        },
+        launch: static (b, s) => K.LaunchCheckedArrayThenDivisionKernel(
+            b.Get<int>("o"), b.GetNullable<int>("c"), b.GetNullable<int>("a"), b.GetScalar<int>("x"),
+            b.GetScalar<int>("y"), gridDimX: s.GridX, blockDimX: s.BlockX),
+        thrown: static seed => seed switch
+        {
+            0 or 3 => Throws<NullReferenceException>(),
+            2 => Throws<DivideByZeroException>(),
+            _ => null,
+        });
 
     // C#: a[i] = x / y runs the division before the store: a null array with y = 0 throws DivideByZeroException, with
     // y = 2 NullReferenceException; with an array, 8 / 2 = 4 is stored and 0 is returned
@@ -299,6 +274,25 @@ public class EvaluationOrderDifferentialTests
             _ => Scalars(0, 0).InNullable<int>("a", null, readOnly: true).InScalar("i", 0).InScalar("x", 8).InScalar("y", 2),
         },
         launch: static (b, s) => K.LaunchNullElementDivideKernel(
+            b.Get<int>("o"), b.GetNullable<int>("a"), b.GetScalar<int>("i"), b.GetScalar<int>("x"),
+            b.GetScalar<int>("y"), gridDimX: s.GridX, blockDimX: s.BlockX),
+        thrown: static seed => seed switch
+        {
+            0 => Throws<DivideByZeroException>(),
+            2 => Throws<NullReferenceException>(),
+            _ => null,
+        });
+
+    internal static readonly DifferentialCase s_parenthesizedNullElementDivide = Create(
+        nameof(K.ParenthesizedNullElementDivideKernel),
+        seeds: [0, 1, 2],
+        inputs: static seed => seed switch
+        {
+            0 => Scalars(0, 0).InNullable<int>("a", null, readOnly: true).InScalar("i", 0).InScalar("x", 8).InScalar("y", 0),
+            1 => Scalars(0, 0).InNullable("a", new[] { 1 }, OutputPolicy.Exact).InScalar("i", 0).InScalar("x", 8).InScalar("y", 2),
+            _ => Scalars(0, 0).InNullable<int>("a", null, readOnly: true).InScalar("i", 0).InScalar("x", 8).InScalar("y", 2),
+        },
+        launch: static (b, s) => K.LaunchParenthesizedNullElementDivideKernel(
             b.Get<int>("o"), b.GetNullable<int>("a"), b.GetScalar<int>("i"), b.GetScalar<int>("x"),
             b.GetScalar<int>("y"), gridDimX: s.GridX, blockDimX: s.BlockX),
         thrown: static seed => seed switch
@@ -495,40 +489,38 @@ public class EvaluationOrderDifferentialTests
 
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public void CompoundAssignment_NullArrayAndZeroDivisor_ThrowsNullReferenceFirst()
-    {
+    public void CompoundAssignment_NullArrayAndZeroDivisor_ThrowsNullReferenceFirst() =>
         DifferentialRunner.Run(s_elementThenDivision);
-        DifferentialRunner.Run(s_elementThenDivisionDivergent);
-    }
 
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public void FieldAssignment_NullArrayAndZeroDivisor_ThrowsNullReferenceFirst()
-    {
+    public void FieldAssignment_NullArrayAndZeroDivisor_ThrowsNullReferenceFirst() =>
         DifferentialRunner.Run(s_fieldOfElementThenDivision);
-        DifferentialRunner.Run(s_fieldOfElementThenDivisionDivergent);
-    }
 
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public void Division_NullArrayInTheDividend_ThrowsNullReferenceBeforeTheDivision()
-    {
+    public void Division_NullArrayInTheDividend_ThrowsNullReferenceBeforeTheDivision() =>
         DifferentialRunner.Run(s_nullThenDivide);
-        DifferentialRunner.Run(s_nullThenDivideDivergent);
-    }
 
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public void Division_DivisionBeforeANullArray_ThrowsDivideByZeroFirst()
-    {
+    public void Division_DivisionBeforeANullArray_ThrowsDivideByZeroFirst() =>
         DifferentialRunner.Run(s_divideThenNull);
-        DifferentialRunner.Run(s_divideThenNullDivergent);
-    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void ElementRead_NullInTheArrayExpressionAndZeroDivisor_ThrowsNullReferenceFirst() =>
+        DifferentialRunner.Run(s_checkedArrayThenDivision);
 
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void ElementAssignment_NullArrayAndZeroDivisor_ThrowsDivideByZeroFirst() =>
         DifferentialRunner.Run(s_nullElementDivide);
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void ElementAssignment_ParenthesizedNullArrayAndZeroDivisor_ThrowsDivideByZeroFirst() =>
+        DifferentialRunner.Run(s_parenthesizedNullElementDivide);
 
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]

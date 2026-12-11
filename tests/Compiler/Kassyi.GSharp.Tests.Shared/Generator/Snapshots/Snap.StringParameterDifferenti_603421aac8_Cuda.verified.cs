@@ -310,7 +310,13 @@ __gsharp_switch_1_state_9:
 __gsharp_array_at(__gsharp_id_1_o, 0, 565705480u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__IsNull(__gsharp_string{});
 __gsharp_array_at(__gsharp_id_1_o, 1, 1440984558u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__IsNull(__gsharp_string_of(u""""));
 __gsharp_array_at(__gsharp_id_1_o, 2, 1267929800u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__IsNotNull(__gsharp_string_of(u""a""));
-__gsharp_array_at(__gsharp_id_1_o, 3, 1333092882u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Empty(__gsharp_string_of(u"""")),__gsharp_mul_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Empty(__gsharp_string{}),2)),__gsharp_mul_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Empty(__gsharp_string_of(u""a"")),4));
+__gsharp_array_at(__gsharp_id_1_o, 3, 1333092882u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Empty(__gsharp_string_of(u""""));
+auto __gsharp_seq_1 = (__gsharp_mul_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Empty(__gsharp_string{}),2));
+auto __gsharp_seq_2 = __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+auto __gsharp_seq_3 = (__gsharp_mul_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Empty(__gsharp_string_of(u""a"")),4));
+return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
+}());
 break;
 }
 case 10:

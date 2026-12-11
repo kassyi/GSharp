@@ -470,7 +470,11 @@ __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_3_tid = (int)threadIdx.x;
 __gsharp_id_0_values=__gsharp_id_1_replacement;
 __syncthreads();
-__gsharp_array_at(__gsharp_id_2_output, __gsharp_id_3_tid, 162835810u)=__gsharp_add_i32(__gsharp_mul_i32(__gsharp_array_ref(__gsharp_id_0_values, 1800369607u).length,1000),__gsharp_array_at(__gsharp_id_0_values, __gsharp_id_3_tid, 360417016u));
+__gsharp_array_at(__gsharp_id_2_output, __gsharp_id_3_tid, 162835810u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_mul_i32(__gsharp_array_ref(__gsharp_id_0_values, 1800369607u).length,1000);
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_values, __gsharp_id_3_tid, 360417016u);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -670,7 +674,11 @@ __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_3_tid = (int)threadIdx.x;
 __gsharp_id_0_values=__gsharp_id_1_replacement;
 __syncthreads();
-__gsharp_array_at(__gsharp_id_2_output, __gsharp_id_3_tid, 2047602642u)=__gsharp_add_i32(__gsharp_mul_i32(__gsharp_array_ref(__gsharp_id_0_values, 749547339u).length,1000),__gsharp_array_at(__gsharp_id_0_values, __gsharp_id_3_tid, 1582910540u));
+__gsharp_array_at(__gsharp_id_2_output, __gsharp_id_3_tid, 2047602642u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_mul_i32(__gsharp_array_ref(__gsharp_id_0_values, 749547339u).length,1000);
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_values, __gsharp_id_3_tid, 1582910540u);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -881,7 +889,11 @@ __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_3_tid = (int)threadIdx.x;
 __gsharp_id_1_values=__gsharp_id_0_holder.__gsharp_mb_Data;
 __syncthreads();
-__gsharp_array_at(__gsharp_id_2_output, __gsharp_id_3_tid, 1494471372u)=__gsharp_add_i32(__gsharp_mul_i32(__gsharp_array_ref(__gsharp_id_1_values, 953317907u).length,1000),__gsharp_array_at(__gsharp_id_1_values, __gsharp_id_3_tid, 720238168u));
+__gsharp_array_at(__gsharp_id_2_output, __gsharp_id_3_tid, 1494471372u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_mul_i32(__gsharp_array_ref(__gsharp_id_1_values, 953317907u).length,1000);
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_values, __gsharp_id_3_tid, 720238168u);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
