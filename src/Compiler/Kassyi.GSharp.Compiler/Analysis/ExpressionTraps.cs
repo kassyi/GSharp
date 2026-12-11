@@ -50,7 +50,7 @@ internal static class ExpressionTraps
         }
 
         return GetOperation(expression, model) is { } operation
-            ? MayTrap(WithImplicitConversion(operation, expression), written)
+            ? MayTrap(WithImplicitConversion(operation), written)
             : MayTrapUnresolved(expression, model, written);
     }
 
@@ -161,10 +161,12 @@ internal static class ExpressionTraps
             : null;
 
     // The implicit conversion C# applies to the operand shares its syntax with the operand, and a user-defined
-    // op_Implicit may throw (an implicit wrap into a Nullable may hold it as its operand, with the same syntax)
-    private static IOperation WithImplicitConversion(IOperation operation, ExpressionSyntax expression)
+    // op_Implicit may throw (an implicit wrap into a Nullable may hold it as its operand, with the same syntax). The
+    // operation of a lowered copy belongs to the original node, so the syntax is compared with the operation's
+    private static IOperation WithImplicitConversion(IOperation operation)
     {
-        while (operation.Parent is IConversionOperation { IsImplicit: true } conversion && conversion.Syntax == expression)
+        while (operation.Parent is IConversionOperation { IsImplicit: true } conversion &&
+               conversion.Syntax == operation.Syntax)
         {
             operation = conversion;
         }

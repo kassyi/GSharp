@@ -1,4 +1,6 @@
 #nullable enable
+using Kassyi.GSharp.Compiler.Lowering;
+
 namespace Kassyi.GSharp.Tests.Shared.Analysis;
 
 /// <summary>
@@ -67,6 +69,24 @@ public class ExpressionTrapsTests
         // mutant: classifying the operand without lifting it to its implicit conversion makes this false
         var body = GetBody("ExpressionTrapCases.Traps", "RootUserConversion");
         Assert.True(ExpressionTraps.EmitsCheck(body, s_compilation.GetSemanticModel(body.SyntaxTree)));
+    }
+
+    // A lowered copy of the operand reaches its operation through the original-span annotation, and the conversion
+    // above that operation has the syntax of the original node, not of the copy
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void EmitsCheck_LoweredCopyOfOperandWithThrowingUserConversion_IsTrue()
+    {
+        // mutant: comparing the conversion's syntax with the copy instead of the operation's syntax makes this false
+        var body = GetBody("ExpressionTrapCases.Traps", "RootUserConversion");
+        var copy = SyntaxFactory.IdentifierName(((IdentifierNameSyntax)body).Identifier.ValueText)
+            .WithAdditionalAnnotations(new SyntaxAnnotation(
+                LoweringAnnotations.OriginalSpanAnnotationKind,
+                LoweringAnnotations.FormatOriginalSpanData(body)));
+        var model = s_compilation.GetSemanticModel(body.SyntaxTree);
+
+        Assert.True(ExpressionTraps.MayTrap(copy, model));
+        Assert.True(ExpressionTraps.EmitsCheck(copy, model));
     }
 
     // The Skip after a selector that may trap stays in the loop, so the selector runs for the element it drops
