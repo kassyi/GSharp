@@ -11917,6 +11917,207 @@
     "IrConditional/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 4}
     "IrUnary/Folded": {matched: 1}
+"LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs":
+  "AdjacentOperatorTokensKernels.AdjacentOperatorTokens":
+    "IrBinary/Helper": {matched: 10, unobservable: 7}
+    "IrConstant/Literal": {matched: 2}
+    "IrSequence/Plain": {unobservable: 7}
+    "IrUnary/Helper": {matched: 17, unobservable: 4}
+    "IrUnary/Plain": {matched: 11, unobservable: 2}
+    "IrVariableReference/Local": {matched: 55}
+    "IrVariableReference/Parameter": {matched: 1}
+  "AdjacentOperatorTokensKernels.AdjacentOperatorTokensAfterBarrier":
+    "IrBinary/Helper": {matched: 10, unobservable: 7}
+    "IrConstant/Literal": {matched: 2}
+    "IrSequence/Plain": {unobservable: 7}
+    "IrUnary/Helper": {matched: 17, unobservable: 4}
+    "IrUnary/Plain": {matched: 11, unobservable: 2}
+    "IrVariableReference/Local": {matched: 55}
+    "IrVariableReference/Parameter": {matched: 1}
+  "AdjacentOperatorTokensKernels.AdjacentOperatorTokensAfterBarrierKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "AdjacentOperatorTokensKernels.AdjacentOperatorTokensCallKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "AdjacentOperatorTokensKernels.AdjacentOperatorTokensKernel":
+    "IrBinary/Helper": {matched: 10, unobservable: 7}
+    "IrConstant/Literal": {matched: 2}
+    "IrSequence/Plain": {unobservable: 7}
+    "IrUnary/Helper": {matched: 17, unobservable: 4}
+    "IrUnary/Plain": {matched: 11, unobservable: 2}
+    "IrVariableReference/Local": {matched: 57}
+    "IrVariableReference/Parameter": {matched: 1}
+  "NegatedNegationKernels.BarrierEcho":
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "NegatedNegationKernels.NegatedNegation":
+    "IrBinary/Helper": {matched: 1, unobservable: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrUnary/Helper": {matched: 3}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 1}
+  "NegatedNegationKernels.NegatedNegationAfterBarrier":
+    "IrBinary/Helper": {matched: 1, unobservable: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrUnary/Helper": {matched: 3}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 1}
+  "NegatedNegationKernels.NegatedNegationAfterBarrierKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "NegatedNegationKernels.NegatedNegationBoundary":
+    "IrBinary/Helper": {matched: 8}
+    "IrConstant/Literal": {matched: 3}
+    "IrUnary/Helper": {matched: 3}
+    "IrUnary/Plain": {matched: 3}
+    "IrVariableReference/Local": {matched: 13}
+    "IrVariableReference/Parameter": {matched: 2}
+  "NegatedNegationKernels.NegatedNegationBoundaryAfterBarrier":
+    "IrBinary/Helper": {matched: 8}
+    "IrConstant/Literal": {matched: 3}
+    "IrUnary/Helper": {matched: 3}
+    "IrUnary/Plain": {matched: 3}
+    "IrVariableReference/Local": {matched: 13}
+    "IrVariableReference/Parameter": {matched: 2}
+  "NegatedNegationKernels.NegatedNegationBoundaryAfterBarrierKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "NegatedNegationKernels.NegatedNegationBoundaryBodyKernel":
+    "IrBinary/Helper": {matched: 8}
+    "IrConstant/Literal": {matched: 3}
+    "IrUnary/Helper": {matched: 3}
+    "IrUnary/Plain": {matched: 3}
+    "IrVariableReference/Local": {matched: 15}
+    "IrVariableReference/Parameter": {matched: 2}
+  "NegatedNegationKernels.NegatedNegationBoundaryKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "NegatedNegationKernels.NegatedNegationCallKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "NegatedNegationKernels.NegatedNegationCallsEcho":
+    "IrUnary/Helper": {matched: 2}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 3}
+  "NegatedNegationKernels.NegatedNegationCallsEchoKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "NegatedNegationKernels.NegatedNegationCallsFunction":
+    "IrUnary/Helper": {matched: 2}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 3}
+  "NegatedNegationKernels.NegatedNegationCallsFunctionKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "NegatedNegationKernels.NegatedNegationConst":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Value": {matched: 3}
+    "IrUnary/Folded": {matched: 6}
+    "IrUnary/Helper": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "NegatedNegationKernels.NegatedNegationConstCallKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "NegatedNegationKernels.NegatedNegationConstKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Value": {matched: 3}
+    "IrUnary/Folded": {matched: 6}
+    "IrUnary/Helper": {matched: 1}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 1}
+  "NegatedNegationKernels.NegatedNegationKernel":
+    "IrBinary/Helper": {matched: 1, unobservable: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrUnary/Helper": {matched: 3}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 1}
+  "NegatedNegationKernels.NegatedNegationLongBoundaryBodyKernel":
+    "IrBinary/Helper": {matched: 8}
+    "IrConstant/Literal": {matched: 3}
+    "IrUnary/Helper": {matched: 3}
+    "IrUnary/Plain": {matched: 3}
+    "IrVariableReference/Local": {matched: 15}
+    "IrVariableReference/Parameter": {matched: 2}
+  "NegatedNegationKernels.NegatedNegationLongBoundaryCallKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "NegatedNegationKernels.NegatedNegationLongBoundaryCalled":
+    "IrBinary/Helper": {matched: 8}
+    "IrConstant/Literal": {matched: 3}
+    "IrUnary/Helper": {matched: 3}
+    "IrUnary/Plain": {matched: 3}
+    "IrVariableReference/Local": {matched: 13}
+    "IrVariableReference/Parameter": {matched: 2}
+"LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs":
+  "AliasQualifierGenericKernels.AliasQualifierGeneric":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "AliasQualifierGenericKernels.AliasQualifierGenericAfterBarrier":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "AliasQualifierGenericKernels.AliasQualifierGenericAfterBarrierKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "AliasQualifierGenericKernels.AliasQualifierGenericCallKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "AliasQualifierGenericKernels.AliasQualifierGenericKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "AliasQualifierGenericKernels.AliasQualifierGenericNamesAfterBarrier":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "AliasQualifierGenericKernels.AliasQualifierGenericNamesAfterBarrierKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "AliasQualifierKernels.AliasQualifier":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "AliasQualifierKernels.AliasQualifierAfterBarrier":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "AliasQualifierKernels.AliasQualifierAfterBarrierKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "AliasQualifierKernels.AliasQualifierCallKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "AliasQualifierKernels.AliasQualifierInBarrierLoop":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+  "AliasQualifierKernels.AliasQualifierInBarrierLoopKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "AliasQualifierKernels.AliasQualifierKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "AliasQualifierKernels.AliasQualifierNamesAfterBarrier":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "AliasQualifierKernels.AliasQualifierNamesAfterBarrierKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
 "LanguageFeatures/CSharp1And2ArraysKernels.cu.cs":
   "ArrayIndexTypesKernels.ArrayIndexTypes":
     "IrBinary/Helper": {unobservable: 3}

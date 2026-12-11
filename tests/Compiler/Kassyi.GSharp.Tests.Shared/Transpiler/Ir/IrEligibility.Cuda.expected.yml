@@ -1430,6 +1430,76 @@
 - {file: "LanguageFeatures/CSharp13To15FeatureKernels.cu.cs", method: "WindowView.Length", unsupported: "Cuda:IrFieldReference/-", count: 3}
 - {file: "LanguageFeatures/CSharp13To15FeatureKernels.cu.cs", method: "WindowView.Length", unsupported: "Cuda:IrPropertyReference/Other", count: 3}
 - {file: "LanguageFeatures/CSharp13To15FeatureKernels.cu.cs", method: "WindowView.Length", unsupported: "Cuda:IrVariableReference/This", count: 3}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "AdjacentOperatorTokensKernels.AdjacentOperatorTokens", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "AdjacentOperatorTokensKernels.AdjacentOperatorTokens", unsupported: "Cuda:IrCompoundAssignment/-", count: 19}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "AdjacentOperatorTokensKernels.AdjacentOperatorTokens", unsupported: "Cuda:IrIncrement/-", count: 9}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "AdjacentOperatorTokensKernels.AdjacentOperatorTokensAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "AdjacentOperatorTokensKernels.AdjacentOperatorTokensAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "AdjacentOperatorTokensKernels.AdjacentOperatorTokensAfterBarrier", unsupported: "Cuda:IrCompoundAssignment/-", count: 19}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "AdjacentOperatorTokensKernels.AdjacentOperatorTokensAfterBarrier", unsupported: "Cuda:IrIncrement/-", count: 9}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.BarrierEcho", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/None", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.BarrierEcho", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.BarrierEcho", unsupported: "Cuda:IrElementReference/None", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegation", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegation", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegation", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationAfterBarrier", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationAfterBarrier", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationBoundary", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/None", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationBoundary", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationBoundary", unsupported: "Cuda:IrElementReference/None", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationBoundaryAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/None", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationBoundaryAfterBarrier", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationBoundaryAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationBoundaryAfterBarrier", unsupported: "Cuda:IrElementReference/None", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationCallsEcho", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationCallsEcho", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationCallsEcho", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationCallsFunction", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationCallsFunction", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationCallsFunction", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationConst", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationConst", unsupported: "Cuda:IrCompoundAssignment/-", count: 2}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationLongBoundaryCalled", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/None", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationLongBoundaryCalled", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationLongBoundaryCalled", unsupported: "Cuda:IrElementReference/None", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGeneric", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGeneric", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGeneric", unsupported: "Cuda:IrFieldReference/-", count: 2}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGeneric", unsupported: "Cuda:IrInitializedObject/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGeneric", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGenericAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGenericAfterBarrier", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGenericAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGenericAfterBarrier", unsupported: "Cuda:IrFieldReference/-", count: 2}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGenericAfterBarrier", unsupported: "Cuda:IrInitializedObject/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGenericAfterBarrier", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGenericNamesAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGenericNamesAfterBarrier", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGenericNamesAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGenericNamesAfterBarrier", unsupported: "Cuda:IrFieldReference/-", count: 2}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGenericNamesAfterBarrier", unsupported: "Cuda:IrInitializedObject/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGenericNamesAfterBarrier", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifier", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifier", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifier", unsupported: "Cuda:IrFieldReference/-", count: 2}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifier", unsupported: "Cuda:IrInitializedObject/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifier", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierAfterBarrier", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierAfterBarrier", unsupported: "Cuda:IrFieldReference/-", count: 2}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierAfterBarrier", unsupported: "Cuda:IrInitializedObject/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierAfterBarrier", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierInBarrierLoop", reason: "OpaqueNode", detail: "UnsupportedOperation/ForStatement", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierNamesAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierNamesAfterBarrier", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierNamesAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierNamesAfterBarrier", unsupported: "Cuda:IrFieldReference/-", count: 2}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierNamesAfterBarrier", unsupported: "Cuda:IrInitializedObject/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierNamesAfterBarrier", unsupported: "Cuda:IrStructCreation/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ArraysKernels.cu.cs", method: "ArrayIndexTypesKernels.ArrayIndexTypes", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/None", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ArraysKernels.cu.cs", method: "ArrayIndexTypesKernels.ArrayIndexTypes", unsupported: "Cuda:IrElementReference/None", count: 4}
 - {file: "LanguageFeatures/CSharp1And2ArraysKernels.cu.cs", method: "ArrayIndexTypesKernels.ArrayIndexTypesAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
