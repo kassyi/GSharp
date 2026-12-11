@@ -1652,6 +1652,30 @@
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.Tick", unsupported: "Managed:IrExpressionStatement/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.Tick", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "EvalOrderCallsKernels.Tick", unsupported: "Managed:IrVariableReference/-", count: 4}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.IsEven", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.IsEven", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.IsEven", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.IsEven", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.IsEven", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.IsEven", unsupported: "Managed:IrConstant/-", count: 3}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.IsEven", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.IsEven", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.IsOdd", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.IsOdd", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.IsOdd", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.IsOdd", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.IsOdd", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.IsOdd", unsupported: "Managed:IrConstant/-", count: 3}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.IsOdd", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.IsOdd", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.MutualRecursionDevice", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.MutualRecursionDevice", unsupported: "Managed:IrBinary/-", count: 4}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.MutualRecursionDevice", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.MutualRecursionDevice", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.MutualRecursionDevice", unsupported: "Managed:IrConstant/-", count: 3}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.MutualRecursionDevice", unsupported: "Managed:IrLocalDeclaration/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.MutualRecursionDevice", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "MutualRecursionDeviceKernels.MutualRecursionDevice", unsupported: "Managed:IrVariableReference/-", count: 3}
 - {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "OutParamsKernels.Fill", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "OutParamsKernels.Fill", unsupported: "Managed:IrAssignment/-", count: 2}
 - {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "OutParamsKernels.Fill", unsupported: "Managed:IrBinary/-", count: 1}
@@ -1680,6 +1704,22 @@
 - {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "OutParamsKernels.TryDiv", unsupported: "Managed:IrIf/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "OutParamsKernels.TryDiv", unsupported: "Managed:IrReturn/-", count: 2}
 - {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "OutParamsKernels.TryDiv", unsupported: "Managed:IrVariableReference/-", count: 5}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "RecursionDeviceKernels.Fact", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "RecursionDeviceKernels.Fact", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "RecursionDeviceKernels.Fact", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "RecursionDeviceKernels.Fact", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "RecursionDeviceKernels.Fact", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "RecursionDeviceKernels.Fact", unsupported: "Managed:IrConstant/-", count: 3}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "RecursionDeviceKernels.Fact", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "RecursionDeviceKernels.Fact", unsupported: "Managed:IrVariableReference/-", count: 3}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "RecursionDeviceKernels.RecursionDevice", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "RecursionDeviceKernels.RecursionDevice", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "RecursionDeviceKernels.RecursionDevice", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "RecursionDeviceKernels.RecursionDevice", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "RecursionDeviceKernels.RecursionDevice", unsupported: "Managed:IrConstant/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "RecursionDeviceKernels.RecursionDevice", unsupported: "Managed:IrLocalDeclaration/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "RecursionDeviceKernels.RecursionDevice", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "RecursionDeviceKernels.RecursionDevice", unsupported: "Managed:IrVariableReference/-", count: 2}
 - {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "RefAliasSameVariableKernels.Add2", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "RefAliasSameVariableKernels.Add2", unsupported: "Managed:IrBlock/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2FunctionsKernels.cu.cs", method: "RefAliasSameVariableKernels.Add2", unsupported: "Managed:IrCompoundAssignment/-", count: 3}
@@ -2153,6 +2193,40 @@
 - {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "Managed:IrVariableReference/-", count: 5}
 - {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.DivideThroughGroup", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleMemberAccessExpression", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", unsupported: "Managed:IrConstant/-", count: 3}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionDepthWalker.Walk", unsupported: "Managed:IrVariableReference/-", count: 4}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Deep", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Deep", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Deep", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Deep", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Deep", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Deep", unsupported: "Managed:IrConstant/-", count: 4}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Deep", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Deep", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Even", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Even", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Even", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Even", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Even", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Even", unsupported: "Managed:IrConstant/-", count: 3}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Even", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Even", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Guarded", reason: "OpaqueNode", detail: "UnsupportedOperation/UsingStatement", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Odd", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Odd", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Odd", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Odd", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Odd", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Odd", unsupported: "Managed:IrConstant/-", count: 3}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Odd", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Odd", unsupported: "Managed:IrVariableReference/-", count: 2}
 - {file: "Runtime/StackLinqRangeKernels.cu.cs", method: "StackLinqRangeKernels.CountedThree", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "Runtime/StackLinqRangeKernels.cu.cs", method: "StackLinqRangeKernels.CountedThree", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Runtime/StackLinqRangeKernels.cu.cs", method: "StackLinqRangeKernels.CountedThree", unsupported: "Managed:IrBinary/-", count: 1}
@@ -3536,6 +3610,22 @@
 - {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.PassesExtensionMethodGroup", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleMemberAccessExpression", count: 1}
 - {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.PassesGenericExtensionMethodGroup", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleMemberAccessExpression", count: 1}
 - {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.PassesMethodGroup", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Ping", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Ping", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Ping", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Ping", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Ping", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Ping", unsupported: "Managed:IrConstant/-", count: 3}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Ping", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Ping", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Pong", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Pong", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Pong", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Pong", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Pong", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Pong", unsupported: "Managed:IrConstant/-", count: 3}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Pong", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Pong", unsupported: "Managed:IrVariableReference/-", count: 2}
 - {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Tick", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Tick", unsupported: "Managed:IrBinary/-", count: 2}
 - {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.Tick", unsupported: "Managed:IrBlock/-", count: 1}
@@ -4118,6 +4208,7 @@
 - {file: "TestCases/Analyzers/InstanceDeviceFunction_SadPath.cs", method: "S.Twice", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "TestCases/Analyzers/InstanceDeviceFunction_SadPath.cs", method: "S.Twice", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "TestCases/Analyzers/InstanceDeviceFunction_SadPath.cs", method: "S.Twice", unsupported: "Managed:IrVariableReference/-", count: 1}
+- {file: "TestCases/Analyzers/IteratorShape_SadPath.cs", method: "IteratorShapeSadPathKernels.Recursive", reason: "OpaqueNode", detail: "UnsupportedOperation/ForEachStatement", count: 1}
 - {file: "TestCases/Analyzers/MultidimensionalArrayParameters.cu.cs", method: "MultidimensionalArrayParameters.ReadBuffer", reason: "OpaqueNode", detail: "UnsupportedShape/ElementAccessExpression", count: 1}
 - {file: "TestCases/Analyzers/MultidimensionalArrayParameters.cu.cs", method: "MultidimensionalArrayParameters.ReadVolume", reason: "OpaqueNode", detail: "UnsupportedShape/ElementAccessExpression", count: 1}
 - {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.KeepShared", reason: "SharedMemoryLocal", count: 1}
@@ -4287,6 +4378,22 @@
 - {file: "TestCases/Diagnostics/GenericDeviceFunction.cu.cs", method: "GenericPhantomCases.PhantomForward", unsupported: "Managed:IrLocalDeclaration/-", count: 1}
 - {file: "TestCases/Diagnostics/GenericDeviceFunction.cu.cs", method: "GenericPhantomCases.PhantomForward", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "TestCases/Diagnostics/GenericDeviceFunction.cu.cs", method: "GenericPhantomCases.PhantomForward", unsupported: "Managed:IrVariableReference/-", count: 5}
+- {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.Ping", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.Ping", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.Ping", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.Ping", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.Ping", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.Ping", unsupported: "Managed:IrConstant/-", count: 3}
+- {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.Ping", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.Ping", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.Pong", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.Pong", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.Pong", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.Pong", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.Pong", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.Pong", unsupported: "Managed:IrConstant/-", count: 3}
+- {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.Pong", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.Pong", unsupported: "Managed:IrVariableReference/-", count: 2}
 - {file: "TestCases/Diagnostics/KernelMethodGroupAndDelegateCombination.cu.cs", method: "KernelMethodGroupKernels.Set", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Diagnostics/KernelMethodGroupAndDelegateCombination.cu.cs", method: "KernelMethodGroupKernels.Set", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/KernelMethodGroupAndDelegateCombination.cu.cs", method: "KernelMethodGroupKernels.Set", unsupported: "Managed:IrBlock/-", count: 1}
@@ -4541,6 +4648,14 @@
 - {file: "TestCases/Generator/MutantSwitches_Original.cs", method: "Kernels.Twice", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "TestCases/Generator/MutantSwitches_Original.cs", method: "Kernels.Twice", unsupported: "Managed:IrStructCreation/-", count: 2}
 - {file: "TestCases/Generator/MutantSwitches_Original.cs", method: "Kernels.Twice", unsupported: "Managed:IrVariableReference/-", count: 5}
+- {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.Countdown", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.Countdown", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.Countdown", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.Countdown", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.Countdown", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.Countdown", unsupported: "Managed:IrConstant/-", count: 4}
+- {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.Countdown", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.Countdown", unsupported: "Managed:IrVariableReference/-", count: 2}
 - {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.CreateBag", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.CreateBag", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.CreateBag", unsupported: "Managed:IrBlock/-", count: 1}
@@ -4577,6 +4692,21 @@
 - {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "MacroOps.Or", unsupported: "Managed:IrExpressionStatement/-", count: 1}
 - {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "MacroOps.Or", unsupported: "Managed:IrFieldReference/-", count: 3}
 - {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "MacroOps.Or", unsupported: "Managed:IrVariableReference/-", count: 3}
+- {file: "TestCases/Generator/SpillSuppressionLibrary.cs", method: "Lib.F", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Generator/SpillSuppressionLibrary.cs", method: "Lib.F", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "TestCases/Generator/SpillSuppressionLibrary.cs", method: "Lib.F", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Generator/SpillSuppressionLibrary.cs", method: "Lib.F", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Generator/SpillSuppressionLibrary.cs", method: "Lib.F", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Generator/SpillSuppressionLibrary.cs", method: "Lib.F", unsupported: "Managed:IrConstant/-", count: 4}
+- {file: "TestCases/Generator/SpillSuppressionLibrary.cs", method: "Lib.F", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Generator/SpillSuppressionLibrary.cs", method: "Lib.F", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "TestCases/Generator/SpillSuppressionLibrary.cs", method: "Lib.G", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Generator/SpillSuppressionLibrary.cs", method: "Lib.G", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Generator/SpillSuppressionLibrary.cs", method: "Lib.G", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Generator/SpillSuppressionLibrary.cs", method: "Lib.G", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Generator/SpillSuppressionLibrary.cs", method: "Lib.G", unsupported: "Managed:IrConstant/-", count: 1}
+- {file: "TestCases/Generator/SpillSuppressionLibrary.cs", method: "Lib.G", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Generator/SpillSuppressionLibrary.cs", method: "Lib.G", unsupported: "Managed:IrVariableReference/-", count: 1}
 - {file: "TestCases/Generators/ConditionalCallDefines.cs", method: "CallOps.Add", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Generators/ConditionalCallDefines.cs", method: "CallOps.Add", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Generators/ConditionalCallDefines.cs", method: "CallOps.Add", unsupported: "Managed:IrBinary/-", count: 1}
@@ -4958,6 +5088,54 @@
 - {file: "TestCases/Transpiler/Emission/NonNullableDelegateKernels.cu.cs", method: "NonNullableDelegateKernels.ReadFirst", unsupported: "Managed:IrElementReference/None", count: 1}
 - {file: "TestCases/Transpiler/Emission/NonNullableDelegateKernels.cu.cs", method: "NonNullableDelegateKernels.ReadFirst", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/NonNullableDelegateKernels.cu.cs", method: "NonNullableDelegateKernels.ReadFirst", unsupported: "Managed:IrVariableReference/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Once", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Once", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Once", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Once", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Once", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Once", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", unsupported: "Managed:IrConstant/-", count: 3}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionShapeWalker.Walk", unsupported: "Managed:IrVariableReference/-", count: 4}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Direct", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Direct", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Direct", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Direct", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Direct", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Direct", unsupported: "Managed:IrConstant/-", count: 4}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Direct", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Direct", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Entry", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Entry", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Entry", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Entry", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Entry", unsupported: "Managed:IrVariableReference/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.Guarded", reason: "OpaqueNode", detail: "UnsupportedOperation/UsingStatement", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingA", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingA", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingA", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingA", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingA", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingA", unsupported: "Managed:IrConstant/-", count: 3}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingA", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingA", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingB", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingB", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingB", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingB", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingB", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingB", unsupported: "Managed:IrConstant/-", count: 3}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingB", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursionStackShapeKernels.cu.cs", method: "RecursionStackShapeKernels.PingB", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "TestCases/Transpiler/Emission/RecursiveIteratorKernels.cu.cs", method: "RecursiveIteratorKernels.MutualA", reason: "OpaqueNode", detail: "UnsupportedOperation/ForEachStatement", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursiveIteratorKernels.cu.cs", method: "RecursiveIteratorKernels.MutualB", reason: "OpaqueNode", detail: "UnsupportedOperation/ForEachStatement", count: 1}
+- {file: "TestCases/Transpiler/Emission/RecursiveIteratorKernels.cu.cs", method: "RecursiveIteratorKernels.Rec", reason: "OpaqueNode", detail: "UnsupportedOperation/ForEachStatement", count: 1}
 - {file: "TestCases/Transpiler/Emission/SkipLocalsInitKernels.cu.cs", method: "SkipLocalsInitKernels.ReadFirst", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/SkipLocalsInitKernels.cu.cs", method: "SkipLocalsInitKernels.ReadFirst", unsupported: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/SkipLocalsInitKernels.cu.cs", method: "SkipLocalsInitKernels.ReadFirst", unsupported: "Managed:IrConstant/-", count: 1}
@@ -5090,3 +5268,19 @@
 - {file: "Transpiler/SyncGridBodyKernels.cu.cs", method: "SyncGridBodyKernels.TryDouble", unsupported: "Managed:IrExpressionStatement/-", count: 1}
 - {file: "Transpiler/SyncGridBodyKernels.cu.cs", method: "SyncGridBodyKernels.TryDouble", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "Transpiler/SyncGridBodyKernels.cu.cs", method: "SyncGridBodyKernels.TryDouble", unsupported: "Managed:IrVariableReference/-", count: 4}
+- {file: "Transpiler/TranspilerInfrastructureKernels.cu.cs", method: "TranspilerInfrastructureKernels.MutualFuncA", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Transpiler/TranspilerInfrastructureKernels.cu.cs", method: "TranspilerInfrastructureKernels.MutualFuncA", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "Transpiler/TranspilerInfrastructureKernels.cu.cs", method: "TranspilerInfrastructureKernels.MutualFuncA", unsupported: "Managed:IrBlock/-", count: 2}
+- {file: "Transpiler/TranspilerInfrastructureKernels.cu.cs", method: "TranspilerInfrastructureKernels.MutualFuncA", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Transpiler/TranspilerInfrastructureKernels.cu.cs", method: "TranspilerInfrastructureKernels.MutualFuncA", unsupported: "Managed:IrConstant/-", count: 3}
+- {file: "Transpiler/TranspilerInfrastructureKernels.cu.cs", method: "TranspilerInfrastructureKernels.MutualFuncA", unsupported: "Managed:IrIf/-", count: 1}
+- {file: "Transpiler/TranspilerInfrastructureKernels.cu.cs", method: "TranspilerInfrastructureKernels.MutualFuncA", unsupported: "Managed:IrReturn/-", count: 2}
+- {file: "Transpiler/TranspilerInfrastructureKernels.cu.cs", method: "TranspilerInfrastructureKernels.MutualFuncA", unsupported: "Managed:IrVariableReference/-", count: 4}
+- {file: "Transpiler/TranspilerInfrastructureKernels.cu.cs", method: "TranspilerInfrastructureKernels.MutualFuncB", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Transpiler/TranspilerInfrastructureKernels.cu.cs", method: "TranspilerInfrastructureKernels.MutualFuncB", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "Transpiler/TranspilerInfrastructureKernels.cu.cs", method: "TranspilerInfrastructureKernels.MutualFuncB", unsupported: "Managed:IrBlock/-", count: 2}
+- {file: "Transpiler/TranspilerInfrastructureKernels.cu.cs", method: "TranspilerInfrastructureKernels.MutualFuncB", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Transpiler/TranspilerInfrastructureKernels.cu.cs", method: "TranspilerInfrastructureKernels.MutualFuncB", unsupported: "Managed:IrConstant/-", count: 3}
+- {file: "Transpiler/TranspilerInfrastructureKernels.cu.cs", method: "TranspilerInfrastructureKernels.MutualFuncB", unsupported: "Managed:IrIf/-", count: 1}
+- {file: "Transpiler/TranspilerInfrastructureKernels.cu.cs", method: "TranspilerInfrastructureKernels.MutualFuncB", unsupported: "Managed:IrReturn/-", count: 2}
+- {file: "Transpiler/TranspilerInfrastructureKernels.cu.cs", method: "TranspilerInfrastructureKernels.MutualFuncB", unsupported: "Managed:IrVariableReference/-", count: 4}

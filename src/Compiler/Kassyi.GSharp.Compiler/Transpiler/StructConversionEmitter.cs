@@ -254,6 +254,14 @@ internal static class StructConversionEmitter
         }
     }
 
+    // The token that names an operator: the operator, or the keyword of a conversion
+    private static SyntaxToken GetOperatorToken(BaseMethodDeclarationSyntax declaration) => declaration switch
+    {
+        OperatorDeclarationSyntax @operator => @operator.OperatorToken,
+        ConversionOperatorDeclarationSyntax conversion => conversion.OperatorKeyword,
+        _ => declaration.GetFirstToken()
+    };
+
     /// <summary>
     /// Writes the user-defined operator <paramref name="method"/> of a struct (a conversion, or the
     /// <c>operator true</c> or <c>operator false</c> of <see cref="StructTruthOperatorEmitter"/>) as a value-returning
@@ -288,7 +296,8 @@ internal static class StructConversionEmitter
                 ref context,
                 declaration.Body,
                 declaration.ExpressionBody?.Expression,
-                isVoidExpression: false);
+                isVoidExpression: false,
+                new RecursionStackCheck.Entry(method, declaration, GetOperatorToken(declaration)));
         }
         finally
         {

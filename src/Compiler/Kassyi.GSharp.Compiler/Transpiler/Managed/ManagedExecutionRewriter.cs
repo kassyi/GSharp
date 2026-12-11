@@ -604,9 +604,19 @@ internal sealed partial class ManagedExecutionRewriter(
 
     // A void local function or lambda whose expression body is a null-conditional access that calls an extension
     // method on a binding gets a block body (ManagedConditionalAccessWriter)
-    public override SyntaxNode? VisitLocalFunctionStatement(LocalFunctionStatementSyntax node) =>
-        ConditionalAccessWriter.VisitCallable(node, callable =>
+    // A local function that calls itself fails with InsufficientExecutionStackException where C# overflows the stack
+    public override SyntaxNode? VisitLocalFunctionStatement(LocalFunctionStatementSyntax node)
+    {
+        var visited = ConditionalAccessWriter.VisitCallable(node, callable =>
             VisitNestedCallable((LocalFunctionStatementSyntax)callable, base.VisitLocalFunctionStatement));
+        return visited is LocalFunctionStatementSyntax function &&
+               SuspensionAnalysis.GetRecursiveDeclaration(node, semanticModel) is { } original
+            ? ManagedStackCheck.Add(
+                function,
+                original.Identifier.ValueText,
+                SourcePlace.Format(RecursionStackCheck.GetPlace(semanticModel, original, original.Identifier)))
+            : visited;
+    }
 
     public override SyntaxNode? VisitSimpleLambdaExpression(SimpleLambdaExpressionSyntax node) =>
         ConditionalAccessWriter.VisitCallable(node, callable =>

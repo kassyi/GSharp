@@ -85,11 +85,13 @@ internal static class __gsharp_sites
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1840605771u, "FiniteGrowthKernels.cs", 28, 9, "FiniteGrowthKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(785134212u, "FiniteGrowthKernels.cs", 16, 12, "FiniteGrowthKernel", "Insufficient stack to continue executing the program."),
 };
 }
 internal static partial class __gsharp_functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_FiniteGrowthKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__FiniteGrowthKernels__FiniteGrowthKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.RecursionNote __gsharp_recursion_FiniteGrowthKernel = new global::Kassyi.GSharp.Runtime.Aot.RecursionNote("FiniteGrowthKernels.FiniteGrowthKernel", "Fin at FiniteGrowthKernels.cs(16,12)");
 }
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
@@ -119,6 +121,7 @@ static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Fin_g1_b
 static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Fin_g1_bKassyi__GSharp__Tests__Shared__Layout__Box_g1_bSystem__Int32_e_e)==4,""Kassyi.GSharp.Tests.Shared.Layout.Fin<Kassyi.GSharp.Tests.Shared.Layout.Box<System.Int32>>: alignment"");
 static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Fin_g1_bKassyi__GSharp__Tests__Shared__Layout__Box_g1_bSystem__Int32_e_e,__gsharp_mb_N)==0,""Kassyi.GSharp.Tests.Shared.Layout.Fin<Kassyi.GSharp.Tests.Shared.Layout.Box<System.Int32>>.N: offset"");
 __device__ inline __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Fin_g1_bKassyi__GSharp__Tests__Shared__Layout__Box_g1_bSystem__Int32_e_e __gsharp_ctor_Kassyi__GSharp__Tests__Shared__Layout__Fin_g1_bKassyi__GSharp__Tests__Shared__Layout__Box_g1_bSystem__Int32_e_e(int __gsharp_id_0_n) {
+__gsharp_ensure_stack(785134212u);
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Fin_g1_bKassyi__GSharp__Tests__Shared__Layout__Box_g1_bSystem__Int32_e_e __gsharp_self{};
 __gsharp_self.__gsharp_mb_N=(__gsharp_id_0_n>0?__gsharp_add_i32(__gsharp_ctor_Kassyi__GSharp__Tests__Shared__Layout__Fin_g1_bKassyi__GSharp__Tests__Shared__Layout__Box_g1_bSystem__Int32_e_e(__gsharp_sub_i32(__gsharp_id_0_n,1)).__gsharp_mb_N,1):0);
 return __gsharp_self;
@@ -188,6 +191,7 @@ __gsharp_proxy_0[0] = __gsharp_d_0;
 }
 __gsharp_kernel_params[0] = __gsharp_proxy_0;
 __gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.GSharp.Tests.Shared.Layout.FiniteGrowthKernels.__gsharp_host.__gsharp_functions.__gsharp_recursion_FiniteGrowthKernel);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __gsharp_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -240,6 +244,7 @@ __gsharp_proxy_0[0] = data.Data;
 ((int*)(__gsharp_proxy_0 + 1))[1] = 0;
 __gsharp_kernel_params[0] = __gsharp_proxy_0;
 __gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.GSharp.Tests.Shared.Layout.FiniteGrowthKernels.__gsharp_host.__gsharp_functions.__gsharp_recursion_FiniteGrowthKernel);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __gsharp_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
