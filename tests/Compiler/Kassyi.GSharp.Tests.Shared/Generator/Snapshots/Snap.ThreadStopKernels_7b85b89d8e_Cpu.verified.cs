@@ -50,7 +50,11 @@ return 1;
 }
 
 inline void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__ThreadStopKernels__CopyThenWrite(GSharpArray<int> __gsharp_id_0_source, GSharpArray<int> __gsharp_id_1_scratch, GSharpArray<int> __gsharp_id_2_dst){
-__gsharp_id_0_source.AsSpan().CopyTo(__gsharp_id_1_scratch.AsSpan(0,1, ""G#: index was out of range at ThreadStopKernels.cs(81,32)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_id_0_source.AsSpan();
+auto __gsharp_seq_1 = __gsharp_id_1_scratch.AsSpan(0,1, ""G#: index was out of range at ThreadStopKernels.cs(81,32)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 __gsharp_array_at(__gsharp_id_2_dst, 2, ""G#: a null array is read at ThreadStopKernels.cs(82,9)"")=3;
 }
 
@@ -1127,7 +1131,11 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 __gsharp_array_at(__gsharp_id_2_dst, 0, 1407622544u)=1;
-__gsharp_id_0_source.AsSpan().CopyTo(__gsharp_id_1_scratch.AsSpan(0,1, ""G#: index was out of range at ThreadStopKernels.cs(113,32)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_id_0_source.AsSpan();
+auto __gsharp_seq_1 = __gsharp_id_1_scratch.AsSpan(0,1, ""G#: index was out of range at ThreadStopKernels.cs(113,32)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 __gsharp_array_at(__gsharp_id_2_dst, 1, 623188760u)=2;
 __gsharp_state=-1;
 return;
@@ -4081,7 +4089,11 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__ThreadSt
 #define __GSHARP_DISPOSE___gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__ThreadStopFailingRecorder__
 __device__ inline void __gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__ThreadStopFailingRecorder::__gsharp_dispose() {
 __gsharp_array_at(__gsharp_mb_Log, 2, 187401864u)=30;
-__gsharp_mb_Source.AsSpan().CopyTo(__gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at ThreadStopKernels.cs(29,32)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_mb_Source.AsSpan();
+auto __gsharp_seq_1 = __gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at ThreadStopKernels.cs(29,32)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 __gsharp_array_at(__gsharp_mb_Log, 3, 132759102u)=40;
 }
 #endif
@@ -4447,7 +4459,11 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__ThreadSt
 #define __GSHARP_DISPOSE___gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__ThreadStopFailingRecorder__
 __device__ inline void __gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__ThreadStopFailingRecorder::__gsharp_dispose() {
 __gsharp_array_at(__gsharp_mb_Log, 2, 187401864u)=30;
-__gsharp_mb_Source.AsSpan().CopyTo(__gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at ThreadStopKernels.cs(29,32)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_mb_Source.AsSpan();
+auto __gsharp_seq_1 = __gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at ThreadStopKernels.cs(29,32)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 __gsharp_array_at(__gsharp_mb_Log, 3, 132759102u)=40;
 }
 #endif

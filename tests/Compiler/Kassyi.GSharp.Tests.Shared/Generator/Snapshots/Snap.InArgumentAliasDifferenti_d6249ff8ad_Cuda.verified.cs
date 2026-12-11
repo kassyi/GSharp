@@ -466,7 +466,11 @@ auto&& __gsharp_seq_0 = __gsharp_id_3_buf[0];
 int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_xs, __gsharp_id_2_tid, 359230764u)&0x3FF;
 return __gsharp_seq_0 = __gsharp_seq_1;
 }());
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 152643909u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(&__gsharp_id_3_buf[0],&__gsharp_id_3_buf[0]);
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 152643909u)=([&]() {
+auto&& __gsharp_seq_2 = __gsharp_id_3_buf[0];
+auto&& __gsharp_seq_3 = __gsharp_id_3_buf[0];
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(&__gsharp_seq_2,&__gsharp_seq_3);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -646,7 +650,11 @@ auto&& __gsharp_seq_0 = __gsharp_id_3_buf[0];
 int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_xs, __gsharp_id_2_tid, 1664237348u)&0x3FF;
 return __gsharp_seq_0 = __gsharp_seq_1;
 }());
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 724603893u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(&(__gsharp_id_3_buf[0]),&__gsharp_id_3_buf[0]);
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 724603893u)=([&]() {
+auto&& __gsharp_seq_2 = (__gsharp_id_3_buf[0]);
+auto&& __gsharp_seq_3 = __gsharp_id_3_buf[0];
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(&__gsharp_seq_2,&__gsharp_seq_3);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1144,7 +1152,11 @@ auto&& __gsharp_seq_0 = __gsharp_id_3_buf[0];
 int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_xs, __gsharp_id_2_tid, 1857685328u)&0x3FF;
 return __gsharp_seq_0 = __gsharp_seq_1;
 }());
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 2076010435u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite(&__gsharp_id_3_buf[0],&__gsharp_id_3_buf[0]);
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 2076010435u)=([&]() {
+auto&& __gsharp_seq_2 = __gsharp_id_3_buf[0];
+auto&& __gsharp_seq_3 = __gsharp_id_3_buf[0];
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite(&__gsharp_seq_2,&__gsharp_seq_3);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1337,7 +1349,11 @@ auto&& __gsharp_seq_0 = __gsharp_id_3_holder.__gsharp_mb_Inner[0];
 int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_xs, __gsharp_id_2_tid, 1596369319u)&0x3FF;
 return __gsharp_seq_0 = __gsharp_seq_1;
 }());
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 1047429307u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(&__gsharp_id_3_holder.__gsharp_mb_Inner[0],&__gsharp_id_3_holder.__gsharp_mb_Inner[0]);
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 1047429307u)=([&]() {
+auto&& __gsharp_seq_2 = __gsharp_id_3_holder.__gsharp_mb_Inner[0];
+auto&& __gsharp_seq_3 = __gsharp_id_3_holder.__gsharp_mb_Inner[0];
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(&__gsharp_seq_2,&__gsharp_seq_3);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1539,7 +1555,11 @@ auto&& __gsharp_seq_0 = __gsharp_id_3_outer[1][0];
 int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_xs, __gsharp_id_2_tid, 445856467u)&0x3FF;
 return __gsharp_seq_0 = __gsharp_seq_1;
 }());
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 160274643u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(&__gsharp_id_3_outer[1][0],&__gsharp_id_3_outer[1][0]);
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 160274643u)=([&]() {
+auto&& __gsharp_seq_2 = __gsharp_id_3_outer[1][0];
+auto&& __gsharp_seq_3 = __gsharp_id_3_outer[1][0];
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(&__gsharp_seq_2,&__gsharp_seq_3);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1721,7 +1741,11 @@ return __gsharp_seq_0 = __gsharp_seq_1;
 }());
 __gsharp_id_3_buf[1]=5000;
 int __gsharp_id_4_i = 0;
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 716716819u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex(&__gsharp_id_3_buf[__gsharp_id_4_i],&__gsharp_id_3_buf[0],&__gsharp_id_4_i);
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 716716819u)=([&]() {
+auto&& __gsharp_seq_2 = __gsharp_id_3_buf[__gsharp_id_4_i];
+auto&& __gsharp_seq_3 = __gsharp_id_3_buf[0];
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex(&__gsharp_seq_2,&__gsharp_seq_3,&__gsharp_id_4_i);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

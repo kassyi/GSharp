@@ -2339,7 +2339,12 @@ int __gsharp_id_7_sliceStart = __gsharp_id_0_inputs.__gsharp_mb_SliceStart;
 int __gsharp_id_8_sliceLen = __gsharp_id_0_inputs.__gsharp_mb_SliceLength;
 auto __gsharp_id_9_dst = __gsharp_id_1_results;
 GSharpArray<int> __gsharp_id_10_span = __gsharp_id_4_backing.AsSpan().Slice(__gsharp_id_7_sliceStart,__gsharp_id_8_sliceLen, ""G#: index was out of range at BoundsAndMemoryDifferentialKernels.cs(214,26)"");
-GSharpArray<int> __gsharp_id_11_sub = __gsharp_id_10_span.Slice(__gsharp_array_at(__gsharp_id_5_starts, __gsharp_id_3_t, 974139233u),__gsharp_array_at(__gsharp_id_6_counts, __gsharp_id_3_t, 190446607u), ""G#: index was out of range at BoundsAndMemoryDifferentialKernels.cs(215,25)"");
+GSharpArray<int> __gsharp_id_11_sub = ([&]() {
+auto __gsharp_seq_0 = __gsharp_id_10_span;
+int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_5_starts, __gsharp_id_3_t, 974139233u);
+int __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_6_counts, __gsharp_id_3_t, 190446607u);
+return __gsharp_seq_0.Slice(__gsharp_seq_1,__gsharp_seq_2, ""G#: index was out of range at BoundsAndMemoryDifferentialKernels.cs(215,25)"");
+}());
 __gsharp_array_at(__gsharp_id_9_dst, __gsharp_id_3_t, 358725282u)=__gsharp_id_11_sub.length;
 }
 ";

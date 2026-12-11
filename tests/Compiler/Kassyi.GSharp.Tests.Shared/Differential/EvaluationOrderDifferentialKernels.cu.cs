@@ -1,5 +1,6 @@
 #nullable enable
 using Kassyi.GSharp.Core;
+using Kassyi.GSharp.Tests.Shared.Syntax;
 
 namespace Kassyi.GSharp.Tests.Shared.Differential;
 
@@ -455,6 +456,61 @@ public static partial class EvaluationOrderDifferentialKernels
     [GpuKernel]
     public static void ThrowingConversionPlusElementKernel(int[] o, int[]? a, int i, int y) =>
         o[0] = ThrowingConversionPlusElement(a, i, y);
+
+    [GpuDeviceFunction]
+    private static int AddArguments(int x, int y) => x + y;
+
+    // C# evaluates the arguments of a call from left to right, so the earlier argument's check fails first
+    [GpuDeviceFunction]
+    private static int CallWithElementThenDivision(int[]? a, int i, int y) => AddArguments(a[i], 100 / y);
+
+    [GpuKernel]
+    public static void CallWithElementThenDivisionKernel(int[] o, int[]? a, int i, int y) =>
+        o[0] = CallWithElementThenDivision(a, i, y);
+
+    [GpuDeviceFunction]
+    private static int CallWithDivisionThenElement(int[]? a, int i, int y) => AddArguments(100 / y, a[i]);
+
+    [GpuKernel]
+    public static void CallWithDivisionThenElementKernel(int[] o, int[]? a, int i, int y) =>
+        o[0] = CallWithDivisionThenElement(a, i, y);
+
+    [GpuDeviceFunction]
+    private static int CallWithElementThenThrowingConversion(int[]? a, int i, int y)
+    {
+        var w = new ThrowingConversionWrap { V = y };
+        return AddArguments(a[i], w);
+    }
+
+    [GpuKernel]
+    public static void CallWithElementThenThrowingConversionKernel(int[] o, int[]? a, int i, int y) =>
+        o[0] = CallWithElementThenThrowingConversion(a, i, y);
+
+    // The inner operator macro is computed before the outer call, but the outer left operand comes first in C#, so its
+    // check fails before the division of the inner one
+    [GpuDeviceFunction]
+    private static int MacroWithElementThenNestedDivision(int[]? a, int i, int y)
+    {
+        var b = new InValue(3);
+        var s = new InValue(0);
+        s = new InValue(a[i]) + (b + new InValue(100 / y));
+        return s.V;
+    }
+
+    [GpuKernel]
+    public static void MacroWithElementThenNestedDivisionKernel(int[] o, int[]? a, int i, int y) =>
+        o[0] = MacroWithElementThenNestedDivision(a, i, y);
+
+    // An operand without a type of its own (a conditional of two default literals) that runs a check before an inner
+    // operator macro that runs one as well
+    [GpuKernel]
+    public static void MacroDefaultConditionalThenNestedDivisionKernel(int[] o, int[]? a, int y)
+    {
+        var b = new InValue(3);
+        var s = new InValue(0);
+        s = (a[0] > 0 ? default : default) + (b + new InValue(100 / y));
+        o[0] = s.V;
+    }
 }
 
 public struct ThrowingConversionWrap

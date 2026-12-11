@@ -279,7 +279,12 @@ int __gsharp_id_6_r;
 ([&]() {
 auto __gsharp_seq_0 = __gsharp_id_2_quotient;
 auto __gsharp_seq_1 = __gsharp_id_4_i;
-int __gsharp_seq_2 = __gsharp_id_5_divRem(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_i, 1526487126u),__gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_i, 808346702u),&__gsharp_id_6_r);
+int __gsharp_seq_2 = ([&]() {
+auto __gsharp_seq_3 = __gsharp_id_5_divRem;
+int __gsharp_seq_4 = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_i, 1526487126u);
+int __gsharp_seq_5 = __gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_i, 808346702u);
+return __gsharp_seq_3(__gsharp_seq_4,__gsharp_seq_5,&__gsharp_id_6_r);
+}());
 return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, 1823420752u) = __gsharp_seq_2;
 }());
 __gsharp_array_at(__gsharp_id_3_remainder, __gsharp_id_4_i, 1164446171u)=__gsharp_id_6_r;

@@ -459,6 +459,34 @@
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.Bump", unsupported: "Managed:IrExpressionStatement/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.Bump", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.Bump", unsupported: "Managed:IrVariableReference/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithDivisionThenElement", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithDivisionThenElement", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithDivisionThenElement", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithDivisionThenElement", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithDivisionThenElement", unsupported: "Managed:IrConstant/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithDivisionThenElement", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithDivisionThenElement", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithDivisionThenElement", unsupported: "Managed:IrVariableReference/-", count: 3}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithElementThenDivision", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithElementThenDivision", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithElementThenDivision", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithElementThenDivision", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithElementThenDivision", unsupported: "Managed:IrConstant/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithElementThenDivision", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithElementThenDivision", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithElementThenDivision", unsupported: "Managed:IrVariableReference/-", count: 3}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithElementThenThrowingConversion", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithElementThenThrowingConversion", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithElementThenThrowingConversion", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithElementThenThrowingConversion", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithElementThenThrowingConversion", unsupported: "Managed:IrConversion/Unsupported", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithElementThenThrowingConversion", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithElementThenThrowingConversion", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithElementThenThrowingConversion", unsupported: "Managed:IrInitializedObject/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithElementThenThrowingConversion", unsupported: "Managed:IrLocalDeclaration/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithElementThenThrowingConversion", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithElementThenThrowingConversion", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWithElementThenThrowingConversion", unsupported: "Managed:IrVariableReference/-", count: 4}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWritesTarget", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWritesTarget", unsupported: "Managed:IrBlock/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWritesTarget", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
@@ -571,6 +599,18 @@
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.IndexOfIndexOnce", unsupported: "Managed:IrIncrement/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.IndexOfIndexOnce", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.IndexOfIndexOnce", unsupported: "Managed:IrVariableReference/-", count: 5}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "Managed:IrConstant/-", count: 3}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "Managed:IrLocalDeclaration/-", count: 2}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "Managed:IrStructCreation/-", count: 4}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "Managed:IrVariableReference/-", count: 6}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NestedDivision", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NestedDivision", unsupported: "Managed:IrBinary/-", count: 3}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NestedDivision", unsupported: "Managed:IrBlock/-", count: 1}

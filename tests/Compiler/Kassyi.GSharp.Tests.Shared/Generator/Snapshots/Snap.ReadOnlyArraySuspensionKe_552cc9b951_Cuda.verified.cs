@@ -377,7 +377,11 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__ReadOnly
 #endif
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__FieldArgumentKernel(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__ReadOnlySuspensionContext __gsharp_id_0_ctx, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier(__gsharp_array_ref(__gsharp_id_0_ctx.__gsharp_mb_Source, 1712877539u),__gsharp_array_ref(__gsharp_id_0_ctx.__gsharp_mb_Output, 461014902u));
+([&]() {
+GSharpArray<int> __gsharp_seq_0 = __gsharp_id_0_ctx.__gsharp_mb_Source;
+GSharpArray<int> __gsharp_seq_1 = __gsharp_id_0_ctx.__gsharp_mb_Output;
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier(__gsharp_array_ref(__gsharp_seq_0, 1712877539u),__gsharp_array_ref(__gsharp_seq_1, 461014902u));
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

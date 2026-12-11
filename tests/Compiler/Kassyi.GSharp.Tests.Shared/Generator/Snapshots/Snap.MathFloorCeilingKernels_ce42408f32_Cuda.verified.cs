@@ -1240,8 +1240,16 @@ GSharpArray<float> __gsharp_id_5_floatBases = __gsharp_id_1_singleBuffers.__gsha
 GSharpArray<float> __gsharp_id_6_floatExponents = __gsharp_id_1_singleBuffers.__gsharp_mb_Exponents;
 GSharpArray<float> __gsharp_id_7_floatResults = __gsharp_id_1_singleBuffers.__gsharp_mb_Results;
 int __gsharp_id_8_tid = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_4_doubleResults, __gsharp_id_8_tid, 1640596110u)=pow(__gsharp_array_at(__gsharp_id_2_doubleBases, __gsharp_id_8_tid, 317629306u),__gsharp_array_at(__gsharp_id_3_doubleExponents, __gsharp_id_8_tid, 122697990u));
-__gsharp_array_at(__gsharp_id_7_floatResults, __gsharp_id_8_tid, 1835812825u)=powf(__gsharp_array_at(__gsharp_id_5_floatBases, __gsharp_id_8_tid, 2065002860u),__gsharp_array_at(__gsharp_id_6_floatExponents, __gsharp_id_8_tid, 742702287u));
+__gsharp_array_at(__gsharp_id_4_doubleResults, __gsharp_id_8_tid, 1640596110u)=([&]() {
+double __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_2_doubleBases, __gsharp_id_8_tid, 317629306u);
+double __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_3_doubleExponents, __gsharp_id_8_tid, 122697990u);
+return pow(__gsharp_seq_0,__gsharp_seq_1);
+}());
+__gsharp_array_at(__gsharp_id_7_floatResults, __gsharp_id_8_tid, 1835812825u)=([&]() {
+float __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_5_floatBases, __gsharp_id_8_tid, 2065002860u);
+float __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_6_floatExponents, __gsharp_id_8_tid, 742702287u);
+return powf(__gsharp_seq_2,__gsharp_seq_3);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

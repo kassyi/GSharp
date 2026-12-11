@@ -48,14 +48,22 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_2_tid = (int)threadIdx.x;
-test_copy_async<int>(&__gsharp_array_at(__gsharp_id_0_dst, __gsharp_id_2_tid, 371196506u),&__gsharp_array_at(__gsharp_id_1_src, __gsharp_id_2_tid, 371196506u));
-test_copy_async<int>(&__gsharp_array_at(__gsharp_id_0_dst, __gsharp_id_2_tid, 371196506u),&__gsharp_array_at(__gsharp_id_1_src, __gsharp_id_2_tid, 371196506u));
-test_release(__gsharp_id_2_tid);
 ([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_dst, __gsharp_id_2_tid, 371196506u);
-auto __gsharp_seq_1 = __gsharp_seq_0;
-auto __gsharp_seq_2 = test_count();
-return __gsharp_seq_0 = (int)__gsharp_add_i32(__gsharp_seq_1,__gsharp_seq_2);
+auto&& __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_src, __gsharp_id_2_tid, 371196506u);
+return test_copy_async<int>(&__gsharp_seq_0,&__gsharp_seq_1);
+}());
+([&]() {
+auto&& __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_dst, __gsharp_id_2_tid, 371196506u);
+auto&& __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_1_src, __gsharp_id_2_tid, 371196506u);
+return test_copy_async<int>(&__gsharp_seq_2,&__gsharp_seq_3);
+}());
+test_release(__gsharp_id_2_tid);
+([&]() {
+auto&& __gsharp_seq_4 = __gsharp_array_at(__gsharp_id_0_dst, __gsharp_id_2_tid, 371196506u);
+auto __gsharp_seq_5 = __gsharp_seq_4;
+auto __gsharp_seq_6 = test_count();
+return __gsharp_seq_4 = (int)__gsharp_add_i32(__gsharp_seq_5,__gsharp_seq_6);
 }());
 __gsharp_state=-1;
 return;

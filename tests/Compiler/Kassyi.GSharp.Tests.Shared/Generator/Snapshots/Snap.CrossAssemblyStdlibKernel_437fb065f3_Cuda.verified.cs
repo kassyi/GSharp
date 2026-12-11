@@ -335,7 +335,11 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kern
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Stdlib__CrossAssemblyStdlibKernels__WarpScanKernel(GSharpArray<unsigned int> __gsharp_id_0_generate, GSharpArray<unsigned int> __gsharp_id_1_propagate, GSharpArray<unsigned int> __gsharp_id_2_result, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_3_lane = (int)threadIdx.x;
-auto __gsharp_id_4_scanned = __gsharp_fn_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__WarpScanGp(__gsharp_ctor_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__CarryState(__gsharp_array_at(__gsharp_id_0_generate, __gsharp_id_3_lane, 725398113u), __gsharp_array_at(__gsharp_id_1_propagate, __gsharp_id_3_lane, 1530641885u)),__gsharp_id_3_lane);
+auto __gsharp_id_4_scanned = __gsharp_fn_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__WarpScanGp(([&]() {
+unsigned int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_generate, __gsharp_id_3_lane, 725398113u);
+unsigned int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_propagate, __gsharp_id_3_lane, 1530641885u);
+return __gsharp_ctor_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__CarryState(__gsharp_seq_0, __gsharp_seq_1);
+}()),__gsharp_id_3_lane);
 __gsharp_array_at(__gsharp_id_2_result, __gsharp_id_3_lane, 1981840685u)=__gsharp_fn_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__PackCarryState(__gsharp_id_4_scanned);
 }
 ";

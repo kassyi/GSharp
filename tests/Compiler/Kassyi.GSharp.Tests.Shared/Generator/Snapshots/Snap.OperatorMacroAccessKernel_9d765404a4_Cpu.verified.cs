@@ -710,7 +710,11 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__AccessCtx __gsharp_id_2_ctx = {};
-__gsharp_array_at(__gsharp_id_1_result, 0, 1032934071u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroAccessKernels__SumOfSquares(&__gsharp_id_2_ctx,__gsharp_array_at(__gsharp_id_0_values, 0, 607212398u),__gsharp_array_at(__gsharp_id_0_values, 1, 1028962935u));
+__gsharp_array_at(__gsharp_id_1_result, 0, 1032934071u)=([&]() {
+int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_values, 0, 607212398u);
+int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_values, 1, 1028962935u);
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroAccessKernels__SumOfSquares(&__gsharp_id_2_ctx,__gsharp_seq_0,__gsharp_seq_1);
+}());
 __gsharp_array_at(__gsharp_id_1_result, 1, 1837890057u)=__gsharp_id_2_ctx.__gsharp_mb_Calls;
 __gsharp_state=-1;
 return;

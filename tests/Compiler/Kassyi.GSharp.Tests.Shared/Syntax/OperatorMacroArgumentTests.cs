@@ -90,6 +90,43 @@ public class OperatorMacroArgumentTests : TranspilerTestBase
         Assert.Equal(OperatorMacroArgumentCases.PropertyTarget, result);
     }
 
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Expand_InlineArrayTemporaryElementWithCheckedOperand_ReadsTheElement()
+    {
+        int[] xs = [3, 4];
+        int[] ys = [5, 6];
+        var result = new int[2];
+
+        OperatorMacroArgumentKernels.LaunchInlineArrayTemporarySpillKernel(xs, ys, result, blockDimX: 1);
+
+        Assert.Equal(OperatorMacroArgumentCases.InlineArrayTemporarySpill, result);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Expand_AutoPropertyOfCheckedElement_UsesStorage()
+    {
+        var holders = new PropHolder[2];
+        AliasValue[] values = [new AliasValue(2), new AliasValue(5)];
+        var result = new int[2];
+
+        OperatorMacroArgumentKernels.LaunchPropertyArraySpillKernel(holders, values, result, blockDimX: 1);
+
+        Assert.Equal(OperatorMacroArgumentCases.PropertyArraySpill, result);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Expand_PointerElementThroughTemporaryInlineArray_ReadsTheElement()
+    {
+        AliasValue[] values = [new AliasValue(1), new AliasValue(10)];
+        var result = new int[1];
+
+        OperatorMacroArgumentKernels.LaunchPointerInTemporaryInlineArraySpillKernel(values, 0, result, blockDimX: 1);
+
+        Assert.Equal(OperatorMacroArgumentCases.PointerInTemporaryInlineArraySpill, result);
+    }
 }
 
 /// <summary>The expected values of <see cref="OperatorMacroArgumentKernels"/>.</summary>
@@ -116,4 +153,14 @@ internal static class OperatorMacroArgumentCases
     // 121 + 121 * 100 (11221 if left were a copy). o.Holder.P = x + y as the first; h.P = o.Auto.P + y reads a copy
     // of o.Holder: 121 + 111 * 100. The device function: as the first
     public static readonly int[] PropertyTarget = [111, 12221, 111, 11221, 111];
+
+    // Identity(buffer)[i] * 10 + ys[i]: 3 * 10 + 5, 4 * 10 + 6
+    public static readonly int[] InlineArrayTemporarySpill = [35, 46];
+
+    // holders[0].P = 2 + 5, then 7 + 2 * 100 (0 if the result were a copy). holders[1].P = 1 + 2, then left is the
+    // result itself: 3 + 3 * 100 (103 if left were a copy)
+    public static readonly int[] PropertyArraySpill = [207, 303];
+
+    // values[0] = 1 + 10, then left is values[0] itself: 11 + 11 * 100 (111 if left were a copy)
+    public static readonly int[] PointerInTemporaryInlineArraySpill = [1111];
 }

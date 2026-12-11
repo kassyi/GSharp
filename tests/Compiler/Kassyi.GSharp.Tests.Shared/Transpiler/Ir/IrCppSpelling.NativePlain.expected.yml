@@ -4071,6 +4071,9 @@
     "IrVariableReference/Local": {matched: 14}
     "IrVariableReference/Parameter": {matched: 10}
 "Differential/EvaluationOrderDifferentialKernels.cu.cs":
+  "EvaluationOrderDifferentialKernels.AddArguments":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
   "EvaluationOrderDifferentialKernels.AliasedArrays":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 6}
@@ -4086,6 +4089,26 @@
   "EvaluationOrderDifferentialKernels.Bump":
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 1}
+  "EvaluationOrderDifferentialKernels.CallWithDivisionThenElement":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "EvaluationOrderDifferentialKernels.CallWithDivisionThenElementKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "EvaluationOrderDifferentialKernels.CallWithElementThenDivision":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "EvaluationOrderDifferentialKernels.CallWithElementThenDivisionKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "EvaluationOrderDifferentialKernels.CallWithElementThenThrowingConversion":
+    "IrVariableReference/Local": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "EvaluationOrderDifferentialKernels.CallWithElementThenThrowingConversionKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
   "EvaluationOrderDifferentialKernels.CallWritesTarget":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 3}
@@ -4225,6 +4248,21 @@
   "EvaluationOrderDifferentialKernels.LongIncrementChainKernel":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
+  "EvaluationOrderDifferentialKernels.MacroDefaultConditionalThenNestedDivisionKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 3}
+  "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 3}
+  "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivisionKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
   "EvaluationOrderDifferentialKernels.NarrowIncrement":
     "IrBinary/Helper": {matched: 1}
     "IrConstant/Literal": {matched: 1}
@@ -18814,6 +18852,8 @@
   "OperatorMacroArgumentKernels.AddThroughProperty":
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+  "OperatorMacroArgumentKernels.Identity":
+    "IrVariableReference/Parameter": {matched: 2}
   "OperatorMacroArgumentKernels.InArgumentKernel":
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Local": {matched: 4}
@@ -18822,10 +18862,19 @@
     "IrConstant/Literal": {matched: 5}
     "IrVariableReference/Local": {matched: 7}
     "IrVariableReference/Parameter": {matched: 4}
+  "OperatorMacroArgumentKernels.InlineArrayTemporarySpillKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
   "OperatorMacroArgumentKernels.OutResultKernel":
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Local": {matched: 6}
     "IrVariableReference/Parameter": {matched: 2}
+  "OperatorMacroArgumentKernels.PointerInTemporaryInlineArraySpillKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "OperatorMacroArgumentKernels.PropertyArraySpillKernel":
+    "IrConstant/Literal": {matched: 12}
+    "IrVariableReference/Parameter": {matched: 11}
   "OperatorMacroArgumentKernels.PropertyTargetKernel":
     "IrConstant/Literal": {matched: 7}
     "IrVariableReference/Local": {matched: 20}

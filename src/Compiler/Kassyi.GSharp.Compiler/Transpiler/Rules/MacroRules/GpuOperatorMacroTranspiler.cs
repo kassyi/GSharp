@@ -51,7 +51,7 @@ internal static class GpuOperatorMacroTranspiler
 
         var model = context.Query.SemanticModel;
         var effects = GetOperandEffects(call, macro, assignment, model);
-        var last = EvaluationOrder.LastSpilledOperand(effects);
+        var last = EvaluationOrder.LastSequencedOperand(effects);
         var arguments = PlanArguments(call, macro, effects, last, model);
 
         // C# evaluates the target and then the operands from left to right; when they interfere, they are evaluated
@@ -98,7 +98,7 @@ internal static class GpuOperatorMacroTranspiler
 
         var model = context.Query.SemanticModel;
         var effects = GetOperandEffects(call, macro, site, model);
-        var arguments = PlanArguments(call, macro, effects, EvaluationOrder.LastSpilledOperand(effects), model);
+        var arguments = PlanArguments(call, macro, effects, EvaluationOrder.LastSequencedOperand(effects), model);
         if (!DeclareOperandTemps(arguments, MacroCall.OperandRoles.Length, site, ref context, out var temps))
         {
             return false;
@@ -328,7 +328,8 @@ internal static class GpuOperatorMacroTranspiler
                     break;
                 case { Kind: MacroArgumentKind.Operand, Spills: true, Operand: { } operand }:
                     temps[(int)argument.Role] = EvaluationOrder.DeclareTemp(ref context, operand,
-                        argument.IsPassedByReference);
+                        argument.IsPassedByReference &&
+                        !CopiesSpilledOperand(operand, argument, context.Query.SemanticModel));
                     break;
             }
         }
@@ -402,6 +403,14 @@ internal static class GpuOperatorMacroTranspiler
         }
     }
 
+    // Whether a spilled operand passed by reference is copied into a value temporary rather than bound with auto&&: an
+    // element of a non-variable inline array points into a temporary that ends with the declaration. Every other
+    // operand keeps its storage, an auto-property included, so the target reads and writes the same location as an
+    // operand passed in place (RefSyntaxHelper.TranspileAsOperatorOperand); the result is never such an element, which
+    // C# does not assign
+    private static bool CopiesSpilledOperand(ExpressionSyntax operand, in MacroArgument argument, SemanticModel model) =>
+        argument.IsPassedByReference && RefSyntaxHelper.HasNonVariableInlineArrayElement(operand, model);
+
     // <operand> or &<operand> (or its temporary), after a comma unless it is the first argument; nothing when the
     // operator has no such operand
     private static void AppendOperand(ExpressionSyntax operand, int temp, in MacroArgument argument,
@@ -409,8 +418,10 @@ internal static class GpuOperatorMacroTranspiler
     {
         if (temp >= 0)
         {
+            var model = context.Query.SemanticModel;
             context.Emitter.Writer.AppendIf(
-                argument.IsPassedByReference && RefSyntaxHelper.NeedsAddressOf(operand, context.Query.SemanticModel),
+                argument.IsPassedByReference &&
+                (CopiesSpilledOperand(operand, argument, model) || RefSyntaxHelper.NeedsAddressOf(operand, model)),
                 "&");
             EvaluationOrder.AppendTempName(context.Emitter.Writer, temp);
             return;

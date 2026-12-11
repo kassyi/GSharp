@@ -552,7 +552,11 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 __gsharp_ctx->__gsharp_id_3_lane=(int)threadIdx.x;
-__gsharp_ctx->__gsharp_arg_temp_0=__gsharp_ctor_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__CarryState(__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_generate, __gsharp_ctx->__gsharp_id_3_lane, 725398113u), __gsharp_array_at(__gsharp_ctx->__gsharp_id_1_propagate, __gsharp_ctx->__gsharp_id_3_lane, 1530641885u));
+__gsharp_ctx->__gsharp_arg_temp_0=([&]() {
+unsigned int __gsharp_seq_0 = __gsharp_array_at(__gsharp_ctx->__gsharp_id_0_generate, __gsharp_ctx->__gsharp_id_3_lane, 725398113u);
+unsigned int __gsharp_seq_1 = __gsharp_array_at(__gsharp_ctx->__gsharp_id_1_propagate, __gsharp_ctx->__gsharp_id_3_lane, 1530641885u);
+return __gsharp_ctor_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__CarryState(__gsharp_seq_0, __gsharp_seq_1);
+}());
 __gsharp_warp_region_enter(__gsharp_root,__gsharp_ctx,0);
 goto __gsharp_switch_1_state_1;
 }

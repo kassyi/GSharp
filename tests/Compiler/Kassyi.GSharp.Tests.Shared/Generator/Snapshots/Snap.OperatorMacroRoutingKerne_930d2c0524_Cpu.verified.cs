@@ -455,7 +455,11 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__RouteCtx __gsharp_id_2_ctx = {};
-__gsharp_array_at(__gsharp_id_1_result, 0, 404140995u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__AddThroughCall(&__gsharp_id_2_ctx,__gsharp_array_at(__gsharp_id_0_values, 0, 1694327231u),__gsharp_array_at(__gsharp_id_0_values, 1, 1682904337u));
+__gsharp_array_at(__gsharp_id_1_result, 0, 404140995u)=([&]() {
+int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_values, 0, 1694327231u);
+int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_values, 1, 1682904337u);
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__AddThroughCall(&__gsharp_id_2_ctx,__gsharp_seq_0,__gsharp_seq_1);
+}());
 __gsharp_array_at(__gsharp_id_1_result, 1, 907322937u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__Twice(__gsharp_array_at(__gsharp_id_0_values, 2, 291583627u));
 __gsharp_array_at(__gsharp_id_1_result, 2, 1865863231u)=__gsharp_id_2_ctx.__gsharp_mb_Calls;
 __gsharp_state=-1;
@@ -1085,7 +1089,11 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__RouteCtx __gsharp_id_2_ctx = {};
-__gsharp_array_at(__gsharp_id_1_result, 0, 1178527679u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__RouteExtensions__AddInto(&__gsharp_id_2_ctx,__gsharp_array_at(__gsharp_id_0_values, 0, 1615760956u),__gsharp_array_at(__gsharp_id_0_values, 1, 54970627u));
+__gsharp_array_at(__gsharp_id_1_result, 0, 1178527679u)=([&]() {
+int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_values, 0, 1615760956u);
+int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_values, 1, 54970627u);
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__RouteExtensions__AddInto(&__gsharp_id_2_ctx,__gsharp_seq_0,__gsharp_seq_1);
+}());
 __gsharp_array_at(__gsharp_id_1_result, 1, 504658611u)=__gsharp_id_2_ctx.__gsharp_mb_Calls;
 __gsharp_state=-1;
 return;
@@ -2214,7 +2222,11 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__RouteCtx __gsharp_id_2_ctx = {};
-__gsharp_array_at(__gsharp_id_1_result, 0, 119792240u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__RouteOuter__NestedRoutingKernels__AddNested(&__gsharp_id_2_ctx,__gsharp_array_at(__gsharp_id_0_values, 0, 33535299u),__gsharp_array_at(__gsharp_id_0_values, 1, 236784373u));
+__gsharp_array_at(__gsharp_id_1_result, 0, 119792240u)=([&]() {
+int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_values, 0, 33535299u);
+int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_values, 1, 236784373u);
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__RouteOuter__NestedRoutingKernels__AddNested(&__gsharp_id_2_ctx,__gsharp_seq_0,__gsharp_seq_1);
+}());
 __gsharp_array_at(__gsharp_id_1_result, 1, 687901170u)=__gsharp_id_2_ctx.__gsharp_mb_Calls;
 __gsharp_state=-1;
 return;

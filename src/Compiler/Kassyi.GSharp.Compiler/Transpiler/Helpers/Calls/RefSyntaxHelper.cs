@@ -321,18 +321,9 @@ internal static class RefSyntaxHelper
                     return true;
                 }
 
-                // [WHY] An element of a non-variable [InlineArray] (such as MakeBuf(10)[0]) calls C++ operator[]
-                // returning S&, which would dangle under auto&& and fail T&& deduction in __gsharp_temp_mutable_address.
-                if (semanticModel.GetTypeSymbol(element.Expression) is { } receiverType &&
-                    receiverType.HasAttribute(KnownAttributes.InlineArray))
+                if (IsNonVariableInlineArrayElement(element, semanticModel))
                 {
-                    var isInlineArrayVar = semanticModel.GetSafeOperation(element) is IInlineArrayAccessOperation inlineArray
-                        ? inlineArray.Instance.IsVariable()
-                        : ClassifyLocation(element.Expression, semanticModel) is CppLocation.Storage;
-                    if (!isInlineArrayVar)
-                    {
-                        return true;
-                    }
+                    return true;
                 }
 
                 current = UnwrapParensAndChecked(element.Expression);
@@ -340,6 +331,57 @@ internal static class RefSyntaxHelper
         }
 
         return current is ConditionalExpressionSyntax or AssignmentExpressionSyntax;
+    }
+
+    /// <summary>
+    /// Whether <paramref name="expression"/> is, or is a member or element chain on, an element of a non-variable
+    /// inline array (such as <c>MakeBuf(10)[0].V</c>): the C++ lvalue points into a temporary that ends with the full
+    /// expression, so a reference bound to it with <c>auto&amp;&amp;</c> dangles. The chain is followed only through
+    /// storage held inside its receiver (a field of a struct, an element of an inline array): an array element, a
+    /// pointer element, an indexer and a member of a class or through a pointer name storage elsewhere.
+    /// </summary>
+    public static bool HasNonVariableInlineArrayElement(ExpressionSyntax expression, SemanticModel semanticModel)
+    {
+        var current = UnwrapParensAndChecked(expression);
+        while (true)
+        {
+            switch (current)
+            {
+                case MemberAccessExpressionSyntax access
+                    when !access.IsKind(SyntaxKind.PointerMemberAccessExpression) &&
+                         semanticModel.GetTypeSymbol(access.Expression) is { IsValueType: true }:
+                    current = UnwrapParensAndChecked(access.Expression);
+                    break;
+                case ElementAccessExpressionSyntax element
+                    when semanticModel.GetTypeSymbol(element.Expression) is { } receiverType &&
+                         receiverType.HasAttribute(KnownAttributes.InlineArray):
+                    if (IsNonVariableInlineArrayElement(element, semanticModel))
+                    {
+                        return true;
+                    }
+
+                    current = UnwrapParensAndChecked(element.Expression);
+                    break;
+                default:
+                    return false;
+            }
+        }
+    }
+
+    // [WHY] An element of a non-variable [InlineArray] (such as MakeBuf(10)[0]) calls C++ operator[] returning S&,
+    // which would dangle under auto&& and fail T&& deduction in __gsharp_temp_mutable_address.
+    private static bool IsNonVariableInlineArrayElement(ElementAccessExpressionSyntax element, SemanticModel model)
+    {
+        if (model.GetTypeSymbol(element.Expression) is not { } receiverType ||
+            !receiverType.HasAttribute(KnownAttributes.InlineArray))
+        {
+            return false;
+        }
+
+        var isInlineArrayVar = model.GetSafeOperation(element) is IInlineArrayAccessOperation inlineArray
+            ? inlineArray.Instance.IsVariable()
+            : ClassifyLocation(element.Expression, model) is CppLocation.Storage;
+        return !isInlineArrayVar;
     }
 
     private static ExpressionSyntax UnwrapParensAndChecked(ExpressionSyntax expression)

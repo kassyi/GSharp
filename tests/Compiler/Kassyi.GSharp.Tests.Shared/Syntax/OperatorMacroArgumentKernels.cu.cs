@@ -1,4 +1,5 @@
 // ReSharper disable All
+using System.Runtime.CompilerServices;
 using Kassyi.GSharp.Core;
 
 namespace Kassyi.GSharp.Tests.Shared.Syntax;
@@ -85,6 +86,26 @@ public struct PropOuter
     public PropHolder Holder;
 
     public PropHolder Auto { get; set; }
+}
+
+/// <summary>An inline array of <see cref="InValue"/>, whose element is an <c>in</c> operand of an operator macro.</summary>
+[InlineArray(2)]
+public struct InValueBuffer2
+{
+    private InValue _element;
+}
+
+/// <summary>A struct that holds a pointer, as an element of an inline array.</summary>
+public unsafe struct AliasPointerCell
+{
+    public AliasValue* Values;
+}
+
+/// <summary>An inline array of <see cref="AliasPointerCell"/>.</summary>
+[InlineArray(2)]
+public struct AliasPointerCellBuffer2
+{
+    private AliasPointerCell _element;
 }
 
 public static partial class ArgumentOps
@@ -252,6 +273,56 @@ public static partial class OperatorMacroArgumentKernels
         result[2] = o.Holder.P.V;
         result[3] = h.P.V;
         result[4] = AddThroughProperty(x, y);
+    }
+
+    [GpuDeviceFunction]
+    public static InValueBuffer2 Identity(InValueBuffer2 buffer) => buffer;
+
+    // The in operand is an element of a call result, a temporary, and the right operand checks its index: both are
+    // evaluated into temporaries first, so the element is copied, not bound by reference to the ended temporary
+    [GpuKernel]
+    public static void InlineArrayTemporarySpillKernel(int[] xs, int[] ys, int[] result)
+    {
+        InValueBuffer2 buffer = default;
+        buffer[0] = new InValue(xs[0]);
+        buffer[1] = new InValue(xs[1]);
+        for (int i = 0; i < 2; i++)
+        {
+            InValue s = default;
+            s = Identity(buffer)[i] + new InValue(ys[i]);
+            result[i] = s.V;
+        }
+    }
+
+    // As PropertyTargetKernel, with array elements whose checks spill every operand: the result and the in operand
+    // still name the auto-property's storage, not a copy of it
+    [GpuKernel]
+    public static void PropertyArraySpillKernel(PropHolder[] holders, AliasValue[] values, int[] result)
+    {
+        holders[0].P = values[0] + values[1];
+        holders[1].P = new AliasValue(1);
+        holders[1].P = holders[1].P + values[0];
+        result[0] = holders[0].P.V;
+        result[1] = holders[1].P.V;
+    }
+
+    [GpuDeviceFunction]
+    public static AliasPointerCellBuffer2 Identity(AliasPointerCellBuffer2 cells) => cells;
+
+    // The in operand is an element of the memory that a pointer in a temporary inline array's element points to: the
+    // memory lives outside the temporary, so the operand names the element itself, which the result is. The index k
+    // of the inline array is checked, as values[1] is, so both operands are evaluated into temporaries first
+    [GpuKernel]
+    public static unsafe void PointerInTemporaryInlineArraySpillKernel(AliasValue[] values, int k, int[] result)
+    {
+        fixed (AliasValue* p = &values[0])
+        {
+            AliasPointerCellBuffer2 cells = default;
+            cells[0].Values = p;
+            values[0] = Identity(cells)[k].Values[0] + values[1];
+        }
+
+        result[0] = values[0].V;
     }
 
     [GpuDeviceFunction]

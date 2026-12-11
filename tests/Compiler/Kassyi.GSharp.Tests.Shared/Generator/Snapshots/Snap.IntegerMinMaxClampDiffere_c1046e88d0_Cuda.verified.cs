@@ -3325,8 +3325,16 @@ if(__gsharp_id_4_t>=__gsharp_id_3_rows)
 {
 return;
 }
-__gsharp_array_at(__gsharp_id_2_dst, __gsharp_mul_i32(__gsharp_id_4_t,2), 694708490u)=__gsharp_max_int(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 918927647u),__gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 927404263u));
-__gsharp_array_at(__gsharp_id_2_dst, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_4_t,2),1), 1262045670u)=__gsharp_min_int(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 84995369u),__gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 1442222887u));
+__gsharp_array_at(__gsharp_id_2_dst, __gsharp_mul_i32(__gsharp_id_4_t,2), 694708490u)=([&]() {
+signed char __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 918927647u);
+signed char __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 927404263u);
+return __gsharp_max_int(__gsharp_seq_0,__gsharp_seq_1);
+}());
+__gsharp_array_at(__gsharp_id_2_dst, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_4_t,2),1), 1262045670u)=([&]() {
+signed char __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 84995369u);
+signed char __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 1442222887u);
+return __gsharp_min_int(__gsharp_seq_2,__gsharp_seq_3);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -3541,8 +3549,16 @@ if(__gsharp_id_4_t>=__gsharp_id_3_rows)
 {
 return;
 }
-__gsharp_array_at(__gsharp_id_2_dst, __gsharp_mul_i32(__gsharp_id_4_t,2), 1210942u)=__gsharp_max_int(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 2111777295u),__gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 1244033419u));
-__gsharp_array_at(__gsharp_id_2_dst, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_4_t,2),1), 269774938u)=__gsharp_min_int(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 1633324061u),__gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 1245877511u));
+__gsharp_array_at(__gsharp_id_2_dst, __gsharp_mul_i32(__gsharp_id_4_t,2), 1210942u)=([&]() {
+unsigned char __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 2111777295u);
+unsigned char __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 1244033419u);
+return __gsharp_max_int(__gsharp_seq_0,__gsharp_seq_1);
+}());
+__gsharp_array_at(__gsharp_id_2_dst, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_4_t,2),1), 269774938u)=([&]() {
+unsigned char __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 1633324061u);
+unsigned char __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 1245877511u);
+return __gsharp_min_int(__gsharp_seq_2,__gsharp_seq_3);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -3757,8 +3773,16 @@ if(__gsharp_id_4_t>=__gsharp_id_3_rows)
 {
 return;
 }
-__gsharp_array_at(__gsharp_id_2_dst, __gsharp_mul_i32(__gsharp_id_4_t,2), 857024542u)=__gsharp_max_int(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 1372977935u),__gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 1147842367u));
-__gsharp_array_at(__gsharp_id_2_dst, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_4_t,2),1), 1357245198u)=__gsharp_min_int(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 421054789u),__gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 1801637023u));
+__gsharp_array_at(__gsharp_id_2_dst, __gsharp_mul_i32(__gsharp_id_4_t,2), 857024542u)=([&]() {
+short __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 1372977935u);
+short __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 1147842367u);
+return __gsharp_max_int(__gsharp_seq_0,__gsharp_seq_1);
+}());
+__gsharp_array_at(__gsharp_id_2_dst, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_4_t,2),1), 1357245198u)=([&]() {
+short __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 421054789u);
+short __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 1801637023u);
+return __gsharp_min_int(__gsharp_seq_2,__gsharp_seq_3);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -3973,8 +3997,16 @@ if(__gsharp_id_4_t>=__gsharp_id_3_rows)
 {
 return;
 }
-__gsharp_array_at(__gsharp_id_2_dst, __gsharp_mul_i32(__gsharp_id_4_t,2), 195262246u)=__gsharp_max_int(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 1011786401u),__gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 1657501169u));
-__gsharp_array_at(__gsharp_id_2_dst, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_4_t,2),1), 770614626u)=__gsharp_min_int(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 476246207u),__gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 1328957297u));
+__gsharp_array_at(__gsharp_id_2_dst, __gsharp_mul_i32(__gsharp_id_4_t,2), 195262246u)=([&]() {
+unsigned short __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 1011786401u);
+unsigned short __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 1657501169u);
+return __gsharp_max_int(__gsharp_seq_0,__gsharp_seq_1);
+}());
+__gsharp_array_at(__gsharp_id_2_dst, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_4_t,2),1), 770614626u)=([&]() {
+unsigned short __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 476246207u);
+unsigned short __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 1328957297u);
+return __gsharp_min_int(__gsharp_seq_2,__gsharp_seq_3);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -4189,8 +4221,16 @@ if(__gsharp_id_4_t>=__gsharp_id_3_rows)
 {
 return;
 }
-__gsharp_array_at(__gsharp_id_2_dst, __gsharp_mul_i32(__gsharp_id_4_t,2), 251260446u)=__gsharp_max_int(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 1951861657u),__gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 1271135541u));
-__gsharp_array_at(__gsharp_id_2_dst, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_4_t,2),1), 1550104286u)=__gsharp_min_int(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 762886655u),__gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 147432337u));
+__gsharp_array_at(__gsharp_id_2_dst, __gsharp_mul_i32(__gsharp_id_4_t,2), 251260446u)=([&]() {
+unsigned int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 1951861657u);
+unsigned int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 1271135541u);
+return __gsharp_max_int(__gsharp_seq_0,__gsharp_seq_1);
+}());
+__gsharp_array_at(__gsharp_id_2_dst, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_4_t,2),1), 1550104286u)=([&]() {
+unsigned int __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 762886655u);
+unsigned int __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 147432337u);
+return __gsharp_min_int(__gsharp_seq_2,__gsharp_seq_3);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -4405,8 +4445,16 @@ if(__gsharp_id_4_t>=__gsharp_id_3_rows)
 {
 return;
 }
-__gsharp_array_at(__gsharp_id_2_dst, __gsharp_mul_i32(__gsharp_id_4_t,2), 1535842966u)=__gsharp_max_int(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 1218285013u),__gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 1362204973u));
-__gsharp_array_at(__gsharp_id_2_dst, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_4_t,2),1), 276306046u)=__gsharp_min_int(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 624337407u),__gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 1562569797u));
+__gsharp_array_at(__gsharp_id_2_dst, __gsharp_mul_i32(__gsharp_id_4_t,2), 1535842966u)=([&]() {
+long long __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 1218285013u);
+long long __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 1362204973u);
+return __gsharp_max_int(__gsharp_seq_0,__gsharp_seq_1);
+}());
+__gsharp_array_at(__gsharp_id_2_dst, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_4_t,2),1), 276306046u)=([&]() {
+long long __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 624337407u);
+long long __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 1562569797u);
+return __gsharp_min_int(__gsharp_seq_2,__gsharp_seq_3);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -4621,8 +4669,16 @@ if(__gsharp_id_4_t>=__gsharp_id_3_rows)
 {
 return;
 }
-__gsharp_array_at(__gsharp_id_2_dst, __gsharp_mul_i32(__gsharp_id_4_t,2), 3090466u)=__gsharp_max_int(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 849329855u),__gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 2134095643u));
-__gsharp_array_at(__gsharp_id_2_dst, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_4_t,2),1), 638002478u)=__gsharp_min_int(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 1983401783u),__gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 914644949u));
+__gsharp_array_at(__gsharp_id_2_dst, __gsharp_mul_i32(__gsharp_id_4_t,2), 3090466u)=([&]() {
+unsigned long long __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 849329855u);
+unsigned long long __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 2134095643u);
+return __gsharp_max_int(__gsharp_seq_0,__gsharp_seq_1);
+}());
+__gsharp_array_at(__gsharp_id_2_dst, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_4_t,2),1), 638002478u)=([&]() {
+unsigned long long __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_4_t, 1983401783u);
+unsigned long long __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_1_b, __gsharp_id_4_t, 914644949u);
+return __gsharp_min_int(__gsharp_seq_2,__gsharp_seq_3);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -5288,7 +5344,12 @@ if(__gsharp_id_3_t>=__gsharp_id_2_rows)
 {
 return;
 }
-__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_3_t, 2091885594u)=__gsharp_clamp(__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Values, __gsharp_id_3_t, 1672216262u),__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Minimums, __gsharp_id_3_t, 265091928u),__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Maximums, __gsharp_id_3_t, 231241152u));
+__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_3_t, 2091885594u)=([&]() {
+signed char __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Values, __gsharp_id_3_t, 1672216262u);
+signed char __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Minimums, __gsharp_id_3_t, 265091928u);
+signed char __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Maximums, __gsharp_id_3_t, 231241152u);
+return __gsharp_clamp(__gsharp_seq_0,__gsharp_seq_1,__gsharp_seq_2);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -5441,7 +5502,12 @@ if(__gsharp_id_3_t>=__gsharp_id_2_rows)
 {
 return;
 }
-__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_3_t, 1812693598u)=__gsharp_clamp(__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Values, __gsharp_id_3_t, 459947504u),__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Minimums, __gsharp_id_3_t, 188027306u),__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Maximums, __gsharp_id_3_t, 1423489762u));
+__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_3_t, 1812693598u)=([&]() {
+unsigned char __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Values, __gsharp_id_3_t, 459947504u);
+unsigned char __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Minimums, __gsharp_id_3_t, 188027306u);
+unsigned char __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Maximums, __gsharp_id_3_t, 1423489762u);
+return __gsharp_clamp(__gsharp_seq_0,__gsharp_seq_1,__gsharp_seq_2);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -5594,7 +5660,12 @@ if(__gsharp_id_3_t>=__gsharp_id_2_rows)
 {
 return;
 }
-__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_3_t, 1460627534u)=__gsharp_clamp(__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Values, __gsharp_id_3_t, 961711858u),__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Minimums, __gsharp_id_3_t, 481965748u),__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Maximums, __gsharp_id_3_t, 1455201988u));
+__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_3_t, 1460627534u)=([&]() {
+short __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Values, __gsharp_id_3_t, 961711858u);
+short __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Minimums, __gsharp_id_3_t, 481965748u);
+short __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Maximums, __gsharp_id_3_t, 1455201988u);
+return __gsharp_clamp(__gsharp_seq_0,__gsharp_seq_1,__gsharp_seq_2);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -5747,7 +5818,12 @@ if(__gsharp_id_3_t>=__gsharp_id_2_rows)
 {
 return;
 }
-__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_3_t, 373390354u)=__gsharp_clamp(__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Values, __gsharp_id_3_t, 433730048u),__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Minimums, __gsharp_id_3_t, 1853823970u),__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Maximums, __gsharp_id_3_t, 1873735554u));
+__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_3_t, 373390354u)=([&]() {
+unsigned short __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Values, __gsharp_id_3_t, 433730048u);
+unsigned short __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Minimums, __gsharp_id_3_t, 1853823970u);
+unsigned short __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Maximums, __gsharp_id_3_t, 1873735554u);
+return __gsharp_clamp(__gsharp_seq_0,__gsharp_seq_1,__gsharp_seq_2);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -5900,7 +5976,12 @@ if(__gsharp_id_3_t>=__gsharp_id_2_rows)
 {
 return;
 }
-__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_3_t, 1873390638u)=__gsharp_clamp(__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Values, __gsharp_id_3_t, 1737352262u),__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Minimums, __gsharp_id_3_t, 1948086976u),__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Maximums, __gsharp_id_3_t, 1761886756u));
+__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_3_t, 1873390638u)=([&]() {
+unsigned int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Values, __gsharp_id_3_t, 1737352262u);
+unsigned int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Minimums, __gsharp_id_3_t, 1948086976u);
+unsigned int __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Maximums, __gsharp_id_3_t, 1761886756u);
+return __gsharp_clamp(__gsharp_seq_0,__gsharp_seq_1,__gsharp_seq_2);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -6053,7 +6134,12 @@ if(__gsharp_id_3_t>=__gsharp_id_2_rows)
 {
 return;
 }
-__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_3_t, 578423114u)=__gsharp_clamp(__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Values, __gsharp_id_3_t, 186785080u),__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Minimums, __gsharp_id_3_t, 1156569298u),__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Maximums, __gsharp_id_3_t, 863120342u));
+__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_3_t, 578423114u)=([&]() {
+long long __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Values, __gsharp_id_3_t, 186785080u);
+long long __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Minimums, __gsharp_id_3_t, 1156569298u);
+long long __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Maximums, __gsharp_id_3_t, 863120342u);
+return __gsharp_clamp(__gsharp_seq_0,__gsharp_seq_1,__gsharp_seq_2);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -6206,7 +6292,12 @@ if(__gsharp_id_3_t>=__gsharp_id_2_rows)
 {
 return;
 }
-__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_3_t, 1092918086u)=__gsharp_clamp(__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Values, __gsharp_id_3_t, 1830761310u),__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Minimums, __gsharp_id_3_t, 1383951832u),__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Maximums, __gsharp_id_3_t, 234396764u));
+__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_3_t, 1092918086u)=([&]() {
+unsigned long long __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Values, __gsharp_id_3_t, 1830761310u);
+unsigned long long __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Minimums, __gsharp_id_3_t, 1383951832u);
+unsigned long long __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Maximums, __gsharp_id_3_t, 234396764u);
+return __gsharp_clamp(__gsharp_seq_0,__gsharp_seq_1,__gsharp_seq_2);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -6359,7 +6450,12 @@ if(__gsharp_id_3_t>=__gsharp_id_2_rows)
 {
 return;
 }
-__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_3_t, 1813766794u)=__gsharp_clamp((long long)__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Values, __gsharp_id_3_t, 1877309859u),(long long)__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Minimums, __gsharp_id_3_t, 1052790122u),(long long)__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Maximums, __gsharp_id_3_t, 1145121914u));
+__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_3_t, 1813766794u)=([&]() {
+long long __gsharp_seq_0 = (long long)__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Values, __gsharp_id_3_t, 1877309859u);
+long long __gsharp_seq_1 = (long long)__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Minimums, __gsharp_id_3_t, 1052790122u);
+long long __gsharp_seq_2 = (long long)__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Maximums, __gsharp_id_3_t, 1145121914u);
+return __gsharp_clamp(__gsharp_seq_0,__gsharp_seq_1,__gsharp_seq_2);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -6512,7 +6608,12 @@ if(__gsharp_id_3_t>=__gsharp_id_2_rows)
 {
 return;
 }
-__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_3_t, 1125215542u)=__gsharp_clamp((unsigned long long)__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Values, __gsharp_id_3_t, 407091026u),(unsigned long long)__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Minimums, __gsharp_id_3_t, 1438488349u),(unsigned long long)__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Maximums, __gsharp_id_3_t, 1700824861u));
+__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_3_t, 1125215542u)=([&]() {
+unsigned long long __gsharp_seq_0 = (unsigned long long)__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Values, __gsharp_id_3_t, 407091026u);
+unsigned long long __gsharp_seq_1 = (unsigned long long)__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Minimums, __gsharp_id_3_t, 1438488349u);
+unsigned long long __gsharp_seq_2 = (unsigned long long)__gsharp_array_at(__gsharp_id_0_inputs.__gsharp_mb_Maximums, __gsharp_id_3_t, 1700824861u);
+return __gsharp_clamp(__gsharp_seq_0,__gsharp_seq_1,__gsharp_seq_2);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -6841,12 +6942,28 @@ auto __gsharp_id_10_r = __gsharp_id_1_results;
 int __gsharp_id_11_o = __gsharp_mul_i32(__gsharp_id_3_t,9);
 __gsharp_array_at(__gsharp_id_10_r, __gsharp_id_11_o, 1809438948u)=__gsharp_max_int(__gsharp_array_at(__gsharp_id_4_l, __gsharp_id_3_t, 602887087u),0LL);
 __gsharp_array_at(__gsharp_id_10_r, __gsharp_add_i32(__gsharp_id_11_o,1), 1057425348u)=__gsharp_clamp(__gsharp_array_at(__gsharp_id_4_l, __gsharp_id_3_t, 1623298511u),(-5LL),5LL);
-__gsharp_array_at(__gsharp_id_10_r, __gsharp_add_i32(__gsharp_id_11_o,2), 1709176048u)=__gsharp_max_int(__gsharp_array_at(__gsharp_id_6_us, __gsharp_id_3_t, 755163051u),(unsigned short)__gsharp_array_at(__gsharp_id_5_b, __gsharp_id_3_t, 1865063785u));
-__gsharp_array_at(__gsharp_id_10_r, __gsharp_add_i32(__gsharp_id_11_o,3), 541376328u)=__gsharp_max_int((short)__gsharp_array_at(__gsharp_id_5_b, __gsharp_id_3_t, 1835364012u),(short)__gsharp_array_at(__gsharp_id_7_sb, __gsharp_id_3_t, 417619326u));
+__gsharp_array_at(__gsharp_id_10_r, __gsharp_add_i32(__gsharp_id_11_o,2), 1709176048u)=([&]() {
+unsigned short __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_6_us, __gsharp_id_3_t, 755163051u);
+unsigned short __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_5_b, __gsharp_id_3_t, 1865063785u);
+return __gsharp_max_int(__gsharp_seq_0,__gsharp_seq_1);
+}());
+__gsharp_array_at(__gsharp_id_10_r, __gsharp_add_i32(__gsharp_id_11_o,3), 541376328u)=([&]() {
+short __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_5_b, __gsharp_id_3_t, 1835364012u);
+short __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_7_sb, __gsharp_id_3_t, 417619326u);
+return __gsharp_max_int(__gsharp_seq_2,__gsharp_seq_3);
+}());
 __gsharp_array_at(__gsharp_id_10_r, __gsharp_add_i32(__gsharp_id_11_o,4), 2083495952u)=__gsharp_max_int(__gsharp_array_at(__gsharp_id_8_u, __gsharp_id_3_t, 4158310u),0U);
-__gsharp_array_at(__gsharp_id_10_r, __gsharp_add_i32(__gsharp_id_11_o,5), 212020104u)=__gsharp_max_int((long long)__gsharp_array_at(__gsharp_id_8_u, __gsharp_id_3_t, 1871863656u),(long long)__gsharp_array_at(__gsharp_id_9_iv, __gsharp_id_3_t, 736091150u));
+__gsharp_array_at(__gsharp_id_10_r, __gsharp_add_i32(__gsharp_id_11_o,5), 212020104u)=([&]() {
+long long __gsharp_seq_4 = __gsharp_array_at(__gsharp_id_8_u, __gsharp_id_3_t, 1871863656u);
+long long __gsharp_seq_5 = __gsharp_array_at(__gsharp_id_9_iv, __gsharp_id_3_t, 736091150u);
+return __gsharp_max_int(__gsharp_seq_4,__gsharp_seq_5);
+}());
 __gsharp_array_at(__gsharp_id_10_r, __gsharp_add_i32(__gsharp_id_11_o,6), 646558240u)=__gsharp_min_int((long long)__gsharp_array_at(__gsharp_id_4_l, __gsharp_id_3_t, 953701699u),3LL);
-__gsharp_array_at(__gsharp_id_10_r, __gsharp_add_i32(__gsharp_id_11_o,7), 1192947712u)=__gsharp_max_int((long long)__gsharp_array_at(__gsharp_id_4_l, __gsharp_id_3_t, 388953573u),(long long)__gsharp_array_at(__gsharp_id_9_iv, __gsharp_id_3_t, 96009908u));
+__gsharp_array_at(__gsharp_id_10_r, __gsharp_add_i32(__gsharp_id_11_o,7), 1192947712u)=([&]() {
+long long __gsharp_seq_6 = (long long)__gsharp_array_at(__gsharp_id_4_l, __gsharp_id_3_t, 388953573u);
+long long __gsharp_seq_7 = __gsharp_array_at(__gsharp_id_9_iv, __gsharp_id_3_t, 96009908u);
+return __gsharp_max_int(__gsharp_seq_6,__gsharp_seq_7);
+}());
 __gsharp_array_at(__gsharp_id_10_r, __gsharp_add_i32(__gsharp_id_11_o,8), 411224456u)=__gsharp_clamp(__gsharp_array_at(__gsharp_id_5_b, __gsharp_id_3_t, 198050015u),(unsigned char)10,(unsigned char)200);
 }
 ";

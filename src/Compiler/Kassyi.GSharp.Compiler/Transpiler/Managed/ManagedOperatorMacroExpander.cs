@@ -21,8 +21,8 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// <para>
 /// A C# call evaluates its arguments from left to right, which is the order of the operator (result, then operands).
 /// An inner operator macro is computed into a temporary before the outer call, so the operands before it that
-/// interfere with it are evaluated into temporaries first, in the C# order, as the C++ emitter does
-/// (<see cref="EvaluationOrder.LastSpilledOperand"/>).
+/// interfere with it, or that run a check as it does, are evaluated into temporaries first, in the C# order, as the C++
+/// emitter does (<see cref="EvaluationOrder.LastSequencedOperand"/>).
 /// </para>
 /// <para>
 /// An operand passed by reference is passed as the storage it names, as the C++ emitter passes its address: a variable,
@@ -293,7 +293,7 @@ internal static class ManagedOperatorMacroExpander
             if (!macro.Nested.IsDefaultOrEmpty)
             {
                 effects = GetOperandEffects(call, macro, site, semanticModel);
-                last = EvaluationOrder.LastSpilledOperand(effects);
+                last = EvaluationOrder.LastSequencedOperand(effects);
             }
 
             var plan = PlanArguments(call, macro, effects, last, semanticModel);
@@ -356,10 +356,12 @@ internal static class ManagedOperatorMacroExpander
         // <type> <temp> = <operand>;                    any other value
         private ArgumentSyntax Spill(ExpressionSyntax operand, in MacroArgument argument, bool isVariable)
         {
-            var type = argument.OperandType;
+            // An operand without a type of its own (a conditional of two default literals) takes the operator's
+            // parameter type, which C# converts it to; var cannot declare it
+            var type = argument.OperandType ?? semanticModel.GetConvertedTypeSymbol(operand);
             var parameter = argument.Parameter;
             var temp = NextTemp();
-            var reference = type is null ? RefKind.None : parameter.RefKind switch
+            var reference = argument.OperandType is null ? RefKind.None : parameter.RefKind switch
             {
                 RefKind.Ref or RefKind.Out => RefKind.Ref,
                 RefKind.In or RefKind.RefReadOnlyParameter when isVariable => RefKind.RefReadOnly,

@@ -288,7 +288,7 @@ internal static class EvaluationOrder
         {
             var effectsSpan = effects.AsSpan(0, total);
             CollectCallEffects(in receiverPlan, arguments, callee, model, effectsSpan);
-            if (!TryDetermineLastSpill(effectsSpan, instanceReceiver, spillAll, model, out var last))
+            if (!TryDetermineLastSpill(effectsSpan, instanceReceiver, spillAll, isCall, model, out var last))
             {
                 return default;
             }
@@ -356,10 +356,13 @@ internal static class EvaluationOrder
         ReadOnlySpan<ExpressionEffects> effects,
         ExpressionSyntax? instanceReceiver,
         bool spillAll,
+        bool isCall,
         SemanticModel model,
         out int last)
     {
-        last = spillAll ? effects.Length - 1 : LastSpilledOperand(effects);
+        // Two arguments of a call that each run a check keep the C# order: C++ leaves the order of call arguments
+        // unspecified. A brace initialization is sequenced left to right by C++17 already
+        last = spillAll ? effects.Length - 1 : isCall ? LastSequencedOperand(effects) : LastSpilledOperand(effects);
         if (last < 0 && !spillAll)
         {
             return false;

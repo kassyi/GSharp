@@ -1836,7 +1836,11 @@ auto __gsharp_id_8_r = __gsharp_id_1_results;
 int __gsharp_id_9_f = __gsharp_array_at(__gsharp_id_7_fallbacks, __gsharp_id_2_tid, 1056237826u);
 int __gsharp_id_10_sideCounter = 0;
 int __gsharp_id_11_coalesced1 = ([&]() {
-auto __gsharp_coalesce_tmp = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__NullableDifferentialKernels__ProduceNullableWithSideEffect(__gsharp_array_at(__gsharp_id_3_hasA, __gsharp_id_2_tid, 603797219u),__gsharp_array_at(__gsharp_id_4_valsA, __gsharp_id_2_tid, 1626026656u),&__gsharp_id_10_sideCounter);
+auto __gsharp_coalesce_tmp = ([&]() {
+int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_3_hasA, __gsharp_id_2_tid, 603797219u);
+int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_4_valsA, __gsharp_id_2_tid, 1626026656u);
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__NullableDifferentialKernels__ProduceNullableWithSideEffect(__gsharp_seq_0,__gsharp_seq_1,&__gsharp_id_10_sideCounter);
+}());
 return __gsharp_coalesce_tmp.HasValue ? __gsharp_coalesce_tmp.Value : __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__NullableDifferentialKernels__ProduceFallbackWithSideEffect(__gsharp_id_9_f,&__gsharp_id_10_sideCounter);
 }());
 System_Nullable<int> __gsharp_id_12_a = {};

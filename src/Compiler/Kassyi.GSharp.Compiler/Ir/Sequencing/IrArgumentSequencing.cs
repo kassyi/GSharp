@@ -64,7 +64,11 @@ internal static class IrArgumentSequencing
                 : EffectsOfArgument(argument, context);
         }
 
-        var last = spillAll ? total - 1 : OperandEvaluationOrder.LastSpilledOperand(effects);
+        // Two arguments of a call that each run a check keep the C# order (as the syntax route); a brace
+        // initialization is sequenced left to right by C++17 already
+        var last = spillAll ? total - 1
+            : isCall ? OperandEvaluationOrder.LastSequencedOperand(effects)
+            : OperandEvaluationOrder.LastSpilledOperand(effects);
         if (last < 0 || (instanceReceiver is not null && !spillAll &&
                          InterferesWithReceiver(instanceReceiver, effects, last, context)))
         {

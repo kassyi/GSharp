@@ -5859,7 +5859,13 @@ return;
 }
 short __gsharp_id_4_sEnum[4]={ (short)42, (short)-9, (short)15, (short)0 };
 __gsharp_sort(__gsharp_id_4_sEnum);
-__gsharp_array_at(__gsharp_id_2_r, __gsharp_id_3_tid, 41288989u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__LanguageControlAndResourceDifferentialKernels__Encode4_o1((int)__gsharp_id_4_sEnum[0],(int)__gsharp_id_4_sEnum[1],(int)__gsharp_id_4_sEnum[2],(int)__gsharp_id_4_sEnum[3]);
+__gsharp_array_at(__gsharp_id_2_r, __gsharp_id_3_tid, 41288989u)=([&]() {
+int __gsharp_seq_0 = (int)__gsharp_id_4_sEnum[0];
+int __gsharp_seq_1 = (int)__gsharp_id_4_sEnum[1];
+int __gsharp_seq_2 = (int)__gsharp_id_4_sEnum[2];
+int __gsharp_seq_3 = (int)__gsharp_id_4_sEnum[3];
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__LanguageControlAndResourceDifferentialKernels__Encode4_o1(__gsharp_seq_0,__gsharp_seq_1,__gsharp_seq_2,__gsharp_seq_3);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -6119,7 +6125,13 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__DiffComparableItem __gs
 return __gsharp_seq_6 = __gsharp_seq_7;
 }());
 __gsharp_sort_comparable(__gsharp_id_4_sComp,[](auto& __gsharp_left, auto& __gsharp_right) {return __gsharp_left.__gsharp_compare_to(__gsharp_right);});
-__gsharp_array_at(__gsharp_id_2_r, __gsharp_id_3_tid, 1274433021u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__LanguageControlAndResourceDifferentialKernels__Encode4_o1(__gsharp_id_4_sComp[0].__gsharp_mb_Payload,__gsharp_id_4_sComp[1].__gsharp_mb_Payload,__gsharp_id_4_sComp[2].__gsharp_mb_Payload,__gsharp_id_4_sComp[3].__gsharp_mb_Payload);
+__gsharp_array_at(__gsharp_id_2_r, __gsharp_id_3_tid, 1274433021u)=([&]() {
+int __gsharp_seq_8 = __gsharp_id_4_sComp[0].__gsharp_mb_Payload;
+int __gsharp_seq_9 = __gsharp_id_4_sComp[1].__gsharp_mb_Payload;
+int __gsharp_seq_10 = __gsharp_id_4_sComp[2].__gsharp_mb_Payload;
+int __gsharp_seq_11 = __gsharp_id_4_sComp[3].__gsharp_mb_Payload;
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__LanguageControlAndResourceDifferentialKernels__Encode4_o1(__gsharp_seq_8,__gsharp_seq_9,__gsharp_seq_10,__gsharp_seq_11);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
