@@ -26,6 +26,7 @@ public static class Traps
     public static void ArrayArgumentCall(int[] data) { var result = IgnoresArray(data); }
     public static void ElementStore(int[] data, int i, int v) { data[i] = v; }
     public static void ElementStoreAtULong(int[] data, ulong i, int v) { data[i] = v; }
+    public static void ThrowingUserConversion(ThrowingWrap t) { int result = t; }
 
     // A call is a check only when its callee may throw (DeviceFunctionTraps), or the call checks an array argument
     [GpuDeviceFunction]
@@ -40,4 +41,11 @@ public static class Traps
     public static void TakesArray(int[] data) { }
     public static void TakesNullableArray(int[]? data) { }
     public static void PassesNew() { int[] a = new int[4]; TakesArray(a); }
+}
+
+public struct ThrowingWrap
+{
+    public int V;
+
+    public static implicit operator int(ThrowingWrap t) => 10 / t.V;
 }

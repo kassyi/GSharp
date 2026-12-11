@@ -121,6 +121,55 @@ function checkSplitBeforeTurn(assert: AssertModule, host: PluginHost): void {
       `dotnet build ${CudaFull} > t.log 2>&1`,
       `dotnet test --no-build ${CudaFull} >> t.log 2>&1`,
     ],
+    // One leading `cd <dir> &&` goes in front of the build and of the tests
+    [
+      "bash",
+      `cd x && dotnet test ${CudaFull}`,
+      `cd x && dotnet build ${CudaFull}`,
+      `cd x && dotnet test --no-build ${CudaFull}`,
+    ],
+    [
+      "bash",
+      `cd X:/__dummy__/wt && dotnet test ${CudaFull} --filter F`,
+      `cd X:/__dummy__/wt && dotnet build ${CudaFull}`,
+      `cd X:/__dummy__/wt && dotnet test --no-build ${CudaFull} --filter F`,
+    ],
+    [
+      "bash",
+      `cd X:/__dummy__/wt && DiffEngine_Disabled=true dotnet test ${CudaFull} --filter F`,
+      `cd X:/__dummy__/wt && DiffEngine_Disabled=true dotnet build ${CudaFull}`,
+      `cd X:/__dummy__/wt && DiffEngine_Disabled=true dotnet test --no-build ${CudaFull} --filter F`,
+    ],
+    [
+      "bash",
+      `cd X:/__dummy__/wt && export CI=1; dotnet test ${CudaFull} -c Release`,
+      `cd X:/__dummy__/wt && export CI=1; dotnet build ${CudaFull} -c Release`,
+      `cd X:/__dummy__/wt && export CI=1; dotnet test --no-build ${CudaFull} -c Release`,
+    ],
+    [
+      "bash",
+      `cd "X:/__dummy__/my wt" && dotnet test ${CudaFull}`,
+      `cd "X:/__dummy__/my wt" && dotnet build ${CudaFull}`,
+      `cd "X:/__dummy__/my wt" && dotnet test --no-build ${CudaFull}`,
+    ],
+    [
+      "bash",
+      `cd 'X:/__dummy__/my wt' && dotnet build A && dotnet test ${CudaFull} --no-build > t.log`,
+      `cd 'X:/__dummy__/my wt' && dotnet build A`,
+      `cd 'X:/__dummy__/my wt' && dotnet test ${CudaFull} --no-build > t.log`,
+    ],
+    [
+      "pwsh",
+      `cd X:\\__dummy__\\wt && dotnet test ${CudaFull} -c Release`,
+      `cd X:\\__dummy__\\wt && dotnet build ${CudaFull} -c Release`,
+      `cd X:\\__dummy__\\wt && dotnet test --no-build ${CudaFull} -c Release`,
+    ],
+    [
+      "cmd",
+      `cd "X:\\__dummy__\\wt" && dotnet test ${CudaFull}`,
+      `cd "X:\\__dummy__\\wt" && dotnet build ${CudaFull}`,
+      `cd "X:\\__dummy__\\wt" && dotnet test --no-build ${CudaFull}`,
+    ],
   ];
   for (const [shell, command, before, after] of planned) {
     assert.deepStrictEqual(
@@ -145,7 +194,6 @@ function checkSplitBeforeTurn(assert: AssertModule, host: PluginHost): void {
     ["bash", `dotnet test ${CudaFull} > $(date).log`],
     ["bash", `dotnet test ${CudaFull} >&2`],
     ["bash", `dotnet test ${CudaFull} > log.txt &`],
-    ["bash", `cd x && dotnet test ${CudaFull}`],
     ["bash", `FOO=$(pwd) dotnet test ${CudaFull}`],
     ["bash", `echo x; dotnet test ${CudaFull}`],
     ["bash", `export A=$(pwd); dotnet test ${CudaFull}`],
@@ -160,6 +208,32 @@ function checkSplitBeforeTurn(assert: AssertModule, host: PluginHost): void {
     ["pwsh", `dotnet test ${CudaFull} --% -p:X=1`],
     ["pwsh", `dotnet test ${CudaFull} -p:X=$y`],
     ["pwsh", `& dotnet test ${CudaFull}`],
+    // Only one leading `cd <dir> &&` is planned
+    ["bash", `cd a b && dotnet test ${CudaFull}`],
+    ["bash", `cd x; dotnet test ${CudaFull}`],
+    ["bash", `cd -P x && dotnet test ${CudaFull}`],
+    ["bash", `cd - && dotnet test ${CudaFull}`],
+    ["bash", `cd x && cd y && dotnet test ${CudaFull}`],
+    ["bash", `dotnet test ${CudaFull} && cd x && dotnet test ${CudaFull}`],
+    ["bash", `pushd x && dotnet test ${CudaFull}`],
+    ["bash", `cd $(pwd) && dotnet test ${CudaFull}`],
+    // A substitution in the directory is evaluated again for the tests: it could name another folder then
+    ["bash", `cd "$(cat /tmp/selected)" && dotnet test ${CudaFull}`],
+    ["bash", `cd "$WT" && dotnet test ${CudaFull}`],
+    ["bash", `cd \`cat /tmp/selected\` && dotnet test ${CudaFull}`],
+    ["pwsh", `cd "$(Get-Content s)" && dotnet test ${CudaFull}`],
+    // PowerShell reads * ? [ of the directory as a wildcard, quoted or not: more folders may match after the build
+    ["pwsh", `cd 'work*' && dotnet test ${CudaFull}`],
+    ["pwsh", `cd work? && dotnet test ${CudaFull}`],
+    ["pwsh", `cd 'w[12]' && dotnet test ${CudaFull}`],
+    ["bash", `cd x > f && dotnet test ${CudaFull}`],
+    ["bash", `cd x && dotnet test ${CudaFull} | tail -5`],
+    ["bash", `cd x && dotnet build A`],
+    ["bash", `cd x && dotnet test ${CudaFull} --no-build`],
+    ["bash", `export A=b; cd x && dotnet test ${CudaFull}`],
+    ["bash", `cd x &&`],
+    ["bash", `cd x`],
+    ["cmd", `cd /d x && dotnet test ${CudaFull}`],
   ];
   for (const [shell, command] of kept) {
     assert.strictEqual(
@@ -515,6 +589,10 @@ function checkCompiles(assert: AssertModule): void {
     ["dotnet test -c Release bin/A.dll", false],
     ["dotnet test --unknown-option v.dll", true],
     ["dotnet build A.dll", true],
+    // A leading cd is no build, and does not hide the build after it
+    ["cd X && dotnet test A", true],
+    ["cd X && dotnet test A --no-build", undefined],
+    ["cd X && dotnet build A && dotnet test A --no-build", true],
   ];
   for (const [command, expected] of cases) {
     assert.strictEqual(dotnetPlugin.compiles(command), expected, `compiles: ${command}`);

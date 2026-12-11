@@ -20,8 +20,23 @@ public struct Statics
     }
 }
 
+public struct ThrowingWrap
+{
+    public int V;
+
+    public static implicit operator int(ThrowingWrap t) => 10 / t.V;
+}
+
 public static class Traps
 {
+    public static int RootUserConversion(ThrowingWrap t) => t;
+
+    // The user-defined conversion to int, then the implicit wrap into int?, both with the syntax of t
+    public static int? NullableRootUserConversion(ThrowingWrap t) => t;
+
+    // The user-defined int[] -> Memory<int>, then the wrap into Memory<int>?
+    public static System.Memory<int>? NullableWrapOfArray(int[] data) => data;
+
     private static int Twice(int x) => x * 2;
 
     [GpuDeviceFunction]

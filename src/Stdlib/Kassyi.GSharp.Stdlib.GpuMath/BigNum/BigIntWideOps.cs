@@ -61,10 +61,20 @@ internal static class BigIntWideOps
         }
 
         var words = Math.Max(Math.Max(a.NumWords, b.NumWords), result.NumWords);
-        GpuBigIntWideKernels.LaunchAddSubWideKernelPtr(
-            a.ToProxy(), a.NumWords, b.ToProxy(), b.NumWords, result.ToProxy(), result.NumWords,
-            (subtract ? 1 : 0) + (modulo ? GpuBigIntWideKernels.ModuloMode : 0), workspace.CorrectionStatusProxy,
-            gridDimX: 1, blockDimX: SingleBlockSize(words), hStream: workspace.Stream);
+        var kernelFlags = (subtract ? 1 : 0) + (modulo ? GpuBigIntWideKernels.ModuloMode : 0);
+        if (GridWideAddSubtract.Applies(words))
+        {
+            GridWideAddSubtract.AddSubtract(workspace, a, b, result, words, kernelFlags);
+        }
+        else
+        {
+            GpuBigIntWideKernels.LaunchAddSubWideKernelPtr(
+                a.ToProxy(), a.NumWords, b.ToProxy(), b.NumWords, result.ToProxy(), result.NumWords, kernelFlags,
+                workspace.CorrectionStatusProxy, gridDimX: 1, blockDimX: SingleBlockSize(words),
+                hStream: workspace.Stream);
+            workspace.AddSubtractLaunches.CountSingleBlock();
+        }
+
         workspace.CorrectionStatus?.MarkPending();
     }
 

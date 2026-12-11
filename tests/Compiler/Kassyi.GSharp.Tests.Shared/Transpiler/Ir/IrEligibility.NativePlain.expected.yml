@@ -1153,6 +1153,15 @@
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.DivisionChain", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.DivisionChain", unsupported: "NativePlain:IrCompoundAssignment/-", count: 3}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.DivisionChainKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementPlusThrowingConversion", kind: "DeviceFunction", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementPlusThrowingConversion", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementPlusThrowingConversion", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementPlusThrowingConversion", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementPlusThrowingConversion", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementPlusThrowingConversion", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementPlusThrowingConversion", unsupported: "NativePlain:IrInitializedObject/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementPlusThrowingConversion", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementPlusThrowingConversionKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndex", kind: "DeviceFunction", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndex", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndex", unsupported: "NativePlain:IrAssignment/-", count: 1}
@@ -1286,6 +1295,15 @@
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.TargetWritesValueReads", unsupported: "NativePlain:IrIncrement/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.TargetWritesValueReads", unsupported: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.TargetWritesValueReadsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ThrowingConversionPlusElement", kind: "DeviceFunction", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ThrowingConversionPlusElement", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ThrowingConversionPlusElement", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ThrowingConversionPlusElement", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ThrowingConversionPlusElement", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ThrowingConversionPlusElement", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ThrowingConversionPlusElement", unsupported: "NativePlain:IrInitializedObject/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ThrowingConversionPlusElement", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ThrowingConversionPlusElementKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ValueWritesIndex", kind: "DeviceFunction", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ValueWritesIndex", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ValueWritesIndex", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
@@ -9140,6 +9158,40 @@
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", reason: "UnsupportedForm", detail: "NativePlain:IrFieldReference/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", unsupported: "NativePlain:IrFieldReference/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.Count", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.Count", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.EmptyHeapTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.EnumerableLocalKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.HeapTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.ImmutableArrayKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.NullableHeapTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.ReturnsList", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.ReturnsList", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.StorageAndBuilderKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.StructWithAddKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.Total", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.Total", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.WithElementKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "SpanBagBuilder.Create", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "SpanBagBuilder.Create", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "SpanBagBuilder.Create", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "SpanBagBuilder.Create", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "SpanBagBuilder.Create", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Diagnostics/CollectionInitializerGenericAdd.cs", method: "GenericAddKernels.GenericAddKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CollectionInitializerGenericAdd.cs", method: "GenericBagExtensions.Add", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/CollectionInitializerSuspendingElement.cs", method: "SuspendingElementKernels.Exchange", kind: "SuspendingDeviceFunction", count: 1}

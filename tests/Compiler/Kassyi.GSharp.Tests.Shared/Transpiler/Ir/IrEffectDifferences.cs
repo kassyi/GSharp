@@ -21,16 +21,6 @@ internal static class IrEffectDifferences
     public static string? Reason(IrExpression node, string kind, ExpressionEffects old, ExpressionEffects ir,
         Compilation compilation)
     {
-        // An implicit user-defined conversion runs its operator where the operand is evaluated: the IR counts it on
-        // the conversion, which has the span of the operand; the syntax walk counts it on the operation that holds
-        // the operand, which the IR counts as well. An implicit wrap into a Nullable (an array to Memory<T>?) holds the
-        // user-defined conversion as its operand, with the same span
-        if (kind == More && IsImplicitUserDefined(node) && Differs(old, ir, throws: true))
-        {
-            return IrClassificationEquivalence.KnownPrefix +
-                   "an implicit user-defined conversion throws at its operand";
-        }
-
         if (node is IrConversion { IsImplicit: true, Operand.ConstantValue.HasValue: false } conversion)
         {
             // An implicit conversion has the span of its operand, which is not compared on its own
@@ -44,25 +34,6 @@ internal static class IrEffectDifferences
             _ => null
         };
     }
-
-    // An implicit user-defined conversion, alone or under an implicit wrap into a Nullable of exactly its type
-    // (IsImplicit is IOperation.IsImplicit: the compiler inserted the node)
-    private static bool IsImplicitUserDefined(IrExpression node) => node switch
-    {
-        IrConversion { IsImplicit: true, Conversion.Method: not null } => true,
-        IrConversion
-        {
-            IsImplicit: true,
-            Conversion: { Method: null, Kind: IrConversionKind.Nullable },
-            Type: INamedTypeSymbol
-            {
-                OriginalDefinition.SpecialType: SpecialType.System_Nullable_T,
-                TypeArguments: [var underlying]
-            },
-            Operand: IrConversion { IsImplicit: true, Conversion.Method: not null } inner
-        } => SymbolEqualityComparer.Default.Equals(inner.Type, underlying),
-        _ => false
-    };
 
     // The syntax walk counts more than the IR
     private static string? LessReason(IrExpression node, ExpressionEffects old, ExpressionEffects ir,
