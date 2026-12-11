@@ -5812,8 +5812,11 @@
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.AddThroughProperty", unsupported: "NativePlain:IrDefaultValue/Default", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.AddThroughProperty", unsupported: "NativePlain:IrFieldReference/-", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.AddThroughProperty", unsupported: "NativePlain:IrPropertyReference/Other", count: 2}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.Identity", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.Identity", reason: "None", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.InArgumentKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.InSpillKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.InlineArrayTemporarySpillKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.OutResultKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.PropertyTargetKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.RefCallSpillKernel", kind: "Kernel", count: 1}

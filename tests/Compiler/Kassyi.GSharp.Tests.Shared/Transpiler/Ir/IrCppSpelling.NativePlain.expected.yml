@@ -18837,6 +18837,8 @@
   "OperatorMacroArgumentKernels.AddThroughProperty":
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+  "OperatorMacroArgumentKernels.Identity":
+    "IrVariableReference/Parameter": {matched: 1}
   "OperatorMacroArgumentKernels.InArgumentKernel":
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Local": {matched: 4}
@@ -18845,6 +18847,9 @@
     "IrConstant/Literal": {matched: 5}
     "IrVariableReference/Local": {matched: 7}
     "IrVariableReference/Parameter": {matched: 4}
+  "OperatorMacroArgumentKernels.InlineArrayTemporarySpillKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
   "OperatorMacroArgumentKernels.OutResultKernel":
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Local": {matched: 6}

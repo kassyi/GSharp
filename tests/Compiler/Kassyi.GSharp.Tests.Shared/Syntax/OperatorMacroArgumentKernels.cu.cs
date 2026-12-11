@@ -1,4 +1,5 @@
 // ReSharper disable All
+using System.Runtime.CompilerServices;
 using Kassyi.GSharp.Core;
 
 namespace Kassyi.GSharp.Tests.Shared.Syntax;
@@ -85,6 +86,13 @@ public struct PropOuter
     public PropHolder Holder;
 
     public PropHolder Auto { get; set; }
+}
+
+/// <summary>An inline array of <see cref="InValue"/>, whose element is an <c>in</c> operand of an operator macro.</summary>
+[InlineArray(2)]
+public struct InValueBuffer2
+{
+    private InValue _element;
 }
 
 public static partial class ArgumentOps
@@ -252,6 +260,25 @@ public static partial class OperatorMacroArgumentKernels
         result[2] = o.Holder.P.V;
         result[3] = h.P.V;
         result[4] = AddThroughProperty(x, y);
+    }
+
+    [GpuDeviceFunction]
+    public static InValueBuffer2 Identity(InValueBuffer2 buffer) => buffer;
+
+    // The in operand is an element of a call result, a temporary, and the right operand checks its index: both are
+    // evaluated into temporaries first, so the element is copied, not bound by reference to the ended temporary
+    [GpuKernel]
+    public static void InlineArrayTemporarySpillKernel(int[] xs, int[] ys, int[] result)
+    {
+        InValueBuffer2 buffer = default;
+        buffer[0] = new InValue(xs[0]);
+        buffer[1] = new InValue(xs[1]);
+        for (int i = 0; i < 2; i++)
+        {
+            InValue s = default;
+            s = Identity(buffer)[i] + new InValue(ys[i]);
+            result[i] = s.V;
+        }
     }
 
     [GpuDeviceFunction]

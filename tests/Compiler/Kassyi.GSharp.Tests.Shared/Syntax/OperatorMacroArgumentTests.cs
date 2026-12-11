@@ -90,6 +90,18 @@ public class OperatorMacroArgumentTests : TranspilerTestBase
         Assert.Equal(OperatorMacroArgumentCases.PropertyTarget, result);
     }
 
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Expand_InlineArrayTemporaryElementWithCheckedOperand_ReadsTheElement()
+    {
+        int[] xs = [3, 4];
+        int[] ys = [5, 6];
+        var result = new int[2];
+
+        OperatorMacroArgumentKernels.LaunchInlineArrayTemporarySpillKernel(xs, ys, result, blockDimX: 1);
+
+        Assert.Equal(OperatorMacroArgumentCases.InlineArrayTemporarySpill, result);
+    }
 }
 
 /// <summary>The expected values of <see cref="OperatorMacroArgumentKernels"/>.</summary>
@@ -116,4 +128,7 @@ internal static class OperatorMacroArgumentCases
     // 121 + 121 * 100 (11221 if left were a copy). o.Holder.P = x + y as the first; h.P = o.Auto.P + y reads a copy
     // of o.Holder: 121 + 111 * 100. The device function: as the first
     public static readonly int[] PropertyTarget = [111, 12221, 111, 11221, 111];
+
+    // Identity(buffer)[i] * 10 + ys[i]: 3 * 10 + 5, 4 * 10 + 6
+    public static readonly int[] InlineArrayTemporarySpill = [35, 46];
 }
