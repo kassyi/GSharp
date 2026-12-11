@@ -295,7 +295,7 @@ internal readonly struct MethodEmissionPlan
                 var paramBuilder = ImmutableArray.CreateBuilder<KernelParameterShape>(symbol.Parameters.Length);
                 symbol.Parameters
                     .AsStackEnumerable()
-                    .Select(KernelParameterShape.Classify)
+                    .Select(parameter => KernelParameterShape.Classify(parameter, semanticModel))
                     .AddTo(paramBuilder);
                 twoFormsPlan = KernelTwoFormsPlan.Create(GlobalCppNames.GetKernelName(symbol), paramBuilder.MoveToImmutable().AsEquatableArray());
             }

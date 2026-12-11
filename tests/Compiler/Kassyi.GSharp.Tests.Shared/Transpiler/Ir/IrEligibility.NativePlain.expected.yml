@@ -2091,6 +2091,7 @@
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.ElementFieldAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.ElementMemoryFieldAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.FieldAndSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.FixedWriteHeldReadOnlyMemoryKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.ImmutableArrayElementsAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.ImmutableArrayFieldAndReadOnlySliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.InConvertedFieldAndInSliceKernel", kind: "Kernel", count: 1}
@@ -2100,10 +2101,12 @@
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.InFieldAndInSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.InImmutableArrayOfBagsAndInSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.InImmutableFieldAndInShortMemoryFieldKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.InLongMemoryOfBagsAndReadOnlySpanKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.InReadOnlyMemoryOfBagsAndInSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.InShortMemoryFieldAndInIntArrayCandidateKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.InShortMemoryFieldAndInIntSegmentKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.InStructAndSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.LongMemoryFieldAndReadOnlySpanKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.MemoryFieldAndMemoryArgumentKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.MemoryFieldAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.MemoryFieldAndWholeArrayKernel", kind: "Kernel", count: 1}
@@ -2112,6 +2115,9 @@
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.NullableStructAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.OutConvertedStructAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.OutStructAndSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.PartialPropertyPinKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.PropertyGetterPinKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.ReadOnlyLongMemoryFieldAndReadOnlySpanKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.ReadOnlyMemoryElementsAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.ReadOnlyMemoryFieldAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.ReadOnlySpanElementsAndSliceKernel", kind: "Kernel", count: 1}
@@ -2131,10 +2137,14 @@
 - {file: "Differential/MarshalingNullableDifferentialKernels.cu.cs", method: "MarshalingNullableDifferentialKernels.ReturnInnerKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingNullableDifferentialKernels.cu.cs", method: "MarshalingNullableDifferentialKernels.ReturnVector2Kernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingNullableDifferentialKernels.cu.cs", method: "MarshalingNullableDifferentialKernels.ScalarsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.AddressOfElementWriteKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.AdjacentSlicesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.ArrayAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.ConvertedSlicesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.DeepBagSlicesKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.FixedWriteInDeviceFunctionKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.FixedWritePartialKernel", kind: "Kernel", count: 2}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.FixedWriteReadOnlyViewKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.InAndOutOneVariableKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.InAndRefConvertedKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.InAndRefOneVariableKernel", kind: "Kernel", count: 1}
@@ -2152,6 +2162,7 @@
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.InReadBeforeOutKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.InSpanAndOutArrayKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.InSpanAndSpanKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.InStructAndReadOnlyFloatsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.InStructAndRefFieldKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.IntAndLongViewsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.MemoryAndSegmentKernel", kind: "Kernel", count: 1}
@@ -2161,6 +2172,9 @@
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.OutStructAndRefOfItKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.OutStructWithArrayKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.OutThenRefWriteKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.PokeSecond", kind: "DeviceFunction", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.PokeSecond", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.ReadOnlyPaddedViewAndFloatsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.RefAndSpanOfDeepBagsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.RefElementAndArrayKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.RefThenOutWriteKernel", kind: "Kernel", count: 1}
@@ -2170,11 +2184,15 @@
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoArraysSliceAndStructKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoConvertedRefsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoInFieldsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoInLongViewsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoInSpansKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoLongViewsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoReadOnlyLongViewsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoReadOnlyPaddedViewsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoRefLongsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoRefStructsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoVector2ViewsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.WritablePaddedViewBesideReadOnlyViewsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingTwoFormsDifferentialKernels.cu.cs", method: "MarshalingTwoFormsDifferentialKernels.InAndRefSeparateVariablesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingTwoFormsDifferentialKernels.cu.cs", method: "MarshalingTwoFormsDifferentialKernels.MultiBlockInAndRefKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingTwoFormsDifferentialKernels.cu.cs", method: "MarshalingTwoFormsDifferentialKernels.NestedFunctionsAndCtorKernel", kind: "Kernel", count: 1}
@@ -12038,10 +12056,16 @@
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.NullableThreeLevelOptionalViewAlone", kind: "Kernel", count: 1}
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.NullableViewFieldAndWholeArray", kind: "Kernel", count: 1}
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.OutViewBagAndSlice", kind: "Kernel", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.ReadOnlyViewPassedOn", kind: "Kernel", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.ReadOnlyViewPinned", kind: "Kernel", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.ReadOnlyViewsRead", kind: "Kernel", count: 1}
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.SingleArrayBagAlone", kind: "Kernel", count: 1}
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.SingleViewBagAlone", kind: "Kernel", count: 1}
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.SingleViewBagWithArrayCandidate", kind: "Kernel", count: 1}
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.StructWithTwoViewsAlone", kind: "Kernel", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.Sum", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.Sum", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.Sum", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.ThreeLevelOptionalViewAlone", kind: "Kernel", count: 1}
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.TwoArrayBagsAlone", kind: "Kernel", count: 1}
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.TwoDeepNestedViewFieldsAlone", kind: "Kernel", count: 1}

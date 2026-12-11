@@ -1231,6 +1231,7 @@
 - {file: "Differential/LanguageGenericsAndTypesDifferentialKernels.cu.cs", method: "LanguageGenericsAndTypesDifferentialKernels.StepCounter", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "Differential/LanguageGenericsAndTypesDifferentialKernels.cu.cs", method: "LanguageGenericsAndTypesDifferentialKernels.StepCounter", unsupported: "Managed:IrVariableReference/-", count: 2}
 - {file: "Differential/M1DiffWarpExtraKernels.cu.cs", method: "SharedCalleeHelper.NonGenericCalleeBuffer", reason: "SharedMemoryLocal", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.PokeSecond", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
 - {file: "Differential/MethodGroupCastDifferentialKernels.cu.cs", method: "MethodGroupCastDifferentialKernels.Accumulate", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "Differential/MethodGroupCastDifferentialKernels.cu.cs", method: "MethodGroupCastDifferentialKernels.Accumulate", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/MethodGroupCastDifferentialKernels.cu.cs", method: "MethodGroupCastDifferentialKernels.Accumulate", unsupported: "Managed:IrBinary/-", count: 2}
@@ -4864,6 +4865,12 @@
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructLocal.cu.cs", method: "CyclicStructLocal.Make", unsupported: "Managed:IrLocalDeclaration/-", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructLocal.cu.cs", method: "CyclicStructLocal.Make", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructLocal.cu.cs", method: "CyclicStructLocal.Make", unsupported: "Managed:IrVariableReference/-", count: 3}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.Sum", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.Sum", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.Sum", unsupported: "Managed:IrConstant/-", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.Sum", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.Sum", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.Sum", unsupported: "Managed:IrVariableReference/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/ArrayNullCheckShapeKernels.cu.cs", method: "ArrayNullCheckShapeKernels.ReadFirst", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/ArrayNullCheckShapeKernels.cu.cs", method: "ArrayNullCheckShapeKernels.ReadFirst", unsupported: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/ArrayNullCheckShapeKernels.cu.cs", method: "ArrayNullCheckShapeKernels.ReadFirst", unsupported: "Managed:IrConstant/-", count: 1}
