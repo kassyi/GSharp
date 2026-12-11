@@ -61,14 +61,16 @@ internal sealed class InverseSqrtLadderScratch : IDisposable
             return new InverseSqrtLadderScratch(
                 product.Value, diff.Value, correction.Value, yEven.Value, yOdd.Value, carryBuffer.Value);
         }
-        catch
+        catch (Exception ex)
         {
-            carryBuffer?.Dispose();
-            yOdd?.Dispose();
-            yEven?.Dispose();
-            correction?.Dispose();
-            diff?.Dispose();
-            product?.Dispose();
+            List<Exception>? releaseErrors = null;
+            GpuBigUIntRelease.ReleaseIfAllocated(carryBuffer, ref releaseErrors);
+            GpuBigUIntRelease.ReleaseIfAllocated(yOdd, ref releaseErrors);
+            GpuBigUIntRelease.ReleaseIfAllocated(yEven, ref releaseErrors);
+            GpuBigUIntRelease.ReleaseIfAllocated(correction, ref releaseErrors);
+            GpuBigUIntRelease.ReleaseIfAllocated(diff, ref releaseErrors);
+            GpuBigUIntRelease.ReleaseIfAllocated(product, ref releaseErrors);
+            GpuBigUIntRelease.ThrowIfReleaseFailed(ex, releaseErrors);
             throw;
         }
     }
@@ -79,11 +81,13 @@ internal sealed class InverseSqrtLadderScratch : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
-        CarryBuffer.Dispose();
-        YOdd.Dispose();
-        YEven.Dispose();
-        Correction.Dispose();
-        Diff.Dispose();
-        Product.Dispose();
+        List<Exception>? errors = null;
+        GpuBigUIntRelease.Release(Product, ref errors);
+        GpuBigUIntRelease.Release(Diff, ref errors);
+        GpuBigUIntRelease.Release(Correction, ref errors);
+        GpuBigUIntRelease.Release(YEven, ref errors);
+        GpuBigUIntRelease.Release(YOdd, ref errors);
+        GpuBigUIntRelease.Release(CarryBuffer, ref errors);
+        GpuBigUIntRelease.ThrowReleaseErrors(errors);
     }
 }
