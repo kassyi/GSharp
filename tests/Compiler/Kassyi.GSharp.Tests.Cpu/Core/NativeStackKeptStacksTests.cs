@@ -182,15 +182,24 @@ public sealed class NativeStackKeptStacksTests(ITestOutputHelper output)
         var launch = (delegate* unmanaged[Cdecl]<int, int, uint, uint, int, int, int*, ulong*, int*, int>)
             library.GetExport("ProbeAbortLaunch");
 
+        var dropKept = (delegate* unmanaged[Cdecl]<int, void>)library.GetExport("ProbeAbortDropKept");
         var values = new int[AbortBlocks * AbortThreadsPerBlock];
         var wrongRounds = new List<string>();
-        for (int round = 0; round < 6; round++)
+        try
         {
-            string? wrongRound = RunAbortRound(launch, round, values);
-            if (wrongRound is not null)
+            for (int round = 0; round < 6; round++)
             {
-                wrongRounds.Add(wrongRound);
+                string? wrongRound = RunAbortRound(launch, round, values);
+                if (wrongRound is not null)
+                {
+                    wrongRounds.Add(wrongRound);
+                }
             }
+        }
+        finally
+        {
+            // the OpenMP threads of the launches keep their stacks: free them, as the test host lives on
+            dropKept(AbortThreads);
         }
 
         // mutant: ~__gsharp_stack_block_of keeps every fiber that did not overflow (if (!thread.overflowed) {): the
@@ -201,6 +210,7 @@ public sealed class NativeStackKeptStacksTests(ITestOutputHelper output)
     private const uint AbortBlocks = 64;
     private const uint AbortThreadsPerBlock = 64;
     private const int AbortBlock = 5;
+    private const int AbortThreads = 8;
 
     // One launch of the abort probe (rounds 1 and 3 abort block 5 after its barriers); null when every output and the
     // number of finished bodies are the expected ones, else a description of the round
@@ -217,7 +227,8 @@ public sealed class NativeStackKeptStacksTests(ITestOutputHelper output)
         int aborted;
         fixed (int* pValues = values)
         {
-            aborted = launch(mode, 8, AbortBlocks, AbortThreadsPerBlock, salt, AbortBlock, pValues, &created, &ends);
+            aborted = launch(
+                mode, AbortThreads, AbortBlocks, AbortThreadsPerBlock, salt, AbortBlock, pValues, &created, &ends);
         }
 
         int wrong = 0;

@@ -75,3 +75,13 @@ extern "C" __declspec(dllexport) int ProbeAbortLaunch(int mode, int threads, uin
     *endsOut = ends.load();
     return aborted;
 }
+
+// Destroys the stacks kept by the calling thread and by the OpenMP threads of a team of `threads`, which the launches
+// above leave behind (each kept fiber holds committed memory until its thread ends)
+extern "C" __declspec(dllexport) void ProbeAbortDropKept(int threads) {
+#pragma omp parallel num_threads(threads)
+    {
+        __gsharp_stack_drop_kept();
+    }
+    __gsharp_stack_drop_kept();
+}
