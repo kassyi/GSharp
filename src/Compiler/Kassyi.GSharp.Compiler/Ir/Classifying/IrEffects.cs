@@ -54,7 +54,8 @@ internal static class IrEffects
     {
         var walker = new IrEffectWalker(compilation);
         walker.AddValue(expression);
-        return walker.ToEffects().WithThrow(IrTraps.MayTrap(expression, reading));
+        return walker.ToEffects()
+            .WithThrow(IrTraps.MayTrap(expression, reading), IrTraps.EmitsCheck(expression, reading));
     }
 
     /// <summary>
@@ -81,7 +82,8 @@ internal static class IrEffects
             walker.ReadRoot(root);
         }
 
-        return walker.ToEffects().WithThrow(IrTraps.MayTrap(expression, reading));
+        return walker.ToEffects()
+            .WithThrow(IrTraps.MayTrap(expression, reading), IrTraps.EmitsCheck(expression, reading));
     }
 
     /// <summary>
@@ -93,7 +95,8 @@ internal static class IrEffects
     {
         var walker = new IrEffectWalker(compilation);
         walker.WriteRoot(walker.AddLocation(expression));
-        return walker.ToEffects().WithThrow(IrTraps.MayTrap(expression));
+        return walker.ToEffects()
+            .WithThrow(IrTraps.MayTrap(expression), IrTraps.EmitsCheck(expression, IrTrapReading.Undecided));
     }
 
     /// <summary>
@@ -111,7 +114,8 @@ internal static class IrEffects
     {
         var walker = new IrEffectWalker(compilation);
         walker.AddLocation(target);
-        return walker.ToEffects().WithThrow(IrTraps.MayTrapBeforeStore(target, reading));
+        return walker.ToEffects()
+            .WithThrow(IrTraps.MayTrapBeforeStore(target, reading), IrTraps.EmitsCheckBeforeStore(target, reading));
     }
 
     /// <summary>

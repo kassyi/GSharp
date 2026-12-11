@@ -81,7 +81,11 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__Operat
 static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextState,__gsharp_mb_Calls)==4,""Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextState.Calls: offset"");
 #endif
 inline __device__ void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__AddWithOffset(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextState* __gsharp_id_0_ctx, GSharpArray<unsigned int> __gsharp_id_1_result, GSharpArray<unsigned int> __gsharp_id_2_left, GSharpArray<unsigned int> __gsharp_id_3_right){
-__gsharp_array_at(__gsharp_id_1_result, 0, ""G#: a null array is read at OperatorMacroContextKernels.cs(26,9)"")=__gsharp_array_at(__gsharp_id_2_left, 0, ""G#: a null array is read at OperatorMacroContextKernels.cs(26,21)"")+__gsharp_array_at(__gsharp_id_3_right, 0, ""G#: a null array is read at OperatorMacroContextKernels.cs(26,31)"")+(*__gsharp_id_0_ctx).__gsharp_mb_Offset;
+__gsharp_array_at(__gsharp_id_1_result, 0, ""G#: a null array is read at OperatorMacroContextKernels.cs(26,9)"")=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_2_left, 0, ""G#: a null array is read at OperatorMacroContextKernels.cs(26,21)"");
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_3_right, 0, ""G#: a null array is read at OperatorMacroContextKernels.cs(26,31)"");
+return __gsharp_seq_0+__gsharp_seq_1;
+}())+(*__gsharp_id_0_ctx).__gsharp_mb_Offset;
 (*__gsharp_id_0_ctx).__gsharp_mb_Calls=(*__gsharp_id_0_ctx).__gsharp_mb_Calls+1u;
 }
 

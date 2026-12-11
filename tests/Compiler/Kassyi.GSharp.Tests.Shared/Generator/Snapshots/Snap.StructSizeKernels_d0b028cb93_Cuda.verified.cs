@@ -166,7 +166,11 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__StructSi
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__StructSizeKernels__ReadSecondPaddedKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__StructSizePaddedInt> __gsharp_id_0_data, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 __gsharp_array_at(__gsharp_id_1_o, 0, 490818466u)=__gsharp_array_at(__gsharp_id_0_data, 1, 1457446353u).__gsharp_mb_A;
-__gsharp_array_at(__gsharp_id_0_data, 0, 923561733u).__gsharp_mb_A=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_data, 1, 1863114372u).__gsharp_mb_A,1);
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_data, 0, 923561733u).__gsharp_mb_A;
+int __gsharp_seq_1 = __gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_data, 1, 1863114372u).__gsharp_mb_A,1);
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
 {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__StructSizePaddedInt __gsharp_id_2_s = {};
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__StructSizePaddedInt* __gsharp_id_3_p = &__gsharp_id_2_s;
@@ -352,7 +356,11 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__StructSi
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__StructSizeKernels__ReadSecondOddKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__StructSizeOddInt> __gsharp_id_0_data, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 __gsharp_array_at(__gsharp_id_1_o, 0, 774110734u)=__gsharp_array_at(__gsharp_id_0_data, 1, 1459616685u).__gsharp_mb_A;
-__gsharp_array_at(__gsharp_id_0_data, 0, 1325134829u).__gsharp_mb_A=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_data, 1, 1360876372u).__gsharp_mb_A,1);
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_data, 0, 1325134829u).__gsharp_mb_A;
+int __gsharp_seq_1 = __gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_data, 1, 1360876372u).__gsharp_mb_A,1);
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
 {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__StructSizeOddInt __gsharp_id_2_s = {};
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__StructSizeOddInt* __gsharp_id_3_p = &__gsharp_id_2_s;
@@ -547,7 +555,11 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__StructSi
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__StructSizeKernels__ReadSecondPackedKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__StructSizePacked> __gsharp_id_0_data, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 __gsharp_array_at(__gsharp_id_1_o, 0, 593942862u)=__gsharp_array_at(__gsharp_id_0_data, 1, 612874493u).__gsharp_mb_I;
-__gsharp_array_at(__gsharp_id_0_data, 0, 1405260985u).__gsharp_mb_I=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_data, 1, 993779872u).__gsharp_mb_I,1);
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_data, 0, 1405260985u);
+int __gsharp_seq_1 = __gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_data, 1, 993779872u).__gsharp_mb_I,1);
+return __gsharp_seq_0.__gsharp_mb_I = __gsharp_seq_1;
+}());
 {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__StructSizePacked __gsharp_id_2_s = {};
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__StructSizePacked* __gsharp_id_3_p = &__gsharp_id_2_s;

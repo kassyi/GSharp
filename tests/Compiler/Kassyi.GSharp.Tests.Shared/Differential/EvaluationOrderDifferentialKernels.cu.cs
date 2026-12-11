@@ -187,6 +187,14 @@ public static partial class EvaluationOrderDifferentialKernels
     [GpuKernel]
     public static void DivideThenNullKernel(int[] o, int[]? a, int x, int y) => o[0] = DivideThenNull(a, x, y);
 
+    // An element read checks what its array expression reads before its index runs
+    [GpuDeviceFunction]
+    private static int CheckedArrayThenDivision(int[]? c, int[]? a, int x, int y) => (c[0] > 0 ? a : c)[x / y];
+
+    [GpuKernel]
+    public static void CheckedArrayThenDivisionKernel(int[] o, int[]? c, int[]? a, int x, int y) =>
+        o[0] = CheckedArrayThenDivision(c, a, x, y);
+
     // A simple assignment to an element stores after its value: the division throws before the null check of the array
     [GpuDeviceFunction]
     private static int NullElementDivide(int[]? a, int i, int x, int y)
@@ -413,4 +421,16 @@ public static partial class EvaluationOrderDifferentialKernels
 
     [GpuKernel]
     public static void LongAlternatingChainKernel(int[] o, int x) => o[0] = LongAlternatingChain(x);
+
+    // Parentheses around the element change nothing: the division still throws before the null check of the array
+    [GpuDeviceFunction]
+    private static int ParenthesizedNullElementDivide(int[]? a, int i, int x, int y)
+    {
+        (a[i]) = x / y;
+        return 0;
+    }
+
+    [GpuKernel]
+    public static void ParenthesizedNullElementDivideKernel(int[] o, int[]? a, int i, int x, int y) =>
+        o[0] = ParenthesizedNullElementDivide(a, i, x, y);
 }

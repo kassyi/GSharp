@@ -74,7 +74,7 @@ internal static class ArrayNullCheckEmitter
 
         var site = PlanSite(node.Expression, ref context);
         var writer = context.Emitter.Writer;
-        if (EvaluationOrder.LastSpilledOperand(
+        if (EvaluationOrder.LastSequencedOperand(
                 [
                     ExpressionEffects.Of(node.Expression, model),
                     ExpressionEffects.Of(argument.Expression, model)

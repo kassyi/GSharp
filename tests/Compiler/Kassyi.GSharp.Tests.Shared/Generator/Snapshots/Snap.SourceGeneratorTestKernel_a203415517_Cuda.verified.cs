@@ -101,7 +101,11 @@ public static partial class AotContexts
 }
 public const string MyTestKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Generator__SourceGeneratorTestKernels__MyTestKernel(GSharpArray<int> __gsharp_id_0_a, GSharpArray<int> __gsharp_id_1_b, GSharpArray<int> __gsharp_id_2_c, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-__gsharp_array_at(__gsharp_id_2_c, 0, 331221962u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_a, 0, 1356591371u),__gsharp_array_at(__gsharp_id_1_b, 0, 815323325u));
+__gsharp_array_at(__gsharp_id_2_c, 0, 331221962u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_a, 0, 1356591371u);
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_b, 0, 815323325u);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
