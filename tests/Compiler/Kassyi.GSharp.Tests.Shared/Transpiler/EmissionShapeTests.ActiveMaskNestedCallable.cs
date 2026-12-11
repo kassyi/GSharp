@@ -239,6 +239,17 @@ public partial class EmissionShapeTests
         Assert.DoesNotContain("__match_any_sync", kernel, StringComparison.Ordinal);
     }
 
+    // The same with an expression-bodied lambda, which is written without a block of its own
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ActiveMaskIterations_ExpressionLambdaInForUnrollBodyInLoop_KeepsNoKeyOfTheLoopAround()
+    {
+        var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "ExpressionLambdaInForUnrollBodyInLoopKernel");
+
+        Assert.Contains("__activemask()", kernel, StringComparison.Ordinal);
+        Assert.DoesNotContain("__match_any_sync", kernel, StringComparison.Ordinal);
+    }
+
     // The unscoped overload is the plain instruction, in a loop of the kernel and in one of a local function
     [Fact]
     [Scenario(TestScenario.Boundary)]

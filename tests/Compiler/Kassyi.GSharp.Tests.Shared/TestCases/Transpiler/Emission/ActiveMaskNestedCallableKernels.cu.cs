@@ -336,6 +336,25 @@ public static partial class ActiveMaskNestedCallableKernels
         }
     }
 
+    // The same lambda with an expression body
+    [GpuKernel]
+    public static void ExpressionLambdaInForUnrollBodyInLoopKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int p = -1;
+    L1:
+        p++;
+        Gpu.ForUnroll(0, 1, _ =>
+        {
+            Action read = () => result[t + 32 * p] = Warp.ActiveMask();
+            read();
+        });
+        if (p < 1 && (t & 3) == 1)
+        {
+            goto L1;
+        }
+    }
+
     // The unscoped read keeps the plain instruction in a loop, in a local function and in a lambda
     [GpuKernel]
     public static void AnyIterationKernel(uint[] result)
