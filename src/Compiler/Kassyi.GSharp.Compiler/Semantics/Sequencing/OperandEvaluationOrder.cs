@@ -25,4 +25,26 @@ internal static class OperandEvaluationOrder
 
         return -1;
     }
+
+    /// <summary>
+    /// The index of the last operand that must be evaluated into a temporary, or -1 when none must: as
+    /// <see cref="LastSpilledOperand"/>, and two operands that each run a check the emitted C++ writes
+    /// (<see cref="ExpressionEffects.CheckInterferesWith"/>) keep the C# order as well, since C# throws the exception of
+    /// the earlier one. <paramref name="operands"/> are in the C# order of evaluation.
+    /// </summary>
+    public static int LastSequencedOperand(ReadOnlySpan<ExpressionEffects> operands)
+    {
+        for (var j = operands.Length - 1; j > 0; j--)
+        {
+            for (var i = 0; i < j; i++)
+            {
+                if (operands[i].InterferesWith(operands[j]) || operands[i].CheckInterferesWith(operands[j]))
+                {
+                    return j;
+                }
+            }
+        }
+
+        return -1;
+    }
 }

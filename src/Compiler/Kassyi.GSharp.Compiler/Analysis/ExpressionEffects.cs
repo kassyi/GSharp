@@ -29,10 +29,13 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 /// division, a checked operation, the value of a <c>Nullable&lt;T&gt;</c>, a call) is ordered only against a write to
 /// <see cref="VariableSet.Memory"/> in another operand (<see cref="ThrowInterferesWith"/>), never against a read, which
 /// leaves nothing to see after the exception. A write to a local is left out as well: a kernel has no <c>try</c>
-/// (GSH0038), so a thread that throws ends there, and its locals with it.
+/// (GSH0038), so a thread that throws ends there, and its locals with it. Two operands that each run a check the
+/// emitted C++ writes are ordered by <see cref="CheckInterferesWith"/>, which only the forms that ask
+/// <c>OperandEvaluationOrder.LastSequencedOperand</c> read.
 /// </para>
 /// </remarks>
-internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes, bool mayThrow = false)
+internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes, bool mayThrow = false,
+    bool? emitsCheck = null)
 {
     public VariableSet Reads { get; } = reads;
 
@@ -45,6 +48,13 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
     public bool MayThrow { get; } = mayThrow;
 
     /// <summary>
+    /// Whether evaluating the expression runs a check that the emitted C++ writes (the null or bounds check of an element,
+    /// a divisor check, a call, a checked array member): <see cref="MayThrow"/> without the errors that C# defines and no
+    /// writer checks yet (the value of a <c>Nullable&lt;T&gt;</c>). Never set when <see cref="MayThrow"/> is not.
+    /// </summary>
+    public bool EmitsCheck { get; } = mayThrow && (emitsCheck ?? true);
+
+    /// <summary>
     /// Neither reads, writes nor may throw (a constant, <c>ThreadIndex.X</c>, a lambda): it may stay in place while
     /// other operands move into temporaries.
     /// </summary>
@@ -55,7 +65,9 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
     {
         var walker = new EffectWalker(model);
         walker.AddValue(expression);
-        return new ExpressionEffects(walker.Reads, walker.Writes, ExpressionTraps.MayTrap(expression, model));
+        var mayThrow = ExpressionTraps.MayTrap(expression, model);
+        return new ExpressionEffects(walker.Reads, walker.Writes, mayThrow,
+            mayThrow && ExpressionTraps.EmitsCheck(expression, model));
     }
 
     /// <summary>
@@ -73,7 +85,9 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
             walker.AddRead(root);
         }
 
-        return new ExpressionEffects(walker.Reads, walker.Writes, ExpressionTraps.MayTrap(expression, model));
+        var mayThrow = ExpressionTraps.MayTrap(expression, model);
+        return new ExpressionEffects(walker.Reads, walker.Writes, mayThrow,
+            mayThrow && ExpressionTraps.EmitsCheck(expression, model));
     }
 
     /// <summary>
@@ -85,12 +99,21 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
     {
         var walker = new EffectWalker(model);
         walker.AddLocation(target);
-        return new ExpressionEffects(walker.Reads, walker.Writes, ExpressionTraps.MayTrapBeforeStore(target, model));
+        var mayThrow = ExpressionTraps.MayTrapBeforeStore(target, model);
+        return new ExpressionEffects(walker.Reads, walker.Writes, mayThrow,
+            mayThrow && ExpressionTraps.EmitsCheckBeforeStore(target, model));
     }
 
-    /// <summary>These effects, and a check that may throw when <paramref name="mayThrow"/> is set.</summary>
+    /// <summary>These effects, and a check that the emitted C++ writes when <paramref name="mayThrow"/> is set.</summary>
     public ExpressionEffects WithThrow(bool mayThrow) =>
-        mayThrow && !MayThrow ? new ExpressionEffects(Reads, Writes, mayThrow: true) : this;
+        mayThrow && !EmitsCheck ? new ExpressionEffects(Reads, Writes, mayThrow: true) : this;
+
+    /// <summary>
+    /// These effects, and an error that C# defines when <paramref name="mayThrow"/> is set, which the emitted C++ checks
+    /// when <paramref name="emitsCheck"/> is set as well.
+    /// </summary>
+    public ExpressionEffects WithThrow(bool mayThrow, bool emitsCheck) =>
+        new(Reads, Writes, MayThrow || mayThrow, EmitsCheck || (mayThrow && emitsCheck));
 
     /// <summary>
     /// The variable that the location <paramref name="expression"/> belongs to, as a read of it alone (without the reads
@@ -121,7 +144,8 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
 
     /// <summary>What evaluating this and <paramref name="other"/> reads and writes, and whether one throws.</summary>
     public ExpressionEffects Union(in ExpressionEffects other) =>
-        new(Reads.Union(other.Reads), Writes.Union(other.Writes), MayThrow || other.MayThrow);
+        new(Reads.Union(other.Reads), Writes.Union(other.Writes), MayThrow || other.MayThrow,
+            EmitsCheck || other.EmitsCheck);
 
     /// <summary>
     /// Whether this operand, evaluated before <paramref name="later"/>, could see or change what it does
@@ -145,4 +169,11 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
     /// </summary>
     public bool ThrowInterferesWith(in ExpressionEffects later) =>
         (Writes.Memory && later.MayThrow) || (MayThrow && later.Writes.Memory);
+
+    /// <summary>
+    /// Whether this operand and <paramref name="later"/> each run a check that the emitted C++ writes
+    /// (<see cref="EmitsCheck"/>): evaluated in the other order, the exception of the later operand would be thrown
+    /// where C# throws that of this one.
+    /// </summary>
+    public bool CheckInterferesWith(in ExpressionEffects later) => EmitsCheck && later.EmitsCheck;
 }

@@ -126,7 +126,11 @@ __gsharp_array_at(__gsharp_id_2_lengths, 1, 1983946467u)=__gsharp_array_ref(__gs
 }
 if(__gsharp_id_3_tid<__gsharp_array_ref(__gsharp_id_0_a, 1230006349u).length&&__gsharp_id_3_tid<__gsharp_array_ref(__gsharp_id_1_b, 1804182832u).length)
 {
-__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_tid, 1768660280u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_tid, 1768660280u),__gsharp_array_at(__gsharp_id_1_b, __gsharp_id_3_tid, 1462008020u));
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_tid, 1768660280u);
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_b, __gsharp_id_3_tid, 1462008020u);
+return __gsharp_seq_0 = (int)__gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 }
 ";

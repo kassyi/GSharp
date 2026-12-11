@@ -188,7 +188,11 @@ auto __gsharp_id_7_lam2 = [&](int __gsharp_id_8_k) {
 return __gsharp_add_i32(__gsharp_id_8_k,100);
 }
 ;
-return __gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_3_Local(5),__gsharp_id_5_lam(10)),__gsharp_id_7_lam2(1)),__gsharp_id_1_x);
+return __gsharp_add_i32(([&]() {
+auto __gsharp_seq_0 = __gsharp_add_i32(__gsharp_id_3_Local(5),__gsharp_id_5_lam(10));
+auto __gsharp_seq_1 = __gsharp_id_7_lam2(1);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}()),__gsharp_id_1_x);
 }
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__NestedStackallocKernels__SumOf(GSharpArray<int> __gsharp_id_0_s){
@@ -210,7 +214,11 @@ return __gsharp_add_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatu
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__NestedStackallocKernels__DevArgument(int __gsharp_id_0_v){
 int __gsharp_stackalloc_1[3];
 int __gsharp_stackalloc_2[2];
-return __gsharp_add_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__NestedStackallocKernels__SumOf((__gsharp_stackalloc_1[0]=__gsharp_id_0_v,__gsharp_stackalloc_1[1]=1,__gsharp_stackalloc_1[2]=2,__gsharp_stackalloc_span(__gsharp_stackalloc_1))),__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__NestedStackallocKernels__SumOf((__gsharp_stackalloc_2[0]=2,__gsharp_stackalloc_2[1]=__gsharp_id_0_v,__gsharp_stackalloc_span(__gsharp_stackalloc_2))));
+return ([&]() {
+auto __gsharp_seq_0 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__NestedStackallocKernels__SumOf((__gsharp_stackalloc_1[0]=__gsharp_id_0_v,__gsharp_stackalloc_1[1]=1,__gsharp_stackalloc_1[2]=2,__gsharp_stackalloc_span(__gsharp_stackalloc_1)));
+auto __gsharp_seq_1 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__NestedStackallocKernels__SumOf((__gsharp_stackalloc_2[0]=2,__gsharp_stackalloc_2[1]=__gsharp_id_0_v,__gsharp_stackalloc_span(__gsharp_stackalloc_2)));
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 
 ";
@@ -277,7 +285,11 @@ auto __gsharp_id_10_lam2 = [&](int __gsharp_id_11_k) {
 return __gsharp_add_i32(__gsharp_id_11_k,100);
 }
 ;
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 139795440u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_6_Local(5),__gsharp_id_8_lam(10)),__gsharp_id_10_lam2(1)),__gsharp_id_4_x);
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 139795440u)=__gsharp_add_i32(([&]() {
+auto __gsharp_seq_0 = __gsharp_add_i32(__gsharp_id_6_Local(5),__gsharp_id_8_lam(10));
+auto __gsharp_seq_1 = __gsharp_id_10_lam2(1);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}()),__gsharp_id_4_x);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -869,7 +881,11 @@ int __gsharp_id_2_t = (int)threadIdx.x;
 int __gsharp_id_3_v = __gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 437703309u);
 int __gsharp_stackalloc_1[3];
 int __gsharp_stackalloc_2[2];
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 851250608u)=__gsharp_add_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__NestedStackallocKernels__SumOf((__gsharp_stackalloc_1[0]=__gsharp_id_3_v,__gsharp_stackalloc_1[1]=1,__gsharp_stackalloc_1[2]=2,__gsharp_stackalloc_span(__gsharp_stackalloc_1))),__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__NestedStackallocKernels__SumOf((__gsharp_stackalloc_2[0]=2,__gsharp_stackalloc_2[1]=__gsharp_id_3_v,__gsharp_stackalloc_span(__gsharp_stackalloc_2))));
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 851250608u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__NestedStackallocKernels__SumOf((__gsharp_stackalloc_1[0]=__gsharp_id_3_v,__gsharp_stackalloc_1[1]=1,__gsharp_stackalloc_1[2]=2,__gsharp_stackalloc_span(__gsharp_stackalloc_1)));
+auto __gsharp_seq_1 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__NestedStackallocKernels__SumOf((__gsharp_stackalloc_2[0]=2,__gsharp_stackalloc_2[1]=__gsharp_id_3_v,__gsharp_stackalloc_span(__gsharp_stackalloc_2)));
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
