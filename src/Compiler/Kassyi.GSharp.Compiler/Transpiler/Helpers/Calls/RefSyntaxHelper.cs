@@ -336,29 +336,36 @@ internal static class RefSyntaxHelper
     /// <summary>
     /// Whether <paramref name="expression"/> is, or is a member or element chain on, an element of a non-variable
     /// inline array (such as <c>MakeBuf(10)[0].V</c>): the C++ lvalue points into a temporary that ends with the full
-    /// expression, so a reference bound to it with <c>auto&amp;&amp;</c> dangles.
+    /// expression, so a reference bound to it with <c>auto&amp;&amp;</c> dangles. The chain is followed only through
+    /// storage held inside its receiver (a field of a struct, an element of an inline array): an array element, a
+    /// pointer element, an indexer and a member of a class or through a pointer name storage elsewhere.
     /// </summary>
     public static bool HasNonVariableInlineArrayElement(ExpressionSyntax expression, SemanticModel semanticModel)
     {
         var current = UnwrapParensAndChecked(expression);
-        while (current is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax)
+        while (true)
         {
-            if (current is ElementAccessExpressionSyntax element)
+            switch (current)
             {
-                if (IsNonVariableInlineArrayElement(element, semanticModel))
-                {
-                    return true;
-                }
+                case MemberAccessExpressionSyntax access
+                    when !access.IsKind(SyntaxKind.PointerMemberAccessExpression) &&
+                         semanticModel.GetTypeSymbol(access.Expression) is { IsValueType: true }:
+                    current = UnwrapParensAndChecked(access.Expression);
+                    break;
+                case ElementAccessExpressionSyntax element
+                    when semanticModel.GetTypeSymbol(element.Expression) is { } receiverType &&
+                         receiverType.HasAttribute(KnownAttributes.InlineArray):
+                    if (IsNonVariableInlineArrayElement(element, semanticModel))
+                    {
+                        return true;
+                    }
 
-                current = UnwrapParensAndChecked(element.Expression);
-            }
-            else if (current is MemberAccessExpressionSyntax access)
-            {
-                current = UnwrapParensAndChecked(access.Expression);
+                    current = UnwrapParensAndChecked(element.Expression);
+                    break;
+                default:
+                    return false;
             }
         }
-
-        return false;
     }
 
     // [WHY] An element of a non-variable [InlineArray] (such as MakeBuf(10)[0]) calls C++ operator[] returning S&,
