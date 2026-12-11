@@ -226,6 +226,51 @@ public static partial class NullableLiftedOperatorDifferentialKernels
         dst[col + 8] = (int?)x == p ? 1 : 0;
     }
 
+    // An operand cast explicitly to T? keeps C#'s saturating conversion: (int?)double.NaN is 0 and (int?)1e10 is
+    // int.MaxValue, so (int?)d + 1 is 1 and int.MinValue
+    [GpuKernel]
+    public static void LiftedCastOperandsKernel(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int x = a[t];
+        double d = (x & 3) == 0 ? double.NaN : (x & 3) == 1 ? 1e10 : (x & 3) == 2 ? -1e10 : x * 0.5;
+        float f = (float)d;
+        int? p = (x & 4) == 0 ? null : x;
+
+        int col = t * 6;
+        dst[col + 0] = Code((int?)d + 1);
+        dst[col + 1] = (int?)d == 0 ? 1 : 0;
+        dst[col + 2] = Code((int?)f + p);
+        dst[col + 3] = (int)((uint?)d + 1u ?? 7u);
+        dst[col + 4] = Code((int?)(long?)d - 1);
+        dst[col + 5] = (int?)d < p ? 1 : 0;
+    }
+
+    // A lifted / and % on nint?: the managed path keeps the C# operator (no helper for nint?), so the generated C#
+    // still compiles
+    [GpuKernel]
+    public static void LiftedNativeIntegerDivisionKernel(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int x = a[t];
+        nint? p = (x & 1) == 0 ? null : (nint)x;
+        nint? q = (x & 2) == 0 ? null : (nint)((x & 62) + 1);
+
+        int col = t * 2;
+        dst[col + 0] = Code((int?)(p / q));
+        dst[col + 1] = Code((int?)(p % q));
+    }
+
     // A lifted operator is an operand of another one, and the operands reach a barrier: the CPU state machine splits the
     // outer expression around the inner one, which it reads from a context temporary
     [GpuKernel]

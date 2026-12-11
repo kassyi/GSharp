@@ -75,6 +75,14 @@ public class NullableLiftedOperatorDifferentialTests
         ["add_constant", "equal_constant", "constant_minus", "less", "multiply", "not_equal_constant", "add_nullable",
             "subtract_nullable", "equal_nullable"]);
 
+    internal static readonly DifferentialCase s_castOperands = Case(
+        NullableLiftedOperatorDifferentialKernels.LaunchLiftedCastOperandsKernel,
+        ["int_plus_one", "int_equal_zero", "float_plus_nullable", "uint_plus_one", "long_minus_one", "less_nullable"]);
+
+    internal static readonly DifferentialCase s_nativeIntegerDivision = Case(
+        NullableLiftedOperatorDifferentialKernels.LaunchLiftedNativeIntegerDivisionKernel,
+        ["quotient", "remainder"]);
+
     internal static readonly DifferentialCase s_nestedSplitByBarrier = Case(
         NullableLiftedOperatorDifferentialKernels.LaunchLiftedNestedOperandsSplitByBarrierKernel,
         ["product", "chain", "less"],
@@ -166,6 +174,22 @@ public class NullableLiftedOperatorDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void NullableOperations_LiftedOperandsThatAreConvertedValues_MatchTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_convertedOperands);
+
+    // mutant: ClassifyOperand takes the inner value of an explicit cast (native and CUDA give -2147483647 for NaN)
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void NullableOperations_LiftedOperandsCastExplicitlyFromFloatingPoint_MatchTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_castOperands);
+
+    // mutant: PlanBinary rewrites a lifted nint? division (the generated managed C# fails with CS0266)
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void NullableOperations_LiftedNativeIntegerDivision_MatchTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_nativeIntegerDivision);
 
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]

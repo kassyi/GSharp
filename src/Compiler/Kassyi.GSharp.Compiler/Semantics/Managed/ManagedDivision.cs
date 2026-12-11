@@ -64,6 +64,14 @@ internal static class ManagedDivision
 
         var operationType = resultType.UnwrapNullable();
 
+        // [WHY] The helper has Nullable overloads for int? and long? only: a nint? (whose canonical type is long) would
+        // bind the long? one, whose result does not convert back to nint?
+        if (!SymbolEqualityComparer.Default.Equals(operationType, resultType) &&
+            operationType.SpecialType is not (SpecialType.System_Int32 or SpecialType.System_Int64))
+        {
+            return null;
+        }
+
         // A lifted operator (int? / int?) divides the values when both have one, so the helper takes Nullable
         // arguments (its overloads for int? and long?) and the range is that of the value
         return PlanBinary(

@@ -111,11 +111,24 @@ internal static class LiftedOperators
         }
 
         // The implicit conversion of a value to T?: the value is never null (a lifted conversion, short? to int?, has a
-        // Nullable operand and stays one)
-        if (operand is IConversionOperation { Operand: { Type: { } source, Syntax: ExpressionSyntax inner } } &&
+        // Nullable operand and stays one). The value is declared as T, which C++ converts as C# does for an implicit
+        // numeric conversion. A cast ((int?)d) is written as it is, since its conversion (saturating double to int) is
+        // not C++'s; a user-defined conversion is not lifted here
+        if (operand is IConversionOperation
+            {
+                Operand: { Type: { } source, Syntax: ExpressionSyntax inner }
+            } conversion &&
             !IsNullable(source))
         {
-            return new LiftedOperand(LiftedOperandKind.NonNull, inner, type.UnwrapNullable());
+            if (conversion.OperatorMethod is not null)
+            {
+                return null;
+            }
+
+            if (conversion.IsImplicit)
+            {
+                return new LiftedOperand(LiftedOperandKind.NonNull, inner, type.UnwrapNullable());
+            }
         }
 
         return operand.Syntax is ExpressionSyntax syntax
