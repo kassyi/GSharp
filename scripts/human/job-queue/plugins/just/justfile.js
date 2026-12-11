@@ -539,7 +539,8 @@ function parameterList(header) {
   for (const token of splitRecipeParameters(text.trim())) {
     const parameter = /^([*+$]*)([A-Za-z_][\w-]*)/.exec(token);
     if (parameter !== null) {
-      list.push({ name: parameter[2], variadic: /[*+]/.test(parameter[1]) });
+      const value = /^[*+$]*[A-Za-z_][\w-]*\s*=\s*([\s\S]*)$/.exec(token);
+      list.push({ name: parameter[2], variadic: /[*+]/.test(parameter[1]), default: value === null ? null : value[1].trim() });
     }
   }
   return list;
@@ -578,6 +579,17 @@ function callsFunction(expression) {
 }
 
 /**
+ * True when no string of the expression can end the queue call or the quote around the expression: a backtick, `$` or
+ * a backslash never; `;`, `|`, `&`, `<`, `>` or a line break outside quotes; a double quote inside double quotes; a single quote
+ * inside single quotes. (A parameter's own value is checked as an argument.)
+ */
+function outputIsHarmless(expression, quote) {
+  const parts = expressionParts(expression);
+  const forbidden = quote === '"' ? /[`$\\"]/ : quote === "'" ? /[`$\\']/ : /[`$\\;|&<>\n\r]/;
+  return parts !== null && parts.strings.every((text) => !forbidden.test(text));
+}
+
+/**
  * True when the expression, standing inside double quotes of the shell line, only puts its parameters into the text
  * of the double-quoted word: the bare `{{filter}}`, or an `if` / `else` / `==` / `+` expression over words and strings
  * that hold no quote, backtick, `$` or `\` (as `"&(" + filter + ")"`). Such a value cannot end the double quotes.
@@ -610,10 +622,16 @@ const ExtendedContent = new RegExp(`^[ |&()!*${PlainCharacters}]*$`);
  */
 function wordFitsParameter(word, inQuotes) {
   if (PlainWord.test(word)) {
-    return true;
+    return !/(?:^|[=:])~/.test(word); // bash expands such a ~ (to $HOME, which may hold anything) before just sees it
   }
   const quoted = /^"([^"]*)"$|^'([^']*)'$/.exec(word);
   return quoted !== null && (inQuotes ? ExtendedContent : PlainContent).test(quoted[1] ?? quoted[2] ?? '');
+}
+
+/** True when a parameter default is one string literal of plain characters (as `""` or `"main"`). */
+function plainDefault(text) {
+  const quoted = /^"([^"]*)"$|^'([^']*)'$/.exec(text);
+  return quoted !== null && PlainContent.test(quoted[1] ?? quoted[2] ?? '') && !/(?:^|[=:])~/.test(quoted[1] ?? quoted[2] ?? '');
 }
 
 /**
@@ -758,6 +776,10 @@ function queuesEveryLine(justfile, recipe, entry, args = []) {
         return false; // a [script] recipe runs its lines through another interpreter
       }
       const parameters = parameterList(found.header);
+      // A default is put into the line when the argument is left out: a plain string literal, like an argument
+      if (parameters.some((parameter) => parameter.default !== null && !plainDefault(parameter.default))) {
+        return false;
+      }
       const used = new Map(); // parameter name -> true while every use is inside double quotes
       for (const line of found.body) {
         const written = line.text.trim();
@@ -773,6 +795,9 @@ function queuesEveryLine(justfile, recipe, entry, args = []) {
           lines++;
         }
         for (const { expression, quote } of judged.uses) {
+          if (!outputIsHarmless(expression, quote)) {
+            return false;
+          }
           for (const { name: parameter } of parameters) {
             if (!new RegExp(`(?<![\\w-])${parameter.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&')}(?![\\w-])`).test(expression)) {
               continue;
@@ -932,6 +957,7 @@ module.exports = {
   justVariables,
   recipeBodies,
   queuesEveryLine,
+  wordFitsParameter,
   parameterCapacity,
   dryRunQueueCalls,
   optionWords,

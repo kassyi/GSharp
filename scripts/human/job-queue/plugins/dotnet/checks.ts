@@ -222,6 +222,10 @@ function checkSplitBeforeTurn(assert: AssertModule, host: PluginHost): void {
     ["bash", `cd "$WT" && dotnet test ${CudaFull}`],
     ["bash", `cd \`cat /tmp/selected\` && dotnet test ${CudaFull}`],
     ["pwsh", `cd "$(Get-Content s)" && dotnet test ${CudaFull}`],
+    // PowerShell reads * ? [ of the directory as a wildcard, quoted or not: more folders may match after the build
+    ["pwsh", `cd 'work*' && dotnet test ${CudaFull}`],
+    ["pwsh", `cd work? && dotnet test ${CudaFull}`],
+    ["pwsh", `cd 'w[12]' && dotnet test ${CudaFull}`],
     ["bash", `cd x > f && dotnet test ${CudaFull}`],
     ["bash", `cd x && dotnet test ${CudaFull} | tail -5`],
     ["bash", `cd x && dotnet build A`],

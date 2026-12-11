@@ -150,7 +150,7 @@ function judgeSelfQueueing(list, recipeIndex, recipe, engine, prefixes, args, re
     }
   }
   const settings = /JUST_/i;
-  const moves = /^(?:-C|--chdir(?:=.*)?|-[A-Za-z]*C[A-Za-z]*)$/;
+  const moves = /^(?:--chdir(?:=.*)?|-[A-Za-z]*C.*)$/; // -C, -C./dir, -iC dir: the value may be attached
   if (prefixes.some((word) => settings.test(word) || moves.test(word))) {
     return { allowed: false };
   }

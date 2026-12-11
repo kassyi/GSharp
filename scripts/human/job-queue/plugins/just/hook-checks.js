@@ -17,6 +17,7 @@ const {
   queuesEveryLine,
   recipeQueue,
   runJustDryRun,
+  wordFitsParameter,
 } = require('./justfile.js');
 
 const DefaultOptions = {
@@ -893,6 +894,25 @@ function checks(assert, { createEngine }) {
       assert.strictEqual(queuesEveryLine(`${head}test: helper\n  {{queue}} --gpu-exclusive -- dotnet test A\n`, 'test', entry, []), true, 'T11: control, dependency only');
       assert.strictEqual(queuesEveryLine(`${head}test queue: helper\n  {{queue}} --gpu-exclusive -- dotnet test A\n`, 'test', entry, []), false, 'T11: queue parameter with a dependency');
       assert.strictEqual(queuesEveryLine(`${head}test: helper2\n  {{queue}} --gpu-exclusive -- dotnet test A\n\nhelper2 queue:\n  {{queue}} -- dotnet build B\n`, 'test', entry, []), false, 'T11: queue parameter of the dependency');
+    }
+    // T-C, T-D, T-E: what a recipe line receives from an expression, a default or a tilde word
+    {
+      const head = 'queue := "node scripts/human/job-queue.js run"\n\n';
+      const entry = 'scripts/human/job-queue.js';
+      const self = (text, recipe = 'test', args = []) => queuesEveryLine(head + text, recipe, entry, args);
+      assert.strictEqual(self('test f="ok":\n  {{queue}} -- dotnet test A {{ if f == "ok" { "" } else { "; dotnet build X" } }}\n', 'test', ['x']), false, 'T-C: a string with ; in an expression');
+      assert.strictEqual(self('test f="ok":\n  {{queue}} -- dotnet test A {{ if f == "ok" { "" } else { "a | b" } }}\n'), false, 'T-C: a string with |');
+      assert.strictEqual(self('test f="ok":\n  {{queue}} -- dotnet test A "{{ if f == "ok" { "" } else { "a\\"; b" } }}"\n'), false, 'T-C: a backslash in a string');
+      assert.strictEqual(self('test f="ok":\n  {{queue}} -- dotnet test A {{ if f == "ok" { "" } else { "--no-build" } }}\n'), true, 'T-C: plain strings');
+      assert.strictEqual(self('test f="":\n  {{queue}} -- dotnet test A --filter "X{{ if f == "" { "" } else { "&(" + f + ")" } }}"\n'), true, 'T-C: & inside double quotes');
+      assert.strictEqual(self('test args="; dotnet build X":\n  {{queue}} -- dotnet test A {{args}}\n'), false, 'T-D: a default with ;');
+      assert.strictEqual(self('test args=("a" + "b"):\n  {{queue}} -- dotnet test A {{args}}\n'), false, 'T-D: a default that is an expression');
+      assert.strictEqual(self('test args="~/x":\n  {{queue}} -- dotnet test A {{args}}\n'), false, 'T-D: a default with a leading tilde');
+      assert.strictEqual(self('test args="Name~A":\n  {{queue}} -- dotnet test A {{args}}\n'), true, 'T-D: a plain default');
+      assert.strictEqual(self('help a="; dotnet build X":\n  {{queue}} -- node h.js {{a}}\n\ntest: help\n  {{queue}} -- dotnet test A\n'), false, 'T-D: the default of a dependency');
+      for (const [word, fits] of [['~/x', false], ['a=~/x', false], ['a:~/x', false], ['~', false], ['HEAD~3', true], ['"~/x"', true], ["'~/x'", true]]) {
+        assert.strictEqual(wordFitsParameter(word, false), fits, `T-E: ${word}`);
+      }
     }
     // T12: a quoted --gpu is the same option for the queue's shell
     {

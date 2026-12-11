@@ -507,6 +507,14 @@ function checkRealConfigIntegration(assert, createEngine) {
     assert.ok(antigravity !== null && /queues itself: run it as a command of its own/.test(antigravity.reason ?? antigravity.permissionDecisionReason ?? JSON.stringify(antigravity)), `T5: Antigravity: ${command}`);
   }
   assert.ok(!/queues itself: run it as a command of its own/.test(answer('Bash', 'dotnet build Henicos.slnx').hookSpecificOutput.permissionDecisionReason), 'T5: no mixed note without a recipe that queues itself');
+  // T-B: an attached value of env -C moves the directory of just too; T-E: a tilde the shell expands
+  for (const command of ['env -C./scripts just test', 'env -C ./scripts just test', 'env -iC./scripts just test']) {
+    assert.notStrictEqual(answer('Bash', command), null, `T-B: denied: ${command}`);
+  }
+  assert.strictEqual(answer('Bash', 'env -u CI just test'), null, 'T-B: other env options keep working');
+  assert.notStrictEqual(answer('Bash', 'just test-differential-cpu ~/x'), null, 'T-E: ~/x is expanded by the shell');
+  assert.strictEqual(answer('Bash', 'just test-differential-cpu HEAD~3'), null, 'T-E: HEAD~3 is a plain word');
+  assert.strictEqual(answer('Bash', 'just test-differential-cpu "~/x"'), null, 'T-E: a quoted ~/x is literal');
   // T7, T10: the share refusal of one quoted command line is judged as that line; the example fits the shell
   {
     const plugin = JSON.parse(fs.readFileSync(path.join(Root, 'job-queue.config.json'), 'utf8')).plugins.find((p) => p.name === './scripts/human/job-queue-henicos');

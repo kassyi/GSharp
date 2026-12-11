@@ -140,7 +140,7 @@ const NameGroupFilter = '(Name~A)&Category!=Stress&Category!=Benchmark&Category!
 /** The example of the shared form with a name group, quoted for `shell` (PowerShell does not read `\\"` as a quote). */
 function nameGroupHint(shell) {
   const command = `dotnet test <project> --filter "${NameGroupFilter}"`;
-  const quoted = shell === 'pwsh' || shell === 'powershell' ? `'${command}'` : `"${command.replace(/"/g, '\\"')}"`;
+  const quoted = shell === 'pwsh' || shell === 'powershell' ? `'${command}'` : `"${command.replace(/[\\"]/g, '\\$&')}"`;
   return `Shared form with a name group: node scripts/human/job-queue.js run --gpu -- ${quoted}`;
 }
 
