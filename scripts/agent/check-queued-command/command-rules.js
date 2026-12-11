@@ -26,6 +26,9 @@ const { pluginError } = require('./plugin-loader.js');
 
 const DefaultExemptPrograms = ['git', 'gh'];
 
+/** Programs that change the working directory of the commands after them (lower case, as programName gives them). */
+const DirectoryChanges = ['cd', 'pushd', 'popd', 'chdir', 'set-location', 'sl', 'push-location', 'pop-location'];
+
 /** Builds the regex matching `node <queue-script>` from `entry` and any plugin `legacyQueueScripts`. */
 function buildQueueScriptPattern(entry, rulePlugins) {
   const names = new Set();
@@ -82,7 +85,9 @@ function resolveProgram(reader, segment, nestedReason) {
   const name = programName(list[0]);
   // The closer of a group or subshell may stick to the last word: (buildtool build)
   const args = list.slice(1).map((word) => unquote(word).replace(/[)}]+$/, ''));
-  return { name, list, args, inner: null };
+  // The words dropped before the program (assignments, env and its options, timeout ...): a rule may read them
+  const prefixes = raw.slice(0, Math.max(raw.length - list.length, 0));
+  return { name, list, args, prefixes, inner: null };
 }
 
 /** Creates the command rule evaluator bound to the loaded `engineConfig`. */
@@ -124,13 +129,66 @@ function createRules(engineConfig, { tolerant = false, onError = null } = {}) {
     { runners: [...runners], runnerTargets: [...runnerTargets] },
   );
 
+  // What the rules may ask about the command being judged (reset by each checkDetailed call)
+  let directoryChanged = false; // an earlier segment changed the directory: the segments after it run elsewhere
+  let earlier = []; // the earlier segments, as written
+  let workingDirectory = process.cwd(); // where the command runs
+  let asWritten = []; // what a rule let run as written because the command queues itself
+  let ignoringArguments = false; // judging the command inside `queue-script run -- ...`: arguments play no part
+  let leadingCd = null; // { segment, dir, base, changedBefore }: the command starts with `cd <plain word> &&`
+
   const engineApi = {
     nestedReason,
     segmentReason,
     entry: engineConfig.entry,
+    // The folder of job-queue.config.json (the repository root), for rules that read a file of the repository
+    configRoot: engineConfig.configRoot,
+    // The calls below are for rule.reason(): they answer for the command being judged
+    // Whether an earlier segment changed the directory
+    directoryChanged: () => directoryChanged,
+    // The earlier segments of the command, as written (to look for a setting in the environment)
+    earlierSegments: () => [...earlier],
+    // The directory the command runs in (the one of the hook payload; the process directory when none is given)
+    cwd: () => workingDirectory,
+    // A rule that returned null because the command queues itself calls this with a label (`name`): the rewrite then
+    // leaves the command to run as written, and never wraps it in the queue together with other commands
+    asWritten: (label) => asWritten.push(String(label)),
+    // True while the command inside `queue-script run -- ...` is judged: a rule that lets a self-queueing command run
+    // as written only for plain arguments then judges the call without them (nested in a run, it is wrong anyway)
+    argumentsIgnored: () => ignoringArguments,
+    // The directory word when the only directory change before the segment being judged is one leading
+    // `cd <plain word> &&` of the command (the form a build split accepts), else null
+    leadingCdDirectory: () =>
+      leadingCd !== null &&
+      directoryChanged &&
+      !leadingCd.changedBefore &&
+      earlier.length === leadingCd.base + 1 &&
+      earlier[leadingCd.base] === leadingCd.segment
+        ? leadingCd.dir
+        : null,
+    // Whether an enabled plugin can say that `run --gpu` would refuse a command (its `sharedGpuRefusal`)
+    hasSharedGpuCheck: () => sharedGpuPlugins.length > 0,
+    // The refusal text of `run --gpu` for the words `run` receives after `--` (already split by the shell), run in
+    // dialect `kind`, or null when it would accept them (or no plugin checks); a check that throws counts as a refusal
+    sharedGpuRefusal: (words, kind = 'bash') => {
+      const shell = kind === 'pwsh' ? 'pwsh' : 'bash';
+      for (const plugin of sharedGpuPlugins) {
+        try {
+          const text = plugin.module.sharedGpuRefusal(words, shell, plugin.options);
+          if (text !== null && text !== undefined) {
+            return String(text);
+          }
+        } catch (error) {
+          reportError(pluginError(plugin.name, 'sharedGpuRefusal()', error));
+          return 'the share check failed';
+        }
+      }
+      return null;
+    },
     api: (name) => engineConfig.apiByName.get(name),
   };
 
+  const sharedGpuPlugins = engineConfig.rulePlugins.filter((plugin) => typeof plugin.module.sharedGpuRefusal === 'function');
   const pluginRules = [];
   for (const plugin of engineConfig.rulePlugins) {
     if (typeof plugin.module.rules !== 'function') {
@@ -222,45 +280,128 @@ function createRules(engineConfig, { tolerant = false, onError = null } = {}) {
     return isQueueScript(list);
   }
 
+  /** `{ segment, dir, base, changedBefore }` when `command` starts with `cd <plain word> &&`, else null. */
+  function leadingCdOf(command, reader) {
+    const found = [];
+    const segments = reader.splitSegments(command, found);
+    if (segments.length < 2 || found.length === 0 || found[0].kind !== '&&') {
+      return null;
+    }
+    const words = reader.words(segments[0].trim());
+    if (words.length !== 2 || programName(words[0]) !== 'cd' || !/^[A-Za-z0-9_./][A-Za-z0-9_./-]*$/.test(words[1])) {
+      return null;
+    }
+    return { segment: segments[0], dir: words[1], base: earlier.length, changedBefore: directoryChanged };
+  }
+
+  /**
+   * The reason for `queue-script run [options] -- <command>` when <command> queues itself (a rule called `asWritten`
+   * for it): inside the job it would take no turn of its own and its build could not be split before the GPU turn.
+   * Null for every other segment. The state the inner check changes is restored.
+   */
+  function queuedSelfQueueingReason(segment, reader) {
+    const list = reader.dropPrefixes(reader.words(segment.trim()));
+    const dash = isQueueScript(list) ? list.findIndex((word) => unquote(word) === '--') : -1;
+    if (dash < 0 || dash === list.length - 1) {
+      return null;
+    }
+    const saved = { directoryChanged, earlier: [...earlier], asWritten, ignoringArguments, leadingCd };
+    asWritten = [];
+    ignoringArguments = true; // the arguments of the nested call play no part: a self-queueing recipe is wrong there
+    // The text job-queue.js receives: the shell has undone the quotes and escapes of the words after `--`
+    const inner = list.slice(dash + 1).map((word) => reader.argumentText(word)).join(' ');
+    leadingCd = leadingCdOf(inner, reader) ?? leadingCd; // `run -- "cd x && just ..."` is the same as without cd
+    const innerReasons = checkDetailedWithReader(inner, reader);
+    const labels = asWritten;
+    ({ directoryChanged, earlier, asWritten, ignoringArguments, leadingCd } = saved);
+    if (labels.length === 0) {
+      // A queue run inside this one that holds a self-queueing recipe is as wrong as the recipe here
+      return innerReasons.find((reason) => reason.tool === 'queue' && reason.verb === 'run') ?? null;
+    }
+    const names = labels.join(', ');
+    return {
+      tool: 'queue',
+      verb: 'run',
+      text: `${names} inside ${engineConfig.entry} run`,
+      message:
+        `${names} queues itself: run it as it is, not through ${engineConfig.entry} run, ` +
+        'so that the queue can split its build before the GPU turn and hold the GPU for the tests alone.',
+    };
+  }
+
   /** The structured reasons for one command using an explicit shell reader. */
   function checkDetailedWithReader(command, reader) {
     const reasons = [];
     const seen = new Set();
     const add = (reason) => {
-      if (reason !== null && !seen.has(reason.text)) {
-        seen.add(reason.text);
+      // The same text with another message is another denial: the one with a message must not be lost
+      const key = `${reason?.text}\0${reason?.message ?? ''}`;
+      if (reason !== null && !seen.has(key)) {
+        seen.add(key);
         reasons.push(reason);
       }
     };
     for (const segment of reader.splitSegments(command)) {
       // A substitution runs even inside an exempt command: git commit -m "$(buildtool test)"
-      reader.substitutions(segment).forEach((body) => checkDetailedWithReader(body, reader).forEach(add));
+      reader.substitutions(segment).forEach((body) => {
+        // The shell that runs a substitution is a child: its cd does not move this one
+        const outer = { directoryChanged, earlier: [...earlier] };
+        checkDetailedWithReader(body, reader).forEach(add);
+        ({ directoryChanged, earlier } = outer);
+      });
       if (!isExempt(segment, reader)) {
         add(segmentReason(segment, reader));
+      } else {
+        add(queuedSelfQueueingReason(segment, reader));
       }
+      directoryChanged = directoryChanged || changesDirectory(segment, reader);
+      earlier.push(segment);
     }
     return reasons;
+  }
+
+  /** True when the segment runs cd, pushd, Set-Location or another program of DirectoryChanges (also after builtin). */
+  function changesDirectory(segment, reader) {
+    const list = reader.dropPrefixes(reader.words(segment.trim().replace(/^[({]+\s*/, '')));
+    while (list.length > 1 && ['builtin', 'command'].includes(programName(list[0]))) {
+      list.shift();
+    }
+    return list.length > 0 && DirectoryChanges.includes(programName(list[0]));
   }
 
   /**
    * The structured reasons (`{ tool, verb, text }`) the command needs the queue (empty when it may run as it is).
    * `kind` is the shell dialect ('bash', 'pwsh', 'cmd'); nested commands keep the dialect of their caller unless a
-   * shell wrapper names another.
+   * shell wrapper names another. `state` describes where the command runs: `cwd` (default: the process directory),
+   * `changedDirectory` (it runs after a directory change) and `earlier` (the segments that ran before it).
    */
-  function checkDetailed(command, kind = 'bash') {
-    return checkDetailedWithReader(command, createReader(kind));
+  function checkDetailed(command, kind = 'bash', state = {}) {
+    directoryChanged = state.changedDirectory === true;
+    earlier = Array.isArray(state.earlier) ? [...state.earlier] : [];
+    workingDirectory = typeof state.cwd === 'string' && state.cwd !== '' ? state.cwd : process.cwd();
+    asWritten = [];
+    ignoringArguments = false;
+    const reader = createReader(kind);
+    leadingCd = leadingCdOf(command, reader);
+    return checkDetailedWithReader(command, reader);
   }
 
   /** The reason texts the command needs the queue (empty when it may run as it is). */
-  function check(command, kind = 'bash') {
-    return checkDetailed(command, kind).map((reason) => reason.text);
+  function check(command, kind = 'bash', state = {}) {
+    return checkDetailed(command, kind, state).map((reason) => reason.text);
+  }
+
+  /** The labels rules gave through `asWritten` while the last checkDetailed call judged its command. */
+  function usedAsWritten() {
+    return [...asWritten];
   }
 
   return {
     check,
     checkDetailed,
+    usedAsWritten,
     isQueueScript,
   };
 }
 
-module.exports = { createRules };
+module.exports = { createRules, DirectoryChanges };
