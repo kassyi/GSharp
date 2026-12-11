@@ -4694,6 +4694,9 @@
 - {file: "TestCases/Diagnostics/CrossAssembly/InnerLibrary.cs", method: "LibInner.Inc", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/Library.cs", method: "LibMath.Twice", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/MiddleLibrary.cs", method: "LibMiddle.IncTwice", reason: "OpaqueNode", detail: "Invalid/InvocationExpression", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/RefStructConversionLibrary.cs", method: "ScaledKernels.Add", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/RefStructConversionLibrary.cs", method: "ScaledKernels.Add", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/RefStructConversionLibrary.cs", method: "ScaledKernels.Add", unsupported: "Cuda:IrFieldReference/-", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/SamePathConsumer.cs", method: "LibMath.Helper", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/DelegateClassTypeArgument.cu.cs", method: "DelegateClassTypeArgumentKernels.TakeClass", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/DelegateRepresentation.cu.cs", method: "DelegateRepresentationKernels.Negate", reason: "None", count: 1}

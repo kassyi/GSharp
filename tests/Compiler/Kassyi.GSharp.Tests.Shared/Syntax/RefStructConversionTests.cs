@@ -5,6 +5,10 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax;
 public partial class RefStructConversionTests : TranspilerTestBase
 {
     static partial void RunManagedPathIfSupported(Action check);
+
+    // On the CPU, fails unless the launch runs the native library (the managed path runs the C# bodies instead)
+    static partial void RequireNativePathIfCpu();
+
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void ImplicitRefStructConversion_ValidInputValues_RunsBodyAndComputesExpectedValues() =>
@@ -74,6 +78,22 @@ public partial class RefStructConversionTests : TranspilerTestBase
             // MixedRef(int) stores x * 2
             Assert.Equal([6, -8], fields);
         });
+
+    // [GpuOperatorMacro] conversions of a ref struct of the same assembly keep the first-field form. The managed path
+    // would run the body of the macro operator, which throws, so only the native and CUDA builds run this
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void MixedRefStructConversion_MacroConversion_NarrowsTheOperandIntoTheFirstField()
+    {
+        RequireNativePathIfCpu();
+        long[] input = [3, -4, 4294967299L];
+        int[] fields = new int[input.Length];
+
+        RefStructConversionKernels.LaunchMixedRefMacroConversionKernel(input, fields, blockDimX: 3);
+
+        // The operand is cast to int whichever way it reaches the field: 3, -4 and 2^32 + 3
+        Assert.Equal([3, -4, 3], fields);
+    }
 
     // The native build of the dialect, and on the CPU the managed path as well
     private static void OnEveryPath(Action check)

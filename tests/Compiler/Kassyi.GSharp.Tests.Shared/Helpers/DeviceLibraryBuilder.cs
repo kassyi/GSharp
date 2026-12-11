@@ -33,16 +33,61 @@ public static class DeviceLibraryBuilder
         BuildFiles(assemblyName, options, [], files);
 
     /// <summary>
+    /// The library of <see cref="Build"/> whose record of <paramref name="recordId"/> (a documentation comment ID) is
+    /// marked failed for one dialect, as a build that could not transpile it for that dialect writes it; the text of
+    /// both dialects stays.
+    /// </summary>
+    /// <param name="assemblyName">The assembly name of the library.</param>
+    /// <param name="recordId">The ID of the record to mark.</param>
+    /// <param name="failedProperty">The flag to set: <c>CudaFailed</c> or <c>CppFailed</c>.</param>
+    /// <param name="sources">The sources of the library.</param>
+    public static MetadataReference BuildWithFailedRecord(string assemblyName, string recordId, string failedProperty,
+        params string[] sources)
+    {
+        var marked = 0;
+        var library = BuildFiles(assemblyName, null, [],
+            sources.Select((source, i) => ($"{assemblyName}_{i}.cs", source)).ToArray(),
+            output => MarkRecordFailed(output, recordId, failedProperty, ref marked));
+        return marked == 1
+            ? library
+            : throw new InvalidOperationException($"The library has {marked} records of '{recordId}', not one.");
+    }
+
+    /// <summary>
+    /// A consumer compilation of <paramref name="source"/> that references the shared framework, Kassyi.GSharp.Core and
+    /// <paramref name="libraries"/> only: no other G# library (Kassyi.GSharp.Stdlib.GpuMath, the test assemblies)
+    /// whose declarations would change what the compiler looks for.
+    /// </summary>
+    public static CSharpCompilation CreateMinimalConsumer(string source, params MetadataReference[] libraries)
+    {
+        var compilation = CreateConsumer(source);
+        var frameworkDirectory = Path.GetDirectoryName(typeof(object).Assembly.Location);
+        var corePath = typeof(Kassyi.GSharp.Core.Gpu).Assembly.Location;
+        return compilation
+            .WithReferences(compilation.References
+                .Where(reference => reference is PortableExecutableReference { FilePath: { } path } &&
+                                    (string.Equals(Path.GetDirectoryName(path), frameworkDirectory,
+                                         StringComparison.OrdinalIgnoreCase) ||
+                                     string.Equals(path, corePath, StringComparison.OrdinalIgnoreCase)))
+                .Concat(libraries));
+    }
+
+    /// <summary>
     /// The library as <see cref="Build"/> makes it, with the <c>MayThrow</c> trait left out of its records: a library
     /// that an older G# built.
     /// </summary>
     public static MetadataReference BuildWithoutMayThrowTrait(string assemblyName, Dictionary<string, string>? options,
         params string[] sources) =>
         BuildFiles(assemblyName, options, [], sources.Select((source, i) => ($"{assemblyName}_{i}.cs", source)).ToArray(),
-            dropMayThrowTrait: true);
+            WithoutMayThrowTrait);
 
     private static MetadataReference BuildFiles(string assemblyName, Dictionary<string, string>? options,
-        MetadataReference[] references, (string Path, string Source)[] files, bool dropMayThrowTrait = false)
+        MetadataReference[] references, (string Path, string Source)[] files) =>
+        BuildFiles(assemblyName, options, references, files, static output => output);
+
+    private static MetadataReference BuildFiles(string assemblyName, Dictionary<string, string>? options,
+        MetadataReference[] references, (string Path, string Source)[] files,
+        Func<Compilation, Compilation> editOutput)
     {
         var compilation = RoslynTestUtility.CreateCompilationAt(files)
             .WithAssemblyName(assemblyName)
@@ -53,11 +98,8 @@ public static class DeviceLibraryBuilder
             additionalTexts: null,
             parseOptions: s_parseOptions,
             optionsProvider: new TestAnalyzerConfigOptionsProvider("Cuda", options));
-        driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out _);
-        if (dropMayThrowTrait)
-        {
-            output = WithoutMayThrowTrait(output);
-        }
+        driver.RunGeneratorsAndUpdateCompilation(compilation, out var generated, out _);
+        var output = editOutput(generated);
 
         using var image = new MemoryStream();
         var result = output.Emit(image);
@@ -68,6 +110,38 @@ public static class DeviceLibraryBuilder
         }
 
         return MetadataReference.CreateFromImage(image.ToArray());
+    }
+
+    // [assembly: GpuDeviceExport(<version>, <hash>, <kind>, "<recordId>", ..., <failedProperty> = true)] in place of each
+    // record of <recordId> in the generated sources; <marked> counts them
+    private static Compilation MarkRecordFailed(Compilation output, string recordId, string failedProperty,
+        ref int marked)
+    {
+        foreach (var tree in output.SyntaxTrees.ToArray())
+        {
+            var root = tree.GetRoot();
+            var records = root.DescendantNodes()
+                .OfType<AttributeSyntax>()
+                .Where(attribute => attribute.ArgumentList is { Arguments: { Count: > 3 } arguments } &&
+                                    arguments[3].Expression is LiteralExpressionSyntax { Token.ValueText: var id } &&
+                                    string.Equals(id, recordId, StringComparison.Ordinal))
+                .ToArray();
+            if (records.Length == 0)
+            {
+                continue;
+            }
+
+            marked += records.Length;
+            var flag = SyntaxFactory.AttributeArgument(
+                SyntaxFactory.NameEquals(failedProperty),
+                nameColon: null,
+                SyntaxFactory.LiteralExpression(SyntaxKind.TrueLiteralExpression)
+            );
+            var edited = root.ReplaceNodes(records, (_, rewritten) => rewritten.AddArgumentListArguments(flag));
+            output = output.ReplaceSyntaxTree(tree, tree.WithRootAndOptions(edited, tree.Options));
+        }
+
+        return output;
     }
 
     // Removes the named argument MayThrow from the attributes that the generator wrote, as the syntax tree holds it

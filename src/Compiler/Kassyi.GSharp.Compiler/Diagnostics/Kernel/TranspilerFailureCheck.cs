@@ -13,7 +13,9 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
 /// <para>
 /// Only the CUDA dialect runs: it transpiles the user's tree, so the plan is never lowered, which keeps the analyzer within
 /// the generator's time. A failure that only the C++ dialect's lowered tree has is stated by the generator as
-/// <c>#error</c> in the C++ output, and KernelDiagnosticsLeakTests checks that no such failure exists today.
+/// <c>#error</c> in the C++ output, and KernelDiagnosticsLeakTests checks that no such failure exists today. The records
+/// of other assemblies are checked for the project's dialect (<see cref="Emitter.ChecksImportsForCuda"/>): a record that
+/// failed for the other dialect only is no failure of the project.
 /// </para>
 /// </remarks>
 internal static class TranspilerFailureCheck
@@ -45,6 +47,17 @@ internal static class TranspilerFailureCheck
         ),
         // KernelSignatureRule reports a device function parameter that holds a reference to a managed object
         (GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id, static _ => true),
+        // ImportedDeviceCodeRule reports a conversion of an imported struct that has no usable record; the transpiler
+        // fails at the same conversion with the same arguments. A conversion that an operator macro's argument takes
+        // in C++ (ImportedStructMembers.ViaMacroArgument) is no C# conversion: no rule reports it
+        (
+            GSharpDiagnostics.DeviceFunctionNotExported.Id,
+            static args => args is not [_, _, ImportedStructMembers.ViaMacroArgument]
+        ),
+        (
+            GSharpDiagnostics.DeviceExportUnusable.Id,
+            static args => args is not [_, _, _, ImportedStructMembers.ViaMacroArgument]
+        ),
         // CallTargetRule reports instance device function method groups from CallTargetClassifier
         (
             GSharpDiagnostics.UnsupportedSyntax.Id,
@@ -57,8 +70,13 @@ internal static class TranspilerFailureCheck
     /// When the transpiler throws, the failures of this method are dropped and nothing is added for it: the generator runs
     /// the same transpilation, catches the same exception and reports it as an internal error (GSH0048).
     /// </remarks>
+    /// <param name="declaration">The declaration of the kernel or device function.</param>
+    /// <param name="method">Its symbol.</param>
+    /// <param name="semanticModel">The semantic model of the declaration.</param>
+    /// <param name="isCuda">Whether the project's dialect is CUDA, for which the records of other assemblies are checked.</param>
+    /// <param name="diagnostics">Receives the diagnostics.</param>
     public static void AddFailures(MethodDeclarationSyntax declaration, IMethodSymbol method, SemanticModel semanticModel,
-        ImmutableArray<Diagnostic>.Builder diagnostics)
+        bool isCuda, ImmutableArray<Diagnostic>.Builder diagnostics)
     {
         var reportedBefore = diagnostics.Count;
         try
@@ -74,6 +92,7 @@ internal static class TranspilerFailureCheck
                 declaration,
                 method,
                 semanticModel,
+                isCuda,
                 new FailureSink(diagnostics, declaration, semanticModel.Compilation, isDeviceIteratorCandidate, isRecursiveIterator));
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
@@ -86,19 +105,19 @@ internal static class TranspilerFailureCheck
     }
 
     private static void Transpile(MethodDeclarationSyntax declaration, IMethodSymbol method, SemanticModel semanticModel,
-        FailureSink sink)
+        bool isCuda, FailureSink sink)
     {
         if (method.HasAttribute(KnownAttributes.GpuKernel))
         {
             var plan = MethodEmissionPlan.Create(declaration, semanticModel, isKernel: true);
-            MethodTranspiler.GenerateCudaSource(in plan, sink.Add, s_cudaDialect, out _);
+            MethodTranspiler.GenerateCudaSource(in plan, sink.Add, s_cudaDialect, out _, checksImportsForCuda: isCuda);
         }
 
         if (method.HasAttribute(KnownAttributes.GpuDeviceFunction))
         {
             var plan = MethodEmissionPlan.Create(declaration, semanticModel, isKernel: false);
             MethodTranspiler.GenerateCudaSignature(in plan, sink.Add, s_cudaDialect);
-            MethodTranspiler.GenerateCudaSource(in plan, sink.Add, s_cudaDialect, out _);
+            MethodTranspiler.GenerateCudaSource(in plan, sink.Add, s_cudaDialect, out _, checksImportsForCuda: isCuda);
         }
     }
 

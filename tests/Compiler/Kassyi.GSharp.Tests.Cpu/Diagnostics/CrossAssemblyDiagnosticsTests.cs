@@ -23,6 +23,9 @@ public class CrossAssemblyDiagnosticsTests
     private static readonly string s_conversionConsumer =
         RoslynTestUtility.ReadTestCase(Folder + "ConversionConsumer.cs");
 
+    private static readonly string s_refStructLibrary =
+        RoslynTestUtility.ReadTestCase(Folder + "RefStructConversionLibrary.cs");
+
     private static readonly Dictionary<string, string> s_noExport =
         new() { ["build_property.GSharpExportDeviceCode"] = "false" };
 
@@ -613,6 +616,184 @@ public class CrossAssemblyDiagnosticsTests
         Assert.Empty(diagnostics.Where(static d => d.Id is "GSH0088" or "GSH0090"));
     }
 
+    // A conversion of a ref struct of another assembly is defined from the record of that assembly only; without one
+    // the use fails instead of the first field being assigned (line 11: data[0], line 12: (int)s)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryWithoutRecords_RefStructConversionInAKernel_ReportsGsh0088AtEachConversion(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_refStructLibrary);
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "RefStructConversionKernelConsumer.cs"),
+            library);
+
+        Assert.Equal([(Analyzer, 11, 24, 11, 31), (Analyzer, 12, 23, 12, 29)],
+            diagnostics.Ranges(GSharpDiagnostics.DeviceFunctionNotExported.Id));
+        Assert.Contains(diagnostics, static d =>
+            d.Id == GSharpDiagnostics.DeviceFunctionNotExported.Id &&
+            d.Message.Contains("'Scaled.op_Implicit' is declared in 'XasmLib'", StringComparison.Ordinal));
+        Assert.Contains(diagnostics, static d =>
+            d.Id == GSharpDiagnostics.DeviceFunctionNotExported.Id &&
+            d.Message.Contains("'Scaled.op_Explicit' is declared in 'XasmLib'", StringComparison.Ordinal));
+    }
+
+    // The getter of the consumer's own struct is no part of the kernel that the analyzer's rule walks: the transpiler
+    // fails at the conversions (line 14: V; line 24: the cast)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryWithoutRecords_RefStructConversionInAGetter_ReportsGsh0088(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_refStructLibrary);
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "RefStructConversionMemberConsumer.cs"),
+            library);
+
+        Assert.Equal([(Analyzer, 14, 28, 14, 29), (Analyzer, 24, 24, 24, 30)],
+            diagnostics.Ranges(GSharpDiagnostics.DeviceFunctionNotExported.Id));
+        Assert.Contains(diagnostics, static d =>
+            d.Id == GSharpDiagnostics.DeviceFunctionNotExported.Id &&
+            d.Message.Contains("'Scaled.op_Implicit' is declared in 'XasmLib'", StringComparison.Ordinal));
+    }
+
+    // An operator macro passes its ref struct operands to parameters of another type through the C++ conversion members
+    // of the struct, which no C# conversion names (line 14: a and b of a + b)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryWithoutRecords_RefStructConversionThroughAMacroArgument_ReportsGsh0088(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_refStructLibrary);
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "RefStructConversionMacroConsumer.cs"),
+            library);
+
+        Assert.Equal([(Analyzer, 14, 17, 14, 18), (Analyzer, 14, 21, 14, 22)],
+            diagnostics.Ranges(GSharpDiagnostics.DeviceFunctionNotExported.Id));
+        Assert.Contains(diagnostics, static d =>
+            d.Id == GSharpDiagnostics.DeviceFunctionNotExported.Id &&
+            d.Message.Contains("'Scaled.op_Implicit' is declared in 'XasmLib'", StringComparison.Ordinal));
+    }
+
+    // An operator macro among the operands passes its result, a ref struct, to a parameter of another type through the
+    // same C++ conversion member (line 14: (a + b) of (a + b) + b, besides a and b of the inner a + b and the last b)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryWithoutRecords_RefStructConversionThroughANestedMacro_ReportsGsh0088(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_refStructLibrary);
+
+        var diagnostics = await RunAsync(dialect,
+            RoslynTestUtility.ReadTestCase(Folder + "RefStructConversionNestedMacroConsumer.cs"), library);
+
+        Assert.Equal(
+            [(Analyzer, 14, 17, 14, 24), (Analyzer, 14, 18, 14, 19), (Analyzer, 14, 22, 14, 23), (Analyzer, 14, 27, 14, 28)],
+            diagnostics.Ranges(GSharpDiagnostics.DeviceFunctionNotExported.Id).Order());
+    }
+
+    // The record of the ref struct failed for one dialect only: the consumer of the other dialect uses its conversions,
+    // in a getter and through an operator macro's argument as well as in a kernel, and the consumer of that dialect
+    // reports each one
+    [Theory]
+    [InlineData("Cpu", "CppFailed", "RefStructConversionKernelConsumer.cs", 2)]
+    [InlineData("Cpu", "CppFailed", "RefStructConversionMemberConsumer.cs", 2)]
+    [InlineData("Cpu", "CppFailed", "RefStructConversionMacroConsumer.cs", 2)]
+    [InlineData("Cpu", "CudaFailed", "RefStructConversionKernelConsumer.cs", 0)]
+    [InlineData("Cpu", "CudaFailed", "RefStructConversionMemberConsumer.cs", 0)]
+    [InlineData("Cpu", "CudaFailed", "RefStructConversionMacroConsumer.cs", 0)]
+    [InlineData("Cuda", "CudaFailed", "RefStructConversionKernelConsumer.cs", 2)]
+    [InlineData("Cuda", "CudaFailed", "RefStructConversionMemberConsumer.cs", 2)]
+    [InlineData("Cuda", "CudaFailed", "RefStructConversionMacroConsumer.cs", 2)]
+    [InlineData("Cuda", "CppFailed", "RefStructConversionKernelConsumer.cs", 0)]
+    [InlineData("Cuda", "CppFailed", "RefStructConversionMemberConsumer.cs", 0)]
+    [InlineData("Cuda", "CppFailed", "RefStructConversionMacroConsumer.cs", 0)]
+    [Scenario(TestScenario.SadPath)]
+    public async Task RecordThatFailedInOneDialect_RefStructConversion_ReportsGsh0089InThatDialectOnly(
+        string dialect,
+        string failedProperty,
+        string consumer,
+        int expected)
+    {
+        var library = DeviceLibraryBuilder.BuildWithFailedRecord("XasmLib", "T:XasmLib.Scaled", failedProperty,
+            s_refStructLibrary);
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + consumer), library);
+
+        Assert.Equal(expected,
+            diagnostics.Ranges(GSharpDiagnostics.DeviceExportUnusable.Id, "could not transpile it").Count);
+        Assert.Empty(diagnostics.Where(static d => d.Id is "GSH0088" or "GSH0090"));
+    }
+
+    // A library built without G# references no Kassyi.GSharp.Core; when nothing else that the consumer references
+    // declares a conversion, the getter's conversion still fails (line 14: V) instead of assigning the int to the struct
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryWithoutCoreReference_RefStructConversionInAGetter_ReportsGsh0088(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("PlainLib", s_noExport,
+            RoslynTestUtility.ReadTestCase(Folder + "PlainRefLibrary.cs"));
+        var consumer = DeviceLibraryBuilder.CreateMinimalConsumer(
+            RoslynTestUtility.ReadTestCase(Folder + "PlainRefMemberConsumer.cs"), library);
+
+        var assembly = Assert.IsAssignableFrom<IAssemblySymbol>(consumer.GetAssemblyOrModuleSymbol(library));
+        Assert.DoesNotContain(assembly.Modules.Single().ReferencedAssemblies,
+            static identity => identity.Name == "Kassyi.GSharp.Core");
+        Assert.Null(consumer.GetTypeByMetadataName("Kassyi.GSharp.Stdlib.GpuMath.GpuBigIntRef"));
+
+        var diagnostics = await RunAsync(dialect, consumer);
+
+        Assert.Equal([(Analyzer, 14, 30, 14, 31)], diagnostics.Ranges(GSharpDiagnostics.DeviceFunctionNotExported.Id));
+        Assert.Contains(diagnostics, static d =>
+            d.Id == GSharpDiagnostics.DeviceFunctionNotExported.Id &&
+            d.Message.Contains("'PlainRef.op_Implicit' is declared in 'PlainLib'", StringComparison.Ordinal));
+    }
+
+    // Two ref structs whose conversions create each other: the record cannot carry the bodies of such a cycle yet, so
+    // the consumer reports each conversion (line 12: a, line 13: b) instead of failing in the C++ build
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task RefStructsConvertingToEachOther_CycleOfBodies_ReportsGsh0089AtEachConversion(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", null,
+            RoslynTestUtility.ReadTestCase(Folder + "RefStructCycleLibrary.cs"));
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "RefStructCycleConsumer.cs"),
+            library);
+
+        Assert.Equal([(Analyzer, 12, 24, 12, 25), (Analyzer, 13, 27, 13, 28)],
+            diagnostics.Ranges(GSharpDiagnostics.DeviceExportUnusable.Id, "cycle of structs"));
+        Assert.Empty(diagnostics.Where(static d => d.Id is "GSH0088" or "GSH0090"));
+    }
+
+    [Theory]
+    [InlineData("Cpu", "RefStructConversionKernelConsumer.cs")]
+    [InlineData("Cuda", "RefStructConversionKernelConsumer.cs")]
+    [InlineData("Cpu", "RefStructConversionMemberConsumer.cs")]
+    [InlineData("Cuda", "RefStructConversionMemberConsumer.cs")]
+    [InlineData("Cpu", "RefStructConversionMacroConsumer.cs")]
+    [InlineData("Cuda", "RefStructConversionMacroConsumer.cs")]
+    [InlineData("Cpu", "RefStructConversionNestedMacroConsumer.cs")]
+    [InlineData("Cuda", "RefStructConversionNestedMacroConsumer.cs")]
+    [Scenario(TestScenario.HappyPath)]
+    public async Task LibraryWithRecords_RefStructConversion_ReportsNothing(string dialect, string consumer)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", null, s_refStructLibrary);
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + consumer), library);
+
+        Assert.Empty(diagnostics.Where(static d => d.Id is "GSH0088" or "GSH0089" or "GSH0090"));
+    }
+
     // Partial [GpuDeviceFunction] export divergence matches between PartialDefinitionPart and
     // PartialImplementationPart, and consumer assemblies diagnose variant arguments while accepting uniform ones
     [Fact]
@@ -763,11 +944,14 @@ public class CrossAssemblyDiagnosticsTests
         return (diagnostics, generated);
     }
 
-    private static async Task<ImmutableArray<ReportedDiagnostic>> RunAsync(string dialect, string consumer,
-        Dictionary<string, string>? options, params MetadataReference[] libraries)
+    private static Task<ImmutableArray<ReportedDiagnostic>> RunAsync(string dialect, string consumer,
+        Dictionary<string, string>? options, params MetadataReference[] libraries) =>
+        RunAsync(dialect, DeviceLibraryBuilder.CreateConsumer(consumer, libraries), options);
+
+    private static async Task<ImmutableArray<ReportedDiagnostic>> RunAsync(string dialect, Compilation consumer,
+        Dictionary<string, string>? options = null)
     {
-        var run = await KernelDiagnostics.RunCompilationAsync(DeviceLibraryBuilder.CreateConsumer(consumer, libraries),
-            dialect, options);
+        var run = await KernelDiagnostics.RunCompilationAsync(consumer, dialect, options);
         return run.Analyzer
             .Select(static d => ReportedDiagnostic.From(Analyzer, d))
             .Concat(run.Generator.Select(static d => ReportedDiagnostic.From(DiagnosticOrigin.Generator, d)))

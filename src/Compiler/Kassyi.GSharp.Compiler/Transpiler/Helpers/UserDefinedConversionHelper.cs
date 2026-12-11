@@ -13,12 +13,20 @@ internal static class UserDefinedConversionHelper
     /// </summary>
     public static bool TryAppendImplicitConversion(ExpressionSyntax expression, ref TranspileContext context)
     {
-        if (GetImplicitConversion(expression, ref context) is not { } conversionMethod)
+        if (FindImplicitConversion(expression, ref context) is not { } conversionMethod)
         {
             return false;
         }
 
+        // A ref struct conversion of another assembly is a C++ member of the struct that its record defines
         var model = context.Query.SemanticModel;
+        if (ImportedStructMembers.TryFailUnusableConversion(conversionMethod, expression, viaMacroArgument: false,
+                ref context) ||
+            !StructConversionEmitter.IsEmittedStructConversion(conversionMethod, model.Compilation))
+        {
+            return false;
+        }
+
         var previousSuppressed = context.Emitter.SuppressImplicitConversionNode;
         context.Emitter.SuppressImplicitConversionNode = expression;
         try
@@ -41,10 +49,12 @@ internal static class UserDefinedConversionHelper
     /// user-defined implicit conversion. It writes nothing.
     /// </summary>
     public static bool HasImplicitConversion(ExpressionSyntax expression, ref TranspileContext context) =>
-        GetImplicitConversion(expression, ref context) != null;
+        FindImplicitConversion(expression, ref context) is { } conversion &&
+        StructConversionEmitter.IsEmittedStructConversion(conversion, context.Query.SemanticModel.Compilation);
 
-    // The conversion operator that <expression> is written with, or null when it is written as it is
-    private static IMethodSymbol? GetImplicitConversion(ExpressionSyntax expression, ref TranspileContext context)
+    // The implicit user-defined conversion operator of <expression> after struct substitution, or null when there is
+    // none to write; whether the operator can be written is decided by the callers
+    private static IMethodSymbol? FindImplicitConversion(ExpressionSyntax expression, ref TranspileContext context)
     {
         if (expression is ParenthesizedExpressionSyntax ||
             context.Emitter.SuppressImplicitConversionNode == expression ||
@@ -73,13 +83,7 @@ internal static class UserDefinedConversionHelper
             return null;
         }
 
-        conversionMethod = SubstituteStructConversion(conversionMethod, ref context);
-        if (!StructConversionEmitter.IsEmittedStructConversion(conversionMethod, model.Compilation))
-        {
-            return null;
-        }
-
-        return conversionMethod;
+        return SubstituteStructConversion(conversionMethod, ref context);
     }
 
     /// <summary>
