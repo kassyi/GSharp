@@ -4,7 +4,10 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 
 using static FermatTestMath;
 
-/// <summary>Tests of <see cref="PietrzakArithmetic.PowAbs"/> on the host modulus, against <see cref="BigInteger"/>.</summary>
+/// <summary>
+/// Tests of <see cref="PietrzakArithmetic.PowAbs"/> and <see cref="PietrzakArithmetic.MulPow64"/> on the host modulus, against
+/// <see cref="BigInteger"/>.
+/// </summary>
 [TestTarget(ExecutionTarget.CpuExecution)]
 [Category(TestCategory.Stdlib)]
 public class PietrzakArithmeticTests
@@ -62,5 +65,52 @@ public class PietrzakArithmeticTests
 
         Assert.IsType<ArgumentOutOfRangeException>(zero);
         Assert.IsType<ArgumentOutOfRangeException>(negative);
+    }
+
+    // Exponents with bit 63 set: the smallest, the largest, one with a long zero run below the top bit and a dense one.
+    private static readonly ulong[] s_challenges =
+    [
+        1UL << 63, ulong.MaxValue, (1UL << 63) | 1, 0xA5A5_5A5A_F0F0_0F0FUL,
+    ];
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [MemberData(nameof(Exponents))]
+    public void MulPow64_ChallengesOfEveryShape_MatchesModPow(int e)
+    {
+        using var modulus = new QuadraticHostModulus(e);
+        var n = ModulusOf(e);
+        var random = new Random(1412 + e);
+
+        foreach (var challenge in s_challenges)
+        {
+            var baseValue = RandomBelow(random, n - 2) + 1;
+            var factor = RandomBelow(random, n - 2) + 1;
+            var math = new PietrzakArithmetic(modulus);
+
+            var actual = math.MulPow64(ToWords(baseValue, modulus.Words), challenge, ToWords(factor, modulus.Words));
+
+            // base^challenge * factor mod N in 63 squarings, whatever the other bits are.
+            // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/PietrzakArithmetic.cs:ChallengeSquarings `63` -> `62`
+            // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/PietrzakArithmetic.cs:MulPow64 `((exponent >> bit) & 1) != 0` -> `((exponent >> bit) & 1) == 0`
+            Assert.Equal(BigInteger.ModPow(baseValue, challenge, n) * factor % n, FromWords(actual));
+            Assert.Equal(63L, math.Squarings);
+        }
+    }
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(0UL)]
+    [InlineData(1UL)]
+    [InlineData((1UL << 63) - 1)]
+    public void MulPow64_ExponentWithoutTheTopBit_Throws(ulong challenge)
+    {
+        // The count of 63 squarings is right only when bit 63 is set; a challenge without it would give another power.
+        using var modulus = new QuadraticHostModulus(5);
+        var words = ToWords(3, modulus.Words);
+
+        var exception = Record.Exception(() => new PietrzakArithmetic(modulus).MulPow64(words, challenge, words));
+
+        Assert.IsType<ArgumentOutOfRangeException>(exception);
     }
 }

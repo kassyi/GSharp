@@ -132,7 +132,11 @@ public static partial class AotContexts
 public const string SimpleTernaryKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ControlFlowKernels__SimpleTernaryKernel(GSharpArray<int> __gsharp_id_0_a, GSharpArray<int> __gsharp_id_1_b, GSharpArray<double> __gsharp_id_2_result, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_3_tid = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_2_result, __gsharp_id_3_tid, 1742539794u)=(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_tid, 1524566422u)>__gsharp_array_at(__gsharp_id_1_b, __gsharp_id_3_tid, 1759906452u)?__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_tid, 717705174u):__gsharp_array_at(__gsharp_id_1_b, __gsharp_id_3_tid, 637015904u)*1.5);
+__gsharp_array_at(__gsharp_id_2_result, __gsharp_id_3_tid, 1742539794u)=(([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_tid, 1524566422u);
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_b, __gsharp_id_3_tid, 1759906452u);
+return __gsharp_seq_0>__gsharp_seq_1;
+}())?__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_tid, 717705174u):__gsharp_array_at(__gsharp_id_1_b, __gsharp_id_3_tid, 637015904u)*1.5);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

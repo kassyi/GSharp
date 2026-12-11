@@ -2128,7 +2128,15 @@ __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_i = (int)threadIdx.x;
 if(__gsharp_id_1_i<__gsharp_id_0_s.length)
 {
-__gsharp_id_0_s[__gsharp_id_1_i].Item1=__gsharp_add_i32(__gsharp_id_0_s[__gsharp_id_1_i].Item1,__gsharp_id_0_s[__gsharp_id_1_i].Item2);
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_id_0_s[__gsharp_id_1_i].Item1;
+int __gsharp_seq_1 = ([&]() {
+auto __gsharp_seq_2 = __gsharp_id_0_s[__gsharp_id_1_i].Item1;
+auto __gsharp_seq_3 = __gsharp_id_0_s[__gsharp_id_1_i].Item2;
+return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
+}());
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
 }
 }
 ";
@@ -2397,7 +2405,11 @@ __gsharp_launch_epoch = __gsharp_epoch;
 __shared__ System_ValueTuple<int, int> __gsharp_id_2_shared[32];
 int __gsharp_id_3_i = (int)threadIdx.x;
 __gsharp_id_2_shared[__gsharp_id_3_i].Item1=__gsharp_array_at(__gsharp_id_0_values, __gsharp_id_3_i, 1559018847u);
-__gsharp_id_2_shared[__gsharp_id_3_i].Item2=__gsharp_mul_i32(__gsharp_array_at(__gsharp_id_0_values, __gsharp_id_3_i, 957610823u),__gsharp_array_at(__gsharp_id_0_values, __gsharp_id_3_i, 174218032u));
+__gsharp_id_2_shared[__gsharp_id_3_i].Item2=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_values, __gsharp_id_3_i, 957610823u);
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_values, __gsharp_id_3_i, 174218032u);
+return __gsharp_mul_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 __syncthreads();
 __gsharp_array_at(__gsharp_id_1_o, __gsharp_id_3_i, 69069112u)=__gsharp_add_i32(__gsharp_id_2_shared[__gsharp_sub_i32(31,__gsharp_id_3_i)].Item1,__gsharp_id_2_shared[__gsharp_sub_i32(31,__gsharp_id_3_i)].Item2);
 }
@@ -2728,7 +2740,7 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-__gsharp_fusion_res += ([&](auto __gsharp_id_2_t) {
+__gsharp_fusion_res += ([&](System_ValueTuple<int, int> __gsharp_id_2_t) {
 return __gsharp_mul_i32(__gsharp_id_2_t.Item1,__gsharp_id_2_t.Item2);
 }
 )(__gsharp_val_0);

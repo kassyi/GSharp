@@ -86,6 +86,11 @@ _(Note: These functions adhere to IEEE-754 precision. For raw, uncompromised spe
 | `Math.Max` / `MathF.Max` / `float.Max` / `double.Max` | `__gsharp_max_f32` | `__gsharp_max_f64` |
 | `float.MinNumber` / `double.MinNumber` | `__gsharp_min_number_f32` (`fminf`) | `__gsharp_min_number_f64` (`fmin`) |
 | `float.MaxNumber` / `double.MaxNumber` | `__gsharp_max_number_f32` (`fmaxf`) | `__gsharp_max_number_f64` (`fmax`) |
+| `MathF.MaxMagnitude` / `float.MaxMagnitude`, `Math.MaxMagnitude` / `double.MaxMagnitude` | `__gsharp_max_magnitude_f32` | `__gsharp_max_magnitude_f64` |
+| `MathF.MinMagnitude` / `float.MinMagnitude`, `Math.MinMagnitude` / `double.MinMagnitude` | `__gsharp_min_magnitude_f32` | `__gsharp_min_magnitude_f64` |
+| `MathF.CopySign` / `float.CopySign`, `Math.CopySign` / `double.CopySign` | `__gsharp_copysign_f32` | `__gsharp_copysign_f64` |
+| `MathF.ILogB` / `float.ILogB`, `Math.ILogB` / `double.ILogB` | `__gsharp_ilogb_f32` | `__gsharp_ilogb_f64` |
+| `Math.Sign` / `MathF.Sign` / `float.Sign` / `double.Sign` (`float`, `double`) | `__gsharp_sign_f32` | `__gsharp_sign_f64` |
 | `Math.Sqrt` / `MathF.Sqrt` | `sqrtf` | `sqrt` |
 | `Math.Exp` / `MathF.Exp` | `expf` | `exp` |
 | `Math.Log` / `MathF.Log` | `logf` | `log` |
@@ -103,11 +108,15 @@ _(Note: These functions adhere to IEEE-754 precision. For raw, uncompromised spe
 
 `float.MaxNumber` / `MinNumber` and `double.MaxNumber` / `MinNumber` ignore NaN inputs instead. `MaxNumber` maps to `fmaxf` / `fmax` and `MinNumber` to `fminf` / `fmin`, one instruction each for both types. To test for NaN, use `float.IsNaN` rather than payload equality, because CUDA NaN payloads can differ from .NET.
 
+`MaxMagnitude`, `MinMagnitude`, and `CopySign` are bit operations. They return one of their operands, or the operand with the sign of the other, so the payload of a NaN and the sign of a zero are kept, unlike `Max` and `Min` above. `MaxMagnitude(-2, 2)` is `2`, and `MinMagnitude(-2, 2)` is `-2`. `ILogB` returns `int.MinValue` for `0`, and `int.MaxValue` for NaN and infinities (the `ilogb` of CUDA returns `INT_MIN` for NaN, so it is not used).
+
+`Math.Sign` of a `float` or `double` throws `ArithmeticException` for NaN, as in C#, on the native CPU build, the managed path, and the checked CUDA build. The release CUDA build does not test for NaN (§6.3 of the [semantics charter](../01_language/06_semantics.md)), so the value it gives for NaN is not defined.
+
 `Math.Clamp` compares against `min` first, as .NET does. So `Math.Clamp(float.NaN, 0f, 1f)` is `NaN`, and the sign of zero is preserved.
 
 `Math.Round` / `MathF.Round` round half to even (`Math.Round(2.5) == 2`) through `rint` / `rintf`, not `round`. Only the single-argument `double` and `float` overloads are supported. Overloads that take digits, `MidpointRounding`, or `decimal` report [`GSH0109`](diagnostics/GSH0109.md).
 
-`Math.Min`, `Math.Max`, and `Math.Clamp` also support `sbyte`, `byte`, `short`, `ushort`, `int`, `uint`, `long`, `ulong`, `nint`, and `nuint`. `Math.Abs` (`sbyte`, `short`, `int`, `long`, `nint`) throws `OverflowException` on `MinValue`, as in C#. `Math.Sign` supports `sbyte`, `short`, `int`, `long`, and `nint`. Constants (`Math.PI`, `Math.E`, `MathF.PI`) emit their literal values.
+`Math.Min`, `Math.Max`, and `Math.Clamp` also support `sbyte`, `byte`, `short`, `ushort`, `int`, `uint`, `long`, `ulong`, `nint`, and `nuint`. `Math.Abs` (`sbyte`, `short`, `int`, `long`, `nint`) throws `OverflowException` on `MinValue`, as in C#. `Math.Sign` supports `sbyte`, `short`, `int`, `long`, `nint`, `float`, and `double`. `Math.BigMul` supports `int * int` (a `long`), `uint * uint` (a `ulong`), and the `out` forms of `long`, `ulong`, `nint`, and `nuint`, which return the high half and write the low half. `BigMul` forms that return `Int128` or `UInt128`, and the tuple overloads of `Math.DivRem`, report [`GSH0109`](diagnostics/GSH0109.md). `Math.DivRem(a, b, out remainder)` of `int` and `long` divides as `/` and `%` do (§6.4). Constants (`Math.PI`, `Math.E`, `MathF.PI`) emit their literal values.
 
 The C++ dialect maps the same members as CUDA. Any other member or generic math overload (such as `Math.Round(double, int)`, `MathF.Cbrt`, `int.Max`, or `float.Clamp`) reports [`GSH0109`](diagnostics/GSH0109.md).
 

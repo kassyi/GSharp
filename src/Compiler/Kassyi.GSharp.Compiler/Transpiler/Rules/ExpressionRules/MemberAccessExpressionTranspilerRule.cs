@@ -13,7 +13,14 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
             symbol = context.Query.SemanticModel.GetSymbol(invocation);
         }
 
-        if (CallTargetEmitter.TryFailMethodGroup(node, symbol, ref context))
+        if (DelegateInvocation.IsInvokeMethodGroup(node, symbol))
+        {
+            context.Visitor.Visit(node.Expression);
+            return;
+        }
+
+        if (CallTargetEmitter.TryFailMethodGroup(node, symbol, ref context) ||
+            MathMethodGroupEmitter.TryAppend(node, symbol, ref context))
         {
             return;
         }
@@ -347,12 +354,16 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
             context.Emitter.CurrentStructType);
         if (member.CopyType is { } copyType)
         {
-            // <struct type>(<receiver>): the copy of a readonly receiver that C# calls the getter on (#610)
+            // <struct type>(<receiver>): the copy of a readonly receiver that C# calls the getter on (#610); a ref
+            // getter into the receiver is called on a named copy: (__gsharp_copy_<n> = <struct type>(<receiver>))
+            var named = ReceiverCopyStorage.Begin(node, member.Symbol, ref context);
             context.Emitter.Dialect.AppendType(ref context, copyType);
             using (context.Emitter.Writer.Parentheses())
             {
                 AppendMemberReceiver(node, memberSymbol, ref context);
             }
+
+            ReceiverCopyStorage.End(named, ref context);
         }
         else
         {

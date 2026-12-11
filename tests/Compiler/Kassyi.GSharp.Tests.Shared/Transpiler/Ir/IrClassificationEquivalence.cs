@@ -246,7 +246,8 @@ internal sealed class IrClassificationEquivalence
                 found.Add(new EffectDifference(expression, kind, old, ir,
                     $"{where}: {syntax} ({(isLocation ? "location" : "value")}): " +
                     $"syntax reads {old.Reads} writes {old.Writes}, IR reads {ir.Reads} writes {ir.Writes}, " +
-                    $"syntax throws {old.MayThrow}, IR throws {ir.MayThrow}"));
+                    $"syntax throws {old.MayThrow}, IR throws {ir.MayThrow}, " +
+                    $"syntax emits {old.EmitsCheck}, IR emits {ir.EmitsCheck}"));
             }
         }
 

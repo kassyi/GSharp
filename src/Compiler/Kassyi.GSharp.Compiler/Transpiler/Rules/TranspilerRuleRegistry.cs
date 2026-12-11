@@ -49,6 +49,8 @@ internal sealed class TranspilerRuleRegistry
             new NullableGetValueOrDefaultRule(),
             new StringIsNullOrEmptyTranspilerRule(),
             new MathAbsTranspilerRule(),
+            new MathDivRemTranspilerRule(),
+            new MathSignFloatTranspilerRule(),
             new StackLinqFusionRule(),
             new StackLinqTranspilerRule()
         );
@@ -179,6 +181,7 @@ internal sealed class TranspilerRuleRegistry
             SyntaxKind.PointerIndirectionExpression
         ], new PrefixUnaryExpressionTranspilerRule());
         registry.Register(SyntaxKind.SwitchExpression, new SwitchExpressionTranspilerRule());
+        registry.Register(SyntaxKind.SizeOfExpression, new SizeOfExpressionTranspilerRule());
         registry.Register(SyntaxKind.ThisExpression, new ThisExpressionTranspilerRule());
         registry.Register(SyntaxKind.WithExpression, new WithExpressionTranspilerRule());
 

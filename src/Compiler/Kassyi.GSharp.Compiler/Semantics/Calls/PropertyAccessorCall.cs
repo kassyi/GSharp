@@ -53,12 +53,35 @@ internal static class PropertyAccessorCall
     /// <summary>
     /// Whether the getter of <paramref name="property"/> is a <c>const</c> member function: a <c>readonly</c> getter
     /// (of a <c>readonly</c> struct, or marked <c>readonly</c>), or one that writes nothing the caller can see
-    /// (<see cref="DeviceFunctionEffects"/>). Any other getter may change its receiver (#610).
+    /// (<see cref="DeviceFunctionEffects"/>). Any other getter may change its receiver (#610). A <c>ref</c> getter
+    /// marked <c>[UnscopedRef]</c> hands out a reference to a field of the receiver itself, which a <c>const</c>
+    /// member function cannot return as a writable reference, so it counts as writing unless it is <c>readonly</c>.
     /// </summary>
     public static bool IsConstGetter(IPropertySymbol property, Compilation compilation) =>
         property.GetMethod is not { } getter ||
         getter.IsReadOnly ||
-        DeviceFunctionEffects.Classify(getter, compilation) == DeviceFunctionEffect.None;
+        (!ReturnsReceiverMemory(property) &&
+         DeviceFunctionEffects.Classify(getter, compilation) == DeviceFunctionEffect.None);
+
+    /// <summary>
+    /// Whether the getter of <paramref name="property"/> returns a reference to a field of its receiver (a <c>ref</c>
+    /// getter marked <c>[UnscopedRef]</c>), which therefore lives as long as the receiver does. Called on the copy
+    /// that C# makes of a readonly receiver, the copy must live as long as the reference.
+    /// </summary>
+    public static bool ReturnsReceiverMemory(IPropertySymbol property) =>
+        property is { ReturnsByRef: true, GetMethod: { } getter } && IsUnscopedRef(property, getter);
+
+    private static bool IsUnscopedRef(IPropertySymbol property, IMethodSymbol getter) =>
+        HasUnscopedRef(property) || HasUnscopedRef(getter);
+
+    private static bool HasUnscopedRef(ISymbol symbol) =>
+        symbol.GetAttributes()
+            .AsStackEnumerable()
+            .Any(static a => a.AttributeClass is
+            {
+                Name: "UnscopedRefAttribute",
+                ContainingNamespace: var ns
+            } && ns.IsSystemDiagnosticsCodeAnalysis());
 
     /// <summary>
     /// The struct type of the copy that <paramref name="node"/> calls the getter of <paramref name="symbol"/> on, or
@@ -83,8 +106,9 @@ internal static class PropertyAccessorCall
     public static INamedTypeSymbol? PlanCopyType(SyntaxNode node, ISymbol? symbol, SemanticModel model,
         ITranspilerDialect dialect, INamedTypeSymbol? currentStruct)
     {
-        if (IsAssignmentTarget(node) ||
-            symbol is not IPropertySymbol property ||
+        // A ref-returning property is an assignment target by its result, not by a setter: its getter still runs
+        if (symbol is not IPropertySymbol property ||
+            (IsAssignmentTarget(node) && !property.ReturnsByRef) ||
             !NeedsCopy(property, dialect, model.Compilation) ||
             model.GetSafeOperation(node) is not IPropertyReferenceOperation { Instance: { } receiver } ||
             !ReadOnlyReceivers.IsReadOnlyVariable(receiver))

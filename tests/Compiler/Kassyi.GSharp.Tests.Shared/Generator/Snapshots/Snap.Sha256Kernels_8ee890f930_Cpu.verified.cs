@@ -70,11 +70,35 @@ unsigned int __gsharp_id_4_w[64]{};
 int __gsharp_id_5_offset = __gsharp_mul_i32(__gsharp_id_0_tid,64);
 for(int __gsharp_id_6_i = 0;__gsharp_id_6_i<16;__gsharp_id_6_i++)
 {
-__gsharp_id_4_w[__gsharp_id_6_i]=(unsigned int)(__gsharp_shl_i32(__gsharp_array_at(__gsharp_id_1_input, __gsharp_add_i32(__gsharp_id_5_offset,__gsharp_mul_i32(__gsharp_id_6_i,4)), ""G#: a null array is read at Sha256Kernels.cs(59,27)""),24))|(unsigned int)(__gsharp_shl_i32(__gsharp_array_at(__gsharp_id_1_input, __gsharp_add_i32(__gsharp_add_i32(__gsharp_id_5_offset,__gsharp_mul_i32(__gsharp_id_6_i,4)),1), ""G#: a null array is read at Sha256Kernels.cs(60,27)""),16))|(unsigned int)(__gsharp_shl_i32(__gsharp_array_at(__gsharp_id_1_input, __gsharp_add_i32(__gsharp_add_i32(__gsharp_id_5_offset,__gsharp_mul_i32(__gsharp_id_6_i,4)),2), ""G#: a null array is read at Sha256Kernels.cs(61,27)""),8))|__gsharp_array_at(__gsharp_id_1_input, __gsharp_add_i32(__gsharp_add_i32(__gsharp_id_5_offset,__gsharp_mul_i32(__gsharp_id_6_i,4)),3), ""G#: a null array is read at Sha256Kernels.cs(62,20)"");
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_id_4_w[__gsharp_id_6_i];
+unsigned int __gsharp_seq_1 = ([&]() {
+auto __gsharp_seq_2 = (unsigned int)(__gsharp_shl_i32(__gsharp_array_at(__gsharp_id_1_input, __gsharp_add_i32(__gsharp_id_5_offset,__gsharp_mul_i32(__gsharp_id_6_i,4)), ""G#: a null array is read at Sha256Kernels.cs(59,27)""),24));
+auto __gsharp_seq_3 = (unsigned int)(__gsharp_shl_i32(__gsharp_array_at(__gsharp_id_1_input, __gsharp_add_i32(__gsharp_add_i32(__gsharp_id_5_offset,__gsharp_mul_i32(__gsharp_id_6_i,4)),1), ""G#: a null array is read at Sha256Kernels.cs(60,27)""),16));
+auto __gsharp_seq_4 = __gsharp_seq_2|__gsharp_seq_3;
+auto __gsharp_seq_5 = (unsigned int)(__gsharp_shl_i32(__gsharp_array_at(__gsharp_id_1_input, __gsharp_add_i32(__gsharp_add_i32(__gsharp_id_5_offset,__gsharp_mul_i32(__gsharp_id_6_i,4)),2), ""G#: a null array is read at Sha256Kernels.cs(61,27)""),8));
+auto __gsharp_seq_6 = __gsharp_seq_4|__gsharp_seq_5;
+auto __gsharp_seq_7 = __gsharp_array_at(__gsharp_id_1_input, __gsharp_add_i32(__gsharp_add_i32(__gsharp_id_5_offset,__gsharp_mul_i32(__gsharp_id_6_i,4)),3), ""G#: a null array is read at Sha256Kernels.cs(62,20)"");
+return __gsharp_seq_6|__gsharp_seq_7;
+}());
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
 }
 for(int __gsharp_id_7_i = 16;__gsharp_id_7_i<64;__gsharp_id_7_i++)
 {
-__gsharp_id_4_w[__gsharp_id_7_i]=__gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__MessageSigma1(__gsharp_id_4_w[__gsharp_sub_i32(__gsharp_id_7_i,2)])+__gsharp_id_4_w[__gsharp_sub_i32(__gsharp_id_7_i,7)]+__gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__MessageSigma0(__gsharp_id_4_w[__gsharp_sub_i32(__gsharp_id_7_i,15)])+__gsharp_id_4_w[__gsharp_sub_i32(__gsharp_id_7_i,16)];
+([&]() {
+auto&& __gsharp_seq_8 = __gsharp_id_4_w[__gsharp_id_7_i];
+unsigned int __gsharp_seq_9 = ([&]() {
+auto __gsharp_seq_10 = __gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__MessageSigma1(__gsharp_id_4_w[__gsharp_sub_i32(__gsharp_id_7_i,2)]);
+auto __gsharp_seq_11 = __gsharp_id_4_w[__gsharp_sub_i32(__gsharp_id_7_i,7)];
+auto __gsharp_seq_12 = __gsharp_seq_10+__gsharp_seq_11;
+auto __gsharp_seq_13 = __gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__MessageSigma0(__gsharp_id_4_w[__gsharp_sub_i32(__gsharp_id_7_i,15)]);
+auto __gsharp_seq_14 = __gsharp_seq_12+__gsharp_seq_13;
+auto __gsharp_seq_15 = __gsharp_id_4_w[__gsharp_sub_i32(__gsharp_id_7_i,16)];
+return __gsharp_seq_14+__gsharp_seq_15;
+}());
+return __gsharp_seq_8 = __gsharp_seq_9;
+}());
 }
 unsigned int __gsharp_id_8_a = 0x6a09e667;
 unsigned int __gsharp_id_9_b = 0xbb67ae85;
@@ -86,7 +110,11 @@ unsigned int __gsharp_id_14_g = 0x1f83d9ab;
 unsigned int __gsharp_id_15_h = 0x5be0cd19;
 for(int __gsharp_id_16_i = 0;__gsharp_id_16_i<64;__gsharp_id_16_i++)
 {
-unsigned int __gsharp_id_17_t1 = __gsharp_id_15_h+__gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__RoundSigma1(__gsharp_id_12_e)+__gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__Ch(__gsharp_id_12_e,__gsharp_id_13_f,__gsharp_id_14_g)+__gsharp_id_3_k[__gsharp_id_16_i]+__gsharp_id_4_w[__gsharp_id_16_i];
+unsigned int __gsharp_id_17_t1 = ([&]() {
+auto __gsharp_seq_16 = __gsharp_id_15_h+__gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__RoundSigma1(__gsharp_id_12_e)+__gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__Ch(__gsharp_id_12_e,__gsharp_id_13_f,__gsharp_id_14_g)+__gsharp_id_3_k[__gsharp_id_16_i];
+auto __gsharp_seq_17 = __gsharp_id_4_w[__gsharp_id_16_i];
+return __gsharp_seq_16+__gsharp_seq_17;
+}());
 unsigned int __gsharp_id_18_t2 = __gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__RoundSigma0(__gsharp_id_8_a)+__gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__Maj(__gsharp_id_8_a,__gsharp_id_9_b,__gsharp_id_10_c);
 __gsharp_id_15_h=__gsharp_id_14_g;
 __gsharp_id_14_g=__gsharp_id_13_f;
@@ -265,7 +293,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Henicos__Benchmarks__Com
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__Sha256Kernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -274,43 +305,48 @@ int32_t __gsharp_bx = (int32_t)(__gsharp_block_index % __gsharp_grid_dim_x);
 int32_t __gsharp_by = (int32_t)((__gsharp_block_index / __gsharp_grid_dim_x) % __gsharp_grid_dim_y);
 int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_dim_x * __gsharp_grid_dim_y));
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
-std::vector<__gsharp_context_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__Sha256Kernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
+__gsharp_active_error_slot = &__gsharp_launch_error;
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
 }
-std::atomic<bool> __gsharp_any_active{true};
+bool __gsharp_any_active = true;
 while (__gsharp_any_active)
 {
 __gsharp_any_active = false;
 int32_t __gsharp_threads_per_block = (int32_t)(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-for (int32_t __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
+uint32_t __gsharp_ctx_tid = 0;
+for (int32_t __gsharp_tz = 0; __gsharp_tz < (int32_t)__gsharp_block_dim_z; __gsharp_tz++)
 {
-__gsharp_active_error_slot = &__gsharp_launch_error;
-int32_t __gsharp_tx = __gsharp_thread_index % __gsharp_block_dim_x;
-int32_t __gsharp_ty = (__gsharp_thread_index / __gsharp_block_dim_x) % __gsharp_block_dim_y;
-int32_t __gsharp_tz = __gsharp_thread_index / (__gsharp_block_dim_x * __gsharp_block_dim_y);
-uint32_t __gsharp_ctx_tid = __gsharp_tz * __gsharp_block_dim_y * __gsharp_block_dim_x + __gsharp_ty * __gsharp_block_dim_x + __gsharp_tx;
-if (__gsharp_contexts[__gsharp_ctx_tid].__gsharp_state != -1 && !__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_block_barrier && !__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_grid_sync)
+for (int32_t __gsharp_ty = 0; __gsharp_ty < (int32_t)__gsharp_block_dim_y; __gsharp_ty++)
+{
+for (int32_t __gsharp_tx = 0; __gsharp_tx < (int32_t)__gsharp_block_dim_x; __gsharp_tx++, __gsharp_ctx_tid++)
+{
+auto& __gsharp_thread_ctx = __gsharp_contexts[__gsharp_ctx_tid];
+if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
 {
 try
 {
-__gsharp_set_thread_idx(__gsharp_tx, __gsharp_ty, __gsharp_tz, __gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
-__gsharp_k_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__Sha256Kernel(__gsharp_id_0_input, __gsharp_id_1_output, __gsharp_id_2_numMessages, &__gsharp_contexts[__gsharp_ctx_tid]);
-if (__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_grid_sync)
+__gsharp_set_thread_only_idx(__gsharp_tx, __gsharp_ty, __gsharp_tz);
+__gsharp_k_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__Sha256Kernel(__gsharp_id_0_input, __gsharp_id_1_output, __gsharp_id_2_numMessages, &__gsharp_thread_ctx);
+if (__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
 {
 __gsharp_trap(GSharpErrorCode::InvalidOperation, ""G#: Gpu.SyncGrid reached in Sha256Kernels.Sha256Kernel, which is not [GpuKernel(Cooperative = true)]"");
 }
 }
 catch (const __gsharp_step_abort&)
 {
-__gsharp_contexts[__gsharp_ctx_tid].__gsharp_state = -1;
-__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_block_barrier = false;
-__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_grid_sync = false;
+__gsharp_thread_ctx.__gsharp_state = -1;
+__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier = false;
+__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync = false;
 }
-if (__gsharp_contexts[__gsharp_ctx_tid].__gsharp_state != -1 && !__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_block_barrier && !__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_grid_sync)
+if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
 {
 __gsharp_any_active = true;
+}
+}
 }
 }
 }
@@ -331,6 +367,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {
