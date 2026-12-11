@@ -194,7 +194,7 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
     // The value is converted to the type of the target when it is evaluated (C# spec §12.21.2)
     private static void TranspileSequencedAssignment(AssignmentExpressionSyntax node, ref TranspileContext context)
     {
-        if (node.Left is ElementAccessExpressionSyntax element &&
+        if (node.Left.UnwrapParentheses() is ElementAccessExpressionSyntax element &&
             ArrayNullCheck.IsArrayElement(element, context.Query.SemanticModel))
         {
             TranspileSequencedElementAssignment(node, element, ref context);

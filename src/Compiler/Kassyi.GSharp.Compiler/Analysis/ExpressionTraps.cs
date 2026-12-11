@@ -74,6 +74,8 @@ internal static class ExpressionTraps
 
     private static bool MayTrapBeforeStore(ExpressionSyntax target, SemanticModel model, bool written)
     {
+        // (a[i]) = v stores like a[i] = v: the element is checked at the store, after the value
+        target = target.UnwrapParentheses();
         if (HasLoweredArrayCheck(target))
         {
             return true;
