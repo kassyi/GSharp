@@ -16,6 +16,9 @@ internal static class GridWideAddSubtract
     /// <summary>The words of one tile, a multiple of 32.</summary>
     internal const int DefaultTileWords = 8192;
 
+    /// <summary>The widest tile <see cref="TileWordsOverride"/> accepts.</summary>
+    internal const int MaxTileWords = 1 << 20;
+
     private static readonly AsyncLocal<int?> s_minWordsOverride = new();
     private static readonly AsyncLocal<int?> s_tileWordsOverride = new();
 
@@ -30,18 +33,18 @@ internal static class GridWideAddSubtract
     }
 
     /// <summary>
-    /// Gets or sets the words of one tile (a multiple of 32), for the current execution context; used by tests and
-    /// benchmarks. <see langword="null"/> selects <see cref="DefaultTileWords"/>.
+    /// Gets or sets the words of one tile (a multiple of 32, at most <see cref="MaxTileWords"/>), for the current
+    /// execution context; used by tests and benchmarks. <see langword="null"/> selects <see cref="DefaultTileWords"/>.
     /// </summary>
     internal static int? TileWordsOverride
     {
         get => s_tileWordsOverride.Value;
         set
         {
-            if (value is { } words && (words <= 0 || words % 32 != 0))
+            if (value is { } words && (words <= 0 || words % 32 != 0 || words > MaxTileWords))
             {
                 throw new ArgumentOutOfRangeException(
-                    nameof(value), value, "A tile is a positive multiple of 32 words.");
+                    nameof(value), value, "A tile is a positive multiple of 32 words, at most MaxTileWords.");
             }
 
             s_tileWordsOverride.Value = value;
@@ -55,7 +58,7 @@ internal static class GridWideAddSubtract
     internal static int TileCount(int words)
     {
         var tileWords = TileWordsOverride ?? DefaultTileWords;
-        return (words + tileWords - 1) / tileWords;
+        return (int)(((long)words + tileWords - 1) / tileWords);
     }
 
     /// <summary>

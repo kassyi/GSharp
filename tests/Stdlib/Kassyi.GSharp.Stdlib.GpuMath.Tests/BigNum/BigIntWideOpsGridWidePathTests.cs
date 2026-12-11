@@ -114,6 +114,8 @@ public sealed class BigIntWideOpsGridWidePathTests : IDisposable
     [InlineData(-32)]
     [InlineData(33)]
     [InlineData(100)]
+    [InlineData(GridWideAddSubtract.MaxTileWords + 32)]
+    [InlineData(2_147_483_616)]
     [Scenario(TestScenario.SadPath)]
     public void TileWordsOverride_NotAPositiveMultipleOf32_IsRejected(int words) =>
         Assert.Throws<ArgumentOutOfRangeException>(() => GridWideAddSubtract.TileWordsOverride = words);
