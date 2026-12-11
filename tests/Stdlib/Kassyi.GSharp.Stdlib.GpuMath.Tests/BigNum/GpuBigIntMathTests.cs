@@ -192,7 +192,8 @@ public sealed class GpuBigIntMathTests : IDisposable
     [InlineData(100000, 1024, 100, 98)]
     [InlineData(2_000_000, 1024, 48, 384)]
     [InlineData(5000, 1024, 0, 5)]
-    public void ShiftGridDim_ResultWords_OneBlockPerBlockDimUpToSmLimit(int words, uint blockDim, int smCount, int expected)
+    public void ShiftGridDim_ResultWords_OneBlockPerBlockDimUpToSmLimit(
+        int words, uint blockDim, int smCount, int expected)
     {
         // The launch is a grid of blocks over the words, capped at 8 blocks per SM; up to a block of words stay in one.
         // mutant: GpuBigIntMath.cs:ShiftGridDim `ShiftBlocksPerSm` 8 -> 1 / `Math.Min` -> `Math.Max`
@@ -220,8 +221,8 @@ public sealed class GpuBigIntMathTests : IDisposable
         // equivalent mutant: the stride `BlockDimension.X * GridDimension.X` -> `BlockDimension.X`: block b then
         //         rewrites every word from b * blockDim on with the same value (the source is a separate range), so
         //         the result is unchanged and only the work is duplicated
-        // mutant: GpuBigIntMath.cs:ShiftGridDim `Math.Max(1L, ...)` result forced to 1 is equivalent in value (the grid of
-        //         one block strides over every word), visible only in time
+        // equivalent mutant: GpuBigIntMath.cs:ShiftGridDim result forced to 1: the grid of one block strides over
+        //         every word, so the value is the same and only the time shows it
         var value = RandomValue(seed: 2133, sourceWords);
         using var source = GpuBigUInt.FromBigInteger(Workspace, value, sourceWords);
         using var result = new GpuBigUInt(Workspace, Enumerable.Repeat(uint.MaxValue, resultWords).ToArray());
