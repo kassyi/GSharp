@@ -1,5 +1,6 @@
 #nullable enable
 using Kassyi.GSharp.Core;
+using Kassyi.GSharp.Tests.Shared.Syntax;
 
 namespace Kassyi.GSharp.Tests.Shared.Differential;
 
@@ -484,6 +485,21 @@ public static partial class EvaluationOrderDifferentialKernels
     [GpuKernel]
     public static void CallWithElementThenThrowingConversionKernel(int[] o, int[]? a, int i, int y) =>
         o[0] = CallWithElementThenThrowingConversion(a, i, y);
+
+    // The inner operator macro is computed before the outer call, but the outer left operand comes first in C#, so its
+    // check fails before the division of the inner one
+    [GpuDeviceFunction]
+    private static int MacroWithElementThenNestedDivision(int[]? a, int i, int y)
+    {
+        var b = new InValue(3);
+        var s = new InValue(0);
+        s = new InValue(a[i]) + (b + new InValue(100 / y));
+        return s.V;
+    }
+
+    [GpuKernel]
+    public static void MacroWithElementThenNestedDivisionKernel(int[] o, int[]? a, int i, int y) =>
+        o[0] = MacroWithElementThenNestedDivision(a, i, y);
 }
 
 public struct ThrowingConversionWrap

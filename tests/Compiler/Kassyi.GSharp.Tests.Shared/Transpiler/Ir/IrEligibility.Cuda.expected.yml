@@ -579,6 +579,12 @@
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LongAlternatingChain", unsupported: "Cuda:IrIncrement/-", count: 130}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LongIncrementChain", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LongIncrementChain", unsupported: "Cuda:IrIncrement/-", count: 130}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "Cuda:IrBinary/UserDefined", count: 2}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "Cuda:IrFieldReference/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "Cuda:IrStructCreation/-", count: 4}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NarrowIncrement", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NarrowIncrement", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NestedDivision", reason: "None", count: 1}

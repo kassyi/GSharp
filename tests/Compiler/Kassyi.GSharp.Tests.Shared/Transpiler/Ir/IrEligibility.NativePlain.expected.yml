@@ -1256,6 +1256,14 @@
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LongIncrementChain", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LongIncrementChain", unsupported: "NativePlain:IrIncrement/-", count: 130}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.LongIncrementChainKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", kind: "DeviceFunction", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "NativePlain:IrBinary/UserDefined", count: 2}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision", unsupported: "NativePlain:IrStructCreation/-", count: 4}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivisionKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NarrowIncrement", kind: "DeviceFunction", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NarrowIncrement", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NarrowIncrement", unsupported: "NativePlain:IrIncrement/-", count: 1}

@@ -4248,6 +4248,14 @@
   "EvaluationOrderDifferentialKernels.LongIncrementChainKernel":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
+  "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivision":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 3}
+  "EvaluationOrderDifferentialKernels.MacroWithElementThenNestedDivisionKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
   "EvaluationOrderDifferentialKernels.NarrowIncrement":
     "IrBinary/Helper": {matched: 1}
     "IrConstant/Literal": {matched: 1}

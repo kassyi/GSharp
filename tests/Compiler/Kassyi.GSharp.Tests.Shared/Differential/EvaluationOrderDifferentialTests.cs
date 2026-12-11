@@ -372,6 +372,32 @@ public class EvaluationOrderDifferentialTests
             gridDimX: s.GridX, blockDimX: s.BlockX),
         thrown: static seed => seed == 0 ? Throws<NullReferenceException>() : null);
 
+    // a is null and the inner operator macro divides by zero: the outer left operand a[i] is evaluated first, so the
+    // null error wins. C#: (3 * 10 + 50) is the right operand, then 1 * 10 + 80 = 90
+    internal static readonly DifferentialCase s_macroWithElementThenNestedDivision = Create(
+        nameof(K.MacroWithElementThenNestedDivisionKernel),
+        seeds: [0, 1],
+        inputs: static seed => seed switch
+        {
+            0 => Scalars(0, 0).InNullable<int>("a", null, readOnly: true).InScalar("i", 0).InScalar("y", 0),
+            _ => Scalars(90, 0).InNullable("a", new[] { 1 }, OutputPolicy.Exact).InScalar("i", 0).InScalar("y", 2),
+        },
+        launch: static (b, s) => K.LaunchMacroWithElementThenNestedDivisionKernel(
+            b.Get<int>("o"), b.GetNullable<int>("a"), b.GetScalar<int>("i"), b.GetScalar<int>("y"),
+            gridDimX: s.GridX, blockDimX: s.BlockX),
+        thrown: static seed => seed == 0 ? Throws<NullReferenceException>() : null,
+        // The operator macro has no C# body to run: AddIn(ref result, in left, right) is left * 10 + right, called
+        // with the outer left operand first, then the inner call
+        reference: static (b, _) =>
+        {
+            var a = b.GetNullable<int>("a");
+            int i = b.GetScalar<int>("i");
+            int y = b.GetScalar<int>("y");
+            int left = a is null ? throw new NullReferenceException() : a[i];
+            int right = 3 * 10 + 100 / y;
+            b.Get<int>("o")[0] = left * 10 + right;
+        });
+
     // C#: a[0] is read (1) with k = 0, k becomes 1, b[0] = 5 writes the same element: 1 + 5 = 6 (10 if the value ran first)
     internal static readonly DifferentialCase s_aliasedSequence = Create(
         nameof(K.AliasedSequenceKernel),
@@ -618,6 +644,11 @@ public class EvaluationOrderDifferentialTests
         DifferentialRunner.Run(s_callWithElementThenThrowingConversion);
 
     [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void MacroOperands_NullElementAndNestedZeroDivisor_ThrowsNullReferenceFirst() =>
+        DifferentialRunner.Run(s_macroWithElementThenNestedDivision);
+
+    [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void CompoundAssignment_IndexMovesOnInTheTarget_ReadsTheElementTheValueWrites() =>
         DifferentialRunner.Run(s_aliasedSequence);
@@ -813,14 +844,16 @@ public class EvaluationOrderDifferentialTests
         Action<DiffBuffers, LaunchShape> launch,
         Func<int, ExceptionPolicy?>? thrown = null,
         IReadOnlyDictionary<DiffPath, string>? skipped = null,
-        string? nameSuffix = null) =>
+        string? nameSuffix = null,
+        Action<DiffBuffers, LaunchShape>? reference = null) =>
         new(DiffKernelNames.Of(typeof(K), kernel, nameSuffix))
         {
             Shape = LaunchShapes.SingleThread(),
             Seeds = seeds,
             Inputs = (rng, _) => inputs(rng.Seed),
             Launch = launch,
-            OracleIsLaunch = true,
+            OracleIsLaunch = reference is null,
+            Reference = reference,
             SkippedPaths = skipped,
             ExpectedException = thrown is null ? null : (rng, _) => thrown(rng.Seed),
             Verify = static (b, _) => b.Get<int>("o").AsSpan().SequenceEqual(b.Get<int>("expected"))
