@@ -13,9 +13,10 @@
 // only the test run reads (left out of the build). A segment may start with environment assignments (bash: A=b) and
 // end with output redirections to a file (> f, >> f, 2> f, 2>&1, &> f, PowerShell *> f); both stay with the segment,
 // and the build of a test gets them too, the test then appending (>>) to the file the build wrote, as the one command
-// did. A leading export A=b; (bash) or $env:A='b'; (PowerShell) goes in front of both steps. Anything else gives no
-// plan, and the command runs as before: a test that names no project, a test of an assembly (.dll), an unknown
-// option, a build after a test.
+// did. A leading export A=b; (bash) or $env:A='b'; (PowerShell) goes in front of both steps. One leading
+// `cd <dir> &&` (one word, quoted or not) is planned as if the rest were the command and goes in front of both steps,
+// before the variable prefix. Anything else gives no plan, and the command runs as before: a test that names no
+// project, a test of an assembly (.dll), an unknown option, a build after a test, a cd anywhere else.
 
 import {
   bare,
@@ -246,6 +247,27 @@ export function compilesCommand(command: string): boolean | undefined {
 }
 
 /**
+ * The leading `cd <dir> && ` of the command as written, and the rest after it; null when the command does not start
+ * with one. The directory is a single word that rawWords reads as plain (no substitution, redirection or separator
+ * outside quotes) and that is no option (`cd -P x`, `cd -`); a cd in any other place, a `;` after it, `cd a b` and
+ * `cd /d x` (cmd, two words) are not leading forms.
+ */
+function leadingCd(text: string, shell: ShellName): { cd: string; rest: string } | null {
+  const first = segmentsOf(text, shell)[0] ?? "";
+  const after = /^\s*&&\s*/.exec(text.slice(first.length));
+  if (after === null) {
+    return null; // no && after the first segment: nothing follows the cd, or the segment holds another separator
+  }
+  const words = rawWords(first, shell);
+  const name = words?.[0] ?? "";
+  const isCd = shell === "bash" || shell === "sh" ? name === "cd" : name.toLowerCase() === "cd";
+  if (words === null || words.length !== 2 || !isCd || (words[1] ?? "").startsWith("-")) {
+    return null;
+  }
+  return { cd: `${first} && `, rest: text.slice(first.length + after[0].length) };
+}
+
+/**
  * The build step of a run --gpu command in `shell`: { build, tests } when it builds before its tests (an explicit
  * dotnet build, or a dotnet test without --no-build), else null (the command runs as it is).
  */
@@ -253,11 +275,14 @@ export function planBuildStep(command: string, shell: ShellName): BuildStep | nu
   if (/--%/.test(command)) {
     return null;
   }
-  const text = command.trim();
-  const prefix = variablePrefix(text, shell);
+  const trimmed = command.trim();
+  const leading = leadingCd(trimmed, shell);
+  const cd = leading?.cd ?? "";
+  const text = leading?.rest ?? trimmed;
+  const prefix = cd + variablePrefix(text, shell);
   const builds: string[] = [];
   const tests: string[] = [];
-  for (const segment of segmentsOf(text.slice(prefix.length), shell)) {
+  for (const segment of segmentsOf(text.slice(prefix.length - cd.length), shell)) {
     const { env, core, redirections } = segmentParts(segment, shell);
     const words = rawWords(core, shell);
     if (words === null || words.length < 2 || !/^dotnet(\.exe)?$/i.test(words[0] ?? "")) {
