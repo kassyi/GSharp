@@ -1675,8 +1675,8 @@ __gsharp_bound_smem = arena;
 
 // The frames (state machine contexts) of the blocks that one OpenMP thread runs in one launch: allocated for the first
 // block, or again for a larger one, and value-initialized for each block, as std::vector<TContext>(n) initializes them.
-// Only default construction is required of TContext, as for that vector. A frame is destroyed when the next block resets
-// it or the launch ends, not at the end of its block: a context member with a destructor would observe it
+// Only default construction is required of TContext, as for that vector. A frame is destroyed when the next block
+// resets it or the launch ends, not at the end of its block: a context member with a destructor would observe it
 template <typename TContext>
 struct __gsharp_block_frames {
 TContext* items = nullptr;
