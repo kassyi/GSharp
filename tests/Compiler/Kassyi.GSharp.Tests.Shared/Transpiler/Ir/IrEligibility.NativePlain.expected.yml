@@ -986,6 +986,7 @@
 - {file: "Differential/ConversionDifferentialKernels.cu.cs", method: "ConversionDifferentialKernels.IntToFloatConversionMatrixKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ConversionDifferentialKernels.cu.cs", method: "ConversionDifferentialKernels.IntegerCastAndShiftMaskMatrixKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ConversionDifferentialKernels.cu.cs", method: "ConversionDifferentialKernels.YieldSingle", kind: "Iterator", count: 1}
+- {file: "Differential/CrossAssemblyDifferentialKernels.RefStruct.cu.cs", method: "CrossAssemblyDifferentialKernels.CrossAssemblyRefStructConversionKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CrossAssemblyDifferentialKernels.cu.cs", method: "CrossAssemblyDifferentialKernels.CrossAssemblyBarrierExchangeKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CrossAssemblyDifferentialKernels.cu.cs", method: "CrossAssemblyDifferentialKernels.CrossAssemblyConstantSizedFixedBufferKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CrossAssemblyDifferentialKernels.cu.cs", method: "CrossAssemblyDifferentialKernels.CrossAssemblyDisposableGuardKernel", kind: "Kernel", count: 1}
@@ -6226,6 +6227,7 @@
 - {file: "Syntax/RefStructConversionKernels.cu.cs", method: "RefStructConversionKernels.FromLong", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Syntax/RefStructConversionKernels.cu.cs", method: "RefStructConversionKernels.FromLong", unsupported: "NativePlain:IrFieldReference/-", count: 1}
 - {file: "Syntax/RefStructConversionKernels.cu.cs", method: "RefStructConversionKernels.ImplicitRefStructConversionKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/RefStructConversionKernels.cu.cs", method: "RefStructConversionKernels.MixedRefMacroConversionKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/RefStructConversionKernels.cu.cs", method: "RefStructConversionKernels.MixedRefStructConversionKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/RefStructConversionKernels.cu.cs", method: "RefStructConversionKernels.RefStructToRefStructConversionKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ResumeLocalKernels.cu.cs", method: "ResumeLocalKernels.AsymmetricMutuallyRecursiveLocalFuncCapturedIntKernel", kind: "Kernel", count: 1}
@@ -9257,6 +9259,16 @@
 - {file: "TestCases/Diagnostics/CrossAssembly/MiddleLibrary.cs", method: "LibMiddle.IncTwice", reason: "OpaqueNode", detail: "Invalid/InvocationExpression", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/ParameterlessConsumer.cs", method: "ConsumerKernels.CountKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/ParameterlessDirectConsumer.cs", method: "ConsumerKernels.CountKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PlainRefMemberConsumer.cs", method: "ConsumerKernels.ConvertKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/RefStructConversionKernelConsumer.cs", method: "ConsumerKernels.ConvertKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/RefStructConversionLibrary.cs", method: "ScaledKernels.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/RefStructConversionLibrary.cs", method: "ScaledKernels.Add", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/RefStructConversionLibrary.cs", method: "ScaledKernels.Add", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/RefStructConversionLibrary.cs", method: "ScaledKernels.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/RefStructConversionMacroConsumer.cs", method: "ConsumerKernels.ConvertKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/RefStructConversionMemberConsumer.cs", method: "ConsumerKernels.ConvertKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/RefStructConversionNestedMacroConsumer.cs", method: "ConsumerKernels.ConvertKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/RefStructCycleConsumer.cs", method: "ConsumerKernels.ConvertKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/SamePathConsumer.cs", method: "ChainKernels.CallKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/SamePathConsumer.cs", method: "LibMath.Helper", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/SamePathConsumer.cs", method: "LibMath.Helper", reason: "None", count: 1}

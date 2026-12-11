@@ -40,6 +40,13 @@ internal readonly struct MacroArgument(
     public ITypeSymbol? ConversionType =>
         OperandType is { } type && !type.IsEqualTo(Parameter.Type) ? Parameter.Type : null;
 
+    /// <summary>
+    /// The type of the value that C++ passes to the parameter: the operand's, or the result type of the operator macro
+    /// that a <see cref="MacroArgumentKind.NestedOperand"/> is (computed into a temporary of that type);
+    /// <see langword="null"/> for the context and an inner result.
+    /// </summary>
+    public ITypeSymbol? PassedType => OperandType ?? Nested?.Inner.ResultType;
+
     /// <summary>Whether the parameter takes the argument by reference.</summary>
     public bool IsPassedByReference => OperatorMacroCallPlanner.IsPassedByReference(Parameter);
 

@@ -64,9 +64,13 @@ public static class MethodTranspiler
     /// The table for the <c>throw</c> statements of a device function, which has no <paramref name="errorSites"/>, or
     /// null.
     /// </param>
+    /// <param name="checksImportsForCuda">
+    /// Whether the records of other assemblies are checked for the CUDA dialect (<see cref="Emitter.ChecksImportsForCuda"/>);
+    /// null: for <paramref name="dialect"/>.
+    /// </param>
     internal static string GenerateCudaSource(in MethodEmissionPlan plan, Action<TranspileFailure>? reportFailure,
         ITranspilerDialect dialect, out HashSet<string> requiredIncludes, StructSourceCollector? structSources = null,
-        ErrorSiteTable? errorSites = null, ErrorSiteTable? throwSites = null)
+        ErrorSiteTable? errorSites = null, ErrorSiteTable? throwSites = null, bool? checksImportsForCuda = null)
     {
         if (plan.Kind == MethodEmissionKind.Iterator)
         {
@@ -85,6 +89,7 @@ public static class MethodTranspiler
         ref var context = ref session.Context;
         context.Emitter.ErrorSites = errorSites;
         context.Emitter.ThrowSites = throwSites;
+        context.Emitter.ChecksImportsForCuda = checksImportsForCuda ?? dialect.IsCuda;
         context.Emitter.CurrentMemberName = plan.Symbol?.Name;
         requiredIncludes = context.Emitter.RequiredIncludes;
         context.Emitter.IsSuspendingDeviceFunction = plan.IsSuspendingOn(dialect);
@@ -279,35 +284,16 @@ public static class MethodTranspiler
             return;
         }
 
-        // [WHY] The forward declarations belong to the text of each recorded struct, so that the parts add up to the text
-        // written in front of the method (the function record cuts that prefix off)
-        using var forwards = new SourceWriter();
-        foreach (var structSym in group.Structs)
+        var parts = StructTranspiler.WriteCycleParts(group, ref context, isolate: false);
+        foreach (var part in parts)
         {
-            forwards.Append("struct ").AppendFullyQualifiedCppName(structSym).AppendLine(";");
-        }
-
-        var definitions = new List<StructSourcePart>(group.Structs.Length);
-        foreach (var structSym in group.Structs)
-        {
-            var part = StructTranspiler.WriteDefinitionPart(structSym, ref context, isolate: false,
-                StructBodyPlacement.Declaration);
-            part = part with { Text = forwards.ToString() + part.Text };
             writer.Append(part.Text);
-            definitions.Add(part);
         }
 
-        foreach (var part in definitions)
+        foreach (var part in parts)
         {
-            var bodies = StructTranspiler.WriteDefinitionPart(part.Type, ref context, isolate: false,
-                StructBodyPlacement.Definition);
-            writer.Append(bodies.Text);
-            structSources.Definitions.Add(part with
-            {
-                DeferredText = bodies.Text,
-                Failed = part.Failed || bodies.Failed,
-                InternalError = part.InternalError.Length > 0 ? part.InternalError : bodies.InternalError
-            });
+            writer.Append(part.DeferredText);
+            structSources.Definitions.Add(part);
         }
     }
 
