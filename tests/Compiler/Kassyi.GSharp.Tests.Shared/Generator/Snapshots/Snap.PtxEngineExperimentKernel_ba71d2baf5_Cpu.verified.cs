@@ -77,7 +77,11 @@ switch(__gsharp_state)
 case 0:
 __gsharp_switch_1_state_0:
 {
-__gsharp_array_at(__gsharp_id_2_c, 0, 1160777227u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_a, 0, 1059095628u),__gsharp_array_at(__gsharp_id_1_b, 0, 1869100950u));
+__gsharp_array_at(__gsharp_id_2_c, 0, 1160777227u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_a, 0, 1059095628u);
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_b, 0, 1869100950u);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 __gsharp_state=-1;
 return;
 }

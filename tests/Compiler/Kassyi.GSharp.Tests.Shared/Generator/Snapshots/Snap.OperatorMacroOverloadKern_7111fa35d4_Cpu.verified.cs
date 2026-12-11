@@ -119,7 +119,11 @@ inline void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__ReversedShiftOps_
 
 inline void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__PickOps__Add_o0(GSharpArray<unsigned int> __gsharp_id_0_result, GSharpArray<unsigned int> __gsharp_id_1_left, GSharpArray<unsigned int> __gsharp_id_2_right){
 int __gsharp_id_3_tid = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(84,9)"")=__gsharp_array_at(__gsharp_id_1_left, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(84,23)"")+__gsharp_array_at(__gsharp_id_2_right, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(84,35)"")+0U;
+__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(84,9)"")=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_1_left, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(84,23)"");
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_2_right, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(84,35)"");
+return __gsharp_seq_0+__gsharp_seq_1;
+}())+0U;
 }
 
 #ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__PickRef__
@@ -151,7 +155,11 @@ __device__ inline __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__PickRef::op
 #endif
 inline void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__PickOps__Add_o1(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__PickRef __gsharp_id_0_result, __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__PickRef __gsharp_id_1_left, __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__PickRef __gsharp_id_2_right){
 int __gsharp_id_3_tid = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_result.__gsharp_mb_Data, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(91,9)"")=__gsharp_array_at(__gsharp_id_1_left.__gsharp_mb_Data, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(91,28)"")+__gsharp_array_at(__gsharp_id_2_right.__gsharp_mb_Data, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(91,45)"")+1000U;
+__gsharp_array_at(__gsharp_id_0_result.__gsharp_mb_Data, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(91,9)"")=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_1_left.__gsharp_mb_Data, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(91,28)"");
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_2_right.__gsharp_mb_Data, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(91,45)"");
+return __gsharp_seq_0+__gsharp_seq_1;
+}())+1000U;
 }
 
 inline void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__ShrOps__Shr_o0(GSharpArray<unsigned int> __gsharp_id_0_result, GSharpArray<unsigned int> __gsharp_id_1_value, float __gsharp_id_2_shift){
@@ -188,7 +196,11 @@ __device__ inline __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__SubRef::__g
 #endif
 inline void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__SubOps__Sub_o0(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__SubRef __gsharp_id_0_result, const __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__SubRef* __gsharp_id_1_left, __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__SubRef __gsharp_id_2_right){
 int __gsharp_id_3_tid = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_result.__gsharp_mb_Data, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(196,9)"")=__gsharp_array_at((*__gsharp_id_1_left).__gsharp_mb_Data, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(196,28)"")-__gsharp_array_at(__gsharp_id_2_right.__gsharp_mb_Data, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(196,45)"")+1000u;
+__gsharp_array_at(__gsharp_id_0_result.__gsharp_mb_Data, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(196,9)"")=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at((*__gsharp_id_1_left).__gsharp_mb_Data, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(196,28)"");
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_2_right.__gsharp_mb_Data, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(196,45)"");
+return __gsharp_seq_0-__gsharp_seq_1;
+}())+1000u;
 }
 
 #ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__SubRef__
@@ -215,12 +227,20 @@ __device__ inline __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__SubRef::__g
 #endif
 inline void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__SubOps__Sub_o1(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__SubRef __gsharp_id_0_result, __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__SubRef __gsharp_id_1_left, __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__SubRef __gsharp_id_2_right){
 int __gsharp_id_3_tid = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_result.__gsharp_mb_Data, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(203,9)"")=__gsharp_array_at(__gsharp_id_1_left.__gsharp_mb_Data, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(203,28)"")-__gsharp_array_at(__gsharp_id_2_right.__gsharp_mb_Data, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(203,45)"");
+__gsharp_array_at(__gsharp_id_0_result.__gsharp_mb_Data, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(203,9)"")=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_1_left.__gsharp_mb_Data, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(203,28)"");
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_2_right.__gsharp_mb_Data, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(203,45)"");
+return __gsharp_seq_0-__gsharp_seq_1;
+}());
 }
 
 inline void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__CtxOps__Add_o0(GSharpArray<unsigned int> __gsharp_id_0_result, GSharpArray<unsigned int> __gsharp_id_1_left, GSharpArray<unsigned int> __gsharp_id_2_right){
 int __gsharp_id_3_tid = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(227,9)"")=__gsharp_array_at(__gsharp_id_1_left, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(227,23)"")+__gsharp_array_at(__gsharp_id_2_right, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(227,35)"");
+__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(227,9)"")=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_1_left, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(227,23)"");
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_2_right, __gsharp_id_3_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(227,35)"");
+return __gsharp_seq_0+__gsharp_seq_1;
+}());
 }
 
 #ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ShiftCtx__
@@ -263,7 +283,11 @@ __device__ inline __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__CtxRef::ope
 #endif
 inline void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__CtxOps__Add_o1(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__ShiftCtx* __gsharp_id_0_ctx, __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__CtxRef __gsharp_id_1_result, __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__CtxRef __gsharp_id_2_left, __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__CtxRef __gsharp_id_3_right){
 int __gsharp_id_4_tid = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_result.__gsharp_mb_Data, __gsharp_id_4_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(234,9)"")=__gsharp_array_at(__gsharp_id_2_left.__gsharp_mb_Data, __gsharp_id_4_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(234,28)"")+__gsharp_array_at(__gsharp_id_3_right.__gsharp_mb_Data, __gsharp_id_4_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(234,45)"")+(unsigned int)(*__gsharp_id_0_ctx).__gsharp_mb_Bias;
+__gsharp_array_at(__gsharp_id_1_result.__gsharp_mb_Data, __gsharp_id_4_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(234,9)"")=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_2_left.__gsharp_mb_Data, __gsharp_id_4_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(234,28)"");
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_3_right.__gsharp_mb_Data, __gsharp_id_4_tid, ""G#: a null array is read at OperatorMacroOverloadKernels.cs(234,45)"");
+return __gsharp_seq_0+__gsharp_seq_1;
+}())+(unsigned int)(*__gsharp_id_0_ctx).__gsharp_mb_Bias;
 }
 
 inline void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__ConstantShrOps__Shr_o0(GSharpArray<unsigned int> __gsharp_id_0_result, GSharpArray<unsigned int> __gsharp_id_1_value, unsigned char __gsharp_id_2_shift){

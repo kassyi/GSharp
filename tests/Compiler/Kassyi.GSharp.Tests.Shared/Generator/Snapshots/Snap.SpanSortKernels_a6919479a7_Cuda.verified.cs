@@ -1012,7 +1012,11 @@ int __gsharp_id_1_segment = __gsharp_add_i32(__gsharp_mul_i32((int)blockIdx.x,(i
 int __gsharp_id_2_buffer[33]{};
 for(int __gsharp_id_3_i = 0;__gsharp_id_3_i<33;__gsharp_id_3_i++)
 {
-__gsharp_id_2_buffer[__gsharp_id_3_i]=__gsharp_array_at(__gsharp_id_0_data, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_1_segment,33),__gsharp_id_3_i), 138539502u);
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_id_2_buffer[__gsharp_id_3_i];
+int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_data, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_1_segment,33),__gsharp_id_3_i), 138539502u);
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
 }
 __gsharp_sort(__gsharp_id_2_buffer);
 for(int __gsharp_id_4_i = 0;__gsharp_id_4_i<33;__gsharp_id_4_i++)

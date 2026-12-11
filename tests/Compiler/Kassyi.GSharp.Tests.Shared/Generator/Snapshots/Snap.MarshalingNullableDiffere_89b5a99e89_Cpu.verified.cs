@@ -549,7 +549,11 @@ int __gsharp_id_6_o = __gsharp_mul_i32(__gsharp_id_5_tid,7);
 __gsharp_array_at(__gsharp_id_4_probe, __gsharp_id_6_o+0, 223287868u)=(__gsharp_id_0_v.HasValue?1.0f:0.0f);
 __gsharp_array_at(__gsharp_id_4_probe, __gsharp_add_i32(__gsharp_id_6_o,1), 47774528u)=(__gsharp_id_0_v.HasValue?__gsharp_id_0_v.Value:__gsharp_type<float2>()).y;
 __gsharp_array_at(__gsharp_id_4_probe, __gsharp_add_i32(__gsharp_id_6_o,2), 1505986880u)=(__gsharp_id_1_inner.HasValue?1.0f:0.0f);
-__gsharp_array_at(__gsharp_id_4_probe, __gsharp_add_i32(__gsharp_id_6_o,3), 704215116u)=(__gsharp_id_1_inner.HasValue?__gsharp_id_1_inner.Value:__gsharp_type<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__NullableDiffInner>()).__gsharp_mb_V.y+(__gsharp_id_1_inner.HasValue?__gsharp_id_1_inner.Value:__gsharp_type<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__NullableDiffInner>()).__gsharp_mb_X;
+__gsharp_array_at(__gsharp_id_4_probe, __gsharp_add_i32(__gsharp_id_6_o,3), 704215116u)=([&]() {
+auto __gsharp_seq_0 = (__gsharp_id_1_inner.HasValue?__gsharp_id_1_inner.Value:__gsharp_type<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__NullableDiffInner>()).__gsharp_mb_V.y;
+auto __gsharp_seq_1 = (__gsharp_id_1_inner.HasValue?__gsharp_id_1_inner.Value:__gsharp_type<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__NullableDiffInner>()).__gsharp_mb_X;
+return __gsharp_seq_0+__gsharp_seq_1;
+}());
 __gsharp_array_at(__gsharp_id_4_probe, __gsharp_add_i32(__gsharp_id_6_o,4), 918842388u)=(__gsharp_id_2_bag.HasValue?1.0f:0.0f);
 float __gsharp_id_7_sum = 0.0f;
 if(__gsharp_id_2_bag.HasValue)

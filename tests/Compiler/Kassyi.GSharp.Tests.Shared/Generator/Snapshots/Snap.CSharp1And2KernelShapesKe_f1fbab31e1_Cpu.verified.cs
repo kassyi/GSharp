@@ -632,7 +632,11 @@ int* __gsharp_id_4_q = &__gsharp_array_at(__gsharp_id_0_arr, __gsharp_id_2_t, 16
 *__gsharp_id_3_p=__gsharp_id_2_t;
 *__gsharp_id_4_q=__gsharp_add_i32(*__gsharp_id_4_q,7);
 }
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1506701975u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_arr, __gsharp_id_2_t, 1212084711u).__gsharp_mb_X,__gsharp_array_at(__gsharp_id_0_arr, __gsharp_id_2_t, 1445591349u).__gsharp_mb_Y);
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1506701975u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_arr, __gsharp_id_2_t, 1212084711u).__gsharp_mb_X;
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_arr, __gsharp_id_2_t, 1445591349u).__gsharp_mb_Y;
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 __gsharp_state=-1;
 return;
 }

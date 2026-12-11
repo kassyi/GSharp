@@ -3181,7 +3181,11 @@ if(__gsharp_id_2_i<__gsharp_array_ref(__gsharp_id_0_items, 233106682u).length)
 {
 __gsharp_array_at(__gsharp_id_1_output, __gsharp_id_2_i, 314909676u)=__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_i, 1790653422u).__gsharp_mb_Read();
 __gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_i, 645734037u).__gsharp_mb_A((unsigned char)(__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_i, 275914621u).__gsharp_mb_A()+10));
-__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_i, 956001501u).__gsharp_mb_V=float2{__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_i, 1423736229u).__gsharp_mb_V.x+1.0f, __gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_i, 626202969u).__gsharp_mb_V.y};
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_i, 956001501u).__gsharp_mb_V;
+float2 __gsharp_seq_1 = float2{__gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_i, 1423736229u).__gsharp_mb_V.x+1.0f, __gsharp_array_at(__gsharp_id_0_items, __gsharp_id_2_i, 626202969u).__gsharp_mb_V.y};
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
 }
 __gsharp_state=-1;
 return;
