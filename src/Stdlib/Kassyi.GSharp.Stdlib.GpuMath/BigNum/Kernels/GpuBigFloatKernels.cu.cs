@@ -52,31 +52,23 @@ public static partial class GpuBigFloatKernels
         uint[] resultSig, int resultWords,
         int wordShift, int bitShift)
     {
-        var tid = ThreadIndex.X;
-        var bDim = BlockDimension.X;
-
-        for (int offset = 0; offset < resultWords; offset += bDim)
+        // Every result word is independent, so the whole grid strides over the words
+        Gpu.GridStrideLoop(resultWords, idx =>
         {
-            var idx = offset + tid;
-            var valid = idx < resultWords;
+            var srcIdxHi = idx - wordShift;
+            var srcIdxLo = srcIdxHi - 1;
 
-            if (valid)
+            var hi = (srcIdxHi >= 0 && srcIdxHi < valueWords) ? valueSig[srcIdxHi] : 0u;
+            var lo = (srcIdxLo >= 0 && srcIdxLo < valueWords) ? valueSig[srcIdxLo] : 0u;
+
+            if (bitShift == 0)
             {
-                var srcIdxHi = idx - wordShift;
-                var srcIdxLo = srcIdxHi - 1;
-
-                var hi = (srcIdxHi >= 0 && srcIdxHi < valueWords) ? valueSig[srcIdxHi] : 0u;
-                var lo = (srcIdxLo >= 0 && srcIdxLo < valueWords) ? valueSig[srcIdxLo] : 0u;
-
-                if (bitShift == 0)
-                {
-                    resultSig[idx] = hi;
-                }
-                else
-                {
-                    resultSig[idx] = Gpu.FunnelShiftLeft(lo, hi, (uint)bitShift);
-                }
+                resultSig[idx] = hi;
             }
-        }
+            else
+            {
+                resultSig[idx] = Gpu.FunnelShiftLeft(lo, hi, (uint)bitShift);
+            }
+        });
     }
 }

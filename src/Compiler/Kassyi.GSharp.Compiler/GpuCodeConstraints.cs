@@ -406,6 +406,18 @@ internal static class GpuCodeConstraints
         "generic method that uses default of a type parameter, instantiated with SharedMemory<T> " +
         "(a SharedMemory<T> has no size until it is declared with new SharedMemory<T>(count))";
 
+    /// <summary>The GSH0001 subject for a <c>new</c> expression or an array creation.</summary>
+    public const string ObjectCreation = "Object creation ('new')";
+
+    /// <summary>
+    /// The GSH0001 subject for a collection expression whose target is a class or an interface: no <c>new</c> is written,
+    /// so the message names the target type.
+    /// </summary>
+    public static string FormatCollectionExpressionTarget(ITypeSymbol? target) =>
+#pragma warning disable RS0030 // Message text only (not a hot path); keeps the C# spelling of the type.
+        $"A collection expression of type '{target?.ToDisplayString()}' (a class or interface value)";
+#pragma warning restore RS0030
+
     /// <summary>
     /// The GSH0003 text for a store through the pointer of <c>fixed (char* p = "text")</c>: C# changes the interned
     /// string, which the device holds as a read-only constant.
