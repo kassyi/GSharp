@@ -27,7 +27,7 @@ internal static class IrCompoundSequencing
         var compilation = context.Compilation;
         var decided = compound.Decided;
         var value = IrEffects.Of(compound.Value, compilation, IrTrapReading.Decided);
-        if (!IrSequenceGate.Interferes(
+        if (!IrSequenceGate.MustSequence(
                 IrEffects.OfLocation(compound.Target, compilation, readsValue: true, IrTrapReading.Decided), value) &&
             !decided.ConvertsValue)
         {

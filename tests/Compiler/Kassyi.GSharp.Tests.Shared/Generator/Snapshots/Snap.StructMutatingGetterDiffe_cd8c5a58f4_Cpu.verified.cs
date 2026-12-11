@@ -279,9 +279,9 @@ return __gsharp_mb_N;
 }
 __device__ inline int __gsharp_mb_PeekNext() const {
 return ([&]() {
-auto __gsharp_seq_4 = __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetBox_g1_bSystem__Single_e((*this)).__gsharp_mb_Next();
-auto __gsharp_seq_5 = __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetBox_g1_bSystem__Single_e((*this)).__gsharp_mb_Next();
-return __gsharp_add_i32(__gsharp_seq_4,__gsharp_seq_5);
+auto __gsharp_seq_6 = __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetBox_g1_bSystem__Single_e((*this)).__gsharp_mb_Next();
+auto __gsharp_seq_7 = __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetBox_g1_bSystem__Single_e((*this)).__gsharp_mb_Next();
+return __gsharp_add_i32(__gsharp_seq_6,__gsharp_seq_7);
 }());
 }
 }
@@ -298,9 +298,9 @@ struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetPair_g1_bS
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetBox_g1_bSystem__Single_e __gsharp_mb_Inner;
 __device__ inline int __gsharp_mb_PeekInner() const {
 return ([&]() {
-auto __gsharp_seq_6 = __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetBox_g1_bSystem__Single_e(__gsharp_mb_Inner).__gsharp_mb_Next();
-auto __gsharp_seq_7 = __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetBox_g1_bSystem__Single_e(__gsharp_mb_Inner).__gsharp_mb_Next();
-return __gsharp_add_i32(__gsharp_seq_6,__gsharp_seq_7);
+auto __gsharp_seq_8 = __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetBox_g1_bSystem__Single_e(__gsharp_mb_Inner).__gsharp_mb_Next();
+auto __gsharp_seq_9 = __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetBox_g1_bSystem__Single_e(__gsharp_mb_Inner).__gsharp_mb_Next();
+return __gsharp_add_i32(__gsharp_seq_8,__gsharp_seq_9);
 }());
 }
 }
@@ -398,7 +398,11 @@ return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
 }()));
 }
 __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_4_o,16), 128988460u)=__gsharp_id_10_sum;
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_4_o,17), 1186416924u)=__gsharp_add_i32(__gsharp_id_9_counters[0].__gsharp_mb_N,__gsharp_id_9_counters[1].__gsharp_mb_N);
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_4_o,17), 1186416924u)=([&]() {
+auto __gsharp_seq_4 = __gsharp_id_9_counters[0].__gsharp_mb_N;
+auto __gsharp_seq_5 = __gsharp_id_9_counters[1].__gsharp_mb_N;
+return __gsharp_add_i32(__gsharp_seq_4,__gsharp_seq_5);
+}());
 __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_4_o,18), 976553936u)=__gsharp_id_6_c.__gsharp_mb_Doubled();
 auto __gsharp_id_12_box = ([&]() {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MutGetBox_g1_bSystem__Single_e __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_N = __gsharp_id_3_x; __gsharp_tmp.__gsharp_mb_Tag = 1.5f; return __gsharp_tmp; }
@@ -422,7 +426,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__S
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -433,7 +440,7 @@ int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_d
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
 __gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
 __gsharp_active_error_slot = &__gsharp_launch_error;
-std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
@@ -493,6 +500,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {

@@ -92,7 +92,11 @@ for(unsigned int __gsharp_gsl_0 = __gsharp_grid_stride_start(); __gsharp_gsl_0 <
 int __gsharp_id_3_i = (int)__gsharp_gsl_0;
 {
 int __gsharp_id_4_shuffled = __shfl_down_sync(0xFFFFFFFFu,__gsharp_array_at(__gsharp_id_0_input, __gsharp_id_3_i, ""G#: a null array is read at WarpCollectiveDifferentialKernels.cs(167,62)""),1,32);
-__gsharp_array_at(__gsharp_id_1_output, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_rem_i32(__gsharp_id_3_i,__gsharp_id_2_totalThreads,""Attempted to divide by zero. at WarpCollectiveDifferentialKernels.cs(168,21)""),2),__gsharp_div_i32(__gsharp_id_3_i,__gsharp_id_2_totalThreads,""Attempted to divide by zero. at WarpCollectiveDifferentialKernels.cs(168,45)"")), ""G#: a null array is read at WarpCollectiveDifferentialKernels.cs(168,13)"")=__gsharp_id_4_shuffled;
+__gsharp_array_at(__gsharp_id_1_output, ([&]() {
+auto __gsharp_seq_0 = __gsharp_mul_i32(__gsharp_rem_i32(__gsharp_id_3_i,__gsharp_id_2_totalThreads,""Attempted to divide by zero. at WarpCollectiveDifferentialKernels.cs(168,21)""),2);
+auto __gsharp_seq_1 = __gsharp_div_i32(__gsharp_id_3_i,__gsharp_id_2_totalThreads,""Attempted to divide by zero. at WarpCollectiveDifferentialKernels.cs(168,45)"");
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}()), ""G#: a null array is read at WarpCollectiveDifferentialKernels.cs(168,13)"")=__gsharp_id_4_shuffled;
 }
 }
 }
@@ -859,9 +863,13 @@ int __gsharp_id_3_i = (int)__gsharp_gsl_0;
 {
 ([&]() {
 auto __gsharp_seq_0 = __gsharp_id_1_output;
-auto __gsharp_seq_1 = __gsharp_add_i32(__gsharp_mul_i32(__gsharp_rem_i32(__gsharp_id_3_i,__gsharp_id_2_totalThreads,298267088u),2),__gsharp_div_i32(__gsharp_id_3_i,__gsharp_id_2_totalThreads,752069543u));
-unsigned int __gsharp_seq_2 = __ballot_sync(0xFFFFFFFFu,(__gsharp_array_at(__gsharp_id_0_input, __gsharp_id_3_i, 1703544546u)&1)!=0);
-return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, 1551173893u) = __gsharp_seq_2;
+auto __gsharp_seq_1 = ([&]() {
+auto __gsharp_seq_2 = __gsharp_mul_i32(__gsharp_rem_i32(__gsharp_id_3_i,__gsharp_id_2_totalThreads,298267088u),2);
+auto __gsharp_seq_3 = __gsharp_div_i32(__gsharp_id_3_i,__gsharp_id_2_totalThreads,752069543u);
+return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
+}());
+unsigned int __gsharp_seq_4 = __ballot_sync(0xFFFFFFFFu,(__gsharp_array_at(__gsharp_id_0_input, __gsharp_id_3_i, 1703544546u)&1)!=0);
+return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, 1551173893u) = __gsharp_seq_4;
 }());
 }
 }

@@ -6,8 +6,9 @@ namespace Kassyi.GSharp.Compiler.Ir.Sequencing;
 /// <c>__gsharp_seq_&lt;n&gt;</c> temporaries (<see cref="EvaluationOrder"/>).
 /// </summary>
 /// <remarks>
-/// The pass reads a decided tree and makes no decision of its own: which operands interfere is
-/// <see cref="EvaluationOrder.LastSpilledOperand"/> over the effects of the original operands, and the new nodes are
+/// The pass reads a decided tree and makes no decision of its own: which operands go into temporaries is
+/// <see cref="EvaluationOrder.LastSequencedOperand"/> for operators, assignments and checked elements and
+/// <see cref="EvaluationOrder.LastSpilledOperand"/> for arguments, over the effects of the original operands, and the new nodes are
 /// of kinds that hold no decision. The managed writer reads the tree before this pass, since C# keeps the order itself.
 /// </remarks>
 internal static class IrSequencer

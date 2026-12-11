@@ -101,7 +101,11 @@ public static partial class AotContexts
 }
 public const string AddKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Runtime__PtxEngineExperimentKernels__AddKernel(GSharpArray<int> __gsharp_id_0_a, GSharpArray<int> __gsharp_id_1_b, GSharpArray<int> __gsharp_id_2_c, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-__gsharp_array_at(__gsharp_id_2_c, 0, 1160777227u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_a, 0, 1059095628u),__gsharp_array_at(__gsharp_id_1_b, 0, 1869100950u));
+__gsharp_array_at(__gsharp_id_2_c, 0, 1160777227u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_a, 0, 1059095628u);
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_b, 0, 1869100950u);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

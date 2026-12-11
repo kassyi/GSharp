@@ -261,11 +261,11 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         !node.IsKind(SyntaxKind.IsExpression) &&
         !node.IsKind(SyntaxKind.AsExpression);
 
-    // The left operand changes what the right one reads, or the other way round (#608)
+    // The left operand changes what the right one reads, or the other way round (#608), or both run a check
     private static bool OperandsInterfere(BinaryExpressionSyntax node, ref TranspileContext context)
     {
         var model = context.Query.SemanticModel;
-        return EvaluationOrder.LastSpilledOperand(
+        return EvaluationOrder.LastSequencedOperand(
             [ExpressionEffects.Of(node.Left, model), ExpressionEffects.Of(node.Right, model)]) >= 0;
     }
 
