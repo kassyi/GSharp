@@ -146,6 +146,9 @@ dist-ssr/
 /.claude/skills/write-csharp-xml-comment.ja/
 # --- END Antigravity global AGENTS MANAGED FILES ---
 
+# Verify writes a failed snapshot next to it as *.received.*; it is test output, never committed
+*.received.*
+
 # DocTest runtime files
 /tests/Compiler/Kassyi.GSharp.DocTest/Program.cs
 /tests/Compiler/Kassyi.GSharp.DocTest/*.csproj.user

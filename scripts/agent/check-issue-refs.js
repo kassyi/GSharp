@@ -283,6 +283,20 @@ function foundByProblem(command, dialect) {
     return null;
 }
 
+// The denial text when a `gh issue create` says that a form gets no diagnostic or works on one path, but shows no
+// analyzer result, else null. Analyzers are off under tests/ (.editorconfig [tests/**]), so a repro built in a test
+// project reports no diagnostic for forms a user project rejects; the body has to show the result with them on.
+const diagnosticClaim = /\b(?:no|without(?: a| any)?)(?: G#)? diagnostics?\b|\bworks on (?:CUDA|the GPU)\b/i;
+const analyzerEvidence = /\bGSH\d{4}\b|\banalyzers? on\b/i;
+function diagnosticClaimProblem(command, text) {
+    if (!/\bissue\s+(?:create|new)\b/.test(command) || !diagnosticClaim.test(text) || analyzerEvidence.test(text)) {
+        return null;
+    }
+    return 'The issue says a form gets no diagnostic or works on one path, but shows no analyzer result. '
+        + 'Analyzers are off under tests/ (.editorconfig [tests/**]), so build the repro outside tests/ with '
+        + 'analyzers on, and quote the GSH diagnostics it reports, or write "Analyzers on: no diagnostic" in the body.';
+}
+
 // Files a command reads its message or body from: --body-file <f>, -F <f>, --file <f>, -F<f> is not used by gh/git.
 function referencedFiles(command, cwd) {
     const texts = [];
@@ -331,6 +345,8 @@ function hookAnswer(input, env) {
     const repo = env.repo || defaultRepo(cwd);
     const { lines, problems } = check(text, repo, env.lookUp);
     if (foundBy !== null) problems.unshift(foundBy);
+    const claim = diagnosticClaimProblem(command, text);
+    if (claim !== null) problems.unshift(claim);
     if (lines.length === 0 && problems.length === 0) return null;
     const table = lines.length > 0 ? `\nIssue / PR numbers in this command:\n${lines.join('\n')}` : '';
     const reason = `${problems.join('\n')}${table}\nFix the problem and run the command again.`;
@@ -433,6 +449,28 @@ function selfTest() {
         const issueCreate = ['gh', 'issue', 'create'].join(' ');
         const m1 = '"M1 Wrong Results"';
         const m2 = '"M2 Build Failures & Missing Diagnostics"';
+        const claimDenied = (command) => {
+            const answer = hook(command);
+            return answer !== null && answer.hookSpecificOutput.permissionDecision === 'deny'
+                && answer.hookSpecificOutput.permissionDecisionReason.includes('Analyzers are off under tests/');
+        };
+        const feature = `${issueCreate} --label feature --title x`;
+        fs.writeFileSync(path.join(root, 'tmp', 'claim.md'), 'The native build fails without a G# diagnostic.\n');
+        fs.writeFileSync(path.join(root, 'tmp', 'claim-shown.md'),
+            'The native build fails without a G# diagnostic.\n\nAnalyzers on: no diagnostic.\n');
+        test('diagnostic claim: "no diagnostic" without an analyzer result is denied, inline and in a file', () => {
+            assert.ok(claimDenied(`${feature} --body "It builds with no diagnostic"`));
+            assert.ok(claimDenied(`${feature} --body-file tmp/claim.md`));
+            assert.ok(claimDenied(`${feature} --body "The kernel works on CUDA and fails on the CPU"`));
+        });
+        test('diagnostic claim: a GSH id or "Analyzers on" in the body is allowed', () => {
+            assert.strictEqual(hook(`${feature} --body "No diagnostic; GSH0003 is reported for the other form"`), null);
+            assert.strictEqual(hook(`${feature} --body-file tmp/claim-shown.md`), null);
+        });
+        test('diagnostic claim: the M2 milestone name and other commands are not a claim', () => {
+            assert.strictEqual(hook(`${feature} --milestone ${'"M2 Build Failures & Missing Diagnostics"'} --body y`), null);
+            assert.ok(!claimDenied(`gh issue comment 1 --body "It builds with no diagnostic"`));
+        });
         test('found-by: M1 bug with a found-by label is allowed', () => {
             assert.strictEqual(
                 hook(`${issueCreate} --title x --milestone ${m1} --label bug --label found-by:audit`), null);

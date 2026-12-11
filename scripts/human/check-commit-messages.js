@@ -391,7 +391,70 @@ function commandDirectory(input, antigravity, processCwd) {
     return processCwd;
 }
 
-function hookAnswer(input, processCwd = process.cwd()) {
+// git run in the command's directory; null when git fails (not a repository, no origin/main). Both checks below are
+// about the content of a commit, not its format, so a failing git lets the commit through: CI checks the snapshot files
+// again, and the fix count is a prompt to stop and think, not a gate.
+function gitInDirectory(cwd) {
+    return (args) => {
+        try {
+            return execFileSync('git', ['-C', cwd, ...args], {
+                encoding: 'utf8',
+                stdio: ['ignore', 'pipe', 'ignore'],
+                timeout: 5000,
+            });
+        } catch {
+            return null;
+        }
+    };
+}
+
+const receivedSnapshot = /\.received\./;
+
+// Verify writes *.received.* next to the snapshot it failed; it is test output and never part of a commit (a snapshot
+// is approved by reading the diff and updating *.verified.*).
+function stagedSnapshotErrors(git) {
+    const staged = git(['diff', '--cached', '--name-only', '--diff-filter=ACMR']);
+    const files = staged === null ? [] : staged.split(/\r?\n/).filter((name) => receivedSnapshot.test(name));
+    return files.length === 0
+        ? []
+        : [
+              `stages snapshot test output, which is never committed: ${files.join(', ')}. ` +
+                  'Unstage it (git restore --staged <file>); approve a snapshot by reading the diff and updating the .verified file.',
+          ];
+}
+
+// The first fix commit of a branch for an issue that already has two or more fix pull requests merged asks for the
+// invariant those fixes broke, written as one sentence (form-coverage-matrix §4). The issue is the one in the branch
+// name (<type>/issue-<n>-<slug>); a branch without one is not checked.
+function repeatedFixErrors(text, git) {
+    const header = headerPattern.exec(String(text).split(/\r?\n/)[0] || '');
+    if (header === null || header.groups.type !== 'fix' || /^\s*-\s*Invariant:\s*\S/m.test(text)) {
+        return [];
+    }
+    const branch = (git(['rev-parse', '--abbrev-ref', 'HEAD']) || '').trim();
+    const issue = /(?:^|\/)issue-(\d+)(?:-|$)/.exec(branch);
+    if (issue === null) {
+        return [];
+    }
+    const branchLog = git(['log', '--no-merges', '--format=%s', 'origin/main..HEAD']);
+    const merges = git(['log', '--merges', '--format=%s', 'origin/main']);
+    if (branchLog === null || merges === null || branchLog.split(/\r?\n/).some((subject) => /^fix\b/.test(subject))) {
+        return [];
+    }
+    const earlier = new RegExp(`from \\S+/fix/issue-${issue[1]}(?:-|$)`);
+    const merged = merges.split(/\r?\n/).filter((subject) => earlier.test(subject) && !subject.endsWith(`/${branch}`));
+    if (merged.length < 2) {
+        return [];
+    }
+    return [
+        `is the first fix on ${branch}, and ${merged.length} fix pull requests for #${issue[1]} are already merged. ` +
+            'Before a third patch, write the invariant those fixes broke as one sentence and check that this change ' +
+            'makes it hold for every form (.agents/skills/form-coverage-matrix/SKILL.md, section 4). ' +
+            'Put it in the body under "- Technical background:" as "  - Invariant: <sentence>".',
+    ];
+}
+
+function hookAnswer(input, processCwd = process.cwd(), git = gitInDirectory) {
     const antigravity = input.toolCall !== undefined;
     const command = antigravity
         ? String((input.toolCall.args && input.toolCall.args.CommandLine) || '')
@@ -401,7 +464,8 @@ function hookAnswer(input, processCwd = process.cwd()) {
     if (!command) return null;
     const cwd = commandDirectory(input, antigravity, processCwd);
     const kind = antigravity || input.tool_name === 'PowerShell' ? 'pwsh' : 'bash';
-    const findings = hookTargets(command, kind, cwd)
+    const targets = hookTargets(command, kind, cwd);
+    const findings = targets
         .map((target) => ({
             target,
             errors: validateCommitMessage(target.text, {
@@ -410,24 +474,43 @@ function hookAnswer(input, processCwd = process.cwd()) {
             }),
         }))
         .filter((finding) => finding.errors.length > 0);
-    if (findings.length === 0) return null;
+    const commits = targets.filter((target) => target.kind === 'commit');
+    const run = commits.length > 0 ? git(cwd) : null;
+    const contentErrors =
+        run === null
+            ? []
+            : [
+                  ...stagedSnapshotErrors(run).map((error) => `The commit ${error}`),
+                  ...commits.flatMap((target) =>
+                      repeatedFixErrors(target.text, run).map(
+                          (error) => `Commit "${target.text.split(/\r?\n/)[0]}" ${error}`,
+                      ),
+                  ),
+              ];
+    if (findings.length === 0 && contentErrors.length === 0) return null;
 
-    const reason = [
-        ...findings.flatMap(({ target, errors }) => [
-            `${target.kind === 'title' ? 'Pull request title' : 'Commit message'} "${target.text.split(/\r?\n/)[0]}" ` +
-                "does not follow the repository's Conventional Commits format:",
-            ...errors.map((e) => `  - ${e}`),
-        ]),
-        '',
-        'Expected commit format:',
-        '  <type>(<scope>): <description>',
-        '',
-        '  - Details of changes:',
-        '    - <specific change details>',
-        '  - Technical background:',
-        '    - <why this change was necessary>',
-        '  (and for fix commits: - Symptom:, - Cause:, - Solution:)',
-    ].join('\n');
+    const formatReason =
+        findings.length === 0
+            ? []
+            : [
+                  ...findings.flatMap(({ target, errors }) => [
+                      `${target.kind === 'title' ? 'Pull request title' : 'Commit message'} "${target.text.split(/\r?\n/)[0]}" ` +
+                          "does not follow the repository's Conventional Commits format:",
+                      ...errors.map((e) => `  - ${e}`),
+                  ]),
+                  '',
+                  'Expected commit format:',
+                  '  <type>(<scope>): <description>',
+                  '',
+                  '  - Details of changes:',
+                  '    - <specific change details>',
+                  '  - Technical background:',
+                  '    - <why this change was necessary>',
+                  '  (and for fix commits: - Symptom:, - Cause:, - Solution:)',
+              ];
+    const reason = [...contentErrors, ...(contentErrors.length > 0 && findings.length > 0 ? [''] : []), ...formatReason].join(
+        '\n',
+    );
 
     if (antigravity) {
         return { decision: 'deny', reason };
@@ -695,13 +778,71 @@ function selfTest() {
         ],
     ];
 
+    // A git that answers nothing: no staged files, no branch, so only the message format decides
+    const quietGit = () => () => '';
     for (const [payload, expectedDenied] of hookCases) {
-        const answer = hookAnswer(payload);
+        const answer = hookAnswer(payload, process.cwd(), quietGit);
         const denied = answer !== null;
         if (denied !== expectedDenied) {
             console.error(
                 `self-test (hook): ${JSON.stringify(payload)} should ${expectedDenied ? '' : 'not '}be denied`,
             );
+            failed++;
+        }
+    }
+
+    // Content checks, with git answers given per command: staged snapshot output, and the first fix commit of a
+    // branch for an issue that already has two fix pull requests merged
+    const fakeGit =
+        ({ staged = '', branch = 'fix/issue-991-receiver', branchLog = '', merges = '' }) =>
+        () =>
+        (args) =>
+            args[0] === 'diff'
+                ? staged
+                : args[0] === 'rev-parse'
+                  ? `${branch}\n`
+                  : args.includes('--merges')
+                    ? merges
+                    : branchLog;
+    const fixCommit = (body) => ({
+        tool_input: { command: `git commit -m "$(cat <<'EOF'\nfix(compiler): order the receiver\n\n${body}\nEOF\n)"` },
+    });
+    const featCommit = {
+        tool_input: { command: `git commit -m "$(cat <<'EOF'\nfeat(queue): key projects\n\n${validNonFixBody}\nEOF\n)"` },
+    };
+    const twoMerged = [
+        'Merge pull request #1 from kassyi/fix/issue-991-span-local',
+        'Merge pull request #2 from kassyi/fix/issue-991-ref-local',
+        'Merge pull request #3 from kassyi/fix/issue-9910-other',
+    ].join('\n');
+    const invariantBody = validFixBody.replace(
+        '- Symptom:',
+        '  - Invariant: a receiver is classified by the root of its access path.\n- Symptom:',
+    );
+    const contentCases = [
+        ['received file staged', featCommit, { staged: 'a.cs\ntests/X/T.M.received.cs\n' }, true],
+        ['verified file staged', featCommit, { staged: 'tests/X/T.M.verified.cs\n' }, false],
+        ['third fix pull request, first fix commit', fixCommit(validFixBody), { merges: twoMerged }, true],
+        ['third fix pull request with the invariant', fixCommit(invariantBody), { merges: twoMerged }, false],
+        [
+            'second fix commit of the branch',
+            fixCommit(validFixBody),
+            { merges: twoMerged, branchLog: 'fix(compiler): first\n' },
+            false,
+        ],
+        [
+            'one fix pull request merged, another issue with the same prefix',
+            fixCommit(validFixBody),
+            { merges: twoMerged.split('\n').slice(1).join('\n') },
+            false,
+        ],
+        ['branch without an issue', fixCommit(validFixBody), { merges: twoMerged, branch: 'fix/receiver' }, false],
+        ['feat commit on the branch', featCommit, { merges: twoMerged }, false],
+    ];
+    for (const [name, payload, answers, expectedDenied] of contentCases) {
+        const denied = hookAnswer(payload, process.cwd(), fakeGit(answers)) !== null;
+        if (denied !== expectedDenied) {
+            console.error(`self-test (content): ${name} should ${expectedDenied ? '' : 'not '}be denied`);
             failed++;
         }
     }
@@ -730,7 +871,8 @@ function selfTest() {
         }
     }
 
-    const total = titleCases.length + commitCases.length + hookCases.length + cutoffCases.length;
+    const total =
+        titleCases.length + commitCases.length + hookCases.length + contentCases.length + cutoffCases.length;
     console.log(failed === 0 ? `self-test: ${total} cases passed` : `self-test: ${failed} failed`);
     return failed === 0 ? 0 : 1;
 }
@@ -848,9 +990,22 @@ function checkCommits(base, head, github) {
         .map((entry) => ({ sha: entry.slice(0, entry.indexOf('\t')), raw: entry.slice(entry.indexOf('\t') + 1) }));
     const commits = findInvalidCommits(entries, (sha) => descendsFromCutoff(sha, root));
 
+    // The snapshot test output the range adds or changes; the hook stops it at commit time, this catches the commits
+    // made without the hook
+    const snapshots = execFileSync('git', ['diff', '--name-only', '--diff-filter=ACMR', `${base}...${head}`], {
+        cwd: root,
+        encoding: 'utf8',
+    })
+        .split(/\r?\n/)
+        .filter((name) => receivedSnapshot.test(name));
+    for (const name of snapshots) {
+        const text = `${name} is snapshot test output and is never committed; remove it from the branch`;
+        console.log(github ? `::error file=${name},title=Snapshot output::${text}` : text);
+    }
+
     if (commits.length === 0) {
         console.log(`Every commit of ${base}..${head} follows the Conventional Commits format.`);
-        return 0;
+        return snapshots.length === 0 ? 0 : 1;
     }
     for (const commit of commits) {
         const text = `${commit.sha.slice(0, 9)} "${commit.subject}" is invalid: ${commit.errors.join('; ')}`;

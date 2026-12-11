@@ -80,7 +80,9 @@ A classifier over an open set (calls, operators, properties, shell commands, fil
 Before committing a fix, count earlier fix commits for the same issue:
 `git log --oneline --grep "#<n>" | grep -c " fix"`.
 If this would be the third, stop patching. Write the invariant as a closed rule (section 1), then implement
-it once. Chains that ended only this way:
+it once. The commit hook (`scripts/human/check-commit-messages.js`) asks for this: the first fix commit of an
+`issue-<n>` branch, when two fix pull requests for the issue are already merged, needs a line
+`  - Invariant: <one sentence>` under "- Technical background:". Chains that ended only this way:
 
 | Issue | Fixes | What each round added |
 | :- | -: | :- |
