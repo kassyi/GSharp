@@ -32870,6 +32870,7 @@
   "LaunchAliasPlanTestKernels.ReadOnlyViewPassedOn":
     "IrBinary/Helper": {unobservable: 1}
     "IrConstant/Literal": {matched: 2}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 3}
   "LaunchAliasPlanTestKernels.ReadOnlyViewPinned":
     "IrConstant/Literal": {matched: 2}
@@ -32877,6 +32878,7 @@
   "LaunchAliasPlanTestKernels.ReadOnlyViewsRead":
     "IrBinary/Helper": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 3}
   "LaunchAliasPlanTestKernels.Sum":
     "IrConstant/Literal": {matched: 1}
