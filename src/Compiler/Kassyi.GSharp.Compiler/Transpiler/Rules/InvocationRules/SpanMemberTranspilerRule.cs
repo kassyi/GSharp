@@ -195,7 +195,7 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
                 effects[i] = ExpressionEffects.Of(operands[i].Expression, model);
             }
 
-            var last = count >= 2 ? EvaluationOrder.LastSpilledOperand(effects.AsSpan(0, count)) : -1;
+            var last = count >= 2 ? EvaluationOrder.LastSequencedOperand(effects.AsSpan(0, count)) : -1;
 
             // Array.Fill(a, v, start, count) emits a.AsSpan(start, count).Fill(v), which reorders v after start/count.
             if (kind == SpanMemberKind.ArrayFill4 &&

@@ -51,7 +51,7 @@ internal static class GpuOperatorMacroTranspiler
 
         var model = context.Query.SemanticModel;
         var effects = GetOperandEffects(call, macro, assignment, model);
-        var last = EvaluationOrder.LastSpilledOperand(effects);
+        var last = EvaluationOrder.LastSequencedOperand(effects);
         var arguments = PlanArguments(call, macro, effects, last, model);
 
         // C# evaluates the target and then the operands from left to right; when they interfere, they are evaluated
@@ -98,7 +98,7 @@ internal static class GpuOperatorMacroTranspiler
 
         var model = context.Query.SemanticModel;
         var effects = GetOperandEffects(call, macro, site, model);
-        var arguments = PlanArguments(call, macro, effects, EvaluationOrder.LastSpilledOperand(effects), model);
+        var arguments = PlanArguments(call, macro, effects, EvaluationOrder.LastSequencedOperand(effects), model);
         if (!DeclareOperandTemps(arguments, MacroCall.OperandRoles.Length, site, ref context, out var temps))
         {
             return false;
