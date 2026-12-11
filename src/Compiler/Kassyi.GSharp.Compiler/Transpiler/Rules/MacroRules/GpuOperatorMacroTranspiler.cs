@@ -403,12 +403,13 @@ internal static class GpuOperatorMacroTranspiler
         }
     }
 
-    // Whether a spilled operand passed by reference is copied into a value temporary rather than bound with auto&&:
-    // a C++ lvalue that is a C# value (an element of a non-variable inline array, which points into a temporary that
-    // ends with the declaration, an auto-property, a conditional or an assignment), as call arguments do
-    // (EvaluationOrder.IsPassedAsLocation)
+    // Whether a spilled operand passed by reference is copied into a value temporary rather than bound with auto&&: an
+    // element of a non-variable inline array points into a temporary that ends with the declaration. Every other
+    // operand keeps its storage, an auto-property included, so the target reads and writes the same location as an
+    // operand passed in place (RefSyntaxHelper.TranspileAsOperatorOperand); the result is never such an element, which
+    // C# does not assign
     private static bool CopiesSpilledOperand(ExpressionSyntax operand, in MacroArgument argument, SemanticModel model) =>
-        argument.IsPassedByReference && RefSyntaxHelper.NeedsTemporaryValueCopy(operand, model);
+        argument.IsPassedByReference && RefSyntaxHelper.HasNonVariableInlineArrayElement(operand, model);
 
     // <operand> or &<operand> (or its temporary), after a comma unless it is the first argument; nothing when the
     // operator has no such operand
