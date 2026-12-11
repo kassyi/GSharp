@@ -108,7 +108,11 @@ auto __gsharp_seq_3 = __gsharp_id_2_s.__gsharp_mb_V();
 auto __gsharp_seq_4 = (int)__gsharp_add_i32(__gsharp_seq_3,1);
 __gsharp_id_2_s.__gsharp_mb_V(__gsharp_seq_4);
 }());
-int __gsharp_id_3_r = __gsharp_add_i32(__gsharp_id_2_s.__gsharp_mb_V(),__gsharp_id_2_s.__gsharp_mb_Twice());
+int __gsharp_id_3_r = ([&]() {
+auto __gsharp_seq_5 = __gsharp_id_2_s.__gsharp_mb_V();
+auto __gsharp_seq_6 = __gsharp_id_2_s.__gsharp_mb_Twice();
+return __gsharp_add_i32(__gsharp_seq_5,__gsharp_seq_6);
+}());
 return __gsharp_id_3_r;
 }
 
@@ -171,7 +175,11 @@ auto __gsharp_seq_3 = __gsharp_ctx->__gsharp_id_2_s.__gsharp_mb_V();
 auto __gsharp_seq_4 = (int)__gsharp_add_i32(__gsharp_seq_3,1);
 __gsharp_ctx->__gsharp_id_2_s.__gsharp_mb_V(__gsharp_seq_4);
 }());
-int __gsharp_id_3_r = __gsharp_add_i32(__gsharp_ctx->__gsharp_id_2_s.__gsharp_mb_V(),__gsharp_ctx->__gsharp_id_2_s.__gsharp_mb_Twice());
+int __gsharp_id_3_r = ([&]() {
+auto __gsharp_seq_5 = __gsharp_ctx->__gsharp_id_2_s.__gsharp_mb_V();
+auto __gsharp_seq_6 = __gsharp_ctx->__gsharp_id_2_s.__gsharp_mb_Twice();
+return __gsharp_add_i32(__gsharp_seq_5,__gsharp_seq_6);
+}());
 *__gsharp_result = __gsharp_id_3_r;
 __gsharp_state = 0;return true;
 __gsharp_state = 0;return true;
@@ -247,7 +255,11 @@ auto __gsharp_seq_1 = 1;
 auto __gsharp_seq_2 = (int)__gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
 __gsharp_id_2_s.__gsharp_mb_Q(__gsharp_seq_2);
 }());
-int __gsharp_id_3_r = __gsharp_add_i32(__gsharp_id_2_s.__gsharp_mb_P(),__gsharp_id_2_s.__gsharp_mb_Q());
+int __gsharp_id_3_r = ([&]() {
+auto __gsharp_seq_3 = __gsharp_id_2_s.__gsharp_mb_P();
+auto __gsharp_seq_4 = __gsharp_id_2_s.__gsharp_mb_Q();
+return __gsharp_add_i32(__gsharp_seq_3,__gsharp_seq_4);
+}());
 return __gsharp_id_3_r;
 }
 
@@ -310,7 +322,11 @@ auto __gsharp_seq_1 = 1;
 auto __gsharp_seq_2 = (int)__gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
 __gsharp_ctx->__gsharp_id_2_s.__gsharp_mb_Q(__gsharp_seq_2);
 }());
-int __gsharp_id_3_r = __gsharp_add_i32(__gsharp_ctx->__gsharp_id_2_s.__gsharp_mb_P(),__gsharp_ctx->__gsharp_id_2_s.__gsharp_mb_Q());
+int __gsharp_id_3_r = ([&]() {
+auto __gsharp_seq_3 = __gsharp_ctx->__gsharp_id_2_s.__gsharp_mb_P();
+auto __gsharp_seq_4 = __gsharp_ctx->__gsharp_id_2_s.__gsharp_mb_Q();
+return __gsharp_add_i32(__gsharp_seq_3,__gsharp_seq_4);
+}());
 *__gsharp_result = __gsharp_id_3_r;
 __gsharp_state = 0;return true;
 __gsharp_state = 0;return true;
@@ -1078,7 +1094,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__S
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EnumArithmeticKernels__EnumArithmeticKernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -1089,7 +1108,7 @@ int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_d
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
 __gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
 __gsharp_active_error_slot = &__gsharp_launch_error;
-std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EnumArithmeticKernels__EnumArithmeticKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
@@ -1149,6 +1168,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {
@@ -1406,7 +1426,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__S
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EnumArithmeticKernels__EnumArithmeticAfterBarrierKernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -1417,7 +1440,7 @@ int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_d
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
 __gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
 __gsharp_active_error_slot = &__gsharp_launch_error;
-std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EnumArithmeticKernels__EnumArithmeticAfterBarrierKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
@@ -1477,6 +1500,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {
@@ -1842,7 +1866,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__S
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EnumFlagsKernels__EnumFlagsKernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -1853,7 +1880,7 @@ int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_d
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
 __gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
 __gsharp_active_error_slot = &__gsharp_launch_error;
-std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EnumFlagsKernels__EnumFlagsKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
@@ -1913,6 +1940,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {
@@ -2168,7 +2196,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__S
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EnumFlagsKernels__EnumFlagsAfterBarrierKernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -2179,7 +2210,7 @@ int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_d
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
 __gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
 __gsharp_active_error_slot = &__gsharp_launch_error;
-std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EnumFlagsKernels__EnumFlagsAfterBarrierKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
@@ -2239,6 +2270,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {
@@ -2638,7 +2670,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__S
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EnumUnderlyingTypesKernels__EnumUnderlyingTypesKernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -2649,7 +2684,7 @@ int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_d
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
 __gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
 __gsharp_active_error_slot = &__gsharp_launch_error;
-std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EnumUnderlyingTypesKernels__EnumUnderlyingTypesKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
@@ -2709,6 +2744,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {
@@ -2973,7 +3009,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__S
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EnumUnderlyingTypesKernels__EnumUnderlyingTypesAfterBarrierKernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -2984,7 +3023,7 @@ int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_d
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
 __gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
 __gsharp_active_error_slot = &__gsharp_launch_error;
-std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EnumUnderlyingTypesKernels__EnumUnderlyingTypesAfterBarrierKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
@@ -3044,6 +3083,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {
@@ -3416,7 +3456,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__S
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericStructCtorKernels__GenericStructCtorKernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -3427,7 +3470,7 @@ int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_d
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
 __gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
 __gsharp_active_error_slot = &__gsharp_launch_error;
-std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericStructCtorKernels__GenericStructCtorKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
@@ -3487,6 +3530,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {
@@ -3739,7 +3783,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__S
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericStructCtorKernels__GenericStructCtorAfterBarrierKernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -3750,7 +3797,7 @@ int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_d
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
 __gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
 __gsharp_active_error_slot = &__gsharp_launch_error;
-std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericStructCtorKernels__GenericStructCtorAfterBarrierKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
@@ -3810,6 +3857,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {
@@ -4214,7 +4262,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__S
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericStructFieldsOnlyKernels__GenericStructFieldsOnlyKernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -4225,7 +4276,7 @@ int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_d
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
 __gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
 __gsharp_active_error_slot = &__gsharp_launch_error;
-std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericStructFieldsOnlyKernels__GenericStructFieldsOnlyKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
@@ -4285,6 +4336,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {
@@ -4545,7 +4597,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__S
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericStructFieldsOnlyKernels__GenericStructFieldsOnlyAfterBarrierKernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -4556,7 +4611,7 @@ int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_d
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
 __gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
 __gsharp_active_error_slot = &__gsharp_launch_error;
-std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericStructFieldsOnlyKernels__GenericStructFieldsOnlyAfterBarrierKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
@@ -4616,6 +4671,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {
@@ -5038,7 +5094,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__S
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericStructNestedKernels__GenericStructNestedKernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -5049,7 +5108,7 @@ int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_d
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
 __gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
 __gsharp_active_error_slot = &__gsharp_launch_error;
-std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericStructNestedKernels__GenericStructNestedKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
@@ -5109,6 +5168,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {
@@ -5365,7 +5425,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__S
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericStructNestedKernels__GenericStructNestedAfterBarrierKernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -5376,7 +5439,7 @@ int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_d
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
 __gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
 __gsharp_active_error_slot = &__gsharp_launch_error;
-std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericStructNestedKernels__GenericStructNestedAfterBarrierKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
@@ -5436,6 +5499,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {
@@ -5734,7 +5798,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__S
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericStructStaticFieldKernels__GenericStructStaticFieldKernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -5745,7 +5812,7 @@ int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_d
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
 __gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
 __gsharp_active_error_slot = &__gsharp_launch_error;
-std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericStructStaticFieldKernels__GenericStructStaticFieldKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
@@ -5805,6 +5872,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {
@@ -6171,7 +6239,11 @@ auto __gsharp_seq_1 = 1;
 auto __gsharp_seq_2 = (int)__gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
 __gsharp_id_3_s.__gsharp_mb_Q(__gsharp_seq_2);
 }());
-int __gsharp_id_4_r = __gsharp_add_i32(__gsharp_id_3_s.__gsharp_mb_P(),__gsharp_id_3_s.__gsharp_mb_Q());
+int __gsharp_id_4_r = ([&]() {
+auto __gsharp_seq_3 = __gsharp_id_3_s.__gsharp_mb_P();
+auto __gsharp_seq_4 = __gsharp_id_3_s.__gsharp_mb_Q();
+return __gsharp_add_i32(__gsharp_seq_3,__gsharp_seq_4);
+}());
 __gsharp_array_at(__gsharp_id_0_o, __gsharp_id_2_t, 2016362587u)=__gsharp_id_4_r;
 __gsharp_state=-1;
 return;
@@ -6185,7 +6257,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__S
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__PropertyAccessorModsKernels__PropertyAccessorModsKernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -6196,7 +6271,7 @@ int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_d
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
 __gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
 __gsharp_active_error_slot = &__gsharp_launch_error;
-std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__PropertyAccessorModsKernels__PropertyAccessorModsKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
@@ -6256,6 +6331,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {
@@ -6510,7 +6586,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__S
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__PropertyAccessorModsKernels__PropertyAccessorModsAfterBarrierKernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -6521,7 +6600,7 @@ int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_d
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
 __gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
 __gsharp_active_error_slot = &__gsharp_launch_error;
-std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__PropertyAccessorModsKernels__PropertyAccessorModsAfterBarrierKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
@@ -6581,6 +6660,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {
@@ -6961,7 +7041,11 @@ auto __gsharp_seq_3 = __gsharp_id_3_s.__gsharp_mb_V();
 auto __gsharp_seq_4 = (int)__gsharp_add_i32(__gsharp_seq_3,1);
 __gsharp_id_3_s.__gsharp_mb_V(__gsharp_seq_4);
 }());
-int __gsharp_id_4_r = __gsharp_add_i32(__gsharp_id_3_s.__gsharp_mb_V(),__gsharp_id_3_s.__gsharp_mb_Twice());
+int __gsharp_id_4_r = ([&]() {
+auto __gsharp_seq_5 = __gsharp_id_3_s.__gsharp_mb_V();
+auto __gsharp_seq_6 = __gsharp_id_3_s.__gsharp_mb_Twice();
+return __gsharp_add_i32(__gsharp_seq_5,__gsharp_seq_6);
+}());
 __gsharp_array_at(__gsharp_id_0_o, __gsharp_id_2_t, 559066663u)=__gsharp_id_4_r;
 __gsharp_state=-1;
 return;
@@ -6975,7 +7059,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__S
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__PropertyManualKernels__PropertyManualKernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -6986,7 +7073,7 @@ int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_d
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
 __gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
 __gsharp_active_error_slot = &__gsharp_launch_error;
-std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__PropertyManualKernels__PropertyManualKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
@@ -7046,6 +7133,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {
@@ -7301,7 +7389,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__S
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__PropertyManualKernels__PropertyManualAfterBarrierKernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -7312,7 +7403,7 @@ int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_d
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
 __gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
 __gsharp_active_error_slot = &__gsharp_launch_error;
-std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__PropertyManualKernels__PropertyManualAfterBarrierKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
@@ -7372,6 +7463,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {
@@ -7724,7 +7816,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__S
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__StaticClassHelperKernels__StaticClassHelperKernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -7735,7 +7830,7 @@ int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_d
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
 __gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
 __gsharp_active_error_slot = &__gsharp_launch_error;
-std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__StaticClassHelperKernels__StaticClassHelperKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
@@ -7795,6 +7890,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {
@@ -8046,7 +8142,10 @@ extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__S
 {
 __gsharp_host_last_error.Reset();
 GSharpErrorSlot __gsharp_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__StaticClassHelperKernels__StaticClassHelperAfterBarrierKernel> __gsharp_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
 {
 try
@@ -8057,7 +8156,7 @@ int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_d
 __gsharp_reset_smem(__gsharp_shared_mem_bytes);
 __gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
 __gsharp_active_error_slot = &__gsharp_launch_error;
-std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__StaticClassHelperKernels__StaticClassHelperAfterBarrierKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
 for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
 __gsharp_launch_ctx.__gsharp_state = 0;
 __gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
@@ -8117,6 +8216,7 @@ catch (const __gsharp_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__gsharp_launch_error.HasError()) {

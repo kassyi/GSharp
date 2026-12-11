@@ -196,6 +196,10 @@ public static class Order
     [GpuDeviceFunction]
     public static int Pure(int x) => x + 1;
 
+    // A callee whose division may fail: a call of it runs a check
+    [GpuDeviceFunction]
+    public static int Quotient(int x, int y) => x / y;
+
     [GpuDeviceFunction]
     public static int Apply(System.Func<int, int> f, int x) => x;
 
@@ -554,4 +558,26 @@ public static class Order
     public static void SpanElementWithIntIndex(System.Span<int> s, int i) { var result = s[i]; }
     public static void StructIndexerWithULongIndex(OrderStructWithGetters s, ulong i) { var result = s[i]; }
     public static unsafe void PointerElementWithULongIndex(int* p, ulong i) { var result = p[i]; }
+
+    // --- Two operands that each run a check the emitted C++ writes ---
+
+    public static void ElementPlusElement(int[] d, int[] e, int i) { var result = d[i] + e[i]; }
+    public static void ElementThenDivision(int[] d, int x, int y) { var result = d[0] / (x / y); }
+    public static void DivisionThenElement(int[] d, int x, int y) { var result = (x / y) + d[0]; }
+    public static void CallPlusCall(int x, int y) { var result = Quotient(x, y) + Quotient(y, x); }
+    public static void PureCallPlusPureCall(int x, int y) { var result = Pure(x) + Pure(y); }
+    public static void ElementPlusLocal(int[] d, int x) { var result = d[0] + x; }
+    public static void NullableValuePlusElement(int? n, int[] d) { var result = n.Value + d[0]; }
+    public static void NullableConversionPlusElement(int? n, int[] d) { var result = (int)n + d[0]; }
+    public static void NullableValueRead(int? n) { var result = n.Value; }
+    public static void NullableConversionRead(int? n) { var result = (int)n; }
+    public static void NullableHasValueRead(int? n) { var result = n.HasValue; }
+    public static void ValueOfNullableElement(int?[] d, int i) { var result = d[i].Value; }
+    public static void ParenthesizedNullableValuePlusElement(int? n, int[] d) { var result = (n.Value) + d[0]; }
+    public static void FieldOfElementTarget(OrderInner[] d, int i) { var result = d[i].V; }
+    public static void ParenthesizedElementTarget(int[] d, int i) { var result = (d[i]); }
+    public static unsafe void PointerElementRead(int* p, int i) { var result = p[i]; }
+    public static void SharedMemoryElementRead(SharedMemory<int> s, int i) { var result = s[i]; }
+    public static unsafe void PointerReadPlusElement(int* p, int[] d) { var result = *p + d[0]; }
+    public static void SharedMemoryElementPlusElement(SharedMemory<int> s, int[] d) { var result = s[0] + d[0]; }
 }

@@ -133,10 +133,28 @@ public class IrBodyLoweringTests
     {
         foreach (var name in EligibleDeviceFunctions)
         {
+            if (name == DivisionOfTwoChecks)
+            {
+                continue;
+            }
+
             var body = Assert.IsType<IrBody>(Lower(DeviceFunctionCases, DeviceFunctionType, name).Body);
 
             Assert.Same(body.Decided, body.Sequenced);
         }
+    }
+
+    // (x / y) / (y / x): both operands of the outer division run a check, so the operands keep the C# order
+    private const string DivisionOfTwoChecks = "Division";
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void TryLower_DivisionOfTwoChecks_SequencesTheOperands()
+    {
+        var body = Assert.IsType<IrBody>(Lower(DeviceFunctionCases, DeviceFunctionType, DivisionOfTwoChecks).Body);
+
+        // mutant: IrSequenceGate.MustSequence asking Interferes alone leaves the body as decided
+        Assert.NotSame(body.Decided, body.Sequenced);
     }
 
     [Fact]

@@ -1125,6 +1125,12 @@
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWritesTarget", unsupported: "NativePlain:IrElementReference/None", count: 2}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWritesTarget", unsupported: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWritesTargetKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CheckedArrayThenDivision", kind: "DeviceFunction", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CheckedArrayThenDivision", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Value", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CheckedArrayThenDivision", unsupported: "NativePlain:IrConditional/ArrayConditional", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CheckedArrayThenDivision", unsupported: "NativePlain:IrElementReference/NullChecked", count: 2}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CheckedArrayThenDivision", unsupported: "NativePlain:IrSequence/Value", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CheckedArrayThenDivisionKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CompoundValueWritesTarget", kind: "DeviceFunction", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CompoundValueWritesTarget", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CompoundValueWritesTarget", unsupported: "NativePlain:IrAssignment/-", count: 1}
@@ -1155,9 +1161,10 @@
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndex", unsupported: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndexKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenDivision", kind: "DeviceFunction", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenDivision", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenDivision", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenDivision", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenDivision", unsupported: "NativePlain:IrElementReference/NullChecked", count: 2}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenDivision", unsupported: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenDivisionKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenIndexWrite", kind: "DeviceFunction", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenIndexWrite", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
@@ -1172,10 +1179,11 @@
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementUnsignedShiftAssign", unsupported: "NativePlain:IrElementReference/None", count: 2}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementUnsignedShiftAssignKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenDivision", kind: "DeviceFunction", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenDivision", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenDivision", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenDivision", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenDivision", unsupported: "NativePlain:IrElementReference/NullChecked", count: 2}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenDivision", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenDivision", unsupported: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenDivisionKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenIndexWrite", kind: "DeviceFunction", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenIndexWrite", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
@@ -1230,6 +1238,11 @@
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NullThenDivide", reason: "UnsupportedForm", detail: "NativePlain:IrElementReference/NullChecked", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NullThenDivide", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NullThenDivideKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ParenthesizedNullElementDivide", kind: "DeviceFunction", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ParenthesizedNullElementDivide", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ParenthesizedNullElementDivide", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ParenthesizedNullElementDivide", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ParenthesizedNullElementDivideKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.PostIncrementAssign", kind: "DeviceFunction", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.PostIncrementAssign", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.PostIncrementAssign", unsupported: "NativePlain:IrAssignment/-", count: 1}
@@ -3476,7 +3489,7 @@
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrder", unsupported: "NativePlain:IrCompoundAssignment/-", count: 3}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrder", unsupported: "NativePlain:IrElementReference/None", count: 8}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrder", unsupported: "NativePlain:IrIncrement/-", count: 4}
-- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrder", unsupported: "NativePlain:IrSequence/Store", count: 2}
+- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrder", unsupported: "NativePlain:IrSequence/Store", count: 3}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrderAfterBarrier", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrderAfterBarrierKernel", kind: "Kernel", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrderKernel", kind: "Kernel", count: 1}
@@ -5171,6 +5184,7 @@
 - {file: "Syntax/DeepStructMarshalingGuideKernels.cu.cs", method: "DeepStructMarshalingGuideKernels.ExecuteDualNtt", unsupported: "NativePlain:IrElementReference/NullChecked", count: 4}
 - {file: "Syntax/DeepStructMarshalingGuideKernels.cu.cs", method: "DeepStructMarshalingGuideKernels.ExecuteDualNtt", unsupported: "NativePlain:IrFieldReference/-", count: 5}
 - {file: "Syntax/DeepStructMarshalingGuideKernels.cu.cs", method: "DeepStructMarshalingGuideKernels.ExecuteDualNtt", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "Syntax/DeepStructMarshalingGuideKernels.cu.cs", method: "DeepStructMarshalingGuideKernels.ExecuteDualNtt", unsupported: "NativePlain:IrSequence/Store", count: 2}
 - {file: "Syntax/DeepStructMarshalingGuideKernels.cu.cs", method: "DeepStructMarshalingGuideKernels.FastMontgomeryMultiply", kind: "DeviceFunction", count: 1}
 - {file: "Syntax/DeepStructMarshalingGuideKernels.cu.cs", method: "DeepStructMarshalingGuideKernels.FastMontgomeryMultiply", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
 - {file: "Syntax/DeepStructMarshalingGuideKernels.cu.cs", method: "DeepStructMarshalingGuideKernels.FermatMegaKernel", kind: "Kernel", count: 1}
@@ -6614,41 +6628,50 @@
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.Side", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.Side", unsupported: "NativePlain:IrElementReference/None", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedByte", kind: "DeviceFunction", count: 1}
-- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedByte", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedByte", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedByte", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedByte", unsupported: "NativePlain:IrElementReference/None", count: 3}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedByte", unsupported: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedChar", kind: "DeviceFunction", count: 1}
-- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedChar", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedChar", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedChar", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedChar", unsupported: "NativePlain:IrElementReference/None", count: 3}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedChar", unsupported: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedInt", kind: "DeviceFunction", count: 1}
-- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedInt", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedInt", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedInt", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedInt", unsupported: "NativePlain:IrElementReference/None", count: 3}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedInt", unsupported: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedLong", kind: "DeviceFunction", count: 1}
-- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedLong", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedLong", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedLong", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedLong", unsupported: "NativePlain:IrElementReference/None", count: 3}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedLong", unsupported: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedSByte", kind: "DeviceFunction", count: 1}
-- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedSByte", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedSByte", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedSByte", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedSByte", unsupported: "NativePlain:IrElementReference/None", count: 3}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedSByte", unsupported: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedShort", kind: "DeviceFunction", count: 1}
-- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedShort", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedShort", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedShort", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedShort", unsupported: "NativePlain:IrElementReference/None", count: 3}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedShort", unsupported: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUInt", kind: "DeviceFunction", count: 1}
-- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUInt", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUInt", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUInt", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUInt", unsupported: "NativePlain:IrElementReference/None", count: 3}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUInt", unsupported: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedULong", kind: "DeviceFunction", count: 1}
-- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedULong", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedULong", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedULong", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedULong", unsupported: "NativePlain:IrElementReference/None", count: 3}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedULong", unsupported: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUShort", kind: "DeviceFunction", count: 1}
-- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUShort", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUShort", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUShort", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUShort", unsupported: "NativePlain:IrElementReference/None", count: 3}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUShort", unsupported: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.WriteConvertedULongIndexKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.WriteLongIndexKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.WriteLongIndexWithSideEffectKernel", kind: "Kernel", count: 1}
@@ -12555,6 +12578,8 @@
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Next", unsupported: "NativePlain:IrIncrement/-", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Pure", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Pure", reason: "None", count: 1}
+- {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Quotient", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Quotient", reason: "None", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.ReadRef", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.ReadRef", reason: "None", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.SetThrough", kind: "DeviceFunction", count: 1}

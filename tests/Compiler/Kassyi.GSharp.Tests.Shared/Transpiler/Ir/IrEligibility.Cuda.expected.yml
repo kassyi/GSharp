@@ -493,6 +493,10 @@
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWritesTarget", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWritesTarget", unsupported: "Cuda:IrElementReference/None", count: 2}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CallWritesTarget", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CheckedArrayThenDivision", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Value", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CheckedArrayThenDivision", unsupported: "Cuda:IrConditional/ArrayConditional", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CheckedArrayThenDivision", unsupported: "Cuda:IrElementReference/NullChecked", count: 2}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CheckedArrayThenDivision", unsupported: "Cuda:IrSequence/Value", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CompoundValueWritesTarget", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CompoundValueWritesTarget", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.CompoundValueWritesTarget", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
@@ -510,9 +514,10 @@
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndex", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndex", unsupported: "Cuda:IrElementReference/None", count: 2}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndex", unsupported: "Cuda:IrSequence/Store", count: 1}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenDivision", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenDivision", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenDivision", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenDivision", unsupported: "Cuda:IrElementReference/NullChecked", count: 2}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenDivision", unsupported: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenIndexWrite", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenIndexWrite", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementThenIndexWrite", unsupported: "Cuda:IrElementReference/None", count: 3}
@@ -521,10 +526,11 @@
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementUnsignedShiftAssign", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementUnsignedShiftAssign", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementUnsignedShiftAssign", unsupported: "Cuda:IrElementReference/None", count: 2}
-- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenDivision", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenDivision", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenDivision", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenDivision", unsupported: "Cuda:IrElementReference/NullChecked", count: 2}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenDivision", unsupported: "Cuda:IrFieldReference/-", count: 2}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenDivision", unsupported: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenIndexWrite", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenIndexWrite", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.FieldOfElementThenIndexWrite", unsupported: "Cuda:IrElementReference/None", count: 3}
@@ -556,6 +562,9 @@
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NullElementDivide", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NullThenDivide", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.NullThenDivide", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ParenthesizedNullElementDivide", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ParenthesizedNullElementDivide", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ParenthesizedNullElementDivide", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.PostIncrementAssign", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.PostIncrementAssign", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.PostIncrementAssign", unsupported: "Cuda:IrIncrement/-", count: 1}
@@ -1515,13 +1524,13 @@
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrder", unsupported: "Cuda:IrCompoundAssignment/-", count: 3}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrder", unsupported: "Cuda:IrElementReference/None", count: 8}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrder", unsupported: "Cuda:IrIncrement/-", count: 4}
-- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrder", unsupported: "Cuda:IrSequence/Store", count: 2}
+- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrder", unsupported: "Cuda:IrSequence/Store", count: 3}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrderAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrderAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrderAfterBarrier", unsupported: "Cuda:IrCompoundAssignment/-", count: 3}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrderAfterBarrier", unsupported: "Cuda:IrElementReference/None", count: 8}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrderAfterBarrier", unsupported: "Cuda:IrIncrement/-", count: 4}
-- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrderAfterBarrier", unsupported: "Cuda:IrSequence/Store", count: 2}
+- {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignArrayOrderKernels.CompoundAssignArrayOrderAfterBarrier", unsupported: "Cuda:IrSequence/Store", count: 3}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignIntKernels.CompoundAssignInt", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignIntKernels.CompoundAssignInt", unsupported: "Cuda:IrCompoundAssignment/-", count: 22}
 - {file: "LanguageFeatures/CSharp1And2ExpressionsKernels.cu.cs", method: "CompoundAssignIntKernels.CompoundAssignIntAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
@@ -2488,6 +2497,7 @@
 - {file: "Syntax/DeepStructMarshalingGuideKernels.cu.cs", method: "DeepStructMarshalingGuideKernels.ExecuteDualNtt", unsupported: "Cuda:IrElementReference/NullChecked", count: 4}
 - {file: "Syntax/DeepStructMarshalingGuideKernels.cu.cs", method: "DeepStructMarshalingGuideKernels.ExecuteDualNtt", unsupported: "Cuda:IrFieldReference/-", count: 5}
 - {file: "Syntax/DeepStructMarshalingGuideKernels.cu.cs", method: "DeepStructMarshalingGuideKernels.ExecuteDualNtt", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "Syntax/DeepStructMarshalingGuideKernels.cu.cs", method: "DeepStructMarshalingGuideKernels.ExecuteDualNtt", unsupported: "Cuda:IrSequence/Store", count: 2}
 - {file: "Syntax/DeepStructMarshalingGuideKernels.cu.cs", method: "DeepStructMarshalingGuideKernels.FastMontgomeryMultiply", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
 - {file: "Syntax/DeviceFunctionBarrierEdgeCaseKernels.cu.cs", method: "DeviceFunctionBarrierEdgeCaseKernels.BroadcastFromLaneZero", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Syntax/DeviceFunctionBarrierEdgeCaseKernels.cu.cs", method: "DeviceFunctionBarrierEdgeCaseKernels.BroadcastFromLaneZero", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -3115,33 +3125,42 @@
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.Side", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.Side", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.Side", unsupported: "Cuda:IrElementReference/None", count: 1}
-- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedByte", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedByte", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedByte", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedByte", unsupported: "Cuda:IrElementReference/None", count: 3}
-- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedChar", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedByte", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedChar", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedChar", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedChar", unsupported: "Cuda:IrElementReference/None", count: 3}
-- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedInt", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedChar", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedInt", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedInt", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedInt", unsupported: "Cuda:IrElementReference/None", count: 3}
-- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedLong", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedInt", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedLong", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedLong", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedLong", unsupported: "Cuda:IrElementReference/None", count: 3}
-- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedSByte", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedLong", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedSByte", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedSByte", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedSByte", unsupported: "Cuda:IrElementReference/None", count: 3}
-- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedShort", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedSByte", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedShort", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedShort", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedShort", unsupported: "Cuda:IrElementReference/None", count: 3}
-- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUInt", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedShort", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUInt", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUInt", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUInt", unsupported: "Cuda:IrElementReference/None", count: 3}
-- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedULong", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUInt", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedULong", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedULong", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedULong", unsupported: "Cuda:IrElementReference/None", count: 3}
-- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUShort", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedULong", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUShort", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUShort", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUShort", unsupported: "Cuda:IrElementReference/None", count: 3}
+- {file: "Syntax/WideArrayIndexKernels.cu.cs", method: "WideArrayIndexKernels.UncheckedUShort", unsupported: "Cuda:IrSequence/Store", count: 1}
 - {file: "Syntax/ZeroInitKernels.cu.cs", method: "ZeroInitKernels.DirtyDefaultsFrame", reason: "OpaqueNode", detail: "UnsupportedOperation/ForStatement", count: 1}
 - {file: "Syntax/ZeroInitKernels.cu.cs", method: "ZeroInitKernels.DirtyFrame", reason: "OpaqueNode", detail: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 1}
 - {file: "Syntax/ZeroInitKernels.cu.cs", method: "ZeroInitKernels.KeepIn", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
@@ -6621,6 +6640,7 @@
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Next", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Next", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Pure", reason: "None", count: 1}
+- {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Quotient", reason: "None", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.ReadRef", reason: "None", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.SetThrough", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Split", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}

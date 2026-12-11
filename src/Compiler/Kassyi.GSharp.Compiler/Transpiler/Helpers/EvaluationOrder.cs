@@ -32,6 +32,13 @@ internal static class EvaluationOrder
         OperandEvaluationOrder.LastSpilledOperand(operands);
 
     /// <summary>
+    /// The index of the last operand that must be evaluated into a temporary when two operands that each run a check
+    /// also keep the C# order, or -1. <paramref name="operands"/> are in the C# order of evaluation.
+    /// </summary>
+    public static int LastSequencedOperand(ReadOnlySpan<ExpressionEffects> operands) =>
+        OperandEvaluationOrder.LastSequencedOperand(operands);
+
+    /// <summary>
     /// Opens the lambda of a sequence: <c>([&amp;]() {</c>, or <c>([&amp;]() -&gt; &lt;returnType&gt; {</c>.
     /// <see cref="SequenceScope.Return"/> starts its value and <see cref="SequenceScope.Dispose"/> closes it:
     /// <c>; }())</c>.
