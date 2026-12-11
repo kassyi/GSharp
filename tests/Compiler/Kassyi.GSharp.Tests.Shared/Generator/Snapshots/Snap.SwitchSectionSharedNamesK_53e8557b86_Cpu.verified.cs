@@ -108,8 +108,10 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(61873079u, "SwitchSectionS
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1054034139u, "SwitchSectionSharedNamesKernels.cs", 200, 17, "SharedFunctionUsedAboveDeclarationKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1124816167u, "SwitchSectionSharedNamesKernels.cs", 213, 17, "FunctionCallsLaterSectionFunctionKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1607338151u, "SwitchSectionSharedNamesKernels.cs", 217, 17, "FunctionCallsLaterSectionFunctionKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2069109653u, "SwitchSectionSharedNamesKernels.cs", 230, 21, "SharedRecursiveFunctionKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(9757115u, "SwitchSectionSharedNamesKernels.cs", 231, 17, "SharedRecursiveFunctionKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1662488641u, "SwitchSectionSharedNamesKernels.cs", 234, 17, "SharedRecursiveFunctionKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1220959573u, "SwitchSectionSharedNamesKernels.cs", 230, 17, "SharedRecursiveFunctionKernel", "Insufficient stack to continue executing the program."),
 };
 }
 }
@@ -3855,6 +3857,7 @@ auto __gsharp_id_2_Factorial = [=](int __gsharp_id_3_n) -> int
 return __gsharp_lf_self___gsharp_id_2_Factorial(__gsharp_lf_self___gsharp_id_2_Factorial, __gsharp_id_3_n);
 }
 ;
+__gsharp_ensure_stack(1220959573u);
 {
 return (__gsharp_id_3_n<=1?1:__gsharp_mul_i32(__gsharp_id_3_n,__gsharp_id_2_Factorial(__gsharp_sub_i32(__gsharp_id_3_n,1))));
 }
@@ -3994,7 +3997,12 @@ case 0:
 switch (mode)
 {
 case 0:
-int Factorial(int n) => n <= 1 ? 1 : n * Factorial(n - 1);
+int Factorial(int n)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_ensure_stack("Factorial", "SwitchSectionSharedNamesKernels.cs(230,21)");
+return n <= 1 ? 1 : n * Factorial(n - 1);
+}
+
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, Factorial(3), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__SharedRecursiveFunctionKernel);
 break;
 default:

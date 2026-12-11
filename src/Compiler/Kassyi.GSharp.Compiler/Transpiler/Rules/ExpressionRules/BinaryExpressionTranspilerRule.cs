@@ -150,6 +150,23 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
     private static void TranspileTypeTest(BinaryExpressionSyntax node, ref TranspileContext context)
     {
         var model = context.Query.SemanticModel;
+
+        // x is K where K is a constant: a name Roslyn binds as a constant pattern, which is a comparison, not a type test
+        if (node.IsKind(SyntaxKind.IsExpression) &&
+            ConstantPatternTest.TryPlanIsConstant(node, model, out var constantPlan))
+        {
+            if (constantPlan.Form == ConstantPatternForm.Unsupported)
+            {
+                context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node,
+                    GpuCodeConstraints.ConstantPatternInputNotSupported);
+                context.Visitor.AppendUnsupportedPlaceholder(node);
+                return;
+            }
+
+            ConstantPatternTest.AppendTest(in constantPlan, node.Left, ref context);
+            return;
+        }
+
         var plan = TypeTests.Plan(
             node.IsKind(SyntaxKind.AsExpression),
             model.GetTypeSymbol(node.Left),

@@ -242,12 +242,17 @@ internal static class ManagedVersionAnalysis
             return known;
         }
 
-        if (HasDirectRaceAccess(method, declaration, compilation) || HasDirectRewrite(method, declaration, compilation))
+        var model = compilation.GetCachedSemanticModel(declaration.SyntaxTree);
+        // A function that can call itself checks the stack in its copy (__gsharp_ensure_stack): like a report to the race
+        // entries, that changes how the function fails and not what it computes
+        if (HasDirectRaceAccess(method, declaration, compilation) ||
+            HasDirectRewrite(method, declaration, compilation) ||
+            RecursionCycles.IsRecursive(method, compilation) ||
+            RecursionCycles.HasRecursiveLocalFunction(declaration, model))
         {
             return true;
         }
 
-        var model = compilation.GetCachedSemanticModel(declaration.SyntaxTree);
         foreach (var callee in GetReferencedDeviceFunctions(declaration, model))
         {
             if (ReachesRaceAccess(callee, compilation, cache, visited))

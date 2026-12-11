@@ -58,6 +58,15 @@ static_assert(__cplusplus >= 201703L, "G#: the generated C++ relies on the C++17
 #else
 #define __GSHARP_COLD
 #endif
+// The stack pointer of the caller, below its whole frame (large locals included), to compare with the low end of the
+// stack of the running GPU thread (__gsharp_ensure_stack), as RuntimeHelpers.EnsureSufficientExecutionStack compares the
+// stack pointer of its caller. Never inlined: the frame of this function starts just below the frame of its caller, and
+// its own frame address is that stack pointer. No local variable: GCC would keep it in memory
+#if defined(_MSC_VER)
+__noinline__ inline void* __gsharp_stack_pointer() noexcept { return _AddressOfReturnAddress(); }
+#elif defined(__GNUC__) || defined(__clang__)
+__noinline__ inline void* __gsharp_stack_pointer() noexcept { return __builtin_frame_address(0); }
+#endif
 #if defined(_MSC_VER)
 #define GSHARP_EXPORT_INLINE inline
 #elif defined(__GNUC__) || defined(__clang__)

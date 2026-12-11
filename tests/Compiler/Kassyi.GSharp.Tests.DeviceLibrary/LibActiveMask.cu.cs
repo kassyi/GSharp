@@ -2,7 +2,7 @@ using Kassyi.GSharp.Core;
 
 namespace Kassyi.GSharp.Tests.DeviceLibrary;
 
-/// <summary>An exported device function that reads <see cref="Warp.ActiveMask"/>, for a caller in another assembly.</summary>
+/// <summary>An exported device function that reads <see cref="Warp.ActiveMask()"/>, for a caller in another assembly.</summary>
 public static class LibActiveMask
 {
     /// <summary>The lanes that call it together.</summary>

@@ -91,6 +91,16 @@ public static partial class RefStructConversionKernels
         fields[i] = m.V;
     }
 
+    // The conversion that is an operator macro keeps the first-field member in C++ (the macro itself is not called), so
+    // the value reaches the field through it: the 64-bit operand is narrowed into the first field
+    [GpuKernel]
+    public static void MixedRefMacroConversionKernel(long[] input, int[] fields)
+    {
+        int i = ThreadIndex.X;
+        MixedRef m = input[i];
+        fields[i] = m.V;
+    }
+
     [GpuDeviceFunction]
     public static void FromLong(ref MixedRef result, long x)
     {

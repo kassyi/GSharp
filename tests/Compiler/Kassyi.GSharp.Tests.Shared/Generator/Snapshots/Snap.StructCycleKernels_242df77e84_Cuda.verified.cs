@@ -93,10 +93,15 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(880881163u, "StructCycleKe
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1896515910u, "StructCycleKernels.cs", 152, 9, "GetterCycleKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1683616318u, "StructCycleKernels.cs", 159, 9, "ConstructorCycleKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1207418947u, "StructCycleKernels.cs", 159, 35, "ConstructorCycleKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1666396324u, "StructCycleKernels.cs", 30, 12, "ConstructorCycleKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1001450499u, "StructCycleKernels.cs", 44, 12, "ConstructorCycleKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1851447409u, "StructCycleKernels.cs", 166, 41, "ConversionCycleKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1525593670u, "StructCycleKernels.cs", 168, 9, "ConversionCycleKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1617768578u, "StructCycleKernels.cs", 175, 9, "ThreeWayConstructorCycleKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1262895507u, "StructCycleKernels.cs", 175, 31, "ThreeWayConstructorCycleKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(146043511u, "StructCycleKernels.cs", 74, 12, "ThreeWayConstructorCycleKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1753963875u, "StructCycleKernels.cs", 88, 12, "ThreeWayConstructorCycleKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1466535253u, "StructCycleKernels.cs", 102, 12, "ThreeWayConstructorCycleKernel", "Insufficient stack to continue executing the program."),
 };
 }
 internal static partial class __gsharp_functions
@@ -104,8 +109,10 @@ internal static partial class __gsharp_functions
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_InlineArrayCycleKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__StructCycleKernels__InlineArrayCycleKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_GetterCycleKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__StructCycleKernels__GetterCycleKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ConstructorCycleKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__StructCycleKernels__ConstructorCycleKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.RecursionNote __gsharp_recursion_ConstructorCycleKernel = new global::Kassyi.GSharp.Runtime.Aot.RecursionNote("StructCycleKernels.ConstructorCycleKernel", "CtorFirst at StructCycleKernels.cs(30,12); CtorSecond at StructCycleKernels.cs(44,12)");
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ConversionCycleKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__StructCycleKernels__ConversionCycleKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ThreeWayConstructorCycleKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__StructCycleKernels__ThreeWayConstructorCycleKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.RecursionNote __gsharp_recursion_ThreeWayConstructorCycleKernel = new global::Kassyi.GSharp.Runtime.Aot.RecursionNote("StructCycleKernels.ThreeWayConstructorCycleKernel", "RingA at StructCycleKernels.cs(74,12); RingB at StructCycleKernels.cs(88,12); RingC at StructCycleKernels.cs(102,12)");
 }
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
@@ -506,6 +513,7 @@ __device__ inline __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__CtorSecond 
 #ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__CtorFirst_BODIES__
 #define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__CtorFirst_BODIES__
 __device__ inline __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__CtorFirst __gsharp_ctor_Kassyi__GSharp__Tests__Shared__Layout__CtorFirst(int __gsharp_id_0_n) {
+__gsharp_ensure_stack(1666396324u);
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__CtorFirst __gsharp_self{};
 __gsharp_self.__gsharp_mb_V=__gsharp_id_0_n;
 if(__gsharp_id_0_n>0)
@@ -523,6 +531,7 @@ return __gsharp_self;
 #ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__CtorSecond_BODIES__
 #define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__CtorSecond_BODIES__
 __device__ inline __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__CtorSecond __gsharp_ctor_Kassyi__GSharp__Tests__Shared__Layout__CtorSecond(int __gsharp_id_0_n) {
+__gsharp_ensure_stack(1001450499u);
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__CtorSecond __gsharp_self{};
 __gsharp_self.__gsharp_mb_V=__gsharp_mul_i32(__gsharp_id_0_n,10);
 if(__gsharp_id_0_n>0)
@@ -585,6 +594,7 @@ __gsharp_proxy_0[0] = __gsharp_d_0;
 }
 __gsharp_kernel_params[0] = __gsharp_proxy_0;
 __gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_host.__gsharp_functions.__gsharp_recursion_ConstructorCycleKernel);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __gsharp_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -637,6 +647,7 @@ __gsharp_proxy_0[0] = data.Data;
 ((int*)(__gsharp_proxy_0 + 1))[1] = 0;
 __gsharp_kernel_params[0] = __gsharp_proxy_0;
 __gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_host.__gsharp_functions.__gsharp_recursion_ConstructorCycleKernel);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __gsharp_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -865,6 +876,7 @@ __device__ inline __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__RingC __gsh
 #ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__RingA_BODIES__
 #define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__RingA_BODIES__
 __device__ inline __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__RingA __gsharp_ctor_Kassyi__GSharp__Tests__Shared__Layout__RingA(int __gsharp_id_0_n) {
+__gsharp_ensure_stack(146043511u);
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__RingA __gsharp_self{};
 __gsharp_self.__gsharp_mb_V=__gsharp_id_0_n;
 if(__gsharp_id_0_n>0)
@@ -882,6 +894,7 @@ return __gsharp_self;
 #ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__RingB_BODIES__
 #define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__RingB_BODIES__
 __device__ inline __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__RingB __gsharp_ctor_Kassyi__GSharp__Tests__Shared__Layout__RingB(int __gsharp_id_0_n) {
+__gsharp_ensure_stack(1753963875u);
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__RingB __gsharp_self{};
 __gsharp_self.__gsharp_mb_V=__gsharp_add_i32(__gsharp_id_0_n,100);
 if(__gsharp_id_0_n>0)
@@ -899,6 +912,7 @@ return __gsharp_self;
 #ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__RingC_BODIES__
 #define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__RingC_BODIES__
 __device__ inline __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__RingC __gsharp_ctor_Kassyi__GSharp__Tests__Shared__Layout__RingC(int __gsharp_id_0_n) {
+__gsharp_ensure_stack(1466535253u);
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__RingC __gsharp_self{};
 __gsharp_self.__gsharp_mb_V=__gsharp_add_i32(__gsharp_id_0_n,1000);
 if(__gsharp_id_0_n>0)
@@ -961,6 +975,7 @@ __gsharp_proxy_0[0] = __gsharp_d_0;
 }
 __gsharp_kernel_params[0] = __gsharp_proxy_0;
 __gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_host.__gsharp_functions.__gsharp_recursion_ThreeWayConstructorCycleKernel);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __gsharp_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -1013,6 +1028,7 @@ __gsharp_proxy_0[0] = data.Data;
 ((int*)(__gsharp_proxy_0 + 1))[1] = 0;
 __gsharp_kernel_params[0] = __gsharp_proxy_0;
 __gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_host.__gsharp_functions.__gsharp_recursion_ThreeWayConstructorCycleKernel);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __gsharp_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim

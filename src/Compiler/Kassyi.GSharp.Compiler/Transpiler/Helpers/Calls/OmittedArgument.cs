@@ -5,52 +5,38 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
 /// <summary>
 /// What the C++ output passes for an optional parameter that a call omits, decided before anything is written
 /// (<see cref="Plan"/>) and written from that decision alone (<see cref="Append"/>): the call site's value of a
-/// caller-info parameter (<see cref="CallerInfoArgument"/>), the default clause as written, the default value, or
-/// <c>default(T)</c>.
+/// caller-info parameter (<see cref="CallerInfoArgument"/>), the default value as a constant, or <c>default(T)</c>.
 /// </summary>
 /// <param name="Kind">Which of the sources the argument comes from.</param>
 /// <param name="Constant">
 /// The value of <see cref="OmittedArgumentKind.CallerInfo"/> and <see cref="OmittedArgumentKind.Constant"/>.
 /// </param>
-/// <param name="DefaultSyntax">The default clause of <see cref="OmittedArgumentKind.DefaultSyntax"/>.</param>
-internal readonly record struct OmittedArgument(
-    OmittedArgumentKind Kind,
-    object? Constant = null,
-    ExpressionSyntax? DefaultSyntax = null)
+internal readonly record struct OmittedArgument(OmittedArgumentKind Kind, object? Constant = null)
 {
     /// <summary>
     /// Decides the argument of <paramref name="parameter"/>, which <paramref name="call"/> omits (no call: the default
-    /// value only). <paramref name="visitsDefaultSyntax"/> is set for a method call: a default clause of the
-    /// declaration is then written as the expression it is, so that a constant such as <c>float.NaN</c> keeps its
-    /// form, and a <c>params</c> parameter takes nothing; a constructor or a mapped call writes the default value.
+    /// value only). <paramref name="isMethodCall"/> is set for a call of a method, whose <c>params</c> parameter takes
+    /// nothing when it has no arguments. The default value is the constant that the compiler bound at the declaration:
+    /// the clause itself is never written, since it may belong to another syntax tree than the call and be bound by no
+    /// model the call can ask (an enum member, <c>long.MinValue</c>, a const expression, <c>default</c>, <c>new T()</c>).
     /// </summary>
     public static OmittedArgument Plan(IParameterSymbol parameter, SyntaxNode? call, SemanticModel semanticModel,
-        bool visitsDefaultSyntax)
+        bool isMethodCall)
     {
         if (call is not null && CallerInfoArgument.GetDeviceValue(parameter, call, semanticModel) is { } callerInfo)
         {
             return new OmittedArgument(OmittedArgumentKind.CallerInfo, callerInfo);
         }
 
-        if (!visitsDefaultSyntax)
+        if (parameter.HasExplicitDefaultValue && parameter.ExplicitDefaultValue is { } value)
         {
-            return parameter.ExplicitDefaultValue is { } value
-                ? new OmittedArgument(OmittedArgumentKind.Constant, value)
-                : new OmittedArgument(OmittedArgumentKind.DefaultOfType);
+            return new OmittedArgument(OmittedArgumentKind.Constant, value);
         }
 
-        // A method call: the default clause as written, else the default value; a params parameter takes nothing
-        if (parameter.HasExplicitDefaultValue)
-        {
-            return parameter.TryGetDeclaringSyntax<ParameterSyntax>(out var declaration) &&
-                   declaration is { Default.Value: { } defaultSyntax }
-                ? new OmittedArgument(OmittedArgumentKind.DefaultSyntax, DefaultSyntax: defaultSyntax)
-                : new OmittedArgument(OmittedArgumentKind.Constant, parameter.ExplicitDefaultValue);
-        }
-
-        return parameter.IsOptional
-            ? new OmittedArgument(OmittedArgumentKind.DefaultOfType)
-            : new OmittedArgument(OmittedArgumentKind.None);
+        // [Optional] without a value, a default of null, or a default of a struct (default, default(T), new T())
+        return isMethodCall && !parameter.IsOptional
+            ? new OmittedArgument(OmittedArgumentKind.None)
+            : new OmittedArgument(OmittedArgumentKind.DefaultOfType);
     }
 
     /// <summary>
@@ -72,13 +58,6 @@ internal readonly record struct OmittedArgument(
 
         switch (Kind)
         {
-            case OmittedArgumentKind.DefaultSyntax when DefaultSyntax is not null &&
-                                                         GpuCodeConstraints.IsString(parameter.Type):
-                DeviceStringEmitter.AppendValue(DefaultSyntax, ref context);
-                break;
-            case OmittedArgumentKind.DefaultSyntax when DefaultSyntax is not null:
-                context.Visitor.Visit(DefaultSyntax);
-                break;
             case OmittedArgumentKind.CallerInfo or OmittedArgumentKind.Constant
                 when GpuCodeConstraints.IsString(parameter.Type):
                 // A string parameter takes the view of the constant text (or of null)
@@ -112,9 +91,6 @@ internal enum OmittedArgumentKind
 {
     /// <summary>The value C# passes for a caller-info parameter at the call site.</summary>
     CallerInfo,
-
-    /// <summary>The default clause of the parameter's declaration, as written.</summary>
-    DefaultSyntax,
 
     /// <summary>The default value as a constant (<c>[DefaultParameterValue]</c>, or a method from metadata).</summary>
     Constant,

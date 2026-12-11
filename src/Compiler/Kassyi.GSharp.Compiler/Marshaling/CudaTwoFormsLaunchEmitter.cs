@@ -30,6 +30,16 @@ internal static class CudaTwoFormsLaunchEmitter
         }
         writer.AppendLine(";");
 
+        // [WHY] Made once: a launch notes the kernel by handing over this object, so it allocates nothing
+        if (kernel.Host.ReachedRecursion is { } recursion)
+        {
+            const string NoteType = "global::Kassyi.GSharp.Runtime.Aot.RecursionNote";
+            writer.AppendLine(
+                $"internal static readonly {NoteType} {KernelHostNames.GetRecursionNoteFieldName(kernel.MemberKey)} = " +
+                $"new {NoteType}({SymbolDisplay.FormatLiteral(kernel.Host.MessageName, quote: true)}, " +
+                $"{SymbolDisplay.FormatLiteral(recursion, quote: true)});");
+        }
+
         if (HasTwoForms(kernel.Host))
         {
             var byAddressField = field + kernel.Host.TwoFormsPlan.ByAddressFieldSuffix;

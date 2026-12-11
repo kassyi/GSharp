@@ -48,7 +48,7 @@ struct __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMe
 int __gsharp_state = 0;
 int __gsharp_id_0_n;
 int __gsharp_id_1_val;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_2_inner;
+int* __gsharp_id_2_inner;
 };
 template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingHelper(int __gsharp_in___gsharp_id_0_n, int __gsharp_in___gsharp_id_1_val, __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingHelper* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
@@ -87,7 +87,7 @@ struct __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMe
 int __gsharp_state = 0;
 int __gsharp_id_0_n;
 int __gsharp_id_1_val;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_2_inner;
+int* __gsharp_id_2_inner;
 };
 template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__TwoKernelHelper(int __gsharp_in___gsharp_id_0_n, int __gsharp_in___gsharp_id_1_val, __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__TwoKernelHelper* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
@@ -133,7 +133,7 @@ int __gsharp_state = 0;
 int __gsharp_id_0_n;
 int __gsharp_id_1_val;
 bool __gsharp_id_2_write;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_s;
+int* __gsharp_id_3_s;
 };
 template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingPersistHelper(int __gsharp_in___gsharp_id_0_n, int __gsharp_in___gsharp_id_1_val, bool __gsharp_in___gsharp_id_2_write, __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingPersistHelper* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
@@ -196,7 +196,7 @@ int __gsharp_id_0_count;
 int __gsharp_id_1_writeStart;
 int __gsharp_id_2_val;
 int __gsharp_id_3_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_4_s;
+int* __gsharp_id_4_s;
 int __gsharp_id_5_r;
 };
 template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowHelper(int __gsharp_in___gsharp_id_0_count, int __gsharp_in___gsharp_id_1_writeStart, int __gsharp_in___gsharp_id_2_val, __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowHelper* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result){
@@ -246,6 +246,7 @@ return false;
 }
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__Rec(int __gsharp_id_0_n, int __gsharp_id_1_depth){
+__gsharp_ensure_stack(504131033u);
 int __gsharp_id_2_tid = (int)threadIdx.x;
 int* __gsharp_id_3_s = (int*)__gsharp_allocate_smem_dynamic(0x7bd5bf3595ca0873ull, (long long)(__gsharp_id_0_n), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(189,17)"");
 if(__gsharp_id_1_depth==0)
@@ -560,6 +561,7 @@ private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__S
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__Rec(int n, int depth)
 {
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_ensure_stack("Rec", "DeviceDynamicSharedMemoryKernels.cs(186,23)");
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 var s = new global::Kassyi.GSharp.Core.SharedMemory<int>(n, 0x7bd5bf3595ca0873UL, "DeviceDynamicSharedMemoryKernels.cs(189,17)");
 if (depth == 0)
@@ -714,6 +716,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2104601468u, "DeviceDynami
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2065998372u, "DeviceDynamicSharedMemoryKernels.cs", 294, 9, "NoParameterCallerKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1058922636u, "DeviceDynamicSharedMemoryKernels.cs", 312, 9, "NestedFunctionCallerKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(209445152u, "DeviceDynamicSharedMemoryKernels.cs", 328, 9, "NegativeCountKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(504131033u, "DeviceDynamicSharedMemoryKernels.cs", 186, 23, "Rec", "Insufficient stack to continue executing the program."),
 };
 }
 }
@@ -730,7 +733,7 @@ bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_n;
 int __gsharp_id_2_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_outer;
+int* __gsharp_id_3_outer;
 int __gsharp_call_temp_0;
 int __gsharp_id_4_helperResult;
 __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingHelper __gsharp_call_frame_0;
@@ -1442,7 +1445,7 @@ bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_n;
 int __gsharp_id_2_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_outer;
+int* __gsharp_id_3_outer;
 int __gsharp_call_temp_0;
 int __gsharp_id_4_helperResult;
 __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__TwoKernelHelper __gsharp_call_frame_0;
@@ -1818,7 +1821,7 @@ bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_n;
 int __gsharp_id_2_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_outer;
+int* __gsharp_id_3_outer;
 int __gsharp_id_4_helperResult;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainCallerKernel(const GSharpArray<int>& __gsharp_in___gsharp_id_0_output, int __gsharp_in___gsharp_id_1_n, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainCallerKernel* __gsharp_ctx){
@@ -3199,7 +3202,7 @@ int __gsharp_id_2_large;
 int __gsharp_id_3_tid;
 int __gsharp_call_temp_0;
 int __gsharp_id_4_h1;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_5_outer;
+int* __gsharp_id_5_outer;
 int __gsharp_call_temp_1;
 int __gsharp_id_6_h2;
 __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowHelper __gsharp_call_frame_0;
@@ -4253,7 +4256,7 @@ GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_small;
 int __gsharp_id_2_large;
 int __gsharp_id_3_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_4_outer;
+int* __gsharp_id_4_outer;
 int __gsharp_call_temp_0;
 int __gsharp_id_5_h0;
 int __gsharp_call_temp_1;
@@ -4669,7 +4672,7 @@ bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_n;
 int __gsharp_id_2_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_outer;
+int* __gsharp_id_3_outer;
 int __gsharp_id_4_helperResult;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__MiddleCallerKernel(const GSharpArray<int>& __gsharp_in___gsharp_id_0_output, int __gsharp_in___gsharp_id_1_n, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__MiddleCallerKernel* __gsharp_ctx){
@@ -5315,7 +5318,7 @@ bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_n;
 int __gsharp_id_2_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_outer;
+int* __gsharp_id_3_outer;
 std::function<int()> __gsharp_id_6_callNoParameterHelper;
 int __gsharp_id_7_plain;
 int __gsharp_id_8_noParameter;
@@ -5682,9 +5685,9 @@ GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_n;
 int __gsharp_id_2_negative;
 int __gsharp_id_3_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_4_first;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_5_second;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_6_third;
+int* __gsharp_id_4_first;
+int* __gsharp_id_5_second;
+int* __gsharp_id_6_third;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NegativeCountKernel(const GSharpArray<int>& __gsharp_in___gsharp_id_0_output, int __gsharp_in___gsharp_id_1_n, int __gsharp_in___gsharp_id_2_negative, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NegativeCountKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state

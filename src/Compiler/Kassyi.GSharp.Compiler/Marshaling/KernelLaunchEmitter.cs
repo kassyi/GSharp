@@ -20,6 +20,7 @@ internal static class KernelLaunchEmitter
     private const string IntPtrType = HostTypeNames.IntPtr;
     private const string ArrayProxyType = HostTypeNames.ArrayProxy;
     private const string LaunchErrorRecordsType = HostTypeNames.LaunchErrorRecords;
+    private const string RecursiveLaunchNoteType = HostTypeNames.RecursiveLaunchNote;
 
     /// <summary>
     /// Whether the launcher reads the device error record of its launch itself: the managed-array launcher after its
@@ -118,6 +119,16 @@ internal static class KernelLaunchEmitter
         WriteGridScratchAllocation(writer, kernel.Host, kernelParamCount - 2);
         writer.AppendLine($"{KernelParams}[{kernelParamCount - 1}] = &{LaunchEpoch};");
         writer.AppendLine();
+
+        // [WHY] A thread that recurses past its stack faults with an illegal address and no record; the note lets the
+        // exception name the kernel
+        if (kernel.Host.ReachedRecursion != null)
+        {
+            var note = KernelHostNames.GetRecursionNoteFieldName(kernel.MemberKey);
+            writer.AppendLine(
+                $"{RecursiveLaunchNoteType}.Launched(" +
+                $"{KernelHostNames.GetFunctionExpression(kernel.Host.ClassQualifiedName, note)});");
+        }
 
         WriteLaunchKernelCall(writer, kernel.Host.IsCooperative);
         AliasGroupEmitter.WriteCudaCopyBack(writer, plan);

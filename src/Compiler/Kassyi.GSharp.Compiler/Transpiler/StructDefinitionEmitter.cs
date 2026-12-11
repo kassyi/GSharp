@@ -101,6 +101,12 @@ internal static class StructDefinitionEmitter
     public static void WriteStandardStructDefinition(INamedTypeSymbol structSym, ref TranspileContext context,
         StructBodyPlacement placement = StructBodyPlacement.Inline)
     {
+        // The stages that write the bodies; the declaration stage of a cycle leaves them to the definition stage
+        if (placement != StructBodyPlacement.Declaration)
+        {
+            ImportedStructMembers.FailUnusableBodyConversions(structSym, ref context);
+        }
+
         if (placement == StructBodyPlacement.Definition)
         {
             WriteDeferredBodies(structSym, ref context);

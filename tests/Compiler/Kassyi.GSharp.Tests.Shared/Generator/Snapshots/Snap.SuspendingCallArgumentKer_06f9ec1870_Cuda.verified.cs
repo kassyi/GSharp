@@ -192,7 +192,7 @@ public static partial class AotContexts
 public const string OmittedOptionalArgumentsKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingCallArgumentKernels__OmittedOptionalArgumentsKernel(GSharpArray<int> __gsharp_id_0_input, GSharpArray<int> __gsharp_id_1_output, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_tid = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_output, __gsharp_id_2_tid, 761922448u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingCallArgumentKernels__PairSum(__gsharp_array_at(__gsharp_id_0_input, __gsharp_id_2_tid, 1133149562u),3u,false,2);
+__gsharp_array_at(__gsharp_id_1_output, __gsharp_id_2_tid, 761922448u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingCallArgumentKernels__PairSum(__gsharp_array_at(__gsharp_id_0_input, __gsharp_id_2_tid, 1133149562u),3U,false,2);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -344,7 +344,7 @@ finally
 public const string NamedArgumentKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingCallArgumentKernels__NamedArgumentKernel(GSharpArray<int> __gsharp_id_0_input, GSharpArray<int> __gsharp_id_1_output, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_tid = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_output, __gsharp_id_2_tid, 1511950090u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingCallArgumentKernels__PairSum(__gsharp_array_at(__gsharp_id_0_input, __gsharp_id_2_tid, 1112970542u),3u,true,2);
+__gsharp_array_at(__gsharp_id_1_output, __gsharp_id_2_tid, 1511950090u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingCallArgumentKernels__PairSum(__gsharp_array_at(__gsharp_id_0_input, __gsharp_id_2_tid, 1112970542u),3U,true,2);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

@@ -419,6 +419,14 @@ internal static class GpuCodeConstraints
 #pragma warning restore RS0030
 
     /// <summary>
+    /// The GSH0003 text for <c>x is K</c> (a constant <c>K</c>) where the tested value is not a primitive, an enum, a
+    /// string or a <c>Nullable&lt;T&gt;</c> of a primitive or an enum, and for the <see langword="null"/> constant on a
+    /// string.
+    /// </summary>
+    public const string ConstantPatternInputNotSupported =
+        "constant pattern on a value that is not a primitive, an enum or a string, or a null constant on a string";
+
+    /// <summary>
     /// The GSH0003 text for a store through the pointer of <c>fixed (char* p = "text")</c>: C# changes the interned
     /// string, which the device holds as a read-only constant.
     /// </summary>

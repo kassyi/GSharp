@@ -190,7 +190,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
             walker.Visit(methodDeclaration);
         }
 
-        AddDeclarationFailures(methodDeclaration, methodSymbol, context.SemanticModel, diagnostics);
+        AddDeclarationFailures(methodDeclaration, methodSymbol, context.SemanticModel, dialect.IsCuda, diagnostics);
 
         // A rule and the transpiler, or the signature and the body, find the same construct: one diagnostic per ID and location
         var reported = new HashSet<(string Id, Location Location)>();
@@ -210,7 +210,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
     // (GenericDefinitions): one diagnostic at its name says so, instead of one for each use of a type parameter that
     // the transpiler meets
     private static void AddDeclarationFailures(MethodDeclarationSyntax declaration, IMethodSymbol method,
-        SemanticModel model, ImmutableArray<Diagnostic>.Builder diagnostics)
+        SemanticModel model, bool isCuda, ImmutableArray<Diagnostic>.Builder diagnostics)
     {
         if (AsyncDefinitions.IsLeftOut(method, model.Compilation))
         {
@@ -231,7 +231,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        TranspilerFailureCheck.AddFailures(declaration, method, model, diagnostics);
+        TranspilerFailureCheck.AddFailures(declaration, method, model, isCuda, diagnostics);
     }
 
     // A location in source that the declaration does not contain; a diagnostic without a location stays with its method

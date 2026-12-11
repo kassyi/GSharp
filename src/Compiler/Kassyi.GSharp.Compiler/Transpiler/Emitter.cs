@@ -23,6 +23,14 @@ public struct Emitter(
     public SourceWriter Writer = writer;
     public OverrideScopeStack LocalVariableOverrides = localVariableOverrides;
     public ITranspilerDialect Dialect { get; } = dialect;
+
+    /// <summary>
+    /// Whether a record of another assembly is checked for the CUDA dialect: the project's dialect, which is
+    /// <see cref="Dialect"/> except in the analyzer's run, which transpiles for CUDA on behalf of a project of either
+    /// dialect (<c>TranspilerFailureCheck</c>).
+    /// </summary>
+    internal bool ChecksImportsForCuda = dialect.IsCuda;
+
     /// <summary>
     /// The <c>#include</c> targets that the emitted code needs. A device code export replaces the set for a moment to
     /// learn what one struct definition needs (<c>StructTranspiler.WriteDefinitionPart</c>).
@@ -131,6 +139,9 @@ public struct Emitter(
         public int Using;
         public int StackAlloc;
         public int ReceiverCopy;
+
+        // The next number of a SharedMemory<T> storage (SharedMemoryCreationLift.AppendStorageName)
+        public int SharedMemoryStorage;
     }
 
     /// <summary>The packed counters of the method being transpiled.</summary>
@@ -183,6 +194,14 @@ public struct Emitter(
     /// Planned CUDA iteration keys for <c>Warp.ActiveMask()</c> calls in the method body currently being emitted.
     /// </summary>
     internal ActiveMaskIterationPlan? ActiveMaskIterations;
+
+    /// <summary>
+    /// The keys of the loops that hold the call of the macro (<c>Gpu.ForUnroll</c> and the like) whose body is being
+    /// emitted, outermost first: the body is written in place, so each read of the mask in it is keyed by these loops and
+    /// then by the loops of the body itself. Empty outside a macro body, and in a lambda or local function written in it
+    /// (it runs where it is called, not where it is made).
+    /// </summary>
+    internal ImmutableArray<IterationKey> ActiveMaskPrefixKeys = ImmutableArray<IterationKey>.Empty;
 
     /// <summary>
     /// Whether the code being emitted can name <c>__gsharp_iteration_mask</c>: it is in a CUDA device function or local

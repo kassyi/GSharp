@@ -7,7 +7,7 @@ namespace Kassyi.GSharp.Tests.Shared.Differential;
 /// Kernels whose lanes meet at the same instance of a warp collective by how often each reached it on the same static
 /// call path: the same call site of a device function reached in different iterations, the copies of a
 /// <see cref="Gpu.ForUnroll"/> body, and visits that one block makes more than the other; and the reconvergence regions
-/// around <see cref="Warp.ActiveMask"/>: a lane of one block that ends inside a branch, and a continue past a local of
+/// around <see cref="Warp.ActiveMask()"/>: a lane of one block that ends inside a branch, and a continue past a local of
 /// a loop body. The state machine and the stack models count the visits and place the branches alike.
 /// </summary>
 [SkipSnapshotConsistency("Verified by WarpStackModelTests on every path, under both CPU models")]
