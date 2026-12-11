@@ -28,7 +28,7 @@ public struct StackScopeTagGuard : IDisposable
 
 /// <summary>
 /// Kernels and device functions with <c>using</c> declarations, <c>using</c> statements, and <c>fixed</c> statements
-/// whose bodies reach <see cref="Warp.ActiveMask"/> or <see cref="Gpu.SyncThreads"/>.
+/// whose bodies reach <see cref="Warp.ActiveMask()"/> or <see cref="Gpu.SyncThreads"/>.
 /// </summary>
 [SkipSnapshotConsistency("Verified by StackScopeTests on the stack models and CUDA")]
 public static unsafe partial class StackScopeKernels

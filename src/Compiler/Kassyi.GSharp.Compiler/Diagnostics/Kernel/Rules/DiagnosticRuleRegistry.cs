@@ -3,6 +3,7 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
 internal static class DiagnosticRuleRegistry
 {
     public static readonly ImmutableArray<IValidationRule> Rules = ImmutableArray.Create<IValidationRule>(
+        ActiveMaskScopeRule.Instance,
         CallTargetRule.Instance,
         CopyAsyncRule.Instance,
         CppReservedIdentifierRule.Instance,

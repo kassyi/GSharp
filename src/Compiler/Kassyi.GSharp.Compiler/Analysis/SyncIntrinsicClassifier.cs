@@ -59,6 +59,14 @@ internal static class SyncIntrinsicClassifier
         method is { Name: TypeConstants.ActiveMaskMethod, ContainingType: { Name: TypeConstants.WarpType, ContainingType: null } type } &&
         type.ContainingNamespace.IsCoreNamespace();
 
+    /// <summary>
+    /// Whether <paramref name="method"/> is the scoped <c>Warp.ActiveMask()</c>: the overload without a parameter, which
+    /// holds the lanes of the same iteration of every enclosing loop. <c>Warp.ActiveMask(ActiveMaskScope.AnyIteration)</c>
+    /// is not scoped; it is the plain <c>__activemask()</c>.
+    /// </summary>
+    public static bool IsScopedActiveMask(IMethodSymbol method) =>
+        IsWarpActiveMask(method) && method.Parameters.Length == 0;
+
     /// <summary>Whether reading <paramref name="symbol"/> gives a value that may differ between the threads of a block (<c>ThreadIndex.X</c>, <c>.Y</c>, <c>.Z</c>).</summary>
     public static bool IsThreadVariantSource(ISymbol symbol) =>
         symbol is IPropertySymbol { ContainingType: { Name: TypeConstants.ThreadIndexType, ContainingType: null } type } &&

@@ -22208,6 +22208,14 @@
     "IrConstant/Literal": {matched: 2}
     "IrConstant/Value": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Analyzers/ActiveMaskScopeSadPath.cs":
+  "ActiveMaskScopeSadPath.ScopeKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 9}
+    "IrConstant/Value": {matched: 3}
+    "IrConversion/Cast": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 9}
 "TestCases/Analyzers/ArrayLikeMultidimensionalField.cu.cs":
   "ArrayLikeMultidimensionalField.HolderKernel":
     "IrConstant/Literal": {matched: 2}
@@ -27420,6 +27428,9 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Diagnostics/IterationMaskStructPropertyLoop.cu.cs":
+  "IterationMaskStructPropertyLoopKernels.PropertyKernel":
+    "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs":
   "IterationMaskUnsupportedKernels.CollectionBuilderKernel":
     "IrVariableReference/Local": {matched: 1}
@@ -33820,6 +33831,65 @@
     "IrVariableReference/Parameter": {matched: 2}
   "CultureKernels.Shift":
     "IrBinary/Plain": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Transpiler/Emission/ActiveMaskNestedCallableKernels.cu.cs":
+  "ActiveMaskNestedCallableKernels.ForUnrollBodyLoopInLoopInForEachBodyKernel":
+    "IrBinary/Plain": {matched: 3}
+    "IrConstant/Literal": {matched: 4}
+    "IrLogical/Logical": {matched: 1}
+    "IrUnary/Folded": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+  "ActiveMaskNestedCallableKernels.ForUnrollBodyLoopInLoopKernel":
+    "IrBinary/Plain": {matched: 3}
+    "IrConstant/Literal": {matched: 6}
+    "IrLogical/Logical": {matched: 1}
+    "IrUnary/Folded": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+  "ActiveMaskNestedCallableKernels.ForUnrollBodyLoopKernel":
+    "IrConstant/Literal": {matched: 2}
+  "ActiveMaskNestedCallableKernels.GridStrideBodyLoopKernel":
+    "IrConstant/Literal": {matched: 1}
+  "ActiveMaskNestedCallableKernels.LambdaInForUnrollBodyInLoopKernel":
+    "IrBinary/Plain": {matched: 3}
+    "IrConstant/Literal": {matched: 6}
+    "IrLogical/Logical": {matched: 1}
+    "IrUnary/Folded": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+  "ActiveMaskNestedCallableKernels.LocalFunctionLoopKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ActiveMaskNestedCallableKernels.LocalFunctionLoopsKernel":
+    "IrBinary/Helper": {matched: 3}
+    "IrBinary/Plain": {matched: 3}
+    "IrConstant/Literal": {matched: 6}
+    "IrLogical/Logical": {matched: 1}
+    "IrUnary/Folded": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ActiveMaskNestedCallableKernels.LocalFunctionWithoutLoopKernel":
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ActiveMaskNestedCallableKernels.LoopsOfKernelAndLambdaKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ActiveMaskNestedCallableKernels.SingleThreadInForUnrollInLoopKernel":
+    "IrBinary/Plain": {matched: 3}
+    "IrConstant/Literal": {matched: 6}
+    "IrLogical/Logical": {matched: 1}
+    "IrUnary/Folded": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+  "ActiveMaskNestedCallableKernels.SyncGridBodyLoopKernel":
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ActiveMaskNestedCallableKernels.SyncGridBodyRead":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Transpiler/Emission/ArrayNullCheckShapeKernels.cu.cs":
   "ArrayNullCheckShapeKernels.BoundaryKernel":
