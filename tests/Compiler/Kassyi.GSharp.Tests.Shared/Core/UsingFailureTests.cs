@@ -451,9 +451,8 @@ public class UsingFailureTests
                 UsingFailureKernels.LaunchLambdaSwitchRunByLibraryKernel(log, source, outs, mode),
             AllPaths);
 
-    // The call of a lambda in a deeper using disposes the resources around the call, the inner one first. The call
-    // chain that tells the lambda's body which ones those are is PR-X2b's (#1770): until then the CUDA path is left out
-    // here and has the tests below
+    // The call of a lambda in a deeper using disposes the resources around the call, the inner one first. The CUDA
+    // path does not tell the lambda's body which ones those are yet, so it is left out here and has the tests below
     private const DiffPath CallerChainPaths = CpuPaths;
 
     [SkippableTheory]
@@ -478,9 +477,9 @@ public class UsingFailureTests
                 UsingFailureKernels.LaunchLambdaOwnUsingUnderDeeperUsingKernel(log, source, outs, mode),
             CallerChainPaths);
 
-    // [WHY] What the CUDA build disposes until PR-X2b passes the call's resources to the lambda: the resources of the
-    // lambda itself and those around its definition, which C# disposes too, in C#'s order; the resource of the deeper
-    // using around the call is left out. A lambda never disposes less than this
+    // [WHY] What the CUDA build disposes while it does not give the call's resources to the lambda: the resources of
+    // the lambda itself and those around its definition, which C# disposes too, in C#'s order; the resource of the
+    // deeper using around the call is left out. A lambda never disposes less than this
     [SkippableTheory]
     [Scenario(TestScenario.SadPath)]
     [InlineData(2, typeof(SwitchExpressionException), new[] { 1, -1 }, 0, 0, 0)]

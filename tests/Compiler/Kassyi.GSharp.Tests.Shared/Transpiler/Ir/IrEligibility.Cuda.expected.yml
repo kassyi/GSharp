@@ -6591,6 +6591,7 @@
 - {file: "TestCases/Transpiler/Emission/TwoFormStorageShapeKernels.cu.cs", method: "TwoFormStorageShapeKernels.WriteLane", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/TwoFormStorageShapeKernels.cu.cs", method: "TwoFormStorageShapeKernels.WriteLane", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Transpiler/Emission/TwoFormStorageShapeKernels.cu.cs", method: "TwoFormStorageShapeKernels.WriteLane", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Transpiler/Emission/UsingUnwindShapeKernels.cu.cs", method: "UsingUnwindShapeKernels.Apply", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Apply", reason: "None", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Choose", reason: "None", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Combine3", reason: "None", count: 1}

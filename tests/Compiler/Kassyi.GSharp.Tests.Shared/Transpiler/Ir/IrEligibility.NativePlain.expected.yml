@@ -577,6 +577,7 @@
 - {file: "Core/UnsupportedIntrinsicArgumentKernels.cu.cs", method: "UnsupportedIntrinsicArgumentKernels.Tick", unsupported: "NativePlain:IrIncrement/-", count: 1}
 - {file: "Core/UnsupportedIntrinsicArgumentKernels.cu.cs", method: "UnsupportedIntrinsicArgumentKernels.ValueKernel", kind: "Kernel", count: 1}
 - {file: "Core/UnsupportedIntrinsicArgumentKernels.cu.cs", method: "UnsupportedIntrinsicArgumentKernels.WmmaStoreKernel", kind: "Kernel", count: 1}
+- {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.AbsInBodyKernel", kind: "Kernel", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.BlockScopeKernel", kind: "Kernel", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.CheckedId", kind: "DeviceFunction", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.CheckedId", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
@@ -585,6 +586,10 @@
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.CheckedId", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.CheckedId", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.DeclaratorsKernel", kind: "Kernel", count: 1}
+- {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.DivideAfterUsingKernel", kind: "Kernel", count: 1}
+- {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.DivideInBodyKernel", kind: "Kernel", count: 1}
+- {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.DivideInSecondDeclaratorKernel", kind: "Kernel", count: 1}
+- {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.DivideUnderNestedKernel", kind: "Kernel", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.ExpressionKernel", kind: "Kernel", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.FailIf", kind: "DeviceFunction", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.FailIf", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
@@ -593,11 +598,19 @@
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.FailIf", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.GotoKernel", kind: "Kernel", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.LabeledDeclarationKernel", kind: "Kernel", count: 1}
+- {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.LambdaInOwnUsingKernel", kind: "Kernel", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.LambdaKernel", kind: "Kernel", count: 1}
+- {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.LambdaOwnUsingUnderDeeperUsingKernel", kind: "Kernel", count: 1}
+- {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.LambdaRunByLibraryKernel", kind: "Kernel", count: 1}
+- {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.LambdaStoredRunByLibraryKernel", kind: "Kernel", count: 1}
+- {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.LambdaSwitchInOwnUsingKernel", kind: "Kernel", count: 1}
+- {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.LambdaSwitchRunByLibraryKernel", kind: "Kernel", count: 1}
+- {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.LambdaUnderDeeperUsingKernel", kind: "Kernel", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.LinqKernel", kind: "Kernel", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.LoopKernel", kind: "Kernel", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.NestedKernel", kind: "Kernel", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.NestedLoopKernel", kind: "Kernel", count: 1}
+- {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.NullArrayInBodyKernel", kind: "Kernel", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.PartialKernel", kind: "Kernel", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.PickRef", kind: "DeviceFunction", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.PickRef", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
@@ -607,6 +620,7 @@
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.Returns", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.SingleKernel", kind: "Kernel", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.SwitchAfterUsingKernel", kind: "Kernel", count: 1}
+- {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.SwitchInBodyDisposeFailsKernel", kind: "Kernel", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.SwitchInBodyKernel", kind: "Kernel", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.SwitchKernel", kind: "Kernel", count: 1}
 - {file: "Core/UsingFailureKernels.cu.cs", method: "UsingFailureKernels.SwitchUnderNestedKernel", kind: "Kernel", count: 1}
@@ -12493,6 +12507,15 @@
 - {file: "TestCases/Transpiler/Emission/TwoFormStorageShapeKernels.cu.cs", method: "TwoFormStorageShapeKernels.WriteLane", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Transpiler/Emission/UIntNegationAndConditionalShapeKernels.cu.cs", method: "UIntNegationAndConditionalShapeKernels.ConvertedKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/UIntNegationAndConditionalShapeKernels.cu.cs", method: "UIntNegationAndConditionalShapeKernels.UnchangedKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UsingUnwindShapeKernels.cu.cs", method: "UsingUnwindShapeKernels.Apply", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/UsingUnwindShapeKernels.cu.cs", method: "UsingUnwindShapeKernels.Apply", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
+- {file: "TestCases/Transpiler/Emission/UsingUnwindShapeKernels.cu.cs", method: "UsingUnwindShapeKernels.BodyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UsingUnwindShapeKernels.cu.cs", method: "UsingUnwindShapeKernels.CalledAndPassedKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UsingUnwindShapeKernels.cu.cs", method: "UsingUnwindShapeKernels.DeeperCallKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UsingUnwindShapeKernels.cu.cs", method: "UsingUnwindShapeKernels.OwnUsingDeeperKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UsingUnwindShapeKernels.cu.cs", method: "UsingUnwindShapeKernels.PassedKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UsingUnwindShapeKernels.cu.cs", method: "UsingUnwindShapeKernels.SameScopeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UsingUnwindStructMemberKernels.cu.cs", method: "UsingUnwindStructMemberKernels.PropertyInUsingKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Apply", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Apply", reason: "None", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Choose", kind: "DeviceFunction", count: 1}

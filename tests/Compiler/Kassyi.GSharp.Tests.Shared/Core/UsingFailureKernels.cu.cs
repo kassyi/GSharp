@@ -710,7 +710,7 @@ public static partial class UsingFailureKernels
     }
 
     // A lambda that a library call runs (the compiler does not see the call): the failure inside it disposes the
-    // resource of the using around the call, as it did before the bodies of lambdas were told apart
+    // resource of the using around the call
     [GpuKernel]
     public static void LambdaRunByLibraryKernel(int[] log, int[] source, int[] outs, int mode)
     {
@@ -796,7 +796,7 @@ public static partial class UsingFailureKernels
         outs[2] = 3;
     }
 
-    // K4: a lambda with a using of its own, defined under one using and called under a deeper one (C# disposes the
+    // A lambda with a using of its own, defined under one using and called under a deeper one (C# disposes the
     // lambda's resource, then the deeper one, then the one around the definition)
     [GpuKernel]
     public static void LambdaOwnUsingUnderDeeperUsingKernel(int[] log, int[] source, int[] outs, int mode)
