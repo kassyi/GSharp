@@ -7027,6 +7027,10 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 9}
     "IrVariableReference/Parameter": {matched: 6}
+  "MarshalingFieldOverlapDifferentialKernels.FixedWriteHeldReadOnlyMemoryKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 4}
   "MarshalingFieldOverlapDifferentialKernels.ImmutableArrayElementsAndSliceKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 9}
@@ -7063,6 +7067,10 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 13}
     "IrVariableReference/Parameter": {matched: 6}
+  "MarshalingFieldOverlapDifferentialKernels.InLongMemoryOfBagsAndReadOnlySpanKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 11}
+    "IrVariableReference/Parameter": {matched: 8}
   "MarshalingFieldOverlapDifferentialKernels.InReadOnlyMemoryOfBagsAndInSliceKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 13}
@@ -7079,6 +7087,10 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 9}
     "IrVariableReference/Parameter": {matched: 4}
+  "MarshalingFieldOverlapDifferentialKernels.LongMemoryFieldAndReadOnlySpanKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 8}
   "MarshalingFieldOverlapDifferentialKernels.MemoryFieldAndMemoryArgumentKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 9}
@@ -7115,6 +7127,22 @@
     "IrConstant/Literal": {matched: 6}
     "IrVariableReference/Parameter": {matched: 4}
     "IrVariableReference/RefParameter": {matched: 2}
+  "MarshalingFieldOverlapDifferentialKernels.PartialPropertyPinKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 5}
+  "MarshalingFieldOverlapDifferentialKernels.PropertyGetterPinKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 5}
+  "MarshalingFieldOverlapDifferentialKernels.ReadOnlyLongMemoryFieldAndReadOnlySpanKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 8}
   "MarshalingFieldOverlapDifferentialKernels.ReadOnlyMemoryElementsAndSliceKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 9}
@@ -7223,6 +7251,10 @@
     "IrVariableReference/Local": {matched: 11}
     "IrVariableReference/Parameter": {matched: 18}
 "Differential/MarshalingOverlapDifferentialKernels.cu.cs":
+  "MarshalingOverlapDifferentialKernels.AddressOfElementWriteKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
   "MarshalingOverlapDifferentialKernels.AdjacentSlicesKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 9}
@@ -7239,6 +7271,18 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 11}
     "IrVariableReference/Parameter": {matched: 6}
+  "MarshalingOverlapDifferentialKernels.FixedWriteInDeviceFunctionKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 5}
+  "MarshalingOverlapDifferentialKernels.FixedWritePartialKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 4}
+  "MarshalingOverlapDifferentialKernels.FixedWriteReadOnlyViewKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 4}
   "MarshalingOverlapDifferentialKernels.InAndOutOneVariableKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
@@ -7315,6 +7359,10 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 5}
     "IrVariableReference/Parameter": {matched: 3}
+  "MarshalingOverlapDifferentialKernels.InStructAndReadOnlyFloatsKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 7}
+    "IrVariableReference/Parameter": {matched: 6}
   "MarshalingOverlapDifferentialKernels.InStructAndRefFieldKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
@@ -7359,6 +7407,10 @@
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 3}
+  "MarshalingOverlapDifferentialKernels.ReadOnlyPaddedViewAndFloatsKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 8}
   "MarshalingOverlapDifferentialKernels.RefAndSpanOfDeepBagsKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 9}
@@ -7401,6 +7453,10 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 7}
     "IrVariableReference/Parameter": {matched: 3}
+  "MarshalingOverlapDifferentialKernels.TwoInLongViewsKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 3}
   "MarshalingOverlapDifferentialKernels.TwoInSpansKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 5}
@@ -7409,6 +7465,14 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 5}
     "IrVariableReference/Parameter": {matched: 3}
+  "MarshalingOverlapDifferentialKernels.TwoReadOnlyLongViewsKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 8}
+  "MarshalingOverlapDifferentialKernels.TwoReadOnlyPaddedViewsKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 13}
+    "IrVariableReference/Parameter": {matched: 12}
   "MarshalingOverlapDifferentialKernels.TwoRefLongsKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
@@ -7423,6 +7487,10 @@
     "IrBinary/Plain": {unobservable: 5}
     "IrConstant/Literal": {matched: 15}
     "IrVariableReference/Parameter": {matched: 10}
+  "MarshalingOverlapDifferentialKernels.WritablePaddedViewBesideReadOnlyViewsKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 7}
+    "IrVariableReference/Parameter": {matched: 5}
 "Differential/MarshalingTwoFormsDifferentialKernels.cu.cs":
   "MarshalingTwoFormsDifferentialKernels.InAndRefSeparateVariablesKernel":
     "IrBinary/Plain": {unobservable: 1}
@@ -32567,6 +32635,20 @@
 "TestCases/Marshaling/LaunchAliasPlanSource.cs":
   "LaunchAliasPlanTestKernels.OutViewBagAndSlice":
     "IrVariableReference/RefParameter": {matched: 1}
+  "LaunchAliasPlanTestKernels.ReadOnlyViewPassedOn":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "LaunchAliasPlanTestKernels.ReadOnlyViewPinned":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "LaunchAliasPlanTestKernels.ReadOnlyViewsRead":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 3}
+  "LaunchAliasPlanTestKernels.Sum":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Marshaling/LauncherAccessibilitySource.cs":
   "Frames.PrivateParameterKernel":
     "IrVariableReference/Parameter": {matched: 2}
