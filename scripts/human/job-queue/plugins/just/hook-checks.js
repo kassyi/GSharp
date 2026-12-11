@@ -12,6 +12,8 @@ const {
   DryRunTimeoutMs,
   expandsInShell,
   findJustfile,
+  optionWords,
+  queueLinesMayShareGpu,
   queuesEveryLine,
   recipeQueue,
   runJustDryRun,
@@ -863,6 +865,50 @@ function checks(assert, { createEngine }) {
       assert.strictEqual(spawns.length, 1, 'E: one dry run for three judgements');
       judge('just test-cont -c Release', { fn: once });
       assert.strictEqual(spawns.length, 2, 'E: other arguments are another dry run');
+    }
+    // E2: the memo is of one justfile text: the same recipe and arguments after an edit run the dry run again
+    {
+      const spawns = [];
+      const once = (...args) => {
+        spawns.push(args);
+        return printed(gpuLine);
+      };
+      judge('just test-cont --no-build', { fn: once, refusal: null });
+      judge('just test-cont --no-build', { fn: once, refusal: null });
+      assert.strictEqual(spawns.length, 1, 'E2: same justfile, one dry run');
+      const file = path.join(tmpDir, 'justfile');
+      const original = fs.readFileSync(file, 'utf8');
+      try {
+        fs.writeFileSync(file, `${original}\n# edited\n`);
+        judge('just test-cont --no-build', { fn: once, refusal: null });
+        assert.strictEqual(spawns.length, 2, 'E2: an edited justfile is another dry run');
+      } finally {
+        fs.writeFileSync(file, original);
+      }
+    }
+    // T11: a parameter named queue in a header that also has dependencies shadows the queue variable
+    {
+      const head = 'queue := "node scripts/human/job-queue.js run"\n\nhelper:\n  {{queue}} --gpu-exclusive -- dotnet build A\n\n';
+      const entry = 'scripts/human/job-queue.js';
+      assert.strictEqual(queuesEveryLine(`${head}test: helper\n  {{queue}} --gpu-exclusive -- dotnet test A\n`, 'test', entry, []), true, 'T11: control, dependency only');
+      assert.strictEqual(queuesEveryLine(`${head}test queue: helper\n  {{queue}} --gpu-exclusive -- dotnet test A\n`, 'test', entry, []), false, 'T11: queue parameter with a dependency');
+      assert.strictEqual(queuesEveryLine(`${head}test: helper2\n  {{queue}} --gpu-exclusive -- dotnet test A\n\nhelper2 queue:\n  {{queue}} -- dotnet build B\n`, 'test', entry, []), false, 'T11: queue parameter of the dependency');
+    }
+    // T12: a quoted --gpu is the same option for the queue's shell
+    {
+      const body = (options) => `queue := "node scripts/human/job-queue.js run"\n\ntest *args:\n  {{queue}} ${options} -- dotnet test A {{args}}\n`;
+      for (const options of ['--gpu', '"--gpu"', "'--gpu'", '--g"pu"']) {
+        assert.strictEqual(queueLinesMayShareGpu(body(options), 'test'), true, `T12: may share: ${options}`);
+      }
+      for (const options of ['--gpu-exclusive', '"--gpu-exclusive"', '--weight 2']) {
+        assert.strictEqual(queueLinesMayShareGpu(body(options), 'test'), false, `T12: cannot share: ${options}`);
+      }
+      assert.deepStrictEqual(optionWords('"--gpu" --weight  \'2\''), ['--gpu', '--weight', '2'], 'T12: option words');
+      // and the printed line of a dry run: the quoted option still asks for the share check
+      const quoted = 'node scripts/human/job-queue.js run "--gpu" -- dotnet test A --filter X --no-build';
+      asked.length = 0;
+      judge('just test-cont --no-build', { dry: printed(quoted), refusal: null });
+      assert.strictEqual(asked.length, 1, 'T12: a quoted --gpu in the printed line is checked');
     }
     // B: after a single leading `cd <dir> &&` the justfile is the one found from that directory
     const upper = path.dirname(tmpDir);

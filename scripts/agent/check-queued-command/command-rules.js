@@ -311,11 +311,12 @@ function createRules(engineConfig, { tolerant = false, onError = null } = {}) {
     // The text job-queue.js receives: the shell has undone the quotes and escapes of the words after `--`
     const inner = list.slice(dash + 1).map((word) => reader.argumentText(word)).join(' ');
     leadingCd = leadingCdOf(inner, reader) ?? leadingCd; // `run -- "cd x && just ..."` is the same as without cd
-    checkDetailedWithReader(inner, reader);
+    const innerReasons = checkDetailedWithReader(inner, reader);
     const labels = asWritten;
     ({ directoryChanged, earlier, asWritten, ignoringArguments, leadingCd } = saved);
     if (labels.length === 0) {
-      return null;
+      // A queue run inside this one that holds a self-queueing recipe is as wrong as the recipe here
+      return innerReasons.find((reason) => reason.tool === 'queue' && reason.verb === 'run') ?? null;
     }
     const names = labels.join(', ');
     return {
@@ -333,14 +334,21 @@ function createRules(engineConfig, { tolerant = false, onError = null } = {}) {
     const reasons = [];
     const seen = new Set();
     const add = (reason) => {
-      if (reason !== null && !seen.has(reason.text)) {
-        seen.add(reason.text);
+      // The same text with another message is another denial: the one with a message must not be lost
+      const key = `${reason?.text}\0${reason?.message ?? ''}`;
+      if (reason !== null && !seen.has(key)) {
+        seen.add(key);
         reasons.push(reason);
       }
     };
     for (const segment of reader.splitSegments(command)) {
       // A substitution runs even inside an exempt command: git commit -m "$(buildtool test)"
-      reader.substitutions(segment).forEach((body) => checkDetailedWithReader(body, reader).forEach(add));
+      reader.substitutions(segment).forEach((body) => {
+        // The shell that runs a substitution is a child: its cd does not move this one
+        const outer = { directoryChanged, earlier: [...earlier] };
+        checkDetailedWithReader(body, reader).forEach(add);
+        ({ directoryChanged, earlier } = outer);
+      });
       if (!isExempt(segment, reader)) {
         add(segmentReason(segment, reader));
       } else {

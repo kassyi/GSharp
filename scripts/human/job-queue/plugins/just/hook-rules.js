@@ -10,6 +10,7 @@ const path = require('node:path');
 const {
   dryRunQueueCalls,
   findJustfile,
+  optionWords,
   parameterCapacity,
   queueLinesMayShareGpu,
   queuesEveryLine,
@@ -190,7 +191,7 @@ function judgeSelfQueueing(list, recipeIndex, recipe, engine, prefixes, args, re
     engine.hasSharedGpuCheck() &&
     queueLinesMayShareGpu(justfile, recipe)
   ) {
-    const outcome = sharedRefusal(file, recipe, args, engine, reader, dryRun);
+    const outcome = sharedRefusal(file, justfile, recipe, args, engine, reader, dryRun);
     if (outcome !== null && outcome.failure !== undefined) {
       return {
         allowed: false,
@@ -224,16 +225,16 @@ const DryRunMemos = new WeakMap(); // dry-run function -> Map(key -> result): on
  * The outcome of a plugin's share check for the queue calls of `just --dry-run <recipe> <args>` that ask for a shared
  * `--gpu`: `{ refusal }` with its text, `{ failure }` when the dry run did not finish, or null when it accepts them
  * all. The check is given the words of the printed line as the shell splits them, which is what `run` receives (it
- * quotes them again for its shell). The dry run is memoized per justfile, recipe and arguments, since the hook judges
+ * quotes them again for its shell). The dry run is memoized per justfile (path and text), recipe and arguments, since the hook judges
  * a command up to three times (check, checkDetailed, the rewrite plan) and each dry run may take 5 s.
  */
-function sharedRefusal(justfilePath, recipe, args, engine, reader, dryRun = runJustDryRun) {
+function sharedRefusal(justfilePath, justfile, recipe, args, engine, reader, dryRun = runJustDryRun) {
   let memo = DryRunMemos.get(dryRun);
   if (memo === undefined) {
     memo = new Map();
     DryRunMemos.set(dryRun, memo);
   }
-  const key = JSON.stringify([justfilePath, recipe, args]);
+  const key = JSON.stringify([justfilePath, justfile, recipe, args]); // the text too: an edited justfile is read again
   if (!memo.has(key)) {
     memo.set(key, dryRunQueueCalls(justfilePath, recipe, args.map(defaultUnquote), engine.entry, dryRun));
   }
@@ -243,7 +244,7 @@ function sharedRefusal(justfilePath, recipe, args, engine, reader, dryRun = runJ
   }
   const kind = reader.dialect === 'pwsh' ? 'pwsh' : 'bash';
   for (const { options, command } of found.calls) {
-    const words = options.split(' ');
+    const words = optionWords(options);
     if (!words.includes('--gpu') || words.includes('--gpu-exclusive')) {
       continue;
     }

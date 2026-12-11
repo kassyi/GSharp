@@ -743,7 +743,8 @@ function queuesEveryLine(justfile, recipe, entry, args = []) {
   while (pending.length > 0) {
     const name = pending.pop();
     const defined = parsed.recipes.filter((candidate) => candidate.name === name);
-    if (defined.length === 0 || recipeParameters(justfile, name).includes('queue')) {
+    const shadowed = defined.some((found) => parameterList(found.header).some((parameter) => parameter.name === 'queue'));
+    if (defined.length === 0 || shadowed || recipeParameters(justfile, name).includes('queue')) {
       return false;
     }
     for (const found of defined) {
@@ -773,7 +774,7 @@ function queuesEveryLine(justfile, recipe, entry, args = []) {
         }
         for (const { expression, quote } of judged.uses) {
           for (const { name: parameter } of parameters) {
-            if (!new RegExp(`(?<![\\w-])${parameter.replace(/-/g, '\\$&')}(?![\\w-])`).test(expression)) {
+            if (!new RegExp(`(?<![\\w-])${parameter.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&')}(?![\\w-])`).test(expression)) {
               continue;
             }
             if (callsFunction(expression)) {
@@ -814,6 +815,14 @@ function parameterCapacity(justfile, recipe) {
   return capacity;
 }
 
+/** The words of a queue line's options as the shell passes them to the queue: `"--gpu"` and `--gpu` are the same word. */
+function optionWords(options) {
+  return options
+    .trim()
+    .split(/\s+/)
+    .map((word) => word.replace(/["']/g, ''));
+}
+
 /**
  * True when a queue line of `recipe` or of a recipe it depends on can ask for a shared `--gpu` run: its options hold a
  * bare `--gpu`, or are not literal (an expression), or the line is not one that can be read. False when every queue
@@ -839,7 +848,7 @@ function queueLinesMayShareGpu(justfile, recipe) {
           continue;
         }
         const match = /^[@-]{0,2}\{\{queue\}\}(.*?)\s--\s/.exec(text);
-        if (match === null || /\{\{/.test(match[1]) || match[1].split(/\s+/).includes('--gpu')) {
+        if (match === null || /\{\{/.test(match[1]) || optionWords(match[1]).includes('--gpu')) {
           return true;
         }
       }
@@ -925,6 +934,7 @@ module.exports = {
   queuesEveryLine,
   parameterCapacity,
   dryRunQueueCalls,
+  optionWords,
   queueLinesMayShareGpu,
   recipeParameters,
   recipeQueue,

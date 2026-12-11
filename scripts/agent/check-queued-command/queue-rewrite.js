@@ -297,11 +297,7 @@ function createRewriter(engineConfig, rules = createRules(engineConfig), { toler
     }
     if (writtenAsIs.length > 0 && denied > 0) {
       // Wrapped in the queue, a command that queues itself would run inside the job and take no turn of its own
-      return {
-        note:
-          `${writtenAsIs.join(', ')} queues itself: run it as a command of its own, not joined with commands that ` +
-          'need the queue, so that the queue can split its build before the GPU turn.',
-      };
+      return { note: mixedNote(writtenAsIs) };
     }
     if (undecided.length > 0) {
       return { note: undecidedNote(undecided) };
@@ -323,4 +319,12 @@ function createRewriter(engineConfig, rules = createRules(engineConfig), { toler
   return { planRewrite, queuedText, quote };
 }
 
-module.exports = { createRewriter, defaultMessages, selectMessages, queuedText, quote };
+/** What to tell when a command that queues itself (`labels`) is joined with commands that need the queue. */
+function mixedNote(labels) {
+  return (
+    `${labels.join(', ')} queues itself: run it as a command of its own, not joined with commands that ` +
+    'need the queue, so that the queue can split its build before the GPU turn.'
+  );
+}
+
+module.exports = { createRewriter, defaultMessages, selectMessages, queuedText, quote, mixedNote };

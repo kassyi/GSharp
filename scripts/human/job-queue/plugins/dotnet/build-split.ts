@@ -261,7 +261,8 @@ function leadingCd(text: string, shell: ShellName): { cd: string; rest: string }
   const words = rawWords(first, shell);
   const name = words?.[0] ?? "";
   const isCd = shell === "bash" || shell === "sh" ? name === "cd" : name.toLowerCase() === "cd";
-  if (words === null || words.length !== 2 || !isCd || (words[1] ?? "").startsWith("-")) {
+  // A substitution in the directory would be evaluated again for the tests: it could name another directory then
+  if (words === null || words.length !== 2 || !isCd || (words[1] ?? "").startsWith("-") || /[$`]/.test(words[1] ?? "")) {
     return null;
   }
   return { cd: `${first} && `, rest: text.slice(first.length + after[0].length) };

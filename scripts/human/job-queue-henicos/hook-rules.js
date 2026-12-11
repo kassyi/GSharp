@@ -135,9 +135,14 @@ function rewrite(segment, list, reason, context) {
   return result.undecided !== undefined ? result : { gpu: result.gpu, options: [] };
 }
 
-const NameGroupHint =
-  'Shared form with a name group: node scripts/human/job-queue.js run --gpu -- "dotnet test <project> --filter ' +
-  '\\"(Name~A)&Category!=Stress&Category!=Benchmark&Category!=GpuTrap\\""';
+const NameGroupFilter = '(Name~A)&Category!=Stress&Category!=Benchmark&Category!=GpuTrap';
+
+/** The example of the shared form with a name group, quoted for `shell` (PowerShell does not read `\\"` as a quote). */
+function nameGroupHint(shell) {
+  const command = `dotnet test <project> --filter "${NameGroupFilter}"`;
+  const quoted = shell === 'pwsh' || shell === 'powershell' ? `'${command}'` : `"${command.replace(/"/g, '\\"')}"`;
+  return `Shared form with a name group: node scripts/human/job-queue.js run --gpu -- ${quoted}`;
+}
 
 /**
  * The refusal text of `run --gpu` for the words that `run` receives after `--` (already split by the caller's shell), or
@@ -149,9 +154,10 @@ function sharedGpuRefusal(words, shell, options) {
     return null; // without the share options the client refuses nothing (shareOptions in share-rules.ts)
   }
   const { CommandShell } = require('../job-queue/shell.ts');
-  const command = new CommandShell(shell).join(words);
+  // One word is the command text itself (a quoted line of the recipe); several are argv, which the queue quotes
+  const command = words.length === 1 ? words[0] : new CommandShell(shell).join(words);
   const refusal = require('./share-refusal.ts').sharedTurnRefusal(command, shell, options);
-  return refusal === null ? null : `${refusal}\n${NameGroupHint}`;
+  return refusal === null ? null : `${refusal}\n${nameGroupHint(shell)}`;
 }
 
 /** True when `run --gpu` would accept the command, so the hook may queue it with --gpu; false sends --gpu-exclusive. */

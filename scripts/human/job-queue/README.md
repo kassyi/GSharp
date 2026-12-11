@@ -10,7 +10,7 @@ How to use it (commands, options, the `just` recipes, what an agent should do) i
 
 ```sh
 node scripts/human/job-queue.js run -- "dotnet build X && dotnet test X --no-build"
-node scripts/human/job-queue.js run --gpu -- "dotnet test X --filter F"
+node scripts/human/job-queue.js run --gpu -- "dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter \"(Name~A)&Category!=Stress&Category!=Benchmark&Category!=GpuTrap\""
 just test                                  # the recipe queues itself
 node scripts/human/job-queue.js status
 node scripts/human/job-queue.js wait <id>

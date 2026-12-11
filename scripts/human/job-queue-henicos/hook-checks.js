@@ -483,6 +483,49 @@ function checkRealConfigIntegration(assert, createEngine) {
     assert.strictEqual(answer('Bash', command), null, `a chain of allowed commands runs as written: ${command}`);
   }
 
+  // T2: a queue run inside a queue run of a recipe that queues itself is as wrong as one run; an ordinary command is not
+  const nestedRun = 'node scripts/human/job-queue.js run -- "node scripts/human/job-queue.js run -- \'just test\'"';
+  const nestedDenial = answer('Bash', nestedRun);
+  assert.ok(nestedDenial !== null && /queues itself: run it as it is/.test(nestedDenial.hookSpecificOutput.permissionDecisionReason), 'T2: nested run denied');
+  assert.deepStrictEqual(
+    checkDetailed('node scripts/human/job-queue.js run -- "node scripts/human/job-queue.js run -- \'dotnet test X\'"', 'bash'),
+    [],
+    'T2: an ordinary command in a nested run stays allowed',
+  );
+  // T3: two denials with the same text keep the one that has a message
+  const sameText = answer('Bash', 'just -f justfile test; just test --filter X').hookSpecificOutput.permissionDecisionReason;
+  assert.ok(/would refuse these arguments/.test(sameText), 'T3: the refusal is not lost behind the generic denial of the same text');
+  // T4: a cd inside a substitution does not move the shell that runs the recipe
+  assert.strictEqual(answer('Bash', 'echo "$(cd .)" && just test'), null, 'T4: cd in a substitution');
+  assert.strictEqual(answer('Bash', 'echo "$(cd scripts)"; just test'), null, 'T4: another separator');
+  assert.notStrictEqual(answer('Bash', 'cd . && cd .. && just test'), null, 'T4: a cd outside a substitution still counts');
+  // T5, T6: the mixed-command guidance does not depend on a rewrite plan (Antigravity never plans one)
+  for (const command of ['just test; dotnet build Henicos.slnx', 'cd scripts && just test && dotnet build Henicos.slnx', 'just test && dotnet build Henicos.slnx']) {
+    const reason = answer('Bash', command).hookSpecificOutput.permissionDecisionReason;
+    assert.ok(/queues itself: run it as a command of its own/.test(reason), `T5: Bash: ${command}`);
+    const antigravity = hookAnswer({ toolCall: { name: 'run_command', args: { CommandLine: command, Cwd: Root } } });
+    assert.ok(antigravity !== null && /queues itself: run it as a command of its own/.test(antigravity.reason ?? antigravity.permissionDecisionReason ?? JSON.stringify(antigravity)), `T5: Antigravity: ${command}`);
+  }
+  assert.ok(!/queues itself: run it as a command of its own/.test(answer('Bash', 'dotnet build Henicos.slnx').hookSpecificOutput.permissionDecisionReason), 'T5: no mixed note without a recipe that queues itself');
+  // T7, T10: the share refusal of one quoted command line is judged as that line; the example fits the shell
+  {
+    const plugin = JSON.parse(fs.readFileSync(path.join(Root, 'job-queue.config.json'), 'utf8')).plugins.find((p) => p.name === './scripts/human/job-queue-henicos');
+    const line = 'dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter "(Name~A)&Category!=Stress&Category!=Benchmark&Category!=GpuTrap"';
+    assert.strictEqual(henicosPlugin.sharedGpuRefusal([line], 'bash', plugin.options), null, 'T10: one word is the command text');
+    assert.strictEqual(henicosPlugin.sharedGpuRefusal(line.match(/"[^"]*"|\S+/g).map((w) => w.replace(/"/g, '')), 'bash', plugin.options), null, 'T10: several words are argv');
+    const refused = henicosPlugin.sharedGpuRefusal(['dotnet test x --filter Y'], 'pwsh', plugin.options);
+    assert.ok(refused !== null && /run --gpu -- 'dotnet test <project> --filter "\(Name~A\)&Category!=Stress[^']*"'/.test(refused), 'T7: PowerShell example in single quotes');
+    const bash = henicosPlugin.sharedGpuRefusal(['dotnet test x --filter Y'], 'bash', plugin.options);
+    assert.ok(bash !== null && /run --gpu -- "dotnet test <project> --filter \\"\(Name~A\)/.test(bash), 'T7: Bash example keeps the escaped quotes');
+    // T13: the --gpu examples of the queue README are accepted by the share language
+    const readme = fs.readFileSync(path.join(Root, 'scripts', 'human', 'job-queue', 'README.md'), 'utf8');
+    const examples = [...readme.matchAll(/^node scripts\/human\/job-queue\.js run --gpu -- "(.*)"\s*$/gm)].map((m) => m[1].replace(/\\"/g, '"'));
+    assert.ok(examples.length >= 1, 'T13: the README has a --gpu example');
+    for (const example of examples) {
+      assert.strictEqual(henicosPlugin.sharedGpuRefusal([example], 'bash', plugin.options), null, `T13: README example is accepted: ${example}`);
+    }
+  }
+
   // The hook reads the justfile that `just` runs from the cwd of the payload
   const cwdPlain = fs.mkdtempSync(path.join(os.tmpdir(), 'cqc-henicos-cwd-'));
   try {

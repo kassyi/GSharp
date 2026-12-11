@@ -9,7 +9,7 @@
 // runHook(onError) answers on stdin and hands unreadable input, judgement exceptions, and stream errors to onError.
 
 const { createRules } = require('./command-rules.js');
-const { createRewriter, selectMessages } = require('./queue-rewrite.js');
+const { createRewriter, mixedNote, selectMessages } = require('./queue-rewrite.js');
 const { pluginError } = require('./plugin-loader.js');
 
 const ValidDialects = ['bash', 'pwsh', 'cmd'];
@@ -80,6 +80,8 @@ function createHook(engineConfig, rules = createRules(engineConfig), { tolerant 
           ? denialText(reasons)
           : [...messages, ...(rest.length > 0 ? [denialText(rest)] : [])].join('\n');
 
+      // A recipe that queues itself, joined with a command that needs the queue: say so even when no rewrite is planned
+      const written = rules.usedAsWritten();
       let note = '';
       if (readResult.canRewrite && typeof io.module.rewrite === 'function') {
         const plan = planRewrite(readResult.command, readResult.kind, cwd);
@@ -93,6 +95,9 @@ function createHook(engineConfig, rules = createRules(engineConfig), { tolerant 
           }
         }
         note = plan === null || plan.note === undefined ? '' : `\n${plan.note}`;
+      }
+      if (note === '' && written.length > 0) {
+        note = `\n${mixedNote(written)}`;
       }
       const denial = answerOf(io, 'deny()', () => io.module.deny(readResult, `${denialOf()}${note}`));
       if (denial !== null) {

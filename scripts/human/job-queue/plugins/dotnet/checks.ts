@@ -217,6 +217,11 @@ function checkSplitBeforeTurn(assert: AssertModule, host: PluginHost): void {
     ["bash", `dotnet test ${CudaFull} && cd x && dotnet test ${CudaFull}`],
     ["bash", `pushd x && dotnet test ${CudaFull}`],
     ["bash", `cd $(pwd) && dotnet test ${CudaFull}`],
+    // A substitution in the directory is evaluated again for the tests: it could name another folder then
+    ["bash", `cd "$(cat /tmp/selected)" && dotnet test ${CudaFull}`],
+    ["bash", `cd "$WT" && dotnet test ${CudaFull}`],
+    ["bash", `cd \`cat /tmp/selected\` && dotnet test ${CudaFull}`],
+    ["pwsh", `cd "$(Get-Content s)" && dotnet test ${CudaFull}`],
     ["bash", `cd x > f && dotnet test ${CudaFull}`],
     ["bash", `cd x && dotnet test ${CudaFull} | tail -5`],
     ["bash", `cd x && dotnet build A`],
