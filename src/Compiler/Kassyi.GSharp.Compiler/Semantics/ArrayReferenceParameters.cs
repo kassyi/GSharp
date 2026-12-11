@@ -27,7 +27,8 @@ internal static class ArrayReferenceParameters
     /// </summary>
     public static bool IsWritten(IParameterSymbol parameter) =>
         IsKernelArrayReference(parameter) &&
-        (parameter.RefKind == RefKind.Out || BodyWrites(parameter) || MaySeeAnotherAssignment(parameter));
+        (parameter.RefKind == RefKind.Out || BodyWrites(parameter) || MaySeeAnotherAssignment(parameter) ||
+         MayBeStructField(parameter));
 
     /// <summary>
     /// Whether <paramref name="parameter"/> is an array-like <c>ref</c> parameter of a kernel that the device takes as a
@@ -35,7 +36,54 @@ internal static class ArrayReferenceParameters
     /// </summary>
     public static bool IsPassedByValue(IParameterSymbol parameter) =>
         IsKernelArrayReference(parameter) && parameter.RefKind == RefKind.Ref && !BodyWrites(parameter) &&
-        !MaySeeAnotherAssignment(parameter);
+        !MaySeeAnotherAssignment(parameter) && !MayBeStructField(parameter);
+
+    /// <summary>
+    /// The fields of the <c>ref</c> struct parameters of the kernel that the caller may pass for
+    /// <paramref name="parameter"/>, a <c>ref</c> or <c>out</c> <c>T[]</c> parameter (<c>Launch(ref s, ref s.Items)</c>,
+    /// <c>Launch(ref s, out s.Items)</c>): each
+    /// struct parameter's ordinal and the path of the field (<see cref="ArrayFieldPaths"/>).
+    /// </summary>
+    public static ImmutableArray<(int Ordinal, string Path)> GetStructFields(IParameterSymbol parameter)
+    {
+        if (parameter is not
+            {
+                RefKind: RefKind.Ref or RefKind.Out, Type: IArrayTypeSymbol, ContainingSymbol: IMethodSymbol method
+            } ||
+            !method.HasAttribute(KnownAttributes.GpuKernel))
+        {
+            return [];
+        }
+
+        var fields = ImmutableArray.CreateBuilder<(int Ordinal, string Path)>();
+        foreach (var other in method.Parameters)
+        {
+            if (other.RefKind != RefKind.Ref || other.Ordinal == parameter.Ordinal)
+            {
+                continue;
+            }
+
+            // A field the kernel never writes shows the parameter's own value, so only one the body may write (the
+            // field, a struct field on its path, the struct, a ref to one of them, or a method of one of them) needs
+            // the field as the parameter's slot; a parameter that may see another parameter's assignment keeps it too,
+            // since that parameter may be the field as well
+            var readOnly = parameter.RefKind == RefKind.Ref && !BodyWrites(parameter) &&
+                !MaySeeAnotherAssignment(parameter);
+            foreach (var path in ArrayFieldPaths.Find(other.Type, parameter.Type, method.ContainingAssembly))
+            {
+                if (!readOnly || BodyWritesInto(other, path))
+                {
+                    fields.Add((other.Ordinal, path));
+                }
+            }
+        }
+
+        return fields.ToImmutable();
+    }
+
+    // [WHY] C# lets a caller pass a field of a ref struct argument for a ref array parameter beside it, and an assignment
+    // through either is then what the other reads; only a slot that is the field in the struct's own copy shows it
+    private static bool MayBeStructField(IParameterSymbol parameter) => GetStructFields(parameter).Length > 0;
 
     private static bool IsKernelArrayReference(IParameterSymbol parameter) =>
         parameter is { RefKind: RefKind.Ref or RefKind.Out, ContainingSymbol: IMethodSymbol method } &&
@@ -67,18 +115,36 @@ internal static class ArrayReferenceParameters
             .Any(parameter.Name, static (reference, name) => ContainsWrite(reference.GetSyntax(), name));
     }
 
-    // Whether a node below node writes the name, outside the lambdas and local functions whose own parameter hides it
-    private static bool ContainsWrite(SyntaxNode node, string name)
+    // Whether a node below node writes the name, outside the lambdas and local functions whose own parameter hides it;
+    // with a field path, a write to a member of it on that path (name.Inner or name.Inner.Items for Inner.Items) counts
+    // as well
+    private static bool ContainsWrite(SyntaxNode node, string name, string? path = null)
     {
         foreach (var child in node.ChildNodes())
         {
-            if (!DeclaresParameter(child, name) && (WritesName(child, name) || ContainsWrite(child, name)))
+            if (!DeclaresParameter(child, name) &&
+                (WritesName(child, name, path) || ContainsWrite(child, name, path)))
             {
                 return true;
             }
         }
 
         return false;
+    }
+
+    // Whether the kernel's body writes struct parameter structParameter, or one of its fields on the path of the array
+    // field (ArrayFieldPaths): a write to another field (s.Count++) leaves the array field as it was
+    private static bool BodyWritesInto(IParameterSymbol structParameter, string path)
+    {
+        if (structParameter.ContainingSymbol is not IMethodSymbol { DeclaringSyntaxReferences.Length: > 0 } method)
+        {
+            return true;
+        }
+
+        return method.DeclaringSyntaxReferences
+            .AsStackEnumerable()
+            .Any((structParameter.Name, path),
+                static (reference, state) => ContainsWrite(reference.GetSyntax(), state.Name, state.path));
     }
 
     private static bool DeclaresParameter(SyntaxNode node, string name) => node switch
@@ -95,44 +161,78 @@ internal static class ArrayReferenceParameters
             .AsStackEnumerable()
             .Any(name, static (parameter, n) => parameter.Identifier.ValueText == n);
 
-    private static bool WritesName(SyntaxNode node, string name) => node switch
+    private static bool WritesName(SyntaxNode node, string name, string? path = null) => node switch
     {
-        AssignmentExpressionSyntax assignment => TargetsName(assignment.Left, name),
+        AssignmentExpressionSyntax assignment => TargetsName(assignment.Left, name, path),
+        // A method of the struct or of a struct on the field's path may assign its fields; the syntax cannot tell, so
+        // it counts
+        InvocationExpressionSyntax
+        {
+            Expression: MemberAccessExpressionSyntax
+            {
+                RawKind: (int)SyntaxKind.SimpleMemberAccessExpression
+            } method
+        } when path is not null => TargetsName(method.Expression, name, path),
         ArgumentSyntax { RefKindKeyword.RawKind: (int)SyntaxKind.RefKeyword or (int)SyntaxKind.OutKeyword } argument =>
-            TargetsName(argument.Expression, name),
-        RefExpressionSyntax refExpression => TargetsName(refExpression.Expression, name),
-        ForEachVariableStatementSyntax forEach => TargetsName(forEach.Variable, name),
+            TargetsName(argument.Expression, name, path),
+        RefExpressionSyntax refExpression => TargetsName(refExpression.Expression, name, path),
+        ForEachVariableStatementSyntax forEach => TargetsName(forEach.Variable, name, path),
         PrefixUnaryExpressionSyntax
         {
             RawKind: (int)SyntaxKind.PreIncrementExpression or (int)SyntaxKind.PreDecrementExpression
-        } prefix => TargetsName(prefix.Operand, name),
+        } prefix => TargetsName(prefix.Operand, name, path),
         PostfixUnaryExpressionSyntax
         {
             RawKind: (int)SyntaxKind.PostIncrementExpression or (int)SyntaxKind.PostDecrementExpression
-        } postfix => TargetsName(postfix.Operand, name),
+        } postfix => TargetsName(postfix.Operand, name, path),
         _ => false
     };
 
     // Whether target is the name, or a tuple that names it (a deconstruction assigns each of its elements); the
-    // null-forgiving operator leaves a variable, which C# takes in a deconstruction, a ref / out argument and a ref
-    private static bool TargetsName(ExpressionSyntax target, string name)
+    // null-forgiving operator leaves a variable, which C# takes in a deconstruction, a ref / out argument and a ref.
+    // With a field path, a member access chain on the name counts when it is the path or a struct field that holds it
+    private static bool TargetsName(ExpressionSyntax target, string name, string? path = null)
     {
         target = target.UnwrapParentheses();
-        while (target is PostfixUnaryExpressionSyntax
-               {
-                   RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
-               } suppressed)
+        // name.Field, name.Inner.Field: the member access chain down to the name, through ! at any link
+        var chain = "";
+        while (true)
         {
-            target = suppressed.Operand.UnwrapParentheses();
+            if (path is not null && target is MemberAccessExpressionSyntax
+                {
+                    RawKind: (int)SyntaxKind.SimpleMemberAccessExpression
+                } member)
+            {
+                var segment = member.Name.Identifier.ValueText.ToCSharpIdentifier();
+                chain = chain.Length == 0 ? segment : segment + "." + chain;
+                target = member.Expression.UnwrapParentheses();
+            }
+            else if (target is PostfixUnaryExpressionSyntax
+                     {
+                         RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
+                     } suppressed)
+            {
+                target = suppressed.Operand.UnwrapParentheses();
+            }
+            else
+            {
+                break;
+            }
         }
 
         if (target is TupleExpressionSyntax tuple)
         {
             return tuple.Arguments
                 .AsStackEnumerable()
-                .Any(name, static (argument, n) => TargetsName(argument.Expression, n));
+                .Any((name, path), static (argument, state) =>
+                    TargetsName(argument.Expression, state.name, state.path));
         }
 
-        return target is IdentifierNameSyntax identifier && identifier.Identifier.ValueText == name;
+        return target is IdentifierNameSyntax identifier && identifier.Identifier.ValueText == name &&
+            (path is null || IsOnPath(chain, path));
     }
+
+    // Whether the member chain (Inner) is empty, the field path (Inner.Items) or a struct field that holds it
+    private static bool IsOnPath(string chain, string path) =>
+        chain.Length == 0 || chain == path || path.StartsWith(chain + ".", StringComparison.Ordinal);
 }

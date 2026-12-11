@@ -295,11 +295,10 @@ public sealed class RefArrayArgumentDifferentialTests
         Assert.Equal(original.Length, result.Length);
     }
 
-    // The arrays that struct arguments hold are not write-back candidates yet: the native and CUDA launchers throw where
-    // C# assigns the held array
+    // An array that a struct argument holds is one of the arrays the kernel can assign, as in C#
     [SkippableFact]
-    [Scenario(TestScenario.SadPath)]
-    public void AssignHeld_ArrayOfAStructArgument_ThrowsNotAnArgument()
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignHeld_ArrayOfAStructArgument_CallerGetsTheHeldArray()
     {
         foreach (var path in Paths())
         {
@@ -307,21 +306,9 @@ public sealed class RefArrayArgumentDifferentialTests
             int[] a = [1, 2, 3];
             var original = a;
             var holder = new RefArrayHolder { Items = [4, 5] };
-            var thrown = Record.Exception(() =>
-                path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignHeldKernel(ref a, holder, blockDimX: 1)));
-            if (path.Path == DiffPath.Managed)
-            {
-                Assert.Null(thrown);
-                Assert.Same(holder.Items, a);
-                continue;
-            }
-
-            var error = Assert.IsType<InvalidOperationException>(thrown);
-            Assert.Equal(
-                "G#: kernel 'RefArrayArgumentDifferentialKernels.AssignHeldKernel' assigned to its ref/out parameter 'a' " +
-                "an array that is not one of the launch's arguments; the device cannot create an array for the caller.",
-                error.Message);
-            Assert.Same(original, a);
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignHeldKernel(ref a, holder, blockDimX: 1));
+            Assert.True(ReferenceEquals(holder.Items, a), $"{path.Name}: a is not holder.Items");
+            Assert.Equal([1, 2, 3], original);
         }
     }
 

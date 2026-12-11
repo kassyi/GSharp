@@ -56,10 +56,12 @@ internal static class CpuHostLaunchEmitter
         {
             var sharing = ArraySharingPlan.ForCpu(kernel.Host);
             WrapperEmitter.WriteOutParametersAssigned(writer, kernel.Host, sharing.Aliases);
+            ArrayReferenceWriteBack.WriteArgumentsBefore(writer, kernel.Host);
             LaunchLimitEmitter.WriteCpuCheck(writer, kernel.Host, targetLimits);
             AutoResultEmitter.WriteAllocation(writer, kernel.Host);
             CSharpExecutionEmitter.WriteBranch(writer, CSharpExecutionPlan.Create(kernel.Host, isDevicePtr: false));
             AliasGroupEmitter.WriteCpuInReferenceDeclarations(writer, sharing);
+            HeldArrayWriteBack.WriteCpuOriginals(writer, kernel.Host, sharing);
             using (AliasGroupEmitter.WriteCpuHeldTry(writer, sharing.Aliases))
             {
                 using (AliasGroupEmitter.WriteCpuGroups(writer, sharing))
@@ -178,9 +180,11 @@ internal static class CpuHostLaunchEmitter
     {
         var parameters = kernel.Parameters;
         var hasConverted = false;
+        var hostArrays = HeldArrayWriteBack.UsesHostArrays(kernel);
+        HeldArrayWriteBack.WriteCpuDeclaration(writer, kernel);
         for (var i = 0; i < parameters.Length; i++)
         {
-            hasConverted |= TryWriteConvertedDeclaration(writer, sharing, i);
+            hasConverted |= TryWriteConvertedDeclaration(writer, sharing, i, hostArrays);
         }
 
         hasConverted |= AutoResultEmitter.TryWriteCpuConvertedDeclaration(writer, kernel);
@@ -188,7 +192,7 @@ internal static class CpuHostLaunchEmitter
 
         if (!hasConverted)
         {
-            WriteFixedBlocksAndInvoke(writer, kernel, sharing, arguments);
+            WriteFixedBlocksAndInvoke(writer, kernel, sharing, arguments, unmarshalAfterCall: false);
             AutoResultEmitter.WriteReturn(writer, kernel);
             return;
         }
@@ -196,15 +200,28 @@ internal static class CpuHostLaunchEmitter
         writer.AppendLine("try");
         using (writer.Scope())
         {
-            AliasGroupEmitter.WriteCpuConversions(writer, sharing.Aliases, toDevice: true);
+            // [WHY] The shadow of a converted T[] that a field of another parameter may hold is rented and recorded
+            // before anything is marshaled, the groups of converted elements included, so that the field shares it
+            // (HeldArrayWriteBack.WriteCpuEarlyRecord)
+            for (var i = 0; i < parameters.Length; i++)
+            {
+                if (HeldArrayWriteBack.IsCpuRecordedEarly(kernel, sharing, i))
+                {
+                    WriteEarlyShadow(writer, sharing, i);
+                }
+            }
+
+            AliasGroupEmitter.WriteCpuConversions(writer, sharing.Aliases, toDevice: true,
+                HeldArrayWriteBack.Regions(kernel, isCuda: false));
 
             // [WHY] The same order as the CUDA launcher: an [Out] array that shares a shadow comes after the holders
             // that convert their elements into it (#721)
+
             for (var i = 0; i < parameters.Length; i++)
             {
                 if (!sharing.IsMarshaledLast(i))
                 {
-                    WriteConvertedMarshal(writer, sharing, i);
+                    WriteConvertedMarshal(writer, sharing, i, HeldArrayWriteBack.IsCpuRecordedEarly(kernel, sharing, i));
                 }
             }
 
@@ -212,19 +229,18 @@ internal static class CpuHostLaunchEmitter
             {
                 if (sharing.IsMarshaledLast(i))
                 {
-                    WriteConvertedMarshal(writer, sharing, i);
+                    WriteConvertedMarshal(writer, sharing, i, rented: false);
                 }
             }
 
             AutoResultEmitter.WriteCpuConvertedMarshal(writer, kernel);
-            WriteFixedBlocksAndInvoke(writer, kernel, sharing, arguments);
-            for (var i = 0; i < parameters.Length; i++)
+            // [WHY] A launch whose arguments hold arrays unmarshals right after the call, before the kernel's error is
+            // thrown: a field the kernel assigned before it failed is assigned, as in C# (HeldArrayWriteBack)
+            WriteFixedBlocksAndInvoke(writer, kernel, sharing, arguments, unmarshalAfterCall: hostArrays);
+            if (!hostArrays)
             {
-                WriteConvertedUnmarshal(writer, sharing, i);
+                WriteUnmarshalBlock(writer, kernel, sharing);
             }
-
-            AliasGroupEmitter.WriteCpuConversions(writer, sharing.Aliases, toDevice: false);
-            AutoResultEmitter.WriteCpuConvertedUnmarshal(writer, kernel);
         }
 
         writer.AppendLine("finally");
@@ -232,10 +248,12 @@ internal static class CpuHostLaunchEmitter
         {
             for (var i = 0; i < parameters.Length; i++)
             {
-                WriteConvertedRelease(writer, sharing, i);
+                WriteConvertedRelease(writer, sharing, i, hostArrays);
             }
 
-            AliasGroupEmitter.WriteCpuHandlesRelease(writer, sharing.Aliases);
+            HeldArrayWriteBack.WriteCpuRelease(writer, kernel);
+
+            AliasGroupEmitter.WriteCpuHandlesRelease(writer, sharing.Aliases, HeldArrayWriteBack.Regions(kernel, isCuda: false));
 
             AutoResultEmitter.WriteCpuConvertedRelease(writer, kernel);
         }
@@ -249,7 +267,8 @@ internal static class CpuHostLaunchEmitter
     // byte[]? __gsharp_shared_shadow_<ord> = null;                         (a converted T[] that an earlier holder may share)
     // Returns whether it wrote the declarations of a converted parameter. The size is computed before the try block,
     // when nothing is allocated.
-    private static bool TryWriteConvertedDeclaration(SourceWriter writer, in ArraySharingPlan sharing, int index)
+    private static bool TryWriteConvertedDeclaration(SourceWriter writer, in ArraySharingPlan sharing, int index,
+        bool hostArrays)
     {
         var shape = sharing.Parameters[index];
         writer.AppendLineIf(sharing.HasShadowSource(index), $"byte[]? {KernelHostNames.GetLocal(LauncherLocal.SharedShadow, shape)} = null;");
@@ -257,11 +276,11 @@ internal static class CpuHostLaunchEmitter
         {
             case { IsCpuConvertedStruct: true, AotStructPath: { } shadow }:
                 writer.AppendLine($"{shadow} {KernelHostNames.GetLocal(LauncherLocal.Native, shape)} = default;");
-                WriteAllocatedPointerList(writer, shape);
+                WriteAllocatedPointerList(writer, shape, hostArrays);
                 return true;
             case { IsCpuConvertedArray: true, Cpu.ConvertedElementAotStructPath: { } element }:
                 writer.AppendLine($"byte[]? {KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)} = null;");
-                WriteAllocatedPointerList(writer, shape);
+                WriteAllocatedPointerList(writer, shape, hostArrays);
                 writer.AppendLine($"int {KernelHostNames.GetLocal(LauncherLocal.Size, shape)} = checked({shape.LengthExpression} * sizeof({element}));");
                 return true;
             default:
@@ -281,7 +300,8 @@ internal static class CpuHostLaunchEmitter
     // (WriteSharedShadowLookup).
     // A member of a group of converted elements takes its group's buffer (AliasGroupEmitter.WriteCpuConversions), so it
     // rents and converts nothing of its own: if (!(<member>)) { <marshaling> }
-    private static void WriteConvertedMarshal(SourceWriter writer, in ArraySharingPlan sharing, int index)
+    // <rented> is whether WriteEarlyShadow already rented the shadow (and took a shared one)
+    private static void WriteConvertedMarshal(SourceWriter writer, in ArraySharingPlan sharing, int index, bool rented)
     {
         var shape = sharing.Parameters[index];
         var member = AliasGroupEmitter.CpuBufferPointer(sharing.Aliases, index);
@@ -297,9 +317,11 @@ internal static class CpuHostLaunchEmitter
                 break;
             case { IsCpuConvertedArray: true } when sharing.HasShadowSource(index):
                 var sharedShadow = KernelHostNames.GetLocal(LauncherLocal.SharedShadow, shape);
-                WriteSharedShadowLookup(writer, sharing, index);
-                writer.AppendLine(
-                    $"{KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)} = {sharedShadow} ?? global::System.Buffers.ArrayPool<byte>.Shared.Rent({KernelHostNames.GetLocal(LauncherLocal.Size, shape)});");
+                if (!rented)
+                {
+                    WriteSharedShadowRent(writer, sharing, index);
+                }
+
                 ConvertedArrayEmitter.WriteShadowAndHostSpans(writer, shape, shape.Cpu);
                 writer.AppendLine($"if ({sharedShadow} == null)");
                 using (writer.Scope())
@@ -309,11 +331,41 @@ internal static class CpuHostLaunchEmitter
 
                 break;
             case { IsCpuConvertedArray: true }:
-                writer.AppendLine($"{KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)} = global::System.Buffers.ArrayPool<byte>.Shared.Rent({KernelHostNames.GetLocal(LauncherLocal.Size, shape)});");
+                writer.AppendLineIf(!rented, $"{KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)} = global::System.Buffers.ArrayPool<byte>.Shared.Rent({KernelHostNames.GetLocal(LauncherLocal.Size, shape)});");
                 ConvertedArrayEmitter.WriteShadowAndHostSpans(writer, shape, shape.Cpu);
                 WriteConvertedElements(writer, sharing, index);
                 break;
         }
+    }
+
+    // [if (!(<member>))] { <the shadow rented, or the shared one taken>; <recorded> }
+    // [WHY] Before any element or struct is marshaled: a field that holds the same array then finds the shadow
+    // (HeldArrayWriteBack.WriteCpuEarlyRecord), and WriteConvertedMarshal converts the elements into it afterwards
+    private static void WriteEarlyShadow(SourceWriter writer, in ArraySharingPlan sharing, int index)
+    {
+        var shape = sharing.Parameters[index];
+        var member = AliasGroupEmitter.CpuBufferPointer(sharing.Aliases, index);
+        writer.AppendLineIf(member is not null, $"if (!({member?.Member}))");
+        using var notMember = member is not null ? writer.Scope() : default;
+        if (sharing.HasShadowSource(index))
+        {
+            WriteSharedShadowRent(writer, sharing, index);
+        }
+        else
+        {
+            writer.AppendLine($"{KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)} = global::System.Buffers.ArrayPool<byte>.Shared.Rent({KernelHostNames.GetLocal(LauncherLocal.Size, shape)});");
+        }
+
+        HeldArrayWriteBack.WriteCpuEarlyRecord(writer, shape, sharing);
+    }
+
+    // __gsharp_shared_shadow_<ord> = <lookup>; __gsharp_shadow_<ord> = __gsharp_shared_shadow_<ord> ?? ArrayPool<byte>.Shared.Rent(...);
+    private static void WriteSharedShadowRent(SourceWriter writer, in ArraySharingPlan sharing, int index)
+    {
+        var shape = sharing.Parameters[index];
+        WriteSharedShadowLookup(writer, sharing, index);
+        writer.AppendLine(
+            $"{KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)} = {KernelHostNames.GetLocal(LauncherLocal.SharedShadow, shape)} ?? global::System.Buffers.ArrayPool<byte>.Shared.Rent({KernelHostNames.GetLocal(LauncherLocal.Size, shape)});");
     }
 
     // An [Out] array of elements without array fields is cleared instead of converted (ArraySharingPlan.CopiesIn)
@@ -352,13 +404,32 @@ internal static class CpuHostLaunchEmitter
         writer.AppendLine("null;");
     }
 
-    // Unmarshal_<S>(ref <name>, ref __gsharp_native_<ord>, hStream);                                     (converted struct)
-    // for (...) Unmarshal_<E>(ref __gsharp_host_<ord>[i], ref __gsharp_native_<ord>[i], hStream);  (converted array, copied back)
+    // The unmarshaling of the converted arguments, the groups of converted elements and the converted result (an
+    // unmanaged type, which holds no array: KernelDeclaration.HasLaunchableReturnType)
+    private static void WriteUnmarshalBlock(SourceWriter writer, in KernelHostModel kernel, in ArraySharingPlan sharing)
+    {
+        var regions = HeldArrayWriteBack.CpuRegions(kernel);
+        for (var i = 0; i < kernel.Parameters.Length; i++)
+        {
+            WriteConvertedUnmarshal(writer, sharing, i, regions);
+        }
+
+        AliasGroupEmitter.WriteCpuConversions(writer, sharing.Aliases, toDevice: false, regions);
+        AutoResultEmitter.WriteCpuConvertedUnmarshal(writer, kernel);
+    }
+
+    // Unmarshal_<S>(ref <name>, ref __gsharp_native_<ord>, [<regions>, ]hStream);                                     (converted struct)
+    // for (...) Unmarshal_<E>(ref __gsharp_host_<ord>[i], ref __gsharp_native_<ord>[i], [<regions>, ]hStream);  (converted array, copied back)
+    // <regions> (HeldArrayWriteBack.CpuRegions) only for a kernel whose caller can see an array it assigned.
     // The array goes through the spans that the marshaling declared in the same try block.
     // [WHY] A struct by value is unmarshaled as well: its own fields go back only to Launch's copy, but an array field
-    // whose elements are converted shares the caller's array, whose elements must get the kernel's writes
+    // whose elements are converted shares the caller's array, whose elements must get the kernel's writes. With
+    // <regions>, a struct by value that holds arrays takes UnmarshalArrays_ instead, as an in struct does: C# discards
+    // what the kernel assigned to its fields, so they are not resolved (an array that is none of the launch's, such as
+    // a static table, is no error), and the elements go back from the address each array had before the launch
     // A member of a group of converted elements is unmarshaled with its group (AliasGroupEmitter.WriteCpuConversions)
-    private static void WriteConvertedUnmarshal(SourceWriter writer, in ArraySharingPlan sharing, int index)
+    private static void WriteConvertedUnmarshal(SourceWriter writer, in ArraySharingPlan sharing, int index,
+        string? regions)
     {
         var shape = sharing.Parameters[index];
         var member = AliasGroupEmitter.CpuBufferPointer(sharing.Aliases, index);
@@ -368,13 +439,20 @@ internal static class CpuHostLaunchEmitter
         using var notMember = member is not null && unmarshals ? writer.Scope() : default;
         switch (shape)
         {
+            case { IsCpuConvertedStruct: true, TakesInReference: false, IsByRef: false, UnmarshalArraysMethodName: { } byValue }
+                when regions is not null:
+                var nativeByValue = KernelHostNames.GetLocal(LauncherLocal.Native, shape);
+                writer.AppendLine($"{byValue}(in {shape.Identifier}, ref {nativeByValue}, {regions}, hStream);");
+                break;
             case { IsCpuConvertedStruct: true, TakesInReference: false, UnmarshalMethodName: { } unmarshal }:
                 var native = KernelHostNames.GetLocal(LauncherLocal.Native, shape);
-                writer.AppendLine($"{unmarshal}(ref {shape.Identifier}, ref {native}, hStream);");
+                writer.AppendLine(
+                    $"{unmarshal}(ref {shape.Identifier}, ref {native}, {HeldArrayWriteBack.UnmarshalTail(regions)});");
                 break;
             case { IsCpuConvertedStruct: true, TakesInReference: true, UnmarshalArraysMethodName: { } unmarshalArrays }:
                 var nativeArrays = KernelHostNames.GetLocal(LauncherLocal.Native, shape);
-                writer.AppendLine($"{unmarshalArrays}(in {shape.Identifier}, ref {nativeArrays}, hStream);");
+                writer.AppendLine(
+                    $"{unmarshalArrays}(in {shape.Identifier}, ref {nativeArrays}, {HeldArrayWriteBack.UnmarshalTail(regions)});");
                 break;
             case { IsCpuConvertedArray: true, IsCopiedOut: true, IsReadOnlyContainer: false }:
                 // The spans of the marshaling are in its own scope for a member of a group
@@ -383,7 +461,25 @@ internal static class CpuHostLaunchEmitter
                     ConvertedArrayEmitter.WriteShadowAndHostSpans(writer, shape, shape.Cpu);
                 }
 
-                ConvertedArrayEmitter.WriteElementUnmarshalLoop(writer, shape, shape.Cpu);
+                // [WHY] A field that holds the same array walks its shadow too (HeldArrayResolution.ClaimCopyBack): the
+                // second walk would read elements whose array fields the first one already assigned; a field holds a T[].
+                // A null argument (an out array, an optional one) has nothing to walk and claims nothing
+                var claims = regions is not (null or "null") && shape.Container == ArrayContainerKind.Array;
+                var before = ArrayReferenceWriteBack.ValueBefore(shape);
+                var claim = $"{before} is not null && {HostTypeNames.HeldArrayResolution}.ClaimCopyBack({regions}, {before})";
+                // [WHY] An [Out] array that copies nothing in has a shadow of its own, which no field shares
+                // (HeldArrayWriteBack.IsCpuRecordedEarly), and it holds the kernel's writes through the argument: it
+                // claims the array, so that a field after it does not copy its unchanged shadow back, and walks its
+                // shadow even when a field before it claimed. Its elements hold no arrays (ArraySharingPlan.CopiesIn),
+                // so the second walk assigns no field twice
+                var walksAlways = claims && !sharing.CopiesIn(index);
+                writer.AppendLineIf(walksAlways, $"_ = {claim};");
+                writer.AppendLineIf(claims && !walksAlways, $"if ({claim})");
+                using (claims && !walksAlways ? writer.Scope() : default)
+                {
+                    ConvertedArrayEmitter.WriteElementUnmarshalLoop(writer, shape, shape.Cpu, regions);
+                }
+
                 break;
         }
     }
@@ -391,18 +487,19 @@ internal static class CpuHostLaunchEmitter
     // foreach (IntPtr __gsharp_handle in __gsharp_allocated_ptrs_<ord>) GCHandle.FromIntPtr(__gsharp_handle).Free();
     // if (__gsharp_shadow_<ord> != null) ArrayPool<byte>.Shared.Return(__gsharp_shadow_<ord>);                        (converted array)
     // A shared shadow goes back to the pool from its owner only: ... && __gsharp_shared_shadow_<ord> == null
-    private static void WriteConvertedRelease(SourceWriter writer, in ArraySharingPlan sharing, int index)
+    private static void WriteConvertedRelease(SourceWriter writer, in ArraySharingPlan sharing, int index,
+        bool hostArrays)
     {
         var shape = sharing.Parameters[index];
         var notShared = sharing.HasShadowSource(index) ? $" && {KernelHostNames.GetLocal(LauncherLocal.SharedShadow, shape)} == null" : "";
         switch (shape)
         {
             case { IsCpuConvertedStruct: true }:
-                WriteHandleRelease(writer, shape);
+                WriteHandleRelease(writer, shape, hostArrays);
                 break;
             case { IsCpuConvertedArray: true }:
                 var shadow = KernelHostNames.GetLocal(LauncherLocal.Shadow, shape);
-                WriteHandleRelease(writer, shape);
+                WriteHandleRelease(writer, shape, hostArrays);
                 writer.AppendLine(
                     $"if ({shadow} != null{notShared}) global::System.Buffers.ArrayPool<byte>.Shared.Return({shadow});");
                 break;
@@ -410,20 +507,29 @@ internal static class CpuHostLaunchEmitter
     }
 
     // List<IntPtr> __gsharp_allocated_<ord> = new();
-    private static void WriteAllocatedPointerList(SourceWriter writer, in KernelParameterShape shape) =>
+    // List<IntPtr> __gsharp_allocated_<ord> = __gsharp_host_arrays;   (a launch that keeps a HostArrayRegions)
+    private static void WriteAllocatedPointerList(SourceWriter writer, in KernelParameterShape shape,
+        bool hostArrays) =>
         writer.AppendLine(
-            $"{HostTypeNames.PointerList} {KernelHostNames.GetLocal(LauncherLocal.AllocatedPointers, shape)} = new();");
+            $"{HostTypeNames.PointerList} {KernelHostNames.GetLocal(LauncherLocal.AllocatedPointers, shape)} = " +
+            (hostArrays ? GSharpInternalNames.Launcher.HostArrays : "new()") + ";");
 
     // foreach (IntPtr <handle> in __gsharp_allocated_<ord>) GCHandle.FromIntPtr(<handle>).Free();
-    private static void WriteHandleRelease(SourceWriter writer, in KernelParameterShape shape)
+    // (none for a launch whose lists are its HostArrayRegions, which HeldArrayWriteBack.WriteCpuRelease frees once)
+    private static void WriteHandleRelease(SourceWriter writer, in KernelParameterShape shape, bool hostArrays)
     {
+        if (hostArrays)
+        {
+            return;
+        }
+
         var pointers = KernelHostNames.GetLocal(LauncherLocal.AllocatedPointers, shape);
         writer.Append($"foreach ({HostTypeNames.IntPtr} {PinnedHandle} in {pointers}) ");
         writer.AppendLine($"{HostTypeNames.GCHandle}.FromIntPtr({PinnedHandle}).Free();");
     }
 
     private static void WriteFixedBlocksAndInvoke(SourceWriter writer, in KernelHostModel kernel,
-        in ArraySharingPlan sharing, in CpuNativeArgumentPlan arguments)
+        in ArraySharingPlan sharing, in CpuNativeArgumentPlan arguments, bool unmarshalAfterCall)
     {
         var hasFixed = false;
 
@@ -461,14 +567,45 @@ internal static class CpuHostLaunchEmitter
             {
                 CpuNativeCallEmitter.WriteNullableProxies(writer, kernel, arguments, copyCallerProxy: false);
                 ArrayReferenceWriteBack.WriteCpuSlots(writer, kernel, arguments, copyCallerProxy: false);
-                CpuNativeCallEmitter.WriteCall(writer, kernel, arguments);
+                WriteCallAndUnmarshal(writer, kernel, sharing, arguments, unmarshalAfterCall);
                 // Inside the fixed statements: the write-back compares the pinned addresses the call passed
                 ArrayReferenceWriteBack.WriteCpuAssignments(writer, kernel, arguments, isPointerLauncher: false);
             }
         }
         else
         {
-            CpuNativeCallEmitter.WriteCall(writer, kernel, arguments);
+            WriteCallAndUnmarshal(writer, kernel, sharing, arguments, unmarshalAfterCall);
         }
+    }
+
+    // <call>;
+    // [try { <record the T[] arguments>; <unmarshal> } catch { ThrowIfNativeError; throw; }
+    //  ThrowIfNativeError; <regions>.ThrowIfUnresolved("<kernel>");]
+    // [WHY] The kernel's own error wins over one that the unmarshaling of what a failed kernel left raises
+    private static void WriteCallAndUnmarshal(SourceWriter writer, in KernelHostModel kernel,
+        in ArraySharingPlan sharing, in CpuNativeArgumentPlan arguments, bool unmarshalAfterCall)
+    {
+        CpuNativeCallEmitter.WriteCall(writer, kernel, arguments, checkError: !unmarshalAfterCall);
+        if (!unmarshalAfterCall)
+        {
+            return;
+        }
+
+        writer.AppendLine("try");
+        using (writer.Scope())
+        {
+            HeldArrayWriteBack.WriteCpuArgumentRecords(writer, kernel, arguments, sharing);
+            WriteUnmarshalBlock(writer, kernel, sharing);
+        }
+
+        writer.AppendLine("catch");
+        using (writer.Scope())
+        {
+            CpuNativeCallEmitter.WriteErrorCheck(writer);
+            writer.AppendLine("throw;");
+        }
+
+        CpuNativeCallEmitter.WriteErrorCheck(writer);
+        HeldArrayWriteBack.WriteThrowIfUnresolved(writer, kernel, HeldArrayWriteBack.CpuRegions(kernel));
     }
 }

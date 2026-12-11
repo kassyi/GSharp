@@ -98,7 +98,7 @@ public static partial class RefArrayArgumentDifferentialKernels
         }
     }
 
-    /// <summary>Assigns an array that a struct argument holds, which the launchers do not find yet.</summary>
+    /// <summary>Assigns an array that a struct argument holds.</summary>
     [GpuKernel]
     public static void AssignHeldKernel(ref int[] a, RefArrayHolder holder)
     {

@@ -19,12 +19,13 @@ internal readonly struct ArraySharingPlan
     private readonly EquatableArray<KernelParameterShape> _parameters;
     private readonly bool _isCuda;
 
-    private ArraySharingPlan(EquatableArray<KernelParameterShape> parameters, bool isCuda, ArraySharingMode mode)
+    private ArraySharingPlan(in KernelHostModel kernel, bool isCuda, ArraySharingMode mode)
     {
-        _parameters = parameters;
+        _parameters = kernel.Parameters;
         _isCuda = isCuda;
         Mode = mode;
         Aliases = default;
+        ResolvesHeldArrays = kernel.ResolvesHeldArrays;
     }
 
     private ArraySharingPlan(in ArraySharingPlan plan, LaunchAliasPlan aliases)
@@ -33,7 +34,14 @@ internal readonly struct ArraySharingPlan
         _isCuda = plan._isCuda;
         Mode = plan.Mode;
         Aliases = aliases;
+        ResolvesHeldArrays = plan.ResolvesHeldArrays;
     }
+
+    /// <summary>
+    /// Whether the launcher passes the launch's arrays to the <c>Unmarshal_</c> overloads that resolve the arrays the
+    /// kernel assigned (<see cref="KernelHostModel.ResolvesHeldArrays"/>).
+    /// </summary>
+    public bool ResolvesHeldArrays { get; }
 
     /// <summary>The arguments that the launcher compares by address, beside the identity sharing above.</summary>
     public LaunchAliasPlan Aliases { get; }
@@ -53,7 +61,7 @@ internal readonly struct ArraySharingPlan
         var parameters = kernel.Parameters;
         if (isDevicePtr)
         {
-            return new ArraySharingPlan(parameters, true, ArraySharingMode.None);
+            return new ArraySharingPlan(kernel, true, ArraySharingMode.None);
         }
 
         // [WHY] A struct or element whose Marshal_ copies arrays records them in the table; T[] arguments alone are
@@ -62,14 +70,14 @@ internal readonly struct ArraySharingPlan
             .AsStackEnumerable()
             .Any(static shape => shape.MarshalsCudaArrays))
         {
-            return WithAliases(new ArraySharingPlan(parameters, true, ArraySharingMode.Table));
+            return WithAliases(new ArraySharingPlan(kernel, true, ArraySharingMode.Table));
         }
 
         var sharable = parameters
             .AsStackEnumerable()
             .Count(static shape => shape.IsSharableArray);
         return WithAliases(
-            new ArraySharingPlan(parameters, true, sharable > 1 ? ArraySharingMode.Pairwise : ArraySharingMode.None)
+            new ArraySharingPlan(kernel, true, sharable > 1 ? ArraySharingMode.Pairwise : ArraySharingMode.None)
         );
 
         static ArraySharingPlan WithAliases(in ArraySharingPlan plan) =>
@@ -79,7 +87,7 @@ internal readonly struct ArraySharingPlan
     /// <summary>The plan of the CPU launchers (native and managed), which compare the holders pairwise.</summary>
     public static ArraySharingPlan ForCpu(in KernelHostModel kernel)
     {
-        var plan = new ArraySharingPlan(kernel.Parameters, false, ArraySharingMode.Pairwise);
+        var plan = new ArraySharingPlan(kernel, false, ArraySharingMode.Pairwise);
         return new ArraySharingPlan(plan, LaunchAliasPlan.ForCpu(plan));
     }
 

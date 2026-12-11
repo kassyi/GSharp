@@ -10,17 +10,37 @@ internal static class NullableShadowEmitter
     private const string Host = "host";
     private const string Native = "native";
     private const string Value = "value";
+    private const string Cleared = "cleared";
+    private const string LaunchArrays = StructMarshalingEmitter.LaunchArraysParameter;
+
+    // "ILaunchArrayRegions? launchArrays, IntPtr hStream = default", or "IntPtr hStream = default"
+    private static void WriteLaunchArraysAndStream(SourceWriter writer, bool resolves) =>
+        writer.Append(resolves
+            ? $"{HostTypeNames.LaunchArrayRegions}? {LaunchArrays}, {HostTypeNames.IntPtr} hStream = default"
+            : $"{HostTypeNames.IntPtr} hStream = default");
 
     /// <summary>
     /// The shadow struct, <c>Marshal_</c> and <c>Unmarshal_</c>, and the CPU array helpers when planned.
     /// </summary>
-    public static string Render(NullableShadowPlan plan, ITranspilerDialect dialect)
+    /// <param name="plan">The plan of the shadow.</param>
+    /// <param name="dialect">The launcher's dialect.</param>
+    /// <param name="resolves">
+    /// Whether the overloads of <c>Unmarshal_</c> and <c>UnmarshalArrays_</c> that take the launch's arrays follow
+    /// (<see cref="HeldArrayGate"/>).
+    /// </param>
+    public static string Render(NullableShadowPlan plan, ITranspilerDialect dialect, bool resolves)
     {
         using var writer = new SourceWriter();
         WriteShadow(writer, plan);
         WriteMarshal(writer, plan, dialect);
-        WriteUnmarshal(writer, plan, dialect);
-        WriteUnmarshalArrays(writer, plan, dialect);
+        WriteUnmarshal(writer, plan, dialect, resolves: false);
+        WriteUnmarshalArrays(writer, plan, dialect, resolves: false);
+        if (resolves)
+        {
+            WriteUnmarshal(writer, plan, dialect, resolves: true);
+            WriteUnmarshalArrays(writer, plan, dialect, resolves: true);
+        }
+
         WriteAliasHeldArrays(writer, plan);
         if (plan.ArrayHelpers is { } helpers)
         {
@@ -118,18 +138,19 @@ internal static class NullableShadowEmitter
         }
     }
 
-    // public static unsafe void Unmarshal_<key>(ref <T?> host, ref <shadow> native, IntPtr hStream = default)
-    // { if (native.HasValue == 0) { host = null; return; }
+    // public static unsafe void Unmarshal_<key>(ref <T?> host, ref <shadow> native, [ILaunchArrayRegions? launchArrays, ]IntPtr hStream = default)
+    // { if (native.HasValue == 0) { [<the value's arrays come back>] host = null; return; }
     //   <T> value = host.GetValueOrDefault(); <read>; host = value; }
     // [WHY] The value starts from the host's, so the arrays that its fields hold stay the same objects and Unmarshal_
     // of the value copies the device's writes back into them
-    private static void WriteUnmarshal(SourceWriter writer, NullableShadowPlan plan, ITranspilerDialect dialect)
+    private static void WriteUnmarshal(SourceWriter writer, NullableShadowPlan plan, ITranspilerDialect dialect,
+        bool resolves)
     {
         writer.Append($"public static unsafe void {plan.UnmarshalMethodName}");
         using (writer.Parentheses())
         {
             writer.Append($"ref {plan.NullableTypeName} {Host}, ref {plan.ShadowPath} {Native}, ");
-            writer.Append($"{HostTypeNames.IntPtr} hStream = default");
+            WriteLaunchArraysAndStream(writer, resolves);
         }
 
         writer.AppendLine();
@@ -138,22 +159,45 @@ internal static class NullableShadowEmitter
             writer.AppendLine($"if ({Native}.HasValue == 0)");
             using (writer.Scope())
             {
+                WriteClearedValueArrays(writer, plan, resolves);
                 writer.AppendLine($"{Host} = null;");
                 writer.AppendLine("return;");
             }
 
             writer.AppendLine($"{plan.ValueTypeName} {Value} = {Host}.GetValueOrDefault();");
-            WriteValueFromNative(writer, plan, dialect);
+            WriteValueFromNative(writer, plan, dialect, resolves);
             writer.AppendLine($"{Host} = {Value};");
         }
 
         writer.AppendLine();
     }
 
-    // public static unsafe void UnmarshalArrays_<key>(in <T?> host, ref <shadow> native, IntPtr hStream = default)
+    // if (host.HasValue) { <T> cleared = host.GetValueOrDefault(); UnmarshalArrays_<T>(in cleared, ref native.Value, launchArrays, hStream); }
+    // [WHY] The kernel may write the elements of an array the value holds and then set the Nullable to null: the arrays
+    // are still the caller's, so their elements come back before the value goes. The launch's arrays find the data each
+    // array had at the launch (HeldArrayResolution.DataBefore), as the cleared native value may no longer name it
+    private static void WriteClearedValueArrays(SourceWriter writer, NullableShadowPlan plan, bool resolves)
+    {
+        if (!resolves || plan.ValueForm != NullableValueForm.Shadow ||
+            plan.ValueUnmarshalArraysMethodName is not { } valueArrays)
+        {
+            return;
+        }
+
+        writer.AppendLine($"if ({Host}.HasValue)");
+        using (writer.Scope())
+        {
+            // [WHY] A name of its own: C# rejects a nested local named as the value the method declares after it
+            writer.AppendLine($"{plan.ValueTypeName} {Cleared} = {Host}.GetValueOrDefault();");
+            writer.AppendLine($"{valueArrays}(in {Cleared}, ref {Native}.Value, {StructMarshalingEmitter.UnmarshalTail(resolves)});");
+        }
+    }
+
+    // public static unsafe void UnmarshalArrays_<key>(in <T?> host, ref <shadow> native, [ILaunchArrayRegions? launchArrays, ]IntPtr hStream = default)
     // { if (!host.HasValue || native.HasValue == 0) return;
     //   <T> value = host.GetValueOrDefault(); <read arrays>; }
-    private static void WriteUnmarshalArrays(SourceWriter writer, NullableShadowPlan plan, ITranspilerDialect dialect)
+    private static void WriteUnmarshalArrays(SourceWriter writer, NullableShadowPlan plan, ITranspilerDialect dialect,
+        bool resolves)
     {
         if (plan.UnmarshalArraysMethodName is not { } methodName)
         {
@@ -164,7 +208,7 @@ internal static class NullableShadowEmitter
         using (writer.Parentheses())
         {
             writer.Append($"in {plan.NullableTypeName} {Host}, ref {plan.ShadowPath} {Native}, ");
-            writer.Append($"{HostTypeNames.IntPtr} hStream = default");
+            WriteLaunchArraysAndStream(writer, resolves);
         }
 
         writer.AppendLine();
@@ -179,11 +223,12 @@ internal static class NullableShadowEmitter
             writer.AppendLine($"{plan.ValueTypeName} {Value} = {Host}.GetValueOrDefault();");
             if (plan.ValueForm == NullableValueForm.Shadow)
             {
-                writer.AppendLine($"{plan.ValueUnmarshalArraysMethodName}(in {Value}, ref {Native}.Value, hStream);");
+                writer.AppendLine($"{plan.ValueUnmarshalArraysMethodName}(in {Value}, ref {Native}.Value, {StructMarshalingEmitter.UnmarshalTail(resolves)});");
             }
             else if (plan.ValueForm == NullableValueForm.ArrayView)
             {
-                ArrayViewFieldEmitter.WriteUnmarshal(writer, GetArrayValue(plan), Value, $"{Native}.Value", dialect);
+                ArrayViewFieldEmitter.WriteUnmarshal(writer, GetArrayValue(plan), Value, $"{Native}.Value", dialect,
+                    resolves);
             }
         }
 
@@ -191,18 +236,20 @@ internal static class NullableShadowEmitter
     }
 
     // <value> is read from native.Value by the form of the value: its Unmarshal_, a copy, the array view, or the bytes
-    private static void WriteValueFromNative(SourceWriter writer, NullableShadowPlan plan, ITranspilerDialect dialect)
+    private static void WriteValueFromNative(SourceWriter writer, NullableShadowPlan plan, ITranspilerDialect dialect,
+        bool resolves)
     {
         switch (plan.ValueForm)
         {
             case NullableValueForm.Shadow:
-                writer.AppendLine($"{plan.ValueUnmarshalMethodName}(ref {Value}, ref {Native}.Value, hStream);");
+                writer.AppendLine($"{plan.ValueUnmarshalMethodName}(ref {Value}, ref {Native}.Value, {StructMarshalingEmitter.UnmarshalTail(resolves)});");
                 break;
             case NullableValueForm.Named:
                 writer.AppendLine($"{Value} = {Native}.Value;");
                 break;
             case NullableValueForm.ArrayView:
-                ArrayViewFieldEmitter.WriteUnmarshal(writer, GetArrayValue(plan), Value, $"{Native}.Value", dialect);
+                ArrayViewFieldEmitter.WriteUnmarshal(writer, GetArrayValue(plan), Value, $"{Native}.Value", dialect,
+                    resolves);
                 break;
             default:
                 writer.AppendLine($"fixed (byte* pField = {Native}.Value)");

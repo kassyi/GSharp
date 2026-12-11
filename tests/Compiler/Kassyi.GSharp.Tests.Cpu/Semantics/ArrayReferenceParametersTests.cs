@@ -71,6 +71,36 @@ public class ArrayReferenceParametersTests
         Assert.True(ArrayReferenceParameters.IsPassedByValue(Parameter("TwoRead", "second")));
     }
 
+    // The caller may pass a field of the ref struct for data (K(ref s, ref s.Items)); a write that cannot reach that
+    // field leaves data the array it was, so data stays a value and the CUDA launch needs no slot
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("OtherFieldWritten")]
+    [InlineData("SiblingStructFieldWritten")]
+    public void IsPassedByValue_WriteToAnotherFieldOfARefStruct_IsTrue(string kernel)
+    {
+        var data = Parameter(kernel, "data");
+
+        Assert.True(ArrayReferenceParameters.IsPassedByValue(data));
+        Assert.False(ArrayReferenceParameters.IsWritten(data));
+        Assert.Empty(ArrayReferenceParameters.GetStructFields(data));
+    }
+
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("PathFieldWritten", "Items")]
+    [InlineData("HolderOnPathWritten", "Second.Items")]
+    [InlineData("WholeStructWritten", "Items")]
+    [InlineData("MethodOfHolderCalled", "Items")]
+    public void IsWritten_WriteThatMayReachTheField_IsTrue(string kernel, string path)
+    {
+        var data = Parameter(kernel, "data");
+
+        Assert.True(ArrayReferenceParameters.IsWritten(data));
+        Assert.False(ArrayReferenceParameters.IsPassedByValue(data));
+        Assert.Contains((0, path), ArrayReferenceParameters.GetStructFields(data));
+    }
+
     private static IParameterSymbol Parameter(string kernel, string name)
     {
         var method = s_compilation.GetTypeByMetadataName("ArrayReferences.Kernels")

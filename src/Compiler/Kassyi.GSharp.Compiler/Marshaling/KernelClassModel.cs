@@ -123,10 +123,9 @@ internal readonly record struct KernelClassModel(
                     structIndices.Add(s.AotStructPath, structs.Count);
                     structs.Add(s);
                 }
-                else if (structs[index].CpuText.Length == 0 && s.CpuText.Length > 0)
+                else
                 {
-                    // One kernel converts an array of the struct on CUDA only, another passes the struct on the CPU too
-                    structs[index] = s;
+                    structs[index] = StructHostSource.Merge(structs[index], s);
                 }
             }
         }

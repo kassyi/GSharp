@@ -57,13 +57,48 @@ A kernel may reassign the parameter when it is `out`, when the kernel assigns it
 
 Such a parameter goes through a slot. The launcher reads the slot back after the element data returns to the host. Parameters that share one caller variable share one slot, so a write through one is visible through the other.
 
-The device cannot allocate arrays, so the assigned value must be `null`, the parameter's own value, or a launch array-like argument of the same element type (or a slice of one). Assigning anything else, including an array stored inside a struct argument, throws `InvalidOperationException` naming the kernel and parameter. Assigning a stack-allocated array to a `ref`/`out` array parameter is compile error [GSH0091](../diagnostics/GSH0091.md).
+The device cannot allocate arrays, so the assigned value must be `null`, the parameter's own value, a launch array-like argument of the same element type, an array that a struct argument holds (at any depth, also in an element of an array of structs), or a slice of one of them. The caller's variable gets that array, sliced as C# slices it. Assigning anything else throws `InvalidOperationException` naming the kernel and parameter. Assigning a stack-allocated array to a `ref`/`out` array parameter is compile error [GSH0091](../diagnostics/GSH0091.md).
+
+A `ref` struct argument that holds a field of the parameter's type may be passed beside it (`K(ref s, ref s.Items)`, `K(ref s, out s.Items)`). The parameter is then that field, so an assignment through one is what the other reads.
 
 Reading the slot back requires synchronization. So a launch on a stream that is being captured into a CUDA Graph throws `InvalidOperationException` before launch. No node is added, and caller variables (including `out`) remain unchanged.
 
 The `Launch{Kernel}Ptr` overload accepts the parameter as `ref GSharpArrayProxy` and returns the proxy left by the kernel. Passing one proxy variable for two parameters of different types (`int[]` and `Span<int>`, or `int[]` and `float[]`) throws `ArgumentException` before launch.
 
 Launchers take `in` and `ref readonly` arrays by value. The kernel gets the array that the caller's variable held at the call.
+
+### `T[]` Fields That the Kernel Assigns
+
+```csharp
+// Execution Context: G# Kernel (GPU)
+public struct Holder { public int[] Items; }
+
+[GpuKernel]
+public static void PickItems(ref Holder h, int[] a, int[] b, bool useSecond)
+{
+    // ✅ Valid: the caller's h.Items holds b (or a) after the launch
+    h.Items = useSecond ? b : a;
+}
+```
+
+A kernel may assign an array field of a `ref` struct argument, or of an element of an array of structs, as C# lets it. After the launch the caller's field holds the array the kernel assigned: `null`, or one of the launch's arrays (an array argument, or an array that a struct argument holds), found as for a `ref` array parameter.
+
+The elements the kernel wrote go back to the array that the field held before the launch, so a write made before the assignment reaches that array, as in C#. An array that is none of the launch's throws `InvalidOperationException` naming the kernel and the field, after the launch's own error. A kernel that failed reports its own error, and the fields it assigned before it failed hold the arrays it assigned.
+
+On CUDA every empty array has one address, so an empty array assigned to a field is an empty array, not necessarily the one the kernel assigned. A field of another array-like type (`Memory<T>`, `ArraySegment<T>`, ...) that the kernel assigns is not written back yet.
+
+The launcher records and resolves the launch's arrays only when such an assignment can reach the caller:
+
+- a `ref` / `out` struct (or `Nullable` of one) that holds a `T[]`;
+- an array, span or memory of such structs (not a `ReadOnlySpan<T>`, `ReadOnlyMemory<T>` or `ImmutableArray<T>`, whose elements the kernel cannot write);
+- a struct that holds such an array;
+- a `ref` / `out` array parameter of the element type a struct argument holds.
+
+A struct passed by value or `in` is the kernel's copy, and a launchable result type is unmanaged and holds no array, so neither needs it. Any other launch is unchanged.
+
+Every struct keeps `Unmarshal_<S>(ref host, ref native, IntPtr hStream = default)`. A struct of a kernel class with such a kernel also has `Unmarshal_<S>(ref host, ref native, ILaunchArrayRegions? launchArrays, IntPtr hStream = default)`, which the launchers call with the launch's arrays.
+
+A hand-written call of a generated `Unmarshal_` (after `Launch{Kernel}Ptr`) uses the first form, since only the launcher has those arrays. The second form with `null` does the same, except that a field whose array length changed, or a `null` field that the kernel gave an array, throws `InvalidOperationException`, having nothing to find the array among. Such a call resolves nothing: the field keeps the array it held, or becomes `null` when the kernel assigned `null`, and on CUDA (and for converted elements on the CPU) receives the elements at the field's address after the launch. It is right only when the kernel did not assign the field; use `Launch{Kernel}` when the kernel may assign such a field.
 
 ### Shared Arrays and Overlapping Memory Aliasing
 

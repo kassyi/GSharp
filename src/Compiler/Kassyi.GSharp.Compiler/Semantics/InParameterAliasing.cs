@@ -155,7 +155,11 @@ internal static class InParameterAliasing
         }
     }
 
-    private static bool IsReadOnlyContainer(ITypeSymbol type) =>
+    /// <summary>
+    /// Whether <paramref name="type"/> is <c>ReadOnlySpan&lt;T&gt;</c>, <c>ReadOnlyMemory&lt;T&gt;</c> or
+    /// <c>ImmutableArray&lt;T&gt;</c>, whose elements the kernel cannot write.
+    /// </summary>
+    internal static bool IsReadOnlyContainer(ITypeSymbol type) =>
         type is INamedTypeSymbol { Name: TypeConstants.ReadOnlySpanType or "ReadOnlyMemory" or "ImmutableArray" } named &&
         (named.ContainingNamespace.IsSystemNamespace() || named.ContainingNamespace.IsSystemCollectionsImmutable());
 }

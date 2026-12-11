@@ -112,7 +112,7 @@ internal static class KernelLaunchEmitter
         }
 
         WriteParameterMarshals(writer, plan, isDevicePtr);
-        ArrayReferenceWriteBack.WriteCudaSlotSharing(writer, kernel.Host);
+        ArrayReferenceWriteBack.WriteCudaSlotSharing(writer, kernel.Host, isDevicePtr);
         AutoResultEmitter.WriteCudaMarshal(writer, kernel.Host, kernel.Host.Parameters.Length);
         // The epoch is the last slot, the grid scratch the one before it
         WriteGridScratchAllocation(writer, kernel.Host, kernelParamCount - 2);
@@ -120,7 +120,7 @@ internal static class KernelLaunchEmitter
         writer.AppendLine();
 
         WriteLaunchKernelCall(writer, kernel.Host.IsCooperative);
-        AliasGroupEmitter.WriteCudaCopyBack(writer, plan);
+        AliasGroupEmitter.WriteCudaCopyBack(writer, plan, kernel.Host.ResolvesHeldArrays);
 
         for (var i = 0; i < kernel.Host.Parameters.Length; i++)
         {
@@ -132,6 +132,9 @@ internal static class KernelLaunchEmitter
         // kernel that failed reports its own error, not an array it did not finish assigning
         ArrayReferenceWriteBack.WriteCudaReadBack(writer, kernel.Host);
         WritePostLaunchRead(writer, DecidePostLaunchRead(isDevicePtr, isCheckedBuild, kernel.Host), kernel.Host);
+        // [WHY] After the launch's own error: a kernel that failed reports its error, not an array field it assigned
+        HeldArrayWriteBack.WriteThrowIfUnresolved(writer, kernel.Host,
+            isDevicePtr ? null : HeldArrayWriteBack.Regions(kernel.Host, isCuda: true));
         ArrayReferenceWriteBack.WriteCudaAssignments(writer, kernel.Host, isDevicePtr);
     }
 
@@ -311,6 +314,11 @@ internal static class KernelLaunchEmitter
     // The table that a parameter's Marshal_ calls record their arrays in, null when they copy none
     private static string DeviceArraysFor(in KernelParameterShape shape) =>
         shape.MarshalsCudaArrays ? DeviceArrays : "null";
+
+    // The arguments after native of a parameter's Unmarshal_ call: the table, for the overload that resolves the arrays
+    // the kernel assigned, only in a launch whose kernel's caller can see one (HeldArrayGate)
+    private static string UnmarshalTailFor(in ArraySharingPlan plan, in KernelParameterShape shape) =>
+        HeldArrayWriteBack.UnmarshalTail(plan.ResolvesHeldArrays ? DeviceArraysFor(shape) : null);
 
     // "<name> is not null && " for an optional array whose table lookup follows: the size test already excludes null,
     // but the nullable analysis of the generated code does not know it
@@ -899,7 +907,7 @@ internal static class KernelLaunchEmitter
             writer.Append(shape.UnmarshalMethodName);
             using (writer.Parentheses())
             {
-                writer.Append($"{shape.RefArgument}, ref {native}, hStream");
+                writer.Append($"{shape.RefArgument}, ref {native}, {UnmarshalTailFor(plan, shape)}");
             }
 
             writer.AppendLine(";");
@@ -913,7 +921,7 @@ internal static class KernelLaunchEmitter
         var native = KernelHostNames.GetLocal(LauncherLocal.Native, shape);
         using (WriteNotGroupMemberScope(writer, plan, paramIndex))
         {
-            writer.AppendLine($"{unmarshalArrays}(in {shape.Identifier}, ref {native}, hStream);");
+            writer.AppendLine($"{unmarshalArrays}(in {shape.Identifier}, ref {native}, {UnmarshalTailFor(plan, shape)});");
         }
     }
 
@@ -995,7 +1003,8 @@ internal static class KernelLaunchEmitter
             }
 
             ConvertedArrayEmitter.WriteShadowAndHostSpans(writer, shape, shape.Cuda);
-            ConvertedArrayEmitter.WriteElementUnmarshalLoop(writer, shape, shape.Cuda);
+            ConvertedArrayEmitter.WriteElementUnmarshalLoop(writer, shape, shape.Cuda,
+                plan.ResolvesHeldArrays ? DeviceArraysFor(shape) : null);
         }
     }
 
@@ -1014,7 +1023,12 @@ internal static class KernelLaunchEmitter
 
         if (plan.UsesTable)
         {
-            writer.Append($" && {NotNullPrefix(shape)}{DeviceArrays}.TryClaimCopyBack({shape.Identifier})");
+            // [WHY] A ref array that is a field of a ref struct argument (Launch(ref s, ref s.Items)) claims the array
+            // the launch passed: the struct's write-back may already have assigned the field another array. The struct
+            // marshals arrays, so such a launch always uses the table
+            var array = ArrayReferenceWriteBack.ValueBefore(shape);
+            var notNull = shape.IsNullableReference ? $"{array} is not null && " : "";
+            writer.Append($" && {notNull}{DeviceArrays}.TryClaimCopyBack({array})");
             return;
         }
 
