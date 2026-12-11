@@ -184,6 +184,77 @@ public sealed class GpuBigIntMathTests : IDisposable
 
     [Theory]
     [Scenario(TestScenario.Boundary)]
+    [InlineData(1, 32, 4, 1)]
+    [InlineData(1024, 1024, 4, 1)]
+    [InlineData(1025, 1024, 4, 2)]
+    [InlineData(5000, 1024, 4, 5)]
+    [InlineData(100000, 1024, 4, 32)]
+    [InlineData(100000, 1024, 100, 98)]
+    [InlineData(2_000_000, 1024, 48, 384)]
+    [InlineData(5000, 1024, 0, 5)]
+    public void ShiftGridDim_ResultWords_OneBlockPerBlockDimUpToSmLimit(int words, uint blockDim, int smCount, int expected)
+    {
+        // The launch is a grid of blocks over the words, capped at 8 blocks per SM; up to a block of words stay in one.
+        // mutant: GpuBigIntMath.cs:ShiftGridDim `ShiftBlocksPerSm` 8 -> 1 / `Math.Min` -> `Math.Max`
+        Assert.Equal((uint)expected, GpuBigIntMath.ShiftGridDim(words, blockDim, smCount));
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(5000, 0, 5000)]
+    [InlineData(5000, 1, 5000)]
+    [InlineData(5000, 31, 5000)]
+    [InlineData(5000, 32 * 7, 5000)]
+    [InlineData(5000, -32 * 7 - 5, 5000)]
+    [InlineData(5000, 32 * 7 + 13, 4000)]
+    [InlineData(5000, -13, 6000)]
+    [InlineData(100000, 13, 100000)]
+    [InlineData(100000, -31, 100000)]
+    [InlineData(100000, 32 * 40 + 1, 99000)]
+    [InlineData(100000, -32 * 40, 101000)]
+    public void ShiftAndResize_MultiBlockGrid_MatchesBigIntegerShift(int sourceWords, int shift, int resultWords)
+    {
+        // More than 1024 result words launch a grid of several blocks that stride over the words together.
+        // mutant: GpuBigFloatKernels.cu.cs:FloatNormalizeKernel drop `BlockIndex.X * BlockDimension.X` from the start
+        //         (every block writes the first block's words, the rest keep the prefill): red
+        // equivalent mutant: the stride `BlockDimension.X * GridDimension.X` -> `BlockDimension.X`: block b then
+        //         rewrites every word from b * blockDim on with the same value (the source is a separate range), so
+        //         the result is unchanged and only the work is duplicated
+        // mutant: GpuBigIntMath.cs:ShiftGridDim `Math.Max(1L, ...)` result forced to 1 is equivalent in value (the grid of
+        //         one block strides over every word), visible only in time
+        var value = RandomValue(seed: 2133, sourceWords);
+        using var source = GpuBigUInt.FromBigInteger(Workspace, value, sourceWords);
+        using var result = new GpuBigUInt(Workspace, Enumerable.Repeat(uint.MaxValue, resultWords).ToArray());
+        var blockDim = (uint)Math.Min(1024, Math.Max(32, (resultWords + 31) / 32 * 32));
+
+        // Witness: the launch is a grid of more than one block
+        Assert.True(GpuBigIntMath.ShiftGridDim(resultWords, blockDim, Workspace.DeviceSmCount) > 1);
+
+        GpuBigIntMath.ShiftAndResize(source, shift, result);
+
+        Assert.Equal(Shifted(value, shift, resultWords), result.ToBigInteger());
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(5000, 13)]
+    [InlineData(5000, -45)]
+    [InlineData(100000, 32 * 3 + 1)]
+    [InlineData(100000, -32 * 3 - 31)]
+    public void ShiftAndResize_MultiBlockGridAliased_MatchesBigIntegerShift(int words, int shift)
+    {
+        // The same range as source and result takes the temporary copy; a grid of blocks then reads the copy only.
+        // mutant: GpuBigIntMath.cs:ShiftAndResizeCore `Overlaps(...)` -> `!Overlaps(...)` (the grid shifts in place)
+        var value = RandomValue(seed: 2134, words);
+        using var buffer = GpuBigUInt.FromBigInteger(Workspace, value, words);
+
+        GpuBigIntMath.ShiftAndResize(buffer, shift, buffer);
+
+        Assert.Equal(Shifted(value, shift, words), buffer.ToBigInteger());
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
     [InlineData(40, 8)]
     [InlineData(-40, 8)]
     [InlineData(0, 8)]
