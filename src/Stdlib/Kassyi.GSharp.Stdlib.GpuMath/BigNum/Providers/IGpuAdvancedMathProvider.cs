@@ -65,6 +65,24 @@ public interface IGpuAdvancedMathProvider
         InverseSqrtMega(workspace, targetOperand, resultBuffer, marginWords, actualBits, iterations);
 
     /// <summary>
+    /// Runs the precision-doubling ladder of the inverse square root from a two-word seed, which gives the result of
+    /// <see cref="ApproximateInverseSqrtMega"/> (never above <c>floor(2^B / sqrt(a))</c>, within
+    /// <see cref="GpuBigIntDivRem.ApproximateInverseSqrtMaxError"/> below it) with products of the length of each
+    /// level.
+    /// </summary>
+    /// <param name="workspace">The GPU workspace.</param>
+    /// <param name="targetOperand">The operand <c>a</c> of at least 2 words, with
+    /// <c>2^(32n - 2) &lt;= a &lt; 2^(32n)</c>.</param>
+    /// <param name="resultBuffer">Receives the result; it holds <c>n + marginWords</c> words.</param>
+    /// <param name="marginWords">The extra words of precision above the operand size.</param>
+    /// <param name="seed">The first <c>Y</c> of two words, <c>0 &lt;= Y*(2) - seed &lt;= 2^34</c> for
+    /// <c>Y*(2) = floor(2^(16n + 62) / sqrt(a))</c>.</param>
+    /// <returns><see langword="true"/> when the provider ran the ladder; <see langword="false"/> when it has none, and
+    /// the caller runs <see cref="ApproximateInverseSqrtMega"/>.</returns>
+    internal bool TryApproximateInverseSqrtLadderMega(GpuWorkspace workspace, GpuBigUInt targetOperand,
+        GpuBigUInt resultBuffer, int marginWords, BigInteger seed) => false;
+
+    /// <summary>
     /// Corrects an integer square root estimate <c>r</c> of <c>a</c> to <c>floor(sqrt(a))</c>.
     /// </summary>
     /// <param name="workspace">The GPU workspace.</param>

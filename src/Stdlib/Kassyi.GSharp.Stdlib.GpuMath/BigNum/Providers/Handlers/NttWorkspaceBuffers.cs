@@ -59,19 +59,58 @@ internal readonly struct NttWorkspaceBuffers : IDisposable
         InverseLength3 = residueCount == MegaKernelResidueCount32 ? primes[2].InverseOfLength(m) : 0u;
         Twiddle = handler.Twiddles.GetOrCreate(workspace, m, residueCount);
 
-        ProductBuf = workspace.RentTemp(slotWords);
-        Kept1Buf = workspace.RentTemp(slotWords);
-        Kept2Buf = workspace.RentTemp(slotWords);
-        Kept3Buf = rentsModulusSlot ? workspace.RentTemp(slotWords) : null;
-        TmpBuf = workspace.RentTemp(slotWords);
-
-        UncarriedLow = workspace.RentTemp(m);
-        UncarriedMid = residueCount == MegaKernelResidueCount32 ? workspace.RentTemp(m) : null;
-        UncarriedHigh = workspace.RentTemp(m);
-
         ChunkSize = carryChunkSize;
         NumBlocks = (maxOutWords + ChunkSize - 1) / ChunkSize;
-        BlockCarries = workspace.RentTemp(NumBlocks * 2);
+
+        // A rent that fails must not leave the earlier ones leased until the workspace is disposed: the caller has no
+        // instance to dispose, so the constructor releases what it rented.
+        GpuBigUInt? product = null;
+        GpuBigUInt? kept1 = null;
+        GpuBigUInt? kept2 = null;
+        GpuBigUInt? kept3 = null;
+        GpuBigUInt? tmp = null;
+        GpuBigUInt? uncarriedLow = null;
+        GpuBigUInt? uncarriedMid = null;
+        GpuBigUInt? uncarriedHigh = null;
+        GpuBigUInt? blockCarries = null;
+        try
+        {
+            product = workspace.RentTemp(slotWords);
+            kept1 = workspace.RentTemp(slotWords);
+            kept2 = workspace.RentTemp(slotWords);
+            kept3 = rentsModulusSlot ? workspace.RentTemp(slotWords) : null;
+            tmp = workspace.RentTemp(slotWords);
+
+            uncarriedLow = workspace.RentTemp(m);
+            uncarriedMid = residueCount == MegaKernelResidueCount32 ? workspace.RentTemp(m) : null;
+            uncarriedHigh = workspace.RentTemp(m);
+            blockCarries = workspace.RentTemp(NumBlocks * 2);
+        }
+        catch (Exception ex)
+        {
+            List<Exception>? releaseErrors = null;
+            GpuBigUIntRelease.ReleaseIfAllocated(blockCarries, ref releaseErrors);
+            GpuBigUIntRelease.ReleaseIfAllocated(uncarriedHigh, ref releaseErrors);
+            GpuBigUIntRelease.ReleaseIfAllocated(uncarriedMid, ref releaseErrors);
+            GpuBigUIntRelease.ReleaseIfAllocated(uncarriedLow, ref releaseErrors);
+            GpuBigUIntRelease.ReleaseIfAllocated(tmp, ref releaseErrors);
+            GpuBigUIntRelease.ReleaseIfAllocated(kept3, ref releaseErrors);
+            GpuBigUIntRelease.ReleaseIfAllocated(kept2, ref releaseErrors);
+            GpuBigUIntRelease.ReleaseIfAllocated(kept1, ref releaseErrors);
+            GpuBigUIntRelease.ReleaseIfAllocated(product, ref releaseErrors);
+            GpuBigUIntRelease.ThrowIfReleaseFailed(ex, releaseErrors);
+            throw;
+        }
+
+        ProductBuf = product.Value;
+        Kept1Buf = kept1.Value;
+        Kept2Buf = kept2.Value;
+        Kept3Buf = kept3;
+        TmpBuf = tmp.Value;
+        UncarriedLow = uncarriedLow.Value;
+        UncarriedMid = uncarriedMid;
+        UncarriedHigh = uncarriedHigh.Value;
+        BlockCarries = blockCarries.Value;
     }
 
     /// <summary>
@@ -122,15 +161,16 @@ internal readonly struct NttWorkspaceBuffers : IDisposable
 
     public void Dispose()
     {
-        ProductBuf.Dispose();
-        Kept1Buf.Dispose();
-        Kept2Buf.Dispose();
-        Kept3Buf?.Dispose();
-
-        TmpBuf.Dispose();
-        UncarriedLow.Dispose();
-        UncarriedMid?.Dispose();
-        UncarriedHigh.Dispose();
-        BlockCarries.Dispose();
+        List<Exception>? errors = null;
+        GpuBigUIntRelease.Release(ProductBuf, ref errors);
+        GpuBigUIntRelease.Release(Kept1Buf, ref errors);
+        GpuBigUIntRelease.Release(Kept2Buf, ref errors);
+        GpuBigUIntRelease.ReleaseIfAllocated(Kept3Buf, ref errors);
+        GpuBigUIntRelease.Release(TmpBuf, ref errors);
+        GpuBigUIntRelease.Release(UncarriedLow, ref errors);
+        GpuBigUIntRelease.ReleaseIfAllocated(UncarriedMid, ref errors);
+        GpuBigUIntRelease.Release(UncarriedHigh, ref errors);
+        GpuBigUIntRelease.Release(BlockCarries, ref errors);
+        GpuBigUIntRelease.ThrowReleaseErrors(errors);
     }
 }

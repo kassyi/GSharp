@@ -298,6 +298,8 @@ internal sealed class GpuCorrectionStatus : IDisposable
         GpuBigIntDivRemKernels.ReciprocalCorrectionFailed => "GpuBigIntDivRem.Reciprocal (ReciprocalMega)",
         GpuBigIntDivRemKernels.InverseSqrtCorrectionFailed => "GpuBigIntDivRem.InverseSqrt (InverseSqrtMega)",
         GpuBigIntDivRemKernels.SqrtCorrectionFailed => "GpuBigIntDivRem.SqrtFloor (SqrtFloorCorrectionKernel)",
+        GpuBigIntDivRemKernels.InverseSqrtLadderResidualOutOfRange =>
+            "GpuBigIntDivRem.ApproximateInverseSqrt (InverseSqrtLadderMegaKernel): a residual out of range",
         GpuBigIntDivRemKernels.NWordBarrettCorrectionFailed =>
             "the n-word Barrett reduction (NWordBarrettCorrectionKernel)",
         _ => $"an unknown operation (status {code})"

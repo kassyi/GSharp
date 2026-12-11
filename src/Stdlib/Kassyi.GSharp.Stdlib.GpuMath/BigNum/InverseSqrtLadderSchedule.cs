@@ -141,7 +141,28 @@ internal sealed class InverseSqrtLadderSchedule
             levels[i] = CreateLevel(words[count - 1 - i], q, operandWords, lastLength);
         }
 
+        ThrowIfLengthsDecrease(levels);
         return new InverseSqrtLadderSchedule(levels, 32 * lastWords - 16 * operandWords - 32 * marginWords - 2);
+    }
+
+    /// <summary>
+    /// Throws when the transform length of a level is below the one of the level before it: the launcher splits the
+    /// levels at the first one above a length, which is a split of the ladder only when the lengths never decrease.
+    /// </summary>
+    /// <param name="levels">The levels, first level first.</param>
+    /// <exception cref="InvalidOperationException">A level has a shorter transform than the level before it.
+    /// </exception>
+    internal static void ThrowIfLengthsDecrease(ReadOnlySpan<InverseSqrtLadderLevel> levels)
+    {
+        for (var i = 1; i < levels.Length; i++)
+        {
+            if (levels[i].Length < levels[i - 1].Length)
+            {
+                throw new InvalidOperationException(
+                    $"The transform length of ladder level {i} ({levels[i].Length}) is below the one before it "
+                    + $"({levels[i - 1].Length}).");
+            }
+        }
     }
 
     // The row of the level of p words that takes Y_q of q words, in a ladder whose last level transforms lastLength

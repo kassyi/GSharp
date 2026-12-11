@@ -231,6 +231,7 @@ public class NttLevelProductTests
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Scenario(TestScenario.Boundary)]
     [InlineData(1 << 12, 1 << 10, 512u)]
+    [InlineData(1 << 12, 1 << 8, 512u)]
     [InlineData(1 << 12, 1 << 12, 1024u)]
     [InlineData(1 << 17, 1 << 16, 1024u)]
     public void LevelProduct_ThreadsArriveLate_MatchesBigIntegerProduct(int tableLength, int level, uint blockSize)

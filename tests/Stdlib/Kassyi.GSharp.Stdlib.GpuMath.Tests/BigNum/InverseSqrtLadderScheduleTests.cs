@@ -240,4 +240,38 @@ public class InverseSqrtLadderScheduleTests
         Assert.Equal(1 << 24, schedule.Levels[^1].Length);
         Assert.Equal(0, schedule.Levels[^1].TwiddleShift);
     }
+
+    // The launcher splits the ladder at the first level above a length, which needs the lengths to never decrease; a
+    // schedule that decreases is refused, and equal neighbours (the common case below 1024 points) are allowed.
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:ThrowIfLengthsDecrease
+    //         `levels[i].Length < levels[i - 1].Length` -> `levels[i].Length <= levels[i - 1].Length`
+    // mutant: InverseSqrtLadderSchedule.cs:ThrowIfLengthsDecrease `levels[i].Length < levels[i - 1].Length` ->
+    //         `levels[i].Length > levels[i - 1].Length`
+    // equivalent: removing the call in Build, because the lengths of the levels that Build makes never decrease (p
+    // grows, and so does the product), so no input reaches the throw through Build
+    // input: lengths (8, 4) refused; (8, 8, 16), (8) and none accepted
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(new[] { 8, 4 }, false)]
+    [InlineData(new[] { 4, 8, 8, 4 }, false)]
+    [InlineData(new[] { 8, 8, 16 }, true)]
+    [InlineData(new[] { 8 }, true)]
+    [InlineData(new int[0], true)]
+    public void ThrowIfLengthsDecrease_LengthsOfLevels_ThrowsOnlyWhenOneDecreases(int[] lengths, bool accepted)
+    {
+        var levels = lengths.Select(length => new InverseSqrtLadderLevel(
+            P: 3, Q: 2, Dw: 2, AWords: 3, AFirstWord: 0, SFirstWord: 0, Length: length, TwiddleShift: 0, OneBit: 0,
+            DShiftBits: 0, DyShiftBits: 0)).ToArray();
+
+        var act = () => InverseSqrtLadderSchedule.ThrowIfLengthsDecrease(levels);
+
+        if (accepted)
+        {
+            act();
+        }
+        else
+        {
+            Assert.Throws<InvalidOperationException>(act);
+        }
+    }
 }

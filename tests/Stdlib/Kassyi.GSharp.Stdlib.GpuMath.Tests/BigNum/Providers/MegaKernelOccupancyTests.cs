@@ -16,6 +16,7 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Providers;
 public class MegaKernelOccupancyTests(ITestOutputHelper output)
 {
     private const string InverseSqrtKernelName = "GpuBigIntSqrtKernels.InverseSqrtNewtonRaphsonMegaKernel";
+    private const string InverseSqrtLadderKernelName = "GpuBigIntSqrtKernels.InverseSqrtLadderMegaKernel";
     private const string ReciprocalKernelName = "GpuBigIntDivRemKernels.ReciprocalNewtonRaphsonMegaKernel";
     private const string ModPowKernelName = "GpuBigIntDivRemKernels.ModPowNttMegaKernel";
 
@@ -23,6 +24,7 @@ public class MegaKernelOccupancyTests(ITestOutputHelper output)
     public static TheoryData<string, int> MegaKernels() => new()
     {
         { InverseSqrtKernelName, 1024 },
+        { InverseSqrtLadderKernelName, 768 },
         { ReciprocalKernelName, 1024 },
         { ModPowKernelName, 768 },
     };
@@ -79,6 +81,7 @@ public class MegaKernelOccupancyTests(ITestOutputHelper output)
     private static IntPtr Resolve(string kernelName) => kernelName switch
     {
         InverseSqrtKernelName => GpuBigIntSqrtKernels.ResolveInverseSqrtNewtonRaphsonMegaKernel(),
+        InverseSqrtLadderKernelName => GpuBigIntSqrtKernels.ResolveInverseSqrtLadderMegaKernel(),
         ReciprocalKernelName => GpuBigIntDivRemKernels.ResolveReciprocalNewtonRaphsonMegaKernel(),
         ModPowKernelName => GpuBigIntDivRemKernels.ResolveModPowNttMegaKernel(),
         _ => throw new ArgumentOutOfRangeException(nameof(kernelName), kernelName, "Not a cooperative mega-kernel."),
