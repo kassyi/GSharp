@@ -124,7 +124,7 @@ What an agent does:
   - Make a branch `merge/batch-<area>-<date>` from `origin/main` and merge each pull request into it with `git merge --no-ff origin/<head>`, a stacked one after its base. Resolve the conflicts and regenerate the snapshots in commits on the batch branch.
   - Open a pull request titled `chore(merge): <area> batch`. Its body lists each pull request with its title and carries the closing keywords of their issues.
   - Merge the batch with `--merge` once it is reviewed and green on both OS. The pull requests in it show as merged, since their commits reach `main`.
-  - When the batch fails, take out the pull request that broke it and run the batch again. Never merge part of a batch by hand.
+  - When the batch fails, take out the pull request that broke it and every pull request stacked on it (a stacked branch still carries its base's commits), and run the batch again. Never merge part of a batch by hand.
 - When you hand the user a merge order, list only pull requests whose runs are green on both OS, or say which ones still wait for them.
 - Do not close and reopen a pull request to start CI again; it does not always pick up a newer `main`. To test against a newer `main`, push one merge of `main` into the branch. Re-running from the Actions page reuses the old merge.
 - If the run on a push to `main` fails, fix `main` first.
