@@ -25,11 +25,9 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { createRules } = require('./command-rules.js');
+const { createRules, DirectoryChanges } = require('./command-rules.js');
 const { createReader } = require('./shell-reader.js');
 const { pluginError } = require('./plugin-loader.js');
-
-const DirectoryChanges = ['cd', 'pushd', 'popd', 'chdir', 'set-location', 'sl', 'push-location', 'pop-location'];
 
 function defaultMessages(entry) {
   return {
@@ -162,7 +160,7 @@ function createRewriter(engineConfig, rules = createRules(engineConfig), { toler
     }
   };
 
-  const { checkDetailed, isQueueScript } = rules;
+  const { checkDetailed, usedAsWritten, isQueueScript } = rules;
   const queueScript = engineConfig.entry;
   const { undecidedNote } = selectMessages(engineConfig, reportError);
   const rewritePlugins = engineConfig.rulePlugins.filter((plugin) => typeof plugin.module.rewrite === 'function');
@@ -254,6 +252,9 @@ function createRewriter(engineConfig, rules = createRules(engineConfig), { toler
     let gpuExclusive = false;
     let options = [];
     let changedDirectory = false;
+    const earlierSegments = [];
+    const writtenAsIs = []; // labels of the segments that a rule lets run as written
+    let denied = 0;
     const undecided = [];
     for (const raw of segments) {
       const segment = raw.trim();
@@ -266,17 +267,20 @@ function createRewriter(engineConfig, rules = createRules(engineConfig), { toler
       // FOO=1 buildtool test: the assignment travels with the command
       const list = stripBashAssignments(reader.words(segment), kind);
       const name = reader.programName(list[0] || '');
-      const reasons = checkDetailed(segment, kind);
+      const reasons = checkDetailed(segment, kind, { changedDirectory, cwd, earlier: earlierSegments });
+      earlierSegments.push(segment);
       if (reasons.length === 0) {
         if (isQueueScript(list)) {
           return null; // already queued: nesting would run it at once in this job
         }
+        writtenAsIs.push(...usedAsWritten());
         changedDirectory = changedDirectory || DirectoryChanges.includes(name);
         continue;
       }
       if (reasons.length > 1) {
         return null;
       }
+      denied++;
       const result = deniedSegment(segment, list, reasons[0], cwd, changedDirectory, reader);
       if (result === null) {
         return null;
@@ -290,6 +294,10 @@ function createRewriter(engineConfig, rules = createRules(engineConfig), { toler
       if (result.options.length > options.length) {
         options = result.options; // extra queue options returned by a plugin rewrite
       }
+    }
+    if (writtenAsIs.length > 0 && denied > 0) {
+      // Wrapped in the queue, a command that queues itself would run inside the job and take no turn of its own
+      return { note: mixedNote(writtenAsIs) };
     }
     if (undecided.length > 0) {
       return { note: undecidedNote(undecided) };
@@ -311,4 +319,12 @@ function createRewriter(engineConfig, rules = createRules(engineConfig), { toler
   return { planRewrite, queuedText, quote };
 }
 
-module.exports = { createRewriter, defaultMessages, selectMessages, queuedText, quote };
+/** What to tell when a command that queues itself (`labels`) is joined with commands that need the queue. */
+function mixedNote(labels) {
+  return (
+    `${labels.join(', ')} queues itself: run it as a command of its own, not joined with commands that ` +
+    'need the queue, so that the queue can split its build before the GPU turn.'
+  );
+}
+
+module.exports = { createRewriter, defaultMessages, selectMessages, queuedText, quote, mixedNote };
