@@ -195,7 +195,8 @@ public sealed class GpuBigIntMathTests : IDisposable
     public void ShiftAndResize_SeveralStrideRounds_MatchesBigIntegerShift(int sourceWords, int shift, int resultWords)
     {
         // One SM caps the grid at 8 blocks of 1024 threads, so a thread runs the stride loop more than once.
-        // mutant: GpuBigFloatKernels.cu.cs:FloatNormalizeKernel `GridStrideLoop` stride off by one (`+ 1`): red
+        // mutant: GpuBigFloatKernels.cu.cs:FloatNormalizeKernel `GridStrideLoop` replaced by an explicit loop whose
+        //         stride is one word too long: red
         // mutant: GpuBigFloatKernels.cu.cs:FloatNormalizeKernel drop the block offset from the start: red
         var value = RandomValue(seed: 2135, sourceWords);
         var savedSmCount = Workspace.DeviceSmCount;
@@ -283,8 +284,9 @@ public sealed class GpuBigIntMathTests : IDisposable
     public void ShiftAndResize_MultiBlockGrid_MatchesBigIntegerShift(int sourceWords, int shift, int resultWords)
     {
         // More than 1024 result words launch a grid of several blocks that stride over the words together.
-        // mutant: GpuBigFloatKernels.cu.cs:FloatNormalizeKernel drop `BlockIndex.X * BlockDimension.X` from the start
-        //         (every block writes the first block's words, the rest keep the prefill): red
+        // mutant: GpuBigFloatKernels.cu.cs:FloatNormalizeKernel `GridStrideLoop` replaced by an explicit loop that
+        //         starts every block at its thread index, without the block offset (every block writes the first
+        //         block's words, the rest keep the prefill): red
         // Here every thread runs the loop once (the grid is 384 blocks on 48 SMs); the stride itself is checked by
         // the several-rounds tests below.
         // equivalent mutant: GpuBigIntMath.cs:ShiftGridDim result forced to 1: the grid of one block strides over
