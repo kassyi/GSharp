@@ -5,6 +5,11 @@ using Kassyi.ZeroAlloc.Linq;
 
 namespace CSharpExecutionCases;
 
+public ref struct RefHolder
+{
+    public int V;
+}
+
 public struct Value
 {
     public int V;
@@ -109,6 +114,19 @@ public static partial class Kernels
         d = a + b + c;
         return e.Length + f.Length + (g?.Length ?? 0);
     }
+
+    // A ref or out span is the caller's variable; an in span is a value
+    [GpuKernel]
+    public static void SpanReferences(ref Span<int> a, out Span<int> b, ref ReadOnlySpan<float> c,
+        out ReadOnlySpan<int> d, in Span<int> e)
+    {
+        b = a;
+        d = a;
+    }
+
+    // A ref struct other than a span cannot be shared by the GPU threads, by value or by reference
+    [GpuKernel]
+    public static void RefStructByReference(ref RefHolder holder, int[] data) => data[ThreadIndex.X] = holder.V;
 
     // The in parameter is a value: no other parameter has memory the kernel can write
     [GpuKernel]

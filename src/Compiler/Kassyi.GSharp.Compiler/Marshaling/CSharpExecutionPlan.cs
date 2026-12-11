@@ -172,8 +172,9 @@ internal readonly record struct CSharpExecutionPlan
 
     // [WHY] The lambda captures locals of the branch, never the launcher's parameters: a captured parameter would live
     // in a closure for the whole launcher, whose other paths take its address (CS1686). A ref or out argument goes
-    // through its pinned pointer, which keeps it the caller's variable; a span, which no lambda can capture, goes
-    // through its pinned pointer and length; any other ref struct cannot run (null)
+    // through its pinned pointer, which keeps it the caller's variable; a ref or out span is such a variable too, so
+    // every GPU thread reads and assigns the caller's one span as C# does; a span passed by value or by in, which no
+    // lambda can capture, goes through its pinned pointer and length; any other ref struct cannot run (null)
     private static CSharpArgument? PlanArgument(in KernelParameterShape parameter)
     {
         var local = KernelHostNames.GetLocal(LauncherLocal.CSharpArgument, parameter);
@@ -183,6 +184,12 @@ internal readonly record struct CSharpExecutionPlan
                 PlanSpan(parameter, CSharpArgumentKind.Span, local),
             { IsRefLike: true, IsByRef: false, Container: ArrayContainerKind.ReadOnlySpan } =>
                 PlanSpan(parameter, CSharpArgumentKind.ReadOnlySpan, local),
+            { IsRefLike: true, RefKind: RefKind.Ref, Container: ArrayContainerKind.Span or
+                ArrayContainerKind.ReadOnlySpan } =>
+                PlanReference(parameter, CSharpArgumentKind.Ref, local),
+            { IsRefLike: true, RefKind: RefKind.Out, Container: ArrayContainerKind.Span or
+                ArrayContainerKind.ReadOnlySpan } =>
+                PlanReference(parameter, CSharpArgumentKind.Out, local),
             { IsRefLike: true } => null,
             { RefKind: RefKind.Ref } => PlanReference(parameter, CSharpArgumentKind.Ref, local),
             { RefKind: RefKind.Out } => PlanReference(parameter, CSharpArgumentKind.Out, local),

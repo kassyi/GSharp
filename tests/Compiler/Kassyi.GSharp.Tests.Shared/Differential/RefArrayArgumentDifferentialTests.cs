@@ -28,7 +28,7 @@ public sealed class RefArrayArgumentDifferentialTests
         return paths;
     }
 
-    // The managed path runs the kernel's C#, which a ref struct parameter cannot reach from the GPU threads
+    // The pointer launchers (Launch...Ptr) take the arguments in the form the device uses: the managed path refuses them
     private static DiffPathRunner[] NativePaths()
     {
         var paths = DiffPaths.Available.Where(static p => p.Path != DiffPath.Managed).ToArray();
@@ -175,7 +175,7 @@ public sealed class RefArrayArgumentDifferentialTests
     [Scenario(TestScenario.HappyPath)]
     public void Slice_RefSpan_CallerGetsTheSliceOfItsArray()
     {
-        foreach (var path in NativePaths())
+        foreach (var path in Paths())
         {
             path.Preflight?.Invoke();
             int[] data = [10, 11, 12, 13];
@@ -796,7 +796,7 @@ public sealed class RefArrayArgumentDifferentialTests
     [InlineData(false)]
     public void TwoSpans_SameOrSeparateVariables_SliceAsCSharp(bool sameVariable)
     {
-        foreach (var path in NativePaths())
+        foreach (var path in Paths())
         {
             path.Preflight?.Invoke();
             int[] data = [10, 11, 12, 13];
@@ -823,6 +823,282 @@ public sealed class RefArrayArgumentDifferentialTests
             Assert.True(o[0] == (sameVariable ? 12 : 11), $"{path.Name}: s[0] read {o[0]}");
             Assert.True(sStart == (sameVariable ? 12 : 11) && tStart == (sameVariable ? 12 : 11),
                 $"{path.Name}: s starts at {sStart}, t at {tStart}");
+        }
+    }
+
+    // Only thread 0 assigns the span, so there is no race; the other threads never touch it
+    [SkippableTheory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData(2)]
+    [InlineData(4)]
+    public void OneThreadSlice_ThreadZeroOfFour_CallerGetsTheSlice(int start)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] data = [10, 11, 12, 13];
+            var length = -1;
+            var sameElement = true;
+            path.Run(() =>
+            {
+                Span<int> s = data;
+                RefArrayArgumentDifferentialKernels.LaunchOneThreadSliceKernel(ref s, start, blockDimX: 4);
+                length = s.Length;
+                sameElement = s.Length == 0 || Unsafe.AreSame(ref s[0], ref data[start]);
+            });
+            Assert.True(length == 4 - start, $"{path.Name}: the span has length {length}");
+            Assert.True(sameElement, $"{path.Name}: the span does not start at element {start} of the caller's array");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ReadOnlySlice_RefReadOnlySpan_CallerGetsTheSlice()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] data = [10, 11, 12, 13];
+            var length = -1;
+            var sameElement = false;
+            path.Run(() =>
+            {
+                ReadOnlySpan<int> s = data;
+                RefArrayArgumentDifferentialKernels.LaunchReadOnlySliceKernel(ref s, blockDimX: 1);
+                length = s.Length;
+                sameElement = s.Length > 0 &&
+                    Unsafe.AreSame(ref Unsafe.AsRef(in MemoryMarshal.GetReference(s)), ref data[1]);
+            });
+            Assert.True(length == 2, $"{path.Name}: the span has length {length}");
+            Assert.True(sameElement, $"{path.Name}: the span does not start at element 1 of the caller's array");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void OutSlice_OutSpan_CallerGetsTheSliceOfTheArgument()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] src = [20, 21, 22, 23];
+            var length = -1;
+            var sameElement = false;
+            path.Run(() =>
+            {
+                Span<int> s;
+                RefArrayArgumentDifferentialKernels.LaunchOutSliceKernel(src, out s, blockDimX: 1);
+                length = s.Length;
+                sameElement = s.Length > 0 && Unsafe.AreSame(ref s[0], ref src[1]);
+            });
+            Assert.True(length == 2, $"{path.Name}: the span has length {length}");
+            Assert.True(sameElement, $"{path.Name}: the span does not start at element 1 of the argument");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignDefault_RefSpan_CallerGetsDefault()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] data = [10, 11, 12, 13];
+            var isDefault = false;
+            path.Run(() =>
+            {
+                Span<int> s = data;
+                RefArrayArgumentDifferentialKernels.LaunchAssignDefaultKernel(ref s, blockDimX: 1);
+                isDefault = s == default;
+            });
+            Assert.True(isDefault, $"{path.Name}: the span is not default");
+        }
+    }
+
+    // The barrier orders thread 0's assignment before the reads of the other threads, so every thread reads the new
+    // length (the managed stack model and the state machine give one value)
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void BarrierRead_SliceBeforeTheBarrier_EveryThreadReadsTheSlice()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] data = [10, 11, 12, 13, 14, 15, 16, 17];
+            var o = new int[4];
+            path.Run(() =>
+            {
+                Span<int> s = data;
+                RefArrayArgumentDifferentialKernels.LaunchBarrierReadKernel(ref s, o, blockDimX: 4);
+            });
+            Assert.True(o is [7, 7, 7, 7], $"{path.Name}: the threads read [{string.Join(", ", o)}]");
+        }
+    }
+
+    // The kernel never assigns the span: the caller keeps its own span and sees the writes of every thread
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void RefSpanWrite_NeverAssigned_CallerKeepsItsSpan()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] data = [1, 2, 3, 4];
+            var length = -1;
+            var sameElement = false;
+            path.Run(() =>
+            {
+                Span<int> s = data;
+                RefArrayArgumentDifferentialKernels.LaunchRefSpanWriteKernel(ref s, blockDimX: 4);
+                length = s.Length;
+                sameElement = s.Length > 0 && Unsafe.AreSame(ref s[0], ref data[0]);
+            });
+            Assert.True(length == 4 && sameElement, $"{path.Name}: the caller's span changed");
+            Assert.True(data is [11, 11, 11, 11], $"{path.Name}: data is [{string.Join(", ", data)}]");
+        }
+    }
+
+    // An in span is the launcher's value parameter on every path
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void InAdd_InSpan_WritesTheCallersElements()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var data = new int[4];
+            path.Run(() =>
+            {
+                Span<int> s = data;
+                RefArrayArgumentDifferentialKernels.LaunchInAddKernel(s, blockDimX: 4);
+            });
+            Assert.True(data is [10, 10, 10, 10], $"{path.Name}: data is [{string.Join(", ", data)}]");
+        }
+    }
+
+    // The store past the end is not reached: the kernel assigns the span and returns
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignThenFail_NoFailure_CallerGetsTheSlice()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] data = [10, 11, 12, 13];
+            var o = new int[1];
+            var length = -1;
+            var sameElement = false;
+            path.Run(() =>
+            {
+                Span<int> s = data;
+                RefArrayArgumentDifferentialKernels.LaunchAssignThenFailKernel(ref s, o, at: 0, blockDimX: 1);
+                length = s.Length;
+                sameElement = s.Length > 0 && Unsafe.AreSame(ref s[0], ref data[1]);
+            });
+            Assert.True(length == 2 && sameElement, $"{path.Name}: the span has length {length}");
+            Assert.Equal(1, o[0]);
+        }
+    }
+
+    // The managed path alone: the kernel reaches the out-of-range store after it assigned the span, and C# leaves the
+    // assignment in the caller's variable. The native and CUDA launchers keep the caller's span of a failed launch (a
+    // divergence of its own), and a release CUDA build does not check the index
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void AssignThenFail_RefSpanStoreOutOfRange_CallerGetsTheSliceAndTheFailureComesOut()
+    {
+        var paths = Paths().Where(static p => p.Path == DiffPath.Managed).ToArray();
+        Skip.If(paths.Length == 0, "No managed path in this build");
+        foreach (var path in paths)
+        {
+            path.Preflight?.Invoke();
+            int[] data = [10, 11, 12, 13];
+            var o = new int[1];
+            Exception? thrown = null;
+            var length = -1;
+            var sameElement = false;
+            path.Run(() =>
+            {
+                Span<int> s = data;
+                try
+                {
+                    RefArrayArgumentDifferentialKernels.LaunchAssignThenFailKernel(ref s, o, at: 1, blockDimX: 1);
+                }
+                catch (Exception ex)
+                {
+                    thrown = ex;
+                }
+
+                length = s.Length;
+                sameElement = s.Length > 0 && Unsafe.AreSame(ref s[0], ref data[1]);
+            });
+            Assert.True(thrown is not null, $"{path.Name}: the launch did not throw");
+            Assert.True(length == 2 && sameElement, $"{path.Name}: the span has length {length}");
+        }
+    }
+
+    // Separate variables for three parameters of different types: the non-pointer launcher assigns each
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignThreeTypes_SeparateVariables_AssignsEach()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] first = [5];
+            int[] second = [6, 7];
+            float[] third = [2.5f];
+            var observed = new int[1];
+            int[] a = [1];
+            float[] c = [0.5f];
+            var sameSecond = false;
+            var bLength = -1;
+            path.Run(() =>
+            {
+                Span<int> b = [2];
+                RefArrayArgumentDifferentialKernels.LaunchAssignThreeTypesKernel(ref a, ref b, ref c, first, second,
+                    third, observed, blockDimX: 1);
+                bLength = b.Length;
+                sameSecond = b.Length > 0 && Unsafe.AreSame(ref b[0], ref second[0]);
+            });
+            Assert.True(ReferenceEquals(a, first), $"{path.Name}: a is not the first array");
+            Assert.True(bLength == 2 && sameSecond, $"{path.Name}: b is not the second array");
+            Assert.True(ReferenceEquals(c, third), $"{path.Name}: c is not the third array");
+            Assert.True(observed is [5], $"{path.Name}: observed is [{string.Join(", ", observed)}]");
+        }
+    }
+
+    // An out array, a ReadOnlySpan and two Nullable memories, each assigned by the non-pointer launcher
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignMixedKinds_SeparateVariables_AssignsEach()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] first = [5];
+            int[] second = [6, 7];
+            float[] third = [2.5f];
+            int[]? a = null;
+            Memory<int>? c = null;
+            Memory<float>? d = null;
+            var sameSecond = false;
+            var bLength = -1;
+            path.Run(() =>
+            {
+                ReadOnlySpan<int> b = [2];
+                RefArrayArgumentDifferentialKernels.LaunchAssignMixedKindsKernel(out a, ref b, ref c, ref d, first,
+                    second, third, blockDimX: 1);
+                bLength = b.Length;
+                sameSecond = b.Length > 0 &&
+                    Unsafe.AreSame(ref Unsafe.AsRef(in MemoryMarshal.GetReference(b)), ref second[0]);
+            });
+            Assert.True(ReferenceEquals(a, first), $"{path.Name}: a is not the first array");
+            Assert.True(bLength == 2 && sameSecond, $"{path.Name}: b is not the second array");
+            Assert.True(c is { } cValue && cValue.Span.Length == 1 && cValue.Span[0] == 5,
+                $"{path.Name}: c is not the first array");
+            Assert.True(d is { } dValue && dValue.Span.Length == 1 && dValue.Span[0] == 2.5f,
+                $"{path.Name}: d is not the third array");
         }
     }
 

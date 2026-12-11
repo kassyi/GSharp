@@ -87,6 +87,40 @@ public class CSharpExecutionAnalysisTests
             plan.Arguments.ToArray());
     }
 
+    // A ref or out span is the caller's variable, passed through its pointer as a ref array is; an in span stays a value
+    // mutant: CSharpExecutionPlan.PlanArgument drops the Ref line for spans (a ref span is a ref struct that the GPU
+    // threads cannot share)
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Create_RefAndOutSpans_PassesTheCallersVariables()
+    {
+        var plan = CSharpExecutionPlan.Create(Host("SpanReferences"), isDevicePtr: false);
+
+        Assert.Null(plan.CannotRunReason);
+        Assert.Equal(ExpectedSpanReferences, plan.Arguments.ToArray());
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void CreateForStack_RefAndOutSpans_PlansTheSameArguments()
+    {
+        var plan = CSharpExecutionPlan.CreateForStack(Host("SpanReferences"));
+
+        Assert.Null(plan.CannotRunReason);
+        Assert.Equal(ExpectedSpanReferences, plan.Arguments.ToArray());
+    }
+
+    // A ref struct that is no span stays unable to run: the Ref and Out lines are for spans only
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Create_RefStructByReference_ThrowsAndNamesTheParameter()
+    {
+        var plan = CSharpExecutionPlan.Create(Host("RefStructByReference"), isDevicePtr: false);
+
+        Assert.Equal("its parameter 'holder' is a ref struct that the GPU threads cannot share", plan.CannotRunReason);
+        Assert.Empty(plan.Arguments);
+    }
+
     // mutant: CSharpExecutionPlan.PlanArgument plans every in parameter as InReference (the pin of a value is missing)
     [Fact]
     [Scenario(TestScenario.Boundary)]
@@ -122,6 +156,20 @@ public class CSharpExecutionAnalysisTests
             "LaunchPlain",
             plan.CannotRunReason);
     }
+
+    private static readonly CSharpArgument[] ExpectedSpanReferences =
+    [
+        new("a", CSharpArgumentKind.Ref, "global::System.Span<global::System.Int32>", "__gsharp_csharp_arg_0",
+            "__gsharp_csharp_pin_0"),
+        new("b", CSharpArgumentKind.Out, "global::System.Span<global::System.Int32>", "__gsharp_csharp_arg_1",
+            "__gsharp_csharp_pin_1"),
+        new("c", CSharpArgumentKind.Ref, "global::System.ReadOnlySpan<global::System.Single>",
+            "__gsharp_csharp_arg_2", "__gsharp_csharp_pin_2"),
+        new("d", CSharpArgumentKind.Out, "global::System.ReadOnlySpan<global::System.Int32>",
+            "__gsharp_csharp_arg_3", "__gsharp_csharp_pin_3"),
+        new("e", CSharpArgumentKind.Span, "global::System.Int32", "__gsharp_csharp_arg_4", "__gsharp_csharp_pin_4",
+            "__gsharp_csharp_len_4")
+    ];
 
     private static KernelHostModel Host(string kernel)
     {
