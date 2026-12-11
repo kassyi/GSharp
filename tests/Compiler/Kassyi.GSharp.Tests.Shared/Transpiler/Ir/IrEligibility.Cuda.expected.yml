@@ -2774,7 +2774,7 @@
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.AddThroughProperty", unsupported: "Cuda:IrDefaultValue/Default", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.AddThroughProperty", unsupported: "Cuda:IrFieldReference/-", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.AddThroughProperty", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
-- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.Identity", reason: "None", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.Identity", reason: "None", count: 2}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.SumInto", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.SumInto", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.SumInto", unsupported: "Cuda:IrBinary/UserDefined", count: 1}

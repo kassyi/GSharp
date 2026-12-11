@@ -989,7 +989,7 @@ static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__Th
 static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ThrowingConversionWrap)==4,""Kassyi.GSharp.Tests.Shared.Differential.ThrowingConversionWrap: alignment"");
 static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ThrowingConversionWrap,__gsharp_mb_V)==0,""Kassyi.GSharp.Tests.Shared.Differential.ThrowingConversionWrap.V: offset"");
 __device__ inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__ThrowingConversionWrap__op_uImplicit(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ThrowingConversionWrap __gsharp_id_0_w) {
-return __gsharp_div_i32(100,__gsharp_id_0_w.__gsharp_mb_V,""Attempted to divide by zero. at EvaluationOrderDifferentialKernels.cs(509,70)"");
+return __gsharp_div_i32(100,__gsharp_id_0_w.__gsharp_mb_V,""Attempted to divide by zero. at EvaluationOrderDifferentialKernels.cs(520,70)"");
 }
 #endif
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__ElementPlusThrowingConversion(GSharpArray<int> __gsharp_id_0_a, int __gsharp_id_1_i, int __gsharp_id_2_y){
@@ -1014,7 +1014,7 @@ static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__Th
 static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ThrowingConversionWrap)==4,""Kassyi.GSharp.Tests.Shared.Differential.ThrowingConversionWrap: alignment"");
 static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ThrowingConversionWrap,__gsharp_mb_V)==0,""Kassyi.GSharp.Tests.Shared.Differential.ThrowingConversionWrap.V: offset"");
 __device__ inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__ThrowingConversionWrap__op_uImplicit(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ThrowingConversionWrap __gsharp_id_0_w) {
-return __gsharp_div_i32(100,__gsharp_id_0_w.__gsharp_mb_V,""Attempted to divide by zero. at EvaluationOrderDifferentialKernels.cs(509,70)"");
+return __gsharp_div_i32(100,__gsharp_id_0_w.__gsharp_mb_V,""Attempted to divide by zero. at EvaluationOrderDifferentialKernels.cs(520,70)"");
 }
 #endif
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__ThrowingConversionPlusElement(GSharpArray<int> __gsharp_id_0_a, int __gsharp_id_1_i, int __gsharp_id_2_y){
@@ -1059,7 +1059,7 @@ static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__Th
 static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ThrowingConversionWrap)==4,""Kassyi.GSharp.Tests.Shared.Differential.ThrowingConversionWrap: alignment"");
 static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ThrowingConversionWrap,__gsharp_mb_V)==0,""Kassyi.GSharp.Tests.Shared.Differential.ThrowingConversionWrap.V: offset"");
 __device__ inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__ThrowingConversionWrap__op_uImplicit(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ThrowingConversionWrap __gsharp_id_0_w) {
-return __gsharp_div_i32(100,__gsharp_id_0_w.__gsharp_mb_V,""Attempted to divide by zero. at EvaluationOrderDifferentialKernels.cs(509,70)"");
+return __gsharp_div_i32(100,__gsharp_id_0_w.__gsharp_mb_V,""Attempted to divide by zero. at EvaluationOrderDifferentialKernels.cs(520,70)"");
 }
 #endif
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__CallWithElementThenThrowingConversion(GSharpArray<int> __gsharp_id_0_a, int __gsharp_id_1_i, int __gsharp_id_2_y){
@@ -1558,6 +1558,8 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(64599313u, "EvaluationOrde
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1115566341u, "EvaluationOrderDifferentialKernels.cs", 476, 9, "CallWithDivisionThenElementKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(940550485u, "EvaluationOrderDifferentialKernels.cs", 487, 9, "CallWithElementThenThrowingConversionKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1746727941u, "EvaluationOrderDifferentialKernels.cs", 502, 9, "MacroWithElementThenNestedDivisionKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1549651752u, "EvaluationOrderDifferentialKernels.cs", 511, 14, "MacroDefaultConditionalThenNestedDivisionKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(268537153u, "EvaluationOrderDifferentialKernels.cs", 512, 9, "MacroDefaultConditionalThenNestedDivisionKernel", "G#: a null array is read"),
 };
 }
 }
@@ -14679,6 +14681,207 @@ global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("EvaluationOr
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchMacroWithElementThenNestedDivisionKernelPtr", "LaunchMacroWithElementThenNestedDivisionKernel");
 delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::System.Int32, global::System.Int32, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::System.Int32, global::System.Int32, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__MacroWithElementThenNestedDivisionKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Differential.EvaluationOrderDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = o.Data, Length = o.Length }, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = a.Data, Length = a.Length }, i, y);
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+}
+#pragma warning restore CS8500
+public const string MacroDefaultConditionalThenNestedDivisionKernel_Source = @"#error ""EvaluationOrderDifferentialKernels.cs(509,17): GSH0003: The syntax 'constructor 'Kassyi.GSharp.Tests.Shared.Syntax.InValue(int)' without a device equivalent' is not supported in GSharp GPU kernels""
+#error ""EvaluationOrderDifferentialKernels.cs(510,17): GSH0003: The syntax 'constructor 'Kassyi.GSharp.Tests.Shared.Syntax.InValue(int)' without a device equivalent' is not supported in GSharp GPU kernels""
+#error ""EvaluationOrderDifferentialKernels.cs(511,51): GSH0003: The syntax 'constructor 'Kassyi.GSharp.Tests.Shared.Syntax.InValue(int)' without a device equivalent' is not supported in GSharp GPU kernels""
+";
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public class __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__MacroDefaultConditionalThenNestedDivisionKernel {
+public int __gsharp_state;
+public uint __gsharp_warp_path;
+public uint __gsharp_number_warp_paths(uint next) {
+__gsharp_warp_path = next++;
+return next;
+}
+}
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static void __gsharp_statemachine_Kassyi__GSharp__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__MacroDefaultConditionalThenNestedDivisionKernel(int[] o, int[]? a, int y, __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__MacroDefaultConditionalThenNestedDivisionKernel __gsharp_ctx) {
+{
+switch (__gsharp_ctx.__gsharp_state)
+{
+case 0:
+{
+var b = new global::Kassyi.GSharp.Tests.Shared.Syntax.InValue(3);
+var s = new global::Kassyi.GSharp.Tests.Shared.Syntax.InValue(0);
+{
+global::Kassyi.GSharp.Tests.Shared.Syntax.InValue __gsharp_macro_tmp_0 = (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__MacroDefaultConditionalThenNestedDivisionKernel) > 0 ? default : default);
+global::Kassyi.GSharp.Tests.Shared.Syntax.InValue __gsharp_macro_tmp_1 = default;
+global::Kassyi.GSharp.Tests.Shared.Syntax.ArgumentOps.AddIn(ref __gsharp_macro_tmp_1, in b, new global::Kassyi.GSharp.Tests.Shared.Syntax.InValue(100 / y));
+global::Kassyi.GSharp.Tests.Shared.Syntax.ArgumentOps.AddIn(ref s, __gsharp_macro_tmp_0, __gsharp_macro_tmp_1);
+}
+
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__MacroDefaultConditionalThenNestedDivisionKernel + 1) = s.V;
+__gsharp_ctx.__gsharp_state = -1;
+return;
+}
+}
+}
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__MacroDefaultConditionalThenNestedDivisionKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EvaluationOrderDifferentialKernels.cs", 511, 14, "MacroDefaultConditionalThenNestedDivisionKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EvaluationOrderDifferentialKernels.cs", 512, 9, "MacroDefaultConditionalThenNestedDivisionKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__MacroDefaultConditionalThenNestedDivisionKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__MacroDefaultConditionalThenNestedDivisionKernel);
+
+[global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
+private unsafe delegate void __gsharp_delegate_MacroDefaultConditionalThenNestedDivisionKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy a, global::System.Int32 y);
+#pragma warning disable CS8500
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchMacroDefaultConditionalThenNestedDivisionKernel(global::System.Int32[] o, global::System.Int32[]? a, global::System.Int32 y, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "EvaluationOrderDifferentialKernels.MacroDefaultConditionalThenNestedDivisionKernel", 101376, "sm_86");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("EvaluationOrderDifferentialKernels.MacroDefaultConditionalThenNestedDivisionKernel", "it reaches an operator macro ([GpuOperatorMacro]), which only the generated code expands");
+if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
+{
+int __gsharp_context_count = global::Kassyi.GSharp.Runtime.LaunchLimits.GetManagedContextCount(__gsharp_launch_block_count, blockDimX, blockDimY, blockDimZ, "EvaluationOrderDifferentialKernels.MacroDefaultConditionalThenNestedDivisionKernel");
+int __gsharp_total_blocks = (int)__gsharp_launch_block_count;
+int __gsharp_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
+__gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__MacroDefaultConditionalThenNestedDivisionKernel[] __gsharp_contexts = new __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__MacroDefaultConditionalThenNestedDivisionKernel[__gsharp_context_count];
+for (int __gsharp_context_index = 0; __gsharp_context_index < __gsharp_contexts.Length; __gsharp_context_index++)
+{
+__gsharp_contexts[__gsharp_context_index] = new __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__MacroDefaultConditionalThenNestedDivisionKernel();
+}
+bool[] __gsharp_thread_at_block_barrier = new bool[__gsharp_contexts.Length];
+fixed (global::System.Int32* __gsharp_race_pin_0 = o)
+fixed (global::System.Int32* __gsharp_race_pin_1 = a)
+{
+global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+[
+new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
+new((global::System.IntPtr)__gsharp_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
+];
+global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false, __gsharp_race_ranges);
+global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __gsharp_first_failure = null;
+bool __gsharp_any_grid_active = true;
+try
+{
+while (__gsharp_any_grid_active)
+{
+__gsharp_any_grid_active = false;
+for (int __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
+{
+int __gsharp_bx = __gsharp_block_index % (int)gridDimX;
+int __gsharp_by = (__gsharp_block_index / (int)gridDimX) % (int)gridDimY;
+int __gsharp_bz = __gsharp_block_index / (int)(gridDimX * gridDimY);
+global::Kassyi.GSharp.Core.ManagedGpuContext.IsActive = true;
+try
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockIdxX = __gsharp_bx;
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockIdxY = __gsharp_by;
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockIdxZ = __gsharp_bz;
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockDimX = (int)blockDimX;
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockDimY = (int)blockDimY;
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockDimZ = (int)blockDimZ;
+global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
+global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
+global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
+global::Kassyi.GSharp.Core.ManagedGpuContext.ResetWarpExchange();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_begin_block();
+bool __gsharp_any_block_active = true;
+while (__gsharp_any_block_active)
+{
+__gsharp_any_block_active = false;
+for (int __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
+{
+int __gsharp_tx = __gsharp_thread_index % (int)blockDimX;
+int __gsharp_ty = (__gsharp_thread_index / (int)blockDimX) % (int)blockDimY;
+int __gsharp_tz = __gsharp_thread_index / (int)(blockDimX * blockDimY);
+global::Kassyi.GSharp.Core.ManagedGpuContext.ThreadIdxX = __gsharp_tx;
+global::Kassyi.GSharp.Core.ManagedGpuContext.ThreadIdxY = __gsharp_ty;
+global::Kassyi.GSharp.Core.ManagedGpuContext.ThreadIdxZ = __gsharp_tz;
+int __gsharp_linear_tid = __gsharp_block_index * __gsharp_threads_per_block + __gsharp_thread_index;
+if (__gsharp_contexts[__gsharp_linear_tid].__gsharp_state != -1 && !__gsharp_thread_at_block_barrier[__gsharp_linear_tid])
+{
+__gsharp_any_grid_active = true;
+try
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.GridSyncRequested = false;
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = false;
+__gsharp_statemachine_Kassyi__GSharp__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__MacroDefaultConditionalThenNestedDivisionKernel(o, a, y, __gsharp_contexts[__gsharp_linear_tid]);
+if (global::Kassyi.GSharp.Core.ManagedGpuContext.GridSyncRequested)
+{
+throw global::Kassyi.GSharp.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("EvaluationOrderDifferentialKernels.MacroDefaultConditionalThenNestedDivisionKernel");
+}
+if (global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested)
+{
+__gsharp_thread_at_block_barrier[__gsharp_linear_tid] = true;
+}
+}
+catch (global::System.Exception __gsharp_failure)
+{
+__gsharp_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__gsharp_failure);
+global::Kassyi.GSharp.Core.ManagedGpuContext.ResetTypeKeyScope();
+__gsharp_contexts[__gsharp_linear_tid].__gsharp_state = -1;
+__gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
+}
+if (__gsharp_contexts[__gsharp_linear_tid].__gsharp_state != -1 && !__gsharp_thread_at_block_barrier[__gsharp_linear_tid])
+{
+__gsharp_any_block_active = true;
+}
+}
+}
+if (!__gsharp_any_block_active)
+{
+for (int __gsharp_linear_tid = __gsharp_block_index * __gsharp_threads_per_block; __gsharp_linear_tid < (__gsharp_block_index + 1) * __gsharp_threads_per_block; __gsharp_linear_tid++)
+{
+if (__gsharp_thread_at_block_barrier[__gsharp_linear_tid])
+{
+__gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
+__gsharp_any_block_active = true;
+}
+}
+if (__gsharp_any_block_active)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_barrier();
+}
+}
+}
+}
+finally
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.IsActive = false;
+}
+}
+}
+}
+catch (global::System.Exception) when (__gsharp_first_failure is not null)
+{
+__gsharp_first_failure.Throw();
+}
+finally
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
+}
+__gsharp_first_failure?.Throw();
+}
+return;
+}
+__gsharp_delegate_MacroDefaultConditionalThenNestedDivisionKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_MacroDefaultConditionalThenNestedDivisionKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__MacroDefaultConditionalThenNestedDivisionKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Differential.EvaluationOrderDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(o))
+fixed (global::System.Int32* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(a))
+{
+__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (o?.Length ?? 0) }, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (a?.Length ?? 0) }, y);
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchMacroDefaultConditionalThenNestedDivisionKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy a, global::System.Int32 y, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(o, "o");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(a, "a");
+long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "EvaluationOrderDifferentialKernels.MacroDefaultConditionalThenNestedDivisionKernel", 101376, "sm_86");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("EvaluationOrderDifferentialKernels.MacroDefaultConditionalThenNestedDivisionKernel", "LaunchMacroDefaultConditionalThenNestedDivisionKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMacroDefaultConditionalThenNestedDivisionKernel");
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchMacroDefaultConditionalThenNestedDivisionKernelPtr", "LaunchMacroDefaultConditionalThenNestedDivisionKernel");
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::System.Int32, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::System.Int32, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__MacroDefaultConditionalThenNestedDivisionKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Differential.EvaluationOrderDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = o.Data, Length = o.Length }, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = a.Data, Length = a.Length }, y);
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
 }
 #pragma warning restore CS8500

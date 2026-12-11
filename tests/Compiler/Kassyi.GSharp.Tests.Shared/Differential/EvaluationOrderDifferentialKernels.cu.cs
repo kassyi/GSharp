@@ -500,6 +500,17 @@ public static partial class EvaluationOrderDifferentialKernels
     [GpuKernel]
     public static void MacroWithElementThenNestedDivisionKernel(int[] o, int[]? a, int i, int y) =>
         o[0] = MacroWithElementThenNestedDivision(a, i, y);
+
+    // An operand without a type of its own (a conditional of two default literals) that runs a check before an inner
+    // operator macro that runs one as well
+    [GpuKernel]
+    public static void MacroDefaultConditionalThenNestedDivisionKernel(int[] o, int[]? a, int y)
+    {
+        var b = new InValue(3);
+        var s = new InValue(0);
+        s = (a[0] > 0 ? default : default) + (b + new InValue(100 / y));
+        o[0] = s.V;
+    }
 }
 
 public struct ThrowingConversionWrap

@@ -398,6 +398,28 @@ public class EvaluationOrderDifferentialTests
             b.Get<int>("o")[0] = left * 10 + right;
         });
 
+    // a is null and the inner operator macro divides by zero: the condition reads a[0] first, so the null error wins.
+    // C#: the left operand is default (0), so 0 * 10 + (3 * 10 + 50) = 80
+    internal static readonly DifferentialCase s_macroDefaultConditionalThenNestedDivision = Create(
+        nameof(K.MacroDefaultConditionalThenNestedDivisionKernel),
+        seeds: [0, 1],
+        inputs: static seed => seed switch
+        {
+            0 => Scalars(0, 0).InNullable<int>("a", null, readOnly: true).InScalar("y", 0),
+            _ => Scalars(80, 0).InNullable("a", new[] { 1 }, OutputPolicy.Exact).InScalar("y", 2),
+        },
+        launch: static (b, s) => K.LaunchMacroDefaultConditionalThenNestedDivisionKernel(
+            b.Get<int>("o"), b.GetNullable<int>("a"), b.GetScalar<int>("y"), gridDimX: s.GridX, blockDimX: s.BlockX),
+        thrown: static seed => seed == 0 ? Throws<NullReferenceException>() : null,
+        reference: static (b, _) =>
+        {
+            var a = b.GetNullable<int>("a");
+            int y = b.GetScalar<int>("y");
+            int left = a is null ? throw new NullReferenceException() : a[0] > 0 ? 0 : 0;
+            int right = 3 * 10 + 100 / y;
+            b.Get<int>("o")[0] = left * 10 + right;
+        });
+
     // C#: a[0] is read (1) with k = 0, k becomes 1, b[0] = 5 writes the same element: 1 + 5 = 6 (10 if the value ran first)
     internal static readonly DifferentialCase s_aliasedSequence = Create(
         nameof(K.AliasedSequenceKernel),
@@ -647,6 +669,11 @@ public class EvaluationOrderDifferentialTests
     [Scenario(TestScenario.SadPath)]
     public void MacroOperands_NullElementAndNestedZeroDivisor_ThrowsNullReferenceFirst() =>
         DifferentialRunner.Run(s_macroWithElementThenNestedDivision);
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void MacroOperands_TypelessConditionalAndNestedZeroDivisor_ThrowsNullReferenceFirst() =>
+        DifferentialRunner.Run(s_macroDefaultConditionalThenNestedDivision);
 
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]

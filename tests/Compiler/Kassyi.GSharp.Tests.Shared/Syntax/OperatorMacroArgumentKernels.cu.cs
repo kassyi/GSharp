@@ -95,6 +95,19 @@ public struct InValueBuffer2
     private InValue _element;
 }
 
+/// <summary>A struct that holds a pointer, as an element of an inline array.</summary>
+public unsafe struct AliasPointerCell
+{
+    public AliasValue* Values;
+}
+
+/// <summary>An inline array of <see cref="AliasPointerCell"/>.</summary>
+[InlineArray(2)]
+public struct AliasPointerCellBuffer2
+{
+    private AliasPointerCell _element;
+}
+
 public static partial class ArgumentOps
 {
     [GpuDeviceFunction]
@@ -291,6 +304,25 @@ public static partial class OperatorMacroArgumentKernels
         holders[1].P = holders[1].P + values[0];
         result[0] = holders[0].P.V;
         result[1] = holders[1].P.V;
+    }
+
+    [GpuDeviceFunction]
+    public static AliasPointerCellBuffer2 Identity(AliasPointerCellBuffer2 cells) => cells;
+
+    // The in operand is an element of the memory that a pointer in a temporary inline array's element points to: the
+    // memory lives outside the temporary, so the operand names the element itself, which the result is. The index k
+    // of the inline array is checked, as values[1] is, so both operands are evaluated into temporaries first
+    [GpuKernel]
+    public static unsafe void PointerInTemporaryInlineArraySpillKernel(AliasValue[] values, int k, int[] result)
+    {
+        fixed (AliasValue* p = &values[0])
+        {
+            AliasPointerCellBuffer2 cells = default;
+            cells[0].Values = p;
+            values[0] = Identity(cells)[k].Values[0] + values[1];
+        }
+
+        result[0] = values[0].V;
     }
 
     [GpuDeviceFunction]
