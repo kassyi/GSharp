@@ -97,9 +97,10 @@ written, each for one more position. Check every new form against this list:
 - nvcc 13.4 at -O3 miscompiles `c ? T{} : v` when T has a user constructor member; write `T()` (#2022-era fix).
 - nvcc keeps `__align__` of float2/float4 under `#pragma pack` (#962-era fix).
 - gcc strict aliasing breaks type punning through pointers (a8ef905d7, #1858).
-- Inline PTX: an output written before the inputs are read needs the early-clobber `=&r` constraint or must be
-  rewritten so it cannot share a register. 86c88f7e4 removed `=&r` from `__gsharp_add_cc` / `__gsharp_sub_cc`,
-  whose first instruction writes an output before the inputs are read (in `__gsharp_add_cc`, `%0` before `%3`/`%4`); this is "read, not run" and needs a probe.
+- Inline PTX: an output written before the inputs are read cannot share their register in the PTX nvcc writes:
+  NVVM gives every asm output a fresh virtual register, and ptxas keeps the instruction order. A probe of
+  `__gsharp_add_cc` (86c88f7e4 removed its `=&r`) with nvcc 13.4 -O3 showed distinct registers for `%0` and
+  `%3`/`%4` at every call. The early-clobber constraint matters for host inline asm (g++, clang), not for PTX.
 - Roslyn: `OriginalDefinition` drops containing type arguments (03af3423d); the partial definition symbol is
   the bodiless part (1e890f2fc); a fixed buffer is typed as a pointer (3b31a565c); an implicit conversion sits
   above the operand (90b3421e6).

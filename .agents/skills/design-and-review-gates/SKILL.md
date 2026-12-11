@@ -37,8 +37,9 @@ design stages: writing the design and reviewing the result. The implementer stag
 8. **Take the oracle from the target, not from the old model.** A CPU model written from the old CPU path
    inherits its bugs; take expected values from GPU runs or from C# itself.
 9. **Track planned splits.** If the design says "PR 2 adds X", record X as an open item with an owner. #2429
-   was a dropped split PR, not a design gap. #2336 is still open for goto-loop forms while the spec says it is
-   covered: a spec must not claim more than main does.
+   was a dropped split PR, not a design gap. The semantics spec promises bounds for `Warp.ActiveMask()` in
+   loops that CUDA does not keep for a loop with a thread-dependent jump (#2336, open): a spec must not claim
+   more than main does, or must name the open issue next to the claim.
 10. **Say what the fix must not do**, for example narrowing an Error must not leave unrecognised uses silent
     (GSH0005, e33309ff0 then c3a5d5581 the same day, #2339).
 
@@ -63,7 +64,8 @@ design stages: writing the design and reviewing the result. The implementer stag
 7. **No snapshot approval by copy.** `.received.*` must never be committed or renamed to `.verified.*`
    without reading the diff (d668a46f3 committed 19 received files).
 8. **Read-only conclusions are labelled.** Say "read, not run" when a finding was not executed, and turn it
-   into a probe (86c88f7e4 removed the early-clobber `=&r` from inline PTX; whether that is safe needs a run).
+   into a probe (whether 86c88f7e4 could drop the early-clobber `=&r` from inline PTX was read as a risk; a
+   20-line nvcc probe settled it as safe).
 
 ## Evidence
 
