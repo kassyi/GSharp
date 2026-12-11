@@ -231,9 +231,9 @@ Both constants are tight: the 24 spare bits are reached at $p = 3$, and a bound 
 
 **Output.** Let $P = 16w - 2 + 32 p_y = 16n + 14 + 32 p_y$ be the exponent of $Y^\ast(p_y)$, and let $y = Y - 2$, where $Y$ is the value of the last stage. Then
 
-$$0 \le \left\lfloor \frac{2^P}{\sqrt{A}} \right\rfloor - y \le 3:$$
+$$2 - 2^{-29} < \frac{2^P}{\sqrt{A}} - y < \frac{13}{4} + 2^{-21}:$$
 
-$y$ is never above the true inverse root and at most 3 below it. The Karp–Markstein step relies on this bound. The difference is in fact at least 1, and 3 is reached at $A = 2^{32w - 2}$.
+$y$ is never above the true inverse root and less than $\frac{13}{4} + 2^{-21}$ below it. The Karp–Markstein step relies on this real-valued bound. The integer form $0 \le \lfloor 2^P / \sqrt{A} \rfloor - y \le 2$ does not always hold: the difference of the floored value can be 3.
 
 #### Implementation
 
@@ -253,7 +253,15 @@ $a$ is the operand and $n$ the number of words of its root. With
 
 $$w = n + 1, \qquad A = \left\lfloor \frac{a}{2^{32(n - 1)}} \right\rfloor, \qquad j = \left\lfloor \frac{n}{2} \right\rfloor,$$
 
-the step takes $y = Y - 2$ from the previous section, so that $0 \le \lfloor 2^P / \sqrt{A} \rfloor - y \le 3$.
+the step takes an integer $y$ of $p_y$ words and the real number $R = 2^P / \sqrt{A}$ with
+
+$$0 \le R - y \le \frac{7}{2}.$$
+
+$y$ is never above $R$. A sufficient integer form is $0 \le \lfloor R \rfloor - y \le 2$; a difference of 3 is allowed only when $R - \lfloor R \rfloor \le \frac{1}{2}$.
+
+The wider integer form $0 \le \lfloor R \rfloor - y \le 3$ is not sufficient. For odd $n \ge 5$ it lets $d_{hi}$ reach $2^{16n + 21}$, one bit over the bound below (for example $n = 5$, $A = 2^{192} - \lfloor 0.9 \cdot 2^{99} \rfloor$ and $y = \lfloor R \rfloor - 3$). The constant $\frac{7}{2}$ cannot be relaxed to $\frac{15}{4}$ either, since that fails by a few units of $d_{hi}$.
+
+The step takes $y = Y - 2$ from the previous section, where $Y$ is the value of the last stage. Its stage result bound gives $2 - 2^{-29} < R - y < \frac{13}{4} + 2^{-21}$, which satisfies the condition with a margin of $\frac{1}{4} - 2^{-21}$, so the results are unchanged. Any other source of $y$ must be proved against the real-valued form.
 
 #### Constants
 
@@ -294,7 +302,7 @@ $$r'' - \left\lfloor \sqrt{a} \right\rfloor \in \{-1, 0\}.$$
 #### Implementation
 
 - Word counts: $A_t$ has $\lceil n / 2 \rceil + 1$ words, $s_0$ has $\lfloor n / 2 \rfloor + 1$, $d_{hi}$ has $\lceil n / 2 \rceil + 1$, $d'$ has $\lceil n / 2 \rceil$, and $r''$ has $n$.
-- $d_{hi}$ is a checked subtraction. It stays below $2^{16n + 21}$, and $d'$ below $2^{16n - 10}$; both follow from $2^P / \sqrt{A} - y < \frac{13}{4} + 2^{-21}$, which the stage result bound of the previous section gives, and not from the output bound alone. Debug builds check only that $d'$ fits its $\lceil n / 2 \rceil$ words (`BigIntWideOps.CheckFitsBits`). $r''$ is a checked addition.
+- $d_{hi}$ is a checked subtraction. It stays below $2^{16n + 21}$, and $d'$ below $2^{16n - 10}$; both follow from $2^P / \sqrt{A} - y < \frac{13}{4} + 2^{-21}$, which is the output bound of the previous section. Debug builds check only that $d'$ fits its $\lceil n / 2 \rceil$ words (`BigIntWideOps.CheckFitsBits`). $r''$ is a checked addition.
 - $\delta$ is the top $\lceil n / 2 \rceil$ words of $y d'$, read in place without a copy.
 - The correction computes $a - r''^2$ from $r''^2$: on this NTT one squaring costs less than the two products of $d - 2 s \delta - \delta^2$.
 
