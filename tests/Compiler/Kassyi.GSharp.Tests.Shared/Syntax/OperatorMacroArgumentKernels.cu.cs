@@ -281,6 +281,18 @@ public static partial class OperatorMacroArgumentKernels
         }
     }
 
+    // As PropertyTargetKernel, with array elements whose checks spill every operand: the result and the in operand
+    // still name the auto-property's storage, not a copy of it
+    [GpuKernel]
+    public static void PropertyArraySpillKernel(PropHolder[] holders, AliasValue[] values, int[] result)
+    {
+        holders[0].P = values[0] + values[1];
+        holders[1].P = new AliasValue(1);
+        holders[1].P = holders[1].P + values[0];
+        result[0] = holders[0].P.V;
+        result[1] = holders[1].P.V;
+    }
+
     [GpuDeviceFunction]
     public static int AddThroughProperty(AliasValue x, AliasValue y)
     {

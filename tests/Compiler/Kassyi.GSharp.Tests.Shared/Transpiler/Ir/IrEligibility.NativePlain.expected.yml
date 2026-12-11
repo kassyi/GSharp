@@ -5818,6 +5818,7 @@
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.InSpillKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.InlineArrayTemporarySpillKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.OutResultKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.PropertyArraySpillKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.PropertyTargetKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.RefCallSpillKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/OperatorMacroArgumentKernels.cu.cs", method: "OperatorMacroArgumentKernels.RefSpillKernel", kind: "Kernel", count: 1}

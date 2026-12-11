@@ -102,6 +102,19 @@ public class OperatorMacroArgumentTests : TranspilerTestBase
 
         Assert.Equal(OperatorMacroArgumentCases.InlineArrayTemporarySpill, result);
     }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Expand_AutoPropertyOfCheckedElement_UsesStorage()
+    {
+        var holders = new PropHolder[2];
+        AliasValue[] values = [new AliasValue(2), new AliasValue(5)];
+        var result = new int[2];
+
+        OperatorMacroArgumentKernels.LaunchPropertyArraySpillKernel(holders, values, result, blockDimX: 1);
+
+        Assert.Equal(OperatorMacroArgumentCases.PropertyArraySpill, result);
+    }
 }
 
 /// <summary>The expected values of <see cref="OperatorMacroArgumentKernels"/>.</summary>
@@ -131,4 +144,8 @@ internal static class OperatorMacroArgumentCases
 
     // Identity(buffer)[i] * 10 + ys[i]: 3 * 10 + 5, 4 * 10 + 6
     public static readonly int[] InlineArrayTemporarySpill = [35, 46];
+
+    // holders[0].P = 2 + 5, then 7 + 2 * 100 (0 if the result were a copy). holders[1].P = 1 + 2, then left is the
+    // result itself: 3 + 3 * 100 (103 if left were a copy)
+    public static readonly int[] PropertyArraySpill = [207, 303];
 }

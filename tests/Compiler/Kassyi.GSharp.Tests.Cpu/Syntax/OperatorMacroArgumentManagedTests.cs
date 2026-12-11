@@ -105,4 +105,18 @@ public class OperatorMacroArgumentManagedTests : TranspilerTestBase
 
         Assert.Equal(OperatorMacroArgumentCases.InlineArrayTemporarySpill, result);
     }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Expand_ManagedAutoPropertyOfCheckedElement_UsesStorage()
+    {
+        var holders = new PropHolder[2];
+        AliasValue[] values = [new AliasValue(2), new AliasValue(5)];
+        var result = new int[2];
+
+        ManagedKernelRun.Run(() =>
+            OperatorMacroArgumentKernels.LaunchPropertyArraySpillKernel(holders, values, result, blockDimX: 1));
+
+        Assert.Equal(OperatorMacroArgumentCases.PropertyArraySpill, result);
+    }
 }

@@ -18854,6 +18854,9 @@
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Local": {matched: 6}
     "IrVariableReference/Parameter": {matched: 2}
+  "OperatorMacroArgumentKernels.PropertyArraySpillKernel":
+    "IrConstant/Literal": {matched: 12}
+    "IrVariableReference/Parameter": {matched: 11}
   "OperatorMacroArgumentKernels.PropertyTargetKernel":
     "IrConstant/Literal": {matched: 7}
     "IrVariableReference/Local": {matched: 20}
