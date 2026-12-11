@@ -5027,8 +5027,17 @@
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Odd", kind: "DeviceFunction", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Odd", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Odd", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Padded", kind: "DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Padded", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Padded", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Padded", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Padded", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Padded", unsupported: "NativePlain:IrElementReference/None", count: 2}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.PrimaryConstructorKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.StructMemberKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Wide", kind: "DeviceFunction", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Wide", reason: "OpaqueNode", detail: "UnsupportedOperation/ForStatement", count: 1}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.WideKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/SharedMemberErrorSiteRuntimeKernels.cu.cs", method: "SharedMemberErrorSiteRuntimeKernels.FirstKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/SharedMemberErrorSiteRuntimeKernels.cu.cs", method: "SharedMemberErrorSiteRuntimeKernels.SecondKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/StackLinqFusionExecutionKernels.cu.cs", method: "StackLinqFusionExecutionKernels.HellPattern", kind: "Kernel", count: 1}

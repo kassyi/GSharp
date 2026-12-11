@@ -16478,6 +16478,13 @@
     "IrConditional/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 2}
+  "RecursionStackKernels.Padded":
+    "IrBinary/Helper": {matched: 1, unobservable: 2}
+    "IrBinary/Plain": {matched: 3}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 10}
   "RecursionStackKernels.PrimaryConstructorKernel":
     "IrBinary/Helper": {unobservable: 2}
     "IrVariableReference/Local": {matched: 2}
@@ -16487,6 +16494,18 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 2}
+  "RecursionStackKernels.Wide":
+    "IrBinary/Helper": {matched: 1, unobservable: 4}
+    "IrBinary/Plain": {matched: 2}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrConstant/Value": {matched: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 5}
+  "RecursionStackKernels.WideKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 3}
 "Runtime/StackLinqFusionExecutionKernels.cu.cs":
   "StackLinqFusionExecutionKernels.HellPattern":
     "IrBinary/Helper": {unobservable: 2}

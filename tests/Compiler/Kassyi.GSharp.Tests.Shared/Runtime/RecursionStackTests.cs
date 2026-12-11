@@ -285,6 +285,42 @@ public partial class RecursionStackTests
         }
     }
 
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Recursion_LargeFrameFromEveryStartOffset_ThrowsInsufficientExecutionStackWithoutCrash()
+    {
+        SkipOnCuda();
+        foreach (var path in DiffPaths.Available)
+        {
+            // The managed path keeps the array on the heap, and its frames are small
+            if (path.Path == DiffPath.Managed)
+            {
+                continue;
+            }
+
+            path.Preflight?.Invoke();
+            path.Run(() =>
+            {
+                // Each level of Wide takes about 32 KiB, half the 64 KiB margin above the low end of the stack. The
+                // check must compare the low end of that frame, not its top, with the floor: from the top, a frame
+                // whose top lies just above the floor passes, the next call fails with almost no stack left below its
+                // frame, and raising the failure runs past the end of the stack. The pad moves the first frame by 1 KiB
+                // steps over one frame size, so one of them lands there
+                for (int pad = 0; pad <= 32; pad++)
+                {
+                    int[] result = Fill(1, Untouched);
+                    Assert.Throws<InsufficientExecutionStackException>(() =>
+                        RecursionStackKernels.LaunchWideKernel([pad], [Endless], result, blockDimX: 1));
+                    Assert.Equal(Untouched, result[0]);
+                }
+
+                int[] shallow = Fill(1, Untouched);
+                RecursionStackKernels.LaunchWideKernel([3], [Shallow], shallow, blockDimX: 1);
+                Assert.Equal(Shallow + 1, shallow[0]);
+            });
+        }
+    }
+
     private static void Launch(string form, int[] depths, int[] result)
     {
         switch (form)

@@ -82,11 +82,11 @@ public partial class EmissionShapeTests
     }
 
     // The CUDA prelude defines the check with an empty body (no instruction in the release build); the CPU preludes compare
-    // the frame address with the floor of the stack
+    // the stack pointer below the frame with the floor of the stack
     [Theory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData("Cuda", "__gsharp_ensure_stack(TSite) {}", "__gsharp_stack_floor")]
-    [InlineData("Cpu", "__GSHARP_FRAME_ADDRESS()", "__gsharp_stack_exhausted(site)")]
+    [InlineData("Cpu", "__gsharp_stack_pointer()", "__gsharp_stack_exhausted(site)")]
     public void RecursionStackCheck_Prelude_DefinesTheCheckPerDialect(string dialect, string present, string other)
     {
         var source = Generate("RecursionStackShapeKernels", dialect);

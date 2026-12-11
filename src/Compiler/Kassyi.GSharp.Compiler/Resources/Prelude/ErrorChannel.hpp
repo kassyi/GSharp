@@ -321,7 +321,7 @@ inline void __gsharp_ensure_stack_check(TSite site)
         floor = __gsharp_os_stack_floor();
         __gsharp_stack_floor = floor;
     }
-    if (reinterpret_cast<uintptr_t>(__GSHARP_FRAME_ADDRESS()) < floor) {
+    if (reinterpret_cast<uintptr_t>(__gsharp_stack_pointer()) < floor) {
         __gsharp_stack_exhausted(site);
     }
 }

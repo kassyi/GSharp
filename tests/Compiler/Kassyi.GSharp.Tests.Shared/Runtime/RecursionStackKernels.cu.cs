@@ -151,4 +151,40 @@ public static partial class RecursionStackKernels
 
         result[tid] = Down(depths[tid]) + shared[0];
     }
+
+    // About 32 KiB of locals: half the 64 KiB margin that the stack check keeps above the low end of the stack
+    private const int WideLength = 8_000;
+
+    // Each level fills a stack array, recurses, then reads it, so the array stays in the frame across the call.
+    // Wide(n, seed) is n + 1
+    [GpuDeviceFunction]
+    public static int Wide(int n, int seed)
+    {
+        int[] scratch = new int[WideLength];
+        for (int k = 0; k < WideLength; k++)
+        {
+            scratch[k] = seed + k;
+        }
+
+        int below = n == 0 ? 0 : Wide(n - 1, seed);
+        int slot = n % WideLength;
+        return below + scratch[slot] - seed - slot + 1;
+    }
+
+    // About 1 KiB per level: moves the start of Wide down the stack by `pad` KiB
+    [GpuDeviceFunction]
+    public static int Padded(int pad, int n, int seed)
+    {
+        int[] filler = new int[256];
+        filler[pad % 256] = pad;
+        int value = pad == 0 ? Wide(n, seed) : Padded(pad - 1, n, seed);
+        return value + filler[pad % 256] - pad;
+    }
+
+    [GpuKernel]
+    public static void WideKernel(int[] pads, int[] depths, int[] result)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        result[tid] = Padded(pads[tid], depths[tid], tid);
+    }
 }
