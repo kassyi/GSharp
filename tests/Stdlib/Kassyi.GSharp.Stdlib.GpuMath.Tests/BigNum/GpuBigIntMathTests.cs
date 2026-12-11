@@ -168,11 +168,13 @@ public sealed class GpuBigIntMathTests : IDisposable
     [InlineData(64)]
     public void ShiftAndResize_AliasedSourceAndResult_MatchesBigIntegerShift(int shift)
     {
-        // Shifting a value in place: 2048 words take two passes of a 1024-thread block, and the second pass of a left
-        // shift reads words that the first pass writes, so an in-place kernel would corrupt the result.
-        // mutant: GpuBigIntMath.cs:ShiftAndResizeCore `Overlaps(...)` -> `!Overlaps(...)` (the kernel runs in place)
-        // mutant: GpuBigIntMath.cs:ShiftAndResizeCore / :ShiftAndResizeCore temporary copy or launch removed
+        // Shifting a value in place: 2048 words are two blocks of 1024 threads, each thread one word. This row checks
+        // the aliased range through the temporary copy; the in-place race of the words that a later stride round
+        // reads after an earlier round wrote them needs several rounds, see the multi-round aliased test below.
+        // mutant: GpuBigIntMath.cs:ShiftAndResizeCore temporary copy or launch removed (red here)
         // mutant: GpuBigIntMath.cs:ShiftAndResizeCore `return` removed (the host path shifts a second time)
+        // mutant: GpuBigIntMath.cs:ShiftAndResizeCore `Overlaps(...)` -> `!Overlaps(...)`: not red on this row with
+        //         the grid launch (two blocks each read and write their own words)
         const int Words = 2048;
         var value = RandomValue(seed: 598, Words);
         using var buffer = GpuBigUInt.FromBigInteger(Workspace, value, Words);
@@ -180,6 +182,71 @@ public sealed class GpuBigIntMathTests : IDisposable
         GpuBigIntMath.ShiftAndResize(buffer, shift, buffer);
 
         Assert.Equal(Shifted(value, shift, Words), buffer.ToBigInteger());
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(8193, 1, 8193)]
+    [InlineData(8193, -45, 8193)]
+    [InlineData(16385, 32 * 3 + 31, 20000)]
+    [InlineData(100000, 13, 100000)]
+    [InlineData(100000, -31, 100000)]
+    [InlineData(100000, 32 * 40 + 1, 99000)]
+    public void ShiftAndResize_SeveralStrideRounds_MatchesBigIntegerShift(int sourceWords, int shift, int resultWords)
+    {
+        // One SM caps the grid at 8 blocks of 1024 threads, so a thread runs the stride loop more than once.
+        // mutant: GpuBigFloatKernels.cu.cs:FloatNormalizeKernel `GridStrideLoop` stride off by one (`+ 1`): red
+        // mutant: GpuBigFloatKernels.cu.cs:FloatNormalizeKernel drop the block offset from the start: red
+        var value = RandomValue(seed: 2135, sourceWords);
+        var savedSmCount = Workspace.DeviceSmCount;
+        Workspace.DeviceSmCount = 1;
+        try
+        {
+            using var source = GpuBigUInt.FromBigInteger(Workspace, value, sourceWords);
+            using var result = new GpuBigUInt(Workspace, Enumerable.Repeat(uint.MaxValue, resultWords).ToArray());
+            var blockDim = (uint)Math.Min(1024, Math.Max(32, (resultWords + 31) / 32 * 32));
+            var gridDim = GpuBigIntMath.ShiftGridDim(resultWords, blockDim, Workspace.DeviceSmCount);
+
+            // Witness: the threads of the grid cover fewer words than the result has
+            Assert.True(resultWords > (long)gridDim * blockDim);
+
+            GpuBigIntMath.ShiftAndResize(source, shift, result);
+
+            Assert.Equal(Shifted(value, shift, resultWords), result.ToBigInteger());
+        }
+        finally
+        {
+            Workspace.DeviceSmCount = savedSmCount;
+        }
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(20000, 32 * 3 + 1)]
+    [InlineData(20000, 13)]
+    [InlineData(100000, 32 * 40 + 5)]
+    [InlineData(100000, -32 * 3 - 31)]
+    public void ShiftAndResize_AliasedSeveralStrideRounds_MatchesBigIntegerShift(int words, int shift)
+    {
+        // One SM caps the grid at 8 blocks, so a later round of a left shift reads words that an earlier round wrote
+        // when the kernel runs in place; the temporary copy for the aliased range prevents that.
+        // mutant: GpuBigIntMath.cs:ShiftAndResizeCore `Overlaps(...)` -> `!Overlaps(...)`: red on all four rows
+        //         (the 2048-word row above stays green under it; two blocks do not race)
+        var value = RandomValue(seed: 2136, words);
+        var savedSmCount = Workspace.DeviceSmCount;
+        Workspace.DeviceSmCount = 1;
+        try
+        {
+            using var buffer = GpuBigUInt.FromBigInteger(Workspace, value, words);
+
+            GpuBigIntMath.ShiftAndResize(buffer, shift, buffer);
+
+            Assert.Equal(Shifted(value, shift, words), buffer.ToBigInteger());
+        }
+        finally
+        {
+            Workspace.DeviceSmCount = savedSmCount;
+        }
     }
 
     [Theory]
@@ -218,9 +285,8 @@ public sealed class GpuBigIntMathTests : IDisposable
         // More than 1024 result words launch a grid of several blocks that stride over the words together.
         // mutant: GpuBigFloatKernels.cu.cs:FloatNormalizeKernel drop `BlockIndex.X * BlockDimension.X` from the start
         //         (every block writes the first block's words, the rest keep the prefill): red
-        // equivalent mutant: the stride `BlockDimension.X * GridDimension.X` -> `BlockDimension.X`: block b then
-        //         rewrites every word from b * blockDim on with the same value (the source is a separate range), so
-        //         the result is unchanged and only the work is duplicated
+        // Here every thread runs the loop once (the grid is 384 blocks on 48 SMs); the stride itself is checked by
+        // the several-rounds tests below.
         // equivalent mutant: GpuBigIntMath.cs:ShiftGridDim result forced to 1: the grid of one block strides over
         //         every word, so the value is the same and only the time shows it
         var value = RandomValue(seed: 2133, sourceWords);
