@@ -5,8 +5,11 @@ namespace Kassyi.GSharp.Compiler.Layout;
 /// <see cref="TransferPlanner.Plan"/>.
 /// </summary>
 /// <remarks>
-/// A plan holds no <see cref="ISymbol"/> and compares by value, so it can sit in the incremental generator's cached
-/// models. The sizes are in bytes.
+/// A plan holds no <see cref="ISymbol"/> and compares by value. The sizes are in bytes. The planner returns the same
+/// instance for a struct each time, and <see cref="object.Equals(object)"/> of a record starts with the reference, so
+/// comparing two plans of one compilation is cheap. <c>GetHashCode</c> walks the whole tree, once for each way a
+/// struct is reached: before a plan goes into an incremental generator's cached model, give each plan its hash when
+/// it is built.
 /// </remarks>
 /// <param name="HostSize">
 /// The size of the value in host CLR memory, or <see langword="null"/> when the CLR decides it at run time (a struct

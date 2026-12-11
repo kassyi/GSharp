@@ -1,10 +1,14 @@
 #nullable enable
+using System;
+using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using Kassyi.GSharp.Compiler.Layout;
 using Kassyi.GSharp.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Text;
 using Xunit;
 using static Kassyi.GSharp.Tests.Shared.Layout.TypeLayoutTestHelper;
 
@@ -185,6 +189,80 @@ public class StructLayoutCacheTests
         Assert.Equal((16, 8, 12, 4), (cuda.Device.Size, cuda.Device.Alignment, cpu.Device.Size, cpu.Device.Alignment));
         // The device layouts tell the dialects apart (16 and 8 against 12 and 4); the second CUDA call returns the same one
         Assert.Equal(cuda.Device, cudaAgain.Device);
+    }
+
+    // An editor replaces one syntax tree after another. The corlib symbols are shared by all those compilations, so a
+    // table kept under the assembly of ValueTuple<S, int> would hold the tuple of every earlier compilation
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void GetStructLayout_TupleOfStructAfterAnEdit_DoesNotKeepTheOldCompilation()
+    {
+        var (oldCompilation, edited) = LayOutTupleHolderBeforeAndAfterAnEdit();
+
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        Assert.False(oldCompilation.IsAlive);
+        GC.KeepAlive(edited);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static (WeakReference Old, Compilation Edited) LayOutTupleHolderBeforeAndAfterAnEdit()
+    {
+        const string Source = "public struct S { public int X; } public struct H { public (S, int) T; }";
+        var compilation = RoslynTestUtility.CreateCompilation(Source);
+        var before = TypeLayoutCalculator.GetStructLayout(GetType(compilation, "H"), s_cudaDialect);
+
+        var tree = compilation.SyntaxTrees[0];
+        var editedTree = tree.WithChangedText(tree.GetText().Replace(Source.Length, 0, " // edited"));
+        var edited = compilation.ReplaceSyntaxTree(tree, editedTree);
+        var after = TypeLayoutCalculator.GetStructLayout(GetType(edited, "H"), s_cudaDialect);
+
+        Assert.Equal(before.Device.Size, after.Device.Size);
+        return (new WeakReference(compilation), edited);
+    }
+
+    // The type arguments of the outer type are not arguments of Outer<S>.Inner itself. A table kept under the library
+    // assembly, which every edit shares, would hold the compilation of every earlier edit
+    [Theory]
+    [InlineData("Lib.Outer<S>.Inner")]
+    [InlineData("Lib.Outer<S>.Mid.Inner")]
+    [Scenario(TestScenario.SadPath)]
+    public void GetStructLayout_NestedMetadataStructOfASourceStructAfterAnEdit_DoesNotKeepTheOldCompilation(string member)
+    {
+        var (oldCompilation, edited) = LayOutLibraryNestedHolderBeforeAndAfterAnEdit(member);
+
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        Assert.False(oldCompilation.IsAlive);
+        GC.KeepAlive(edited);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static (WeakReference Old, Compilation Edited) LayOutLibraryNestedHolderBeforeAndAfterAnEdit(string member)
+    {
+        const string Library =
+            "namespace Lib { public struct Outer<T> { public struct Inner { public T X; } " +
+            "public struct Mid { public struct Inner { public T X; } } } }";
+        var library = RoslynTestUtility.CreateCompilation(Library);
+        using var image = new MemoryStream();
+        Assert.True(library.Emit(image).Success);
+        var reference = MetadataReference.CreateFromImage(image.ToArray());
+
+        var source = $"public struct S {{ public int X; }} public struct H {{ public {member} M; }}";
+        var compilation = RoslynTestUtility.CreateCompilation(source).AddReferences(reference);
+        var before = TypeLayoutCalculator.GetStructLayout(GetType(compilation, "H"), s_cudaDialect);
+
+        var tree = compilation.SyntaxTrees[0];
+        var editedTree = tree.WithChangedText(tree.GetText().Replace(source.Length, 0, " // edited"));
+        var edited = compilation.ReplaceSyntaxTree(tree, editedTree);
+        var after = TypeLayoutCalculator.GetStructLayout(GetType(edited, "H"), s_cudaDialect);
+
+        Assert.Equal(before.Device.Size, after.Device.Size);
+        return (new WeakReference(compilation), edited);
     }
 
     private static INamedTypeSymbol GetType(Compilation compilation, string name) =>
