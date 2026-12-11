@@ -10,7 +10,8 @@ How to use it (commands, options, the `just` recipes, what an agent should do) i
 
 ```sh
 node scripts/human/job-queue.js run -- "dotnet build X && dotnet test X --no-build"
-node scripts/human/job-queue.js run --gpu -- "just test"
+node scripts/human/job-queue.js run --gpu -- "dotnet test X --filter F"
+just test                                  # the recipe queues itself
 node scripts/human/job-queue.js status
 node scripts/human/job-queue.js wait <id>
 node scripts/human/job-queue.js --screenshots scripts/human/job-queue/images
@@ -349,7 +350,7 @@ and the run then queues the tests, with `--no-build` added, for the turn. Two jo
 no change to the protocol or the scheduler, a scheduler of an older checkout serves both, and each part is recorded
 and forecast by its own run time. The plan only reads plain commands (segments joined by `&&`, bare `dotnet build` /
 `dotnet test`, known options, bash assignments before a segment, output redirections after it, a leading `export` /
-`$env:` prefix copied to both steps, no other shell syntax outside quotes) and keeps each word as written; the test
+`$env:` prefix or one `cd <dir> &&` (a single word) copied to both steps, no other shell syntax outside quotes) and keeps each word as written; the test
 appends (`>>`) to the log its build wrote, so the log holds what the one command wrote. Anything else runs
 as before. Inside a queued job the builds run at once on that job's slots. The Claude Code hook splits
 `dotnet build X && dotnet test X --no-build` the same way into two queued runs (`queue-rewrite.js`).
@@ -651,3 +652,67 @@ turns a `--gpu` rewrite into `--gpu-exclusive`: `job-queue-henicos` answers with
 client plugin applies before a shared turn, so the hook never queues a `--gpu` run that `run --gpu` refuses) and `messages` (the first plugin that has them). A repository plugin therefore comes before
 the built-in plugins it refines: `job-queue-henicos` answers the `--gpu` question of `dotnet test` before `dotnet`,
 which alone can only call it undecided (`checkRepoBaselineConfig` fixes that order).
+
+The `just` rule does not report a recipe that queues itself in every command line (`queuesEveryLine` in `justfile.js`):
+each logical line of the recipe and of the recipes it depends on starts with `{{queue}}` (after an optional `@` or `-`),
+holds an unquoted ` -- ` and has no unquoted `&&`, `||`, `;`, `|`, `&`, no backtick, `$(` outside single quotes, and no
+`\` after it (a redirection such as `2>&1` is fine; PowerShell has no `\` escape, so the line would read differently
+there). A justfile feature that rewrites lines makes no recipe of the justfile count: a backtick anywhere (top-level
+assignment, parameter default, expression), `shell(`, `set shell`, `set positional-arguments`, `import`, `mod`
+(`set windows-shell` is fine). A recipe of the closure that is a `[script]` or shebang recipe, or that passes a
+parameter to a function (`replace(args, ...)`), does not count either. The hook then allows `just <recipe>` as written, so that `run --gpu` splits the build of its own
+`dotnet test` before the GPU turn; wrapped in `run --gpu -- 'just <recipe>'`, the inner `run` would find the outer turn
+(`GSHARP_JOB_QUEUE_IN_GPU_LOCK`) and build inside it. For that reason a command that joins such a recipe with a
+command the hook would queue (`dotnet build X && just test`) is denied, with a sentence that says to run the recipe
+alone, instead of being wrapped. The rule reads the justfile that `just` itself would use from the directory of the
+hook payload (`engine.cwd()`: the nearest `justfile` or `.justfile` upwards, any case; `recipeQueue`, which the rewrite
+uses, reads the same file), and asks the engine for the earlier segments of the command (`engine.earlierSegments()`,
+`engine.directoryChanged()`). The recipe is not allowed as written when:
+- the justfile cannot be found or read, defines no `queue` variable or is ambiguous (two candidates in one folder);
+- an option or a variable stands before the recipe name (`-f`, `-d`, `--set`, `queue=x`), a directory change comes
+  before it (`cd`, `builtin cd`, `Set-Location`, `env -C dir`, `env --chdir=dir`; the one exception is a single leading
+  `cd <plain word> &&` to an existing folder, the form a build split accepts: `engine.leadingCdDirectory()`, and `just`
+  then finds its justfile from that folder), or a `JUST_*` setting is in its
+  launch prefix or an earlier segment (`JUST_JUSTFILE=x just test`, `$env:JUST_JUSTFILE=...`); a `JUST_JUSTFILE` that
+  the session's environment already holds is invisible to the hook;
+- an argument fails the allowlist, which reads each word as written in the command (not unquoted), since just writes
+  the argument into the line as it is and bash, PowerShell and cmd read `\`, a backtick, `$`, `;` and quotes
+  differently: a word passes when it is a plain token `[A-Za-z0-9_.,:=~/+-]+` or one whole pair of straight double
+  or single quotes around plain characters; `!` and `*` are plain inside quotes in every placement (`--filter
+  "Category!=X"`, `-m "**/Layout/**/*.cs"`). Spaces and `|&()` are allowed inside the quotes only when every line of
+  the recipe puts the parameter directly inside straight double quotes (`"{{filter}}"`, or an expression that only
+  joins it into such a word, like `"{{normal}}{{ if f == "" { "" } else { "&(" + f + ")" } }}"`): `just test-checked
+  "Name~A|Name~B"` passes, `just test "A|B"` does not (its `{{args}}` stands bare). A backslash, backtick, `$`, `;`,
+  `<`, `>`, `@` (PowerShell splatting), `%` (cmd variables, PowerShell `--%`), a quote inside the content, a typographic
+  quote (U+2018 to U+201E), a line break or a word that is not one whole quoted string (`a"b"`) fails; so does a call with more arguments than the recipe has parameters (a variadic
+  `*args` takes any number), since just would run the extra words as recipes. A parameter of a dependency that its
+  lines use is never read.
+- the line that the recipe would run with the arguments is one that its own `run --gpu` refuses. A plugin that exports
+  `sharedGpuRefusal(command, shell, options)` supplies the check (`engine.sharedGpuRefusal`; `confirmSharedGpu` is its
+  yes/no form for the rewrite). Only when an argument is given and such a plugin is enabled, the rule runs
+  `just --dry-run <recipe> <args>` (5 s timeout, memoized per justfile, recipe and arguments for the life of the hook
+  process: the hook judges a command up to three times; skipped when no queue line of the recipe can be a bare `--gpu`,
+  that is when every queue line's options are literal and none has `--gpu`) and gives the
+  check the words of each printed `run --gpu -- <command>` line (not `--gpu-exclusive`) as the shell splits them, which
+  is what `run` receives; the henicos plugin joins them with `CommandShell.join` as the queue does. `just test --filter X` gives a second
+  `--filter`, `--logger trx` and `-p:X=Y` leave the share language; a dry run that fails or times out denies with its own
+  message (`just --dry-run ... failed (<first stderr line or 'timed out'>)`);
+- a variable of the justfile that a line uses is not a plain string literal (a bare `{{variable}}` is replaced by its
+  literal before the line is judged, so `opts := "--no-build; dotnet build X"` ends the queue call; one inside an
+  expression must have a plain literal), or the justfile has `env(`, `env_var(`, `env_var_or_default(` or
+  `set allow-duplicate-variables`.
+
+A recipe that queues itself but whose call fails one of these is denied with a message of its own: the `just` rule
+returns `{ tool, verb, text, message }` and `hook.js` prints the messages in place of the generic text, which asks for
+`run` (the generic text is added only for other reasons of the same command, such as a `dotnet build` joined to it). The
+rewrite never wraps such a call (`rewrite()` returns null for a reason with a `message`), since inside `run` the build
+of the recipe would run in the GPU turn. `run -- "just <recipe>"` for such a recipe is denied too
+(`queuedSelfQueueingReason` in `command-rules.js`): the words after `--` become the text that job-queue.js receives
+(`reader.argumentText`: `\"` of an outer double quote undone), that text is judged with `engine.argumentsIgnored()` true,
+so the recipe counts as self-queueing whatever its arguments, and the reason carries its own message.
+`run -- "cd <dir> && just <recipe>"` (the same single leading cd) is denied the same way; `run -- "just -f justfile
+<recipe>"` and a cd to a folder that does not exist stay allowed, since the rule does not apply to them. The hook reads the Antigravity directory from the payload's `cwd`, then `args.Cwd`, then the first workspace
+folder (`hook-io.js`), as `check-issue-refs.js` does.
+
+Not followed by the hook, when it looks for a directory change or a `JUST_*` setting before `just`: `eval`, `case`
+arms, `env -S` and brace expansion.

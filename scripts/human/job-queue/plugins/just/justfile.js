@@ -42,6 +42,30 @@ function expandsInShell(raw) {
   return false;
 }
 
+/**
+ * The justfile that `just` runs from `directory`: the one in the directory or the nearest parent, named `justfile` or
+ * `.justfile` in any case. Null when there is none, or when a directory holds several (just refuses to run then).
+ */
+function findJustfile(directory) {
+  for (let dir = path.resolve(directory); ; dir = path.dirname(dir)) {
+    let names;
+    try {
+      names = fs.readdirSync(dir, { withFileTypes: true }).filter((entry) => !entry.isDirectory() && /^\.?justfile$/i.test(entry.name));
+    } catch (_error) {
+      return null; // a directory that cannot be read: nothing is known about the justfile
+    }
+    if (names.length > 1) {
+      return null;
+    }
+    if (names.length === 1) {
+      return path.join(dir, names[0].name);
+    }
+    if (path.dirname(dir) === dir) {
+      return null;
+    }
+  }
+}
+
 /** Builds the regex matching `queue := "node <entry> run"` in a justfile. */
 function buildQueueLinePattern(entry) {
   const escaped = entry.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -415,9 +439,449 @@ function justVariables(justfile) {
   return variables;
 }
 
+/**
+ * The end of the `{{ ... }}` expression that starts at `from` (just strings, braces inside it and `}}` after them are
+ * read), as the index of its closing `}}`; -1 when it never closes.
+ */
+function expressionEnd(text, from) {
+  let depth = 0;
+  for (let i = from; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"' || c === "'" || c === '`') {
+      for (i++; i < text.length && text[i] !== c; i++) {
+        i += c === '"' && text[i] === '\\' ? 1 : 0;
+      }
+    } else if (c === '{') {
+      depth++;
+    } else if (c === '}') {
+      if (depth === 0 && text[i + 1] === '}') {
+        return i;
+      }
+      depth = Math.max(0, depth - 1);
+    }
+  }
+  return -1;
+}
+
+/**
+ * Reads a recipe body line as the shell will see it once just has filled in the `{{ ... }}` expressions: calls
+ * `onText(char, quote, index)` for each character of the shell text (`quote` is '', '"' or "'" outside or inside that
+ * kind of quotes) and `onExpression(expression, quote)` for each expression. Returns false when an expression never
+ * closes.
+ */
+function readRecipeLine(text, onText, onExpression) {
+  let quote = '';
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '{' && text[i + 1] === '{') {
+      const end = expressionEnd(text, i + 2);
+      if (end < 0) {
+        return false;
+      }
+      onExpression(text.slice(i + 2, end), quote);
+      i = end + 1;
+    } else {
+      onText(c, quote, i);
+      if (quote === '' && (c === '"' || c === "'")) {
+        quote = c;
+      } else if (c === quote) {
+        quote = '';
+      }
+    }
+  }
+  return true;
+}
+
+/**
+ * Judges one logical body line: { queues, uses }. `queues` is true when the line starts with `{{queue}}` (after an
+ * optional `@` or `-`), holds an unquoted ` -- ` and has no `\` or backtick, no `$(` outside single quotes, and no
+ * unquoted `&&`, `||`, `;`, `|`, `&` (a redirection such as `2>&1` and `&>` is no separator) after `{{queue}}`: such a
+ * line runs more than the one command the queue was given, or reads differently in PowerShell (which has no `\`
+ * escape). `uses` lists each expression with the quote around it.
+ */
+function judgeRecipeLine(line) {
+  const start = /^[@-]{0,2}\{\{queue\}\}(?=\s)/.exec(line);
+  if (start === null) {
+    return { queues: false, uses: [] };
+  }
+  const rest = line.slice(start[0].length);
+  const uses = [];
+  let separator = false;
+  let clean = true;
+  const read = readRecipeLine(
+    rest,
+    (c, quote, i) => {
+      if (quote === '' && c === '-' && rest[i + 1] === '-' && /\s/.test(rest[i - 1] ?? '') && /\s/.test(rest[i + 2] ?? '')) {
+        separator = true;
+      }
+      const redirection = c === '&' && (/[<>]/.test(rest[i - 1] ?? '') || rest[i + 1] === '>');
+      if (c === '\\' || c === '`' || (quote === '' && ';|&'.includes(c) && !redirection)) {
+        clean = false;
+      }
+      if (quote !== "'" && c === '$' && rest[i + 1] === '(') {
+        clean = false;
+      }
+    },
+    (expression, quote) => uses.push({ expression, quote }),
+  );
+  return { queues: read && separator && clean, uses };
+}
+
+/** The parameters of a recipe header line: [{ name, variadic }] (`test *args:` gives args, variadic). */
+function parameterList(header) {
+  const found = parseRecipeHeader(header.text);
+  if (found === null) {
+    return [];
+  }
+  const name = /^@?[A-Za-z_][\w-]*/.exec(header.text);
+  const text = header.text.slice((name?.[0] ?? '').length, header.text.length - found.rest.length - 1);
+  const list = [];
+  for (const token of splitRecipeParameters(text.trim())) {
+    const parameter = /^([*+$]*)([A-Za-z_][\w-]*)/.exec(token);
+    if (parameter !== null) {
+      list.push({ name: parameter[2], variadic: /[*+]/.test(parameter[1]) });
+    }
+  }
+  return list;
+}
+
+/**
+ * The just strings of `expression` and what stands between them. Null when a string never closes.
+ */
+function expressionParts(expression) {
+  const strings = [];
+  let code = '';
+  for (let i = 0; i < expression.length; i++) {
+    const c = expression[i];
+    if (c === '"' || c === "'" || c === '`') {
+      let end = i + 1;
+      for (; end < expression.length && expression[end] !== c; end++) {
+        end += c === '"' && expression[end] === '\\' ? 1 : 0;
+      }
+      if (end >= expression.length) {
+        return null;
+      }
+      strings.push(expression.slice(i + 1, end));
+      code += ' ';
+      i = end;
+    } else {
+      code += c;
+    }
+  }
+  return { strings, code };
+}
+
+/** True when the expression calls a function (`replace(a, b, c)`, `shell("x")`): a word right before a `(`. */
+function callsFunction(expression) {
+  const parts = expressionParts(expression);
+  return parts === null || /(?<![\w-])(?!(?:if|else)\b)[A-Za-z_][\w-]*\s*\(/.test(parts.code);
+}
+
+/**
+ * True when the expression, standing inside double quotes of the shell line, only puts its parameters into the text
+ * of the double-quoted word: the bare `{{filter}}`, or an `if` / `else` / `==` / `+` expression over words and strings
+ * that hold no quote, backtick, `$` or `\` (as `"&(" + filter + ")"`). Such a value cannot end the double quotes.
+ */
+function insideDoubleQuotes(expression) {
+  const parts = expressionParts(expression);
+  return (
+    parts !== null &&
+    !/(?<![\w-])(?!(?:if|else)\b)[A-Za-z_][\w-]*\s*\(/.test(parts.code) &&
+    /^[\w\s{}()=!~+&|-]*$/.test(parts.code) &&
+    parts.strings.every((text) => !/["'`$\\]/.test(text))
+  );
+}
+
+const PlainCharacters = 'A-Za-z0-9_.,:=~/+-';
+const PlainWord = new RegExp(`^[${PlainCharacters}]+$`);
+// Inside quotes `!` (no meaning in sh -c or pwsh) and `*` (it may glob, which changes an argument, not where the
+// command runs) are plain in every placement; a space and `|&()` need the recipe to put the parameter in double quotes
+const PlainContent = new RegExp(`^[!*${PlainCharacters}]*$`);
+const ExtendedContent = new RegExp(`^[ |&()!*${PlainCharacters}]*$`);
+
+/**
+ * True when the argument `word`, as written in the command, may be handed to just: it is a plain token, or one whole
+ * pair of straight double or single quotes around plain characters, and, only when the recipe places its parameter
+ * as a double-quoted word of its own line (`inQuotes`), also around spaces and `|&()` (`!` and `*` are allowed in
+ * every quoted word). A backslash, a backtick, `$`,
+ * `;`, `<`, `>`, `@` (PowerShell splatting), `%` (cmd variables, PowerShell `--%`), a quote in the content, a
+ * typographic quote, a line break or a word that is not one whole quoted string fails: the shells (bash, PowerShell,
+ * cmd) and just read those differently, and just writes the argument into the recipe line as it is.
+ */
+function wordFitsParameter(word, inQuotes) {
+  if (PlainWord.test(word)) {
+    return true;
+  }
+  const quoted = /^"([^"]*)"$|^'([^']*)'$/.exec(word);
+  return quoted !== null && (inQuotes ? ExtendedContent : PlainContent).test(quoted[1] ?? quoted[2] ?? '');
+}
+
+/**
+ * True when a feature of the justfile makes the lines of its recipes read differently from what they say: a backtick
+ * (just runs it) in a top-level line, a parameter header or an expression, a call of `shell(`, `env(` or `env_var(`
+ * (the environment of the session is out of sight), `set shell`, `set positional-arguments`,
+ * `set allow-duplicate-variables` (a second `queue` could win), or `import` / `mod`.
+ */
+function justfileRewritesLines(parsed) {
+  const rewriting = /`|(?<![\w-])(?:shell|env(?:_var(?:_or_default)?)?)\s*\(/;
+  for (const line of parsed.top) {
+    const text = withoutComment(line.text);
+    if (
+      rewriting.test(text) ||
+      /^set\s+(?:shell|positional-arguments|allow-duplicate-variables)(?![\w-])/.test(text) ||
+      /^(?:import|mod)\??(?:\s|$)/.test(text)
+    ) {
+      return true;
+    }
+  }
+  for (const recipe of parsed.recipes) {
+    if (rewriting.test(withoutComment(recipe.header.text)) || recipe.attributes.some((attribute) => rewriting.test(attribute.text))) {
+      return true;
+    }
+    for (const line of recipe.body) {
+      let found = false;
+      const closed = readRecipeLine(line.text, () => {}, (expression) => {
+        found = found || rewriting.test(expression);
+      });
+      if (!closed || found) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * The top-level variables of the justfile: name -> { literal } where `literal` is the text of a plain string literal
+ * (`"..."` without a backslash or `{{`, or `'...'`), else null (an expression, another variable, a function, or a name
+ * defined twice).
+ */
+function topLevelVariables(parsed) {
+  const variables = new Map();
+  for (const line of parsed.top) {
+    const match = /^(?:export\s+)?([A-Za-z_][\w-]*)\s*:=\s*(.+?)\s*$/.exec(withoutComment(line.text).trim());
+    if (match === null) {
+      continue;
+    }
+    const plain = /^"([^"\\{}]*)"$|^'([^'{}]*)'$/.exec(match[2]);
+    variables.set(match[1], { literal: variables.has(match[1]) || plain === null ? null : (plain[1] ?? plain[2]) });
+  }
+  return variables;
+}
+
+/**
+ * The recipe line with each bare `{{variable}}` of the justfile replaced by its string literal, so that the line is
+ * judged as the shell will see it; null when the line uses a variable that is no plain literal. A variable inside a
+ * larger expression is allowed only when its literal is plain (`[A-Za-z0-9_.,:=~/+-]`): it cannot be put into the text.
+ * A parameter of the recipe and `queue` are left as they are.
+ */
+function substituteVariables(line, parameterNames, variables) {
+  let failed = false;
+  const skipped = (name) => name === 'queue' || parameterNames.has(name) || !variables.has(name);
+  const replaced = line.replace(/\{\{\s*([A-Za-z_][\w-]*)\s*\}\}/g, (all, name) => {
+    if (skipped(name)) {
+      return all;
+    }
+    const { literal } = variables.get(name);
+    failed = failed || literal === null;
+    return literal ?? all;
+  });
+  const closed = readRecipeLine(replaced, () => {}, (expression) => {
+    const parts = expressionParts(expression);
+    if (parts === null) {
+      failed = true;
+      return;
+    }
+    for (const [, name] of parts.code.matchAll(/(?<![\w-])([A-Za-z_][\w-]*)(?![\w-])/g)) {
+      if (!skipped(name)) {
+        const { literal } = variables.get(name);
+        failed = failed || literal === null || !PlainContent.test(literal) || /[!*]/.test(literal);
+      }
+    }
+  });
+  return failed || !closed ? null : replaced;
+}
+
+/**
+ * True when `recipe` is known to queue itself in every command line: each logical line of every body of the recipe
+ * and of the recipes it depends on (transitively) starts with `{{queue}}` (after an optional `@` or `-`), holds
+ * ` -- ` and runs no other command after it (`judgeRecipeLine`), and the recipe has at least one such line. A comment
+ * line runs nothing and is skipped. False when the justfile defines no queue variable for `entry` or rewrites its lines
+ * (`justfileRewritesLines`), names a dependency it does not define, gives a recipe a parameter called `queue` (which
+ * would hide the variable), has any other line (a plain `dotnet`, `node`, a shell `if`, a shebang, a `[script]`
+ * recipe), passes a parameter to a function, uses a variable of the justfile that is no plain string literal (a literal
+ * is put into the line before it is judged, so `opts := "--no-build; dotnet build X"` ends the queue call), or has a
+ * dependency that is given arguments and uses its parameters.
+ *
+ * `args` are the words after the recipe name as written in the command: false when there are more than the recipe has
+ * parameters (just would run the rest as recipes of their own), or when a word does not fit its parameter
+ * (`wordFitsParameter`): just puts the argument into the line as it is, so `; dotnet build X` in it would run outside
+ * the queue. A parameter that every line writes as a double-quoted word of its own (`"{{filter}}"`, or an expression
+ * that only concatenates it, see `insideDoubleQuotes`) takes quoted words with spaces and `|&()!*`; any other
+ * parameter takes plain words only.
+ */
+function queuesEveryLine(justfile, recipe, entry, args = []) {
+  if (typeof entry !== 'string' || entry === '' || !buildQueueLinePattern(entry).test(justfile)) {
+    return false;
+  }
+  const parsed = splitJustfile(justfile);
+  if (justfileRewritesLines(parsed)) {
+    return false;
+  }
+  const variables = topLevelVariables(parsed);
+  // The dependencies that a header gives arguments, `(name "x")`: a dependency written bare uses its defaults
+  const withArguments = new Set();
+  for (const candidate of parsed.recipes) {
+    const rest = withoutComment(parseRecipeHeader(candidate.header.text)?.rest ?? '');
+    for (const match of rest.matchAll(/\(\s*(?:[A-Za-z_][\w-]*::)*([A-Za-z_][\w-]*)/g)) {
+      withArguments.add(match[1]);
+    }
+  }
+  const checked = new Set([recipe]);
+  const pending = [recipe];
+  let lines = 0;
+  while (pending.length > 0) {
+    const name = pending.pop();
+    const defined = parsed.recipes.filter((candidate) => candidate.name === name);
+    if (defined.length === 0 || recipeParameters(justfile, name).includes('queue')) {
+      return false;
+    }
+    for (const found of defined) {
+      for (const dependency of found.deps) {
+        if (!checked.has(dependency)) {
+          checked.add(dependency);
+          pending.push(dependency);
+        }
+      }
+      if (found.attributes.some((attribute) => /(?<![\w-])script(?![\w-])/.test(attribute.text))) {
+        return false; // a [script] recipe runs its lines through another interpreter
+      }
+      const parameters = parameterList(found.header);
+      const used = new Map(); // parameter name -> true while every use is inside double quotes
+      for (const line of found.body) {
+        const written = line.text.trim();
+        if (/^#(?!!)/.test(written)) {
+          continue;
+        }
+        const text = substituteVariables(written, new Set(parameters.map((parameter) => parameter.name)), variables);
+        const judged = text === null ? { queues: false, uses: [] } : judgeRecipeLine(text);
+        if (!judged.queues) {
+          return false;
+        }
+        if (name === recipe) {
+          lines++;
+        }
+        for (const { expression, quote } of judged.uses) {
+          for (const { name: parameter } of parameters) {
+            if (!new RegExp(`(?<![\\w-])${parameter.replace(/-/g, '\\$&')}(?![\\w-])`).test(expression)) {
+              continue;
+            }
+            if (callsFunction(expression)) {
+              return false;
+            }
+            used.set(parameter, (used.get(parameter) ?? true) && quote === '"' && insideDoubleQuotes(expression));
+          }
+        }
+      }
+      if (name !== recipe) {
+        if (used.size > 0 && withArguments.has(name)) {
+          return false; // the values a dependency receives from its caller are not read
+        }
+        continue;
+      }
+      const last = parameters[parameters.length - 1];
+      if (args.length > parameters.length && !last?.variadic) {
+        return false;
+      }
+      for (let i = 0; i < args.length; i++) {
+        const parameter = i < parameters.length ? parameters[i] : last;
+        if (!wordFitsParameter(args[i], parameter !== undefined && used.get(parameter.name) === true)) {
+          return false;
+        }
+      }
+    }
+  }
+  return lines > 0;
+}
+
+/** The number of parameters of `recipe` (the most of its definitions), Infinity when the last one is variadic. */
+function parameterCapacity(justfile, recipe) {
+  let capacity = 0;
+  for (const found of splitJustfile(justfile).recipes.filter((candidate) => candidate.name === recipe)) {
+    const parameters = parameterList(found.header);
+    capacity = Math.max(capacity, parameters[parameters.length - 1]?.variadic ? Infinity : parameters.length);
+  }
+  return capacity;
+}
+
+/**
+ * True when a queue line of `recipe` or of a recipe it depends on can ask for a shared `--gpu` run: its options hold a
+ * bare `--gpu`, or are not literal (an expression), or the line is not one that can be read. False when every queue
+ * line's options are literal and none has a bare `--gpu` (`--gpu-exclusive`, no GPU option): nothing of the line the
+ * recipe runs can be refused by a shared run, so the exact line need not be looked at.
+ */
+function queueLinesMayShareGpu(justfile, recipe) {
+  const parsed = splitJustfile(justfile);
+  const checked = new Set([recipe]);
+  const pending = [recipe];
+  while (pending.length > 0) {
+    const name = pending.pop();
+    for (const found of parsed.recipes.filter((candidate) => candidate.name === name)) {
+      for (const dependency of found.deps) {
+        if (!checked.has(dependency)) {
+          checked.add(dependency);
+          pending.push(dependency);
+        }
+      }
+      for (const line of found.body) {
+        const text = line.text.trim();
+        if (/^#(?!!)/.test(text)) {
+          continue;
+        }
+        const match = /^[@-]{0,2}\{\{queue\}\}(.*?)\s--\s/.exec(text);
+        if (match === null || /\{\{/.test(match[1]) || match[1].split(/\s+/).includes('--gpu')) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * The commands that `just --dry-run <recipe> <args>` shows the recipe would queue: { calls: [{ options, command }] }
+ * for each `node <entry> run <options> -- <command>` line, or { failure } with the first line of its error (or
+ * 'timed out') when the dry run does not finish. It runs only when a rule asks for the exact line, and `args` must be
+ * plain words (no shell expands them).
+ */
+function dryRunQueueCalls(justfilePath, recipe, args, entry, dryRun = runJustDryRun) {
+  let result;
+  try {
+    result = dryRun(justfilePath, recipe, args);
+  } catch (error) {
+    return { failure: String(error?.message ?? error).split(/\r?\n/)[0] };
+  }
+  if (!result || result.error || result.signal || result.status !== 0) {
+    const timedOut = !result || result.error?.code === 'ETIMEDOUT' || result.signal !== null && result.signal !== undefined;
+    const first = String(result?.stderr ?? '').split(/\r?\n/).find((line) => line.trim() !== '');
+    return { failure: timedOut ? 'timed out' : (first ?? `exit code ${result.status}`).trim() };
+  }
+  const output = [result.stderr, result.stdout].filter((part) => typeof part === 'string' && part !== '').join('\n');
+  const escaped = entry.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`(?:^|\\s)node\\s+${escaped}\\s+run\\b(.*?)\\s--\\s(.*)$`);
+  const calls = [];
+  for (const line of output.split(/\r?\n/)) {
+    const match = pattern.exec(line);
+    if (match !== null) {
+      calls.push({ options: match[1].trim().replace(/\s+/g, ' '), command: match[2].trim() });
+    }
+  }
+  return { calls };
+}
+
 /** The queue options of a just recipe: { options, gpu, gpuExclusive } or { undecided: why }. */
 function recipeQueue(recipe, root, entry, args = [], dryRun = runJustDryRun, rawArgs = args) {
-  const justfilePath = path.join(root, JustfileName);
+  const justfilePath = findJustfile(root) ?? path.join(root, JustfileName);
   let justfile;
   try {
     justfile = fs.readFileSync(justfilePath, 'utf8');
@@ -449,6 +913,7 @@ function recipeQueue(recipe, root, entry, args = [], dryRun = runJustDryRun, raw
 module.exports = {
   DryRunTimeoutMs,
   JustfileName,
+  findJustfile,
   OptionsPattern,
   expandsInShell,
   runJustDryRun,
@@ -457,6 +922,10 @@ module.exports = {
   envExposures,
   justVariables,
   recipeBodies,
+  queuesEveryLine,
+  parameterCapacity,
+  dryRunQueueCalls,
+  queueLinesMayShareGpu,
   recipeParameters,
   recipeQueue,
 };

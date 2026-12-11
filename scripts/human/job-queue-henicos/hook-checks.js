@@ -45,7 +45,11 @@ function checkTestProjectGuards(assert) {
 }
 
 function checkRealConfigIntegration(assert, createEngine) {
-  const { check, checkDetailed, hookAnswer, denialText } = createEngine({ tolerant: false });
+  const engine = createEngine({ tolerant: false });
+  const { hookAnswer, denialText } = engine;
+  // The commands run in the repository root, whatever the folder of the self-test is
+  const check = (command, kind) => engine.check(command, kind, { cwd: Root });
+  const checkDetailed = (command, kind) => engine.checkDetailed(command, kind, { cwd: Root });
   const { defaultMessages, queuedText } = require('../../../scripts/agent/check-queued-command/queue-rewrite.js');
 
   // The wording of this plugin, not the engine's neutral default, is what the agents read
@@ -85,7 +89,6 @@ function checkRealConfigIntegration(assert, createEngine) {
 
   const allowed = [
     'node scripts/human/job-queue.js run -- "dotnet test X"',
-    'node scripts/human/job-queue.js run --gpu -- "just test-category Runtime"',
     'cd tmp/w && node scripts/human/job-queue.js run -- "dotnet build && dotnet test"',
     'node scripts/agent/build-queue.js run -- dotnet test X',
     'node scripts/human/gpu-lock.js --help',
@@ -192,7 +195,6 @@ function checkRealConfigIntegration(assert, createEngine) {
     'dotnet test tests/X.csproj --filter "A|B"',
     'dotnet -d build -p:Foo="a b"',
     'msbuild Henicos.slnx',
-    'just test',
     'just -f justfile test-category Runtime',
     testStability,
   ]) {
@@ -202,6 +204,12 @@ function checkRealConfigIntegration(assert, createEngine) {
       `compute-sanitizer denies: ${build}`,
     );
   }
+  // `just test` queues itself in every line, so a wrapper around it passes like the bare call
+  assert.deepStrictEqual(
+    check('compute-sanitizer --tool memcheck just test'),
+    [],
+    'compute-sanitizer around a self-queueing recipe passes',
+  );
 
   // checkDetailedReasons for henicos nodeScripts
   assert.deepStrictEqual(checkDetailed('node scripts/human/test-sanitized.js', 'bash'), [
@@ -228,34 +236,8 @@ function checkRealConfigIntegration(assert, createEngine) {
     ['Bash', `dotnet test Kassyi.GSharp.Tests.Cpu --filter "A|B" -p:X='it'"'"'s' > tmp/log.txt 2>&1`, false, []],
     ['Bash', 'DiffEngine_Disabled=true dotnet test Kassyi.GSharp.Tests.Cpu', false, []],
     ['Bash', 'dotnet test Kassyi.GSharp.Tests.Cpu --filter FullyQualifiedName~Kassyi.GSharp.Tests.Cuda.X', false, []],
-    ['Bash', 'just test', true, []],
-    ['Bash', 'just test-differential-cpu', false, []],
-    ['Bash', 'just fuzz-diff cpu 5', false, ['--weight', '2']],
     ['PowerShell', `dotnet test Kassyi.GSharp.Tests.Cpu --filter "Name~it's" -p:Y='a b'`, false, []],
     ['PowerShell', 'dotnet build X && dotnet test Kassyi.GSharp.Tests.Cuda', false, ['--gpu-exclusive']],
-    ['PowerShell', 'just test-differential-cuda', true, []],
-    // --gpu-exclusive recipes and conditional `{{ if ... }}` recipes resolved via `just --dry-run`
-    ['Bash', 'just test-coverage', false, ['--gpu-exclusive']],
-    ['PowerShell', 'just test-coverage', false, ['--gpu-exclusive']],
-    ['Bash', 'just test-stability', false, ['--gpu-exclusive']],
-    ['Bash', 'just test-checked', false, ['--gpu-exclusive']],
-    ['Bash', 'just bench', false, ['--gpu-exclusive']],
-    ['Bash', 'just test-category Runtime', false, ['--gpu-exclusive']],
-    ['Bash', 'just mutate gpumath', true, []],
-    ['Bash', 'just mutate gpumath main', false, ['--gpu-exclusive']],
-    // Resolved to --gpu but outside the share language, which run --gpu would refuse
-    ['Bash', 'just mutate', false, ['--gpu-exclusive']],
-    ['Bash', 'just mutate gpumath > tmp/o.log 2>&1', false, ['--gpu-exclusive']],
-    ['PowerShell', 'just mutate', false, ['--gpu-exclusive']],
-    // Dry-run with words the shell leaves as they are
-    ['Bash', 'just mutate gpumath HEAD~3', false, ['--gpu-exclusive']],
-    ['Bash', "just mutate gpumath '$P'", false, ['--gpu-exclusive']],
-    ['PowerShell', 'just mutate gpumath HEAD~3', false, ['--gpu-exclusive']],
-    ['Bash', 'just test-memory Kassyi.GSharp.Tests.Cuda --filter "Name~A"', false, ['--gpu-exclusive']],
-    ['Bash', 'just mutate compiler', false, []],
-    ['Bash', 'just mutate compiler-cuda', false, []],
-    ['Bash', 'just test-memory Kassyi.GSharp.Tests.Cuda', false, ['--gpu-exclusive']],
-    ['Bash', 'just test-memory Kassyi.GSharp.Tests.Cpu', false, []],
     ['Bash', 'dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter FullyQualifiedName~Foo', false, ['--gpu-exclusive']],
     ['Bash', 'dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --no-build --filter "FullyQualifiedName~Foo"', true, []],
     // A name group with the three category negations shares the GPU: --gpu, not --gpu-exclusive
@@ -272,6 +254,263 @@ function checkRealConfigIntegration(assert, createEngine) {
       [],
     ],
   ];
+  // A recipe of the real justfile whose every command line queues itself is not denied, whatever its queue options
+  // (a --gpu run, a --gpu-exclusive one, an option chosen by `{{ if ... }}`, an argument the shell expands): it runs as
+  // written, so the queue splits its build before the GPU turn. These rows expected a rewrite before.
+  const selfQueueing = [
+    ['Bash', 'just test-memory'],
+    ['Bash', 'just test'],
+    ['Bash', 'just test-differential-cpu'],
+    ['Bash', 'just fuzz-diff cpu 5'],
+    ['PowerShell', 'just test-differential-cuda'],
+    ['Bash', 'just test-coverage'],
+    ['PowerShell', 'just test-coverage'],
+    ['Bash', 'just test-stability'],
+    ['Bash', 'just test-checked'],
+    ['Bash', 'just bench'],
+    ['Bash', 'just test-category Runtime'],
+    ['Bash', 'just mutate gpumath'],
+    ['Bash', 'just mutate gpumath main'],
+    ['Bash', 'just mutate'],
+    ['Bash', 'just mutate gpumath > tmp/o.log 2>&1'],
+    ['PowerShell', 'just mutate'],
+    ['Bash', 'just mutate gpumath HEAD~3'],
+    ['PowerShell', 'just mutate gpumath HEAD~3'],
+    ['Bash', 'just test-memory Kassyi.GSharp.Tests.Cuda --filter "Name~A"'],
+    ['Bash', 'just mutate compiler'],
+    ['Bash', 'just mutate compiler-cuda'],
+    ['Bash', 'just test-memory Kassyi.GSharp.Tests.Cuda'],
+    ['Bash', 'just test-memory Kassyi.GSharp.Tests.Cpu'],
+  ];
+  for (const [tool, command] of selfQueueing) {
+    assert.strictEqual(answer(tool, command), null, `a self-queueing recipe runs as written: ${command}`);
+  }
+  // Arguments that pass the allowlist (plain tokens, whole quoted strings; spaces and | & ( ) ! * only inside the
+  // double quotes of a recipe line that places the parameter there, as test-checked does with its filter)
+  for (const command of [
+    'just test-checked "FullyQualifiedName~A|Name~B"',
+    'just test-checked "(Name~A|Name~B)&Category!=Stress"',
+    "just test-checked 'Name~A' --no-build",
+    'just test-category Runtime --no-build',
+    'just coverage-diff main',
+    // documented calls: `!` and `*` inside quotes are plain in every placement
+    'just test-memory Kassyi.GSharp.Tests.Cpu -c Release --filter "Category!=GpuExecution"',
+    'just mutate compiler "" -m "**/Layout/**/*.cs"',
+    // F: no queue line of the recipe is a bare --gpu run, so the line it runs is not looked at (the dry run of the
+    // first fails, it needs two arguments, and just reports that itself)
+    'just bench-compare main',
+    'just bench-compare main HEAD --no-build',
+  ]) {
+    assert.strictEqual(answer('Bash', command), null, `plain enough arguments run as written: ${command}`);
+  }
+  // Arguments the recipe line would hand to the shell as more than the words they are, or too many arguments (just
+  // would run the rest as recipes of their own): the call is denied with the way out, never wrapped in `run`, where
+  // the build of the recipe would run inside the GPU turn
+  const argumentNote = /queues itself, but these arguments contain characters the hook does not pass into its shell line/;
+  const genericText = /must run through the job queue|run -- "<command>"/;
+  for (const command of [
+    'just coverage-diff main gsharp-demangle',
+    'just test "A|B"',
+    'just test-checked "a;b"',
+    'just test-checked "$HOME"',
+    'just test-checked "a b" "c d"',
+    "just test-category 'a;b'",
+    "just mutate gpumath '$P'",
+    'just mutate $P',
+    'just test-memory $PROJ',
+    'just mutate gpumath "a b"',
+    `just mutate gpumath 'x" ; dotnet build X ; "'`,
+    'just test-category a\\;dotnet\\ build',
+    'just test-checked "a\\"; dotnet build X; \\""',
+    'just test-checked \u201Ca;b\u201D',
+  ]) {
+    const denial = answer('Bash', command);
+    assert.ok(denial !== null && denial.hookSpecificOutput.updatedInput === undefined, `not queued: ${command}`);
+    assert.strictEqual(denial.hookSpecificOutput.permissionDecision, 'deny', `denied: ${command}`);
+  }
+  for (const command of [
+    'just test "A|B"',
+    'just test-checked "a;b"',
+    "just mutate gpumath '$P'",
+    'just mutate $P',
+    'just test-memory $PROJ',
+    'just mutate gpumath "a b"',
+    'just doctest docs/spec/en/x.md "a;b"',
+  ]) {
+    const reason = answer('Bash', command).hookSpecificOutput.permissionDecisionReason;
+    assert.ok(argumentNote.test(reason), `the denial says how to go on: ${command}`);
+    // its own message only: the generic text asks for `run`, which is wrong for a recipe that queues itself
+    assert.ok(!genericText.test(reason), `no generic queue text in: ${command}`);
+    assert.ok(reason.includes(`just --dry-run ${command.split(' ')[1]} <args>`), `names the way to the command: ${command}`);
+  }
+  assert.ok(
+    /takes at most 1 argument/.test(answer('Bash', 'just coverage-diff main gsharp-demangle').hookSpecificOutput.permissionDecisionReason),
+    'too many arguments: the denial says how many the recipe takes',
+  );
+  // PowerShell and the Antigravity path: a backslash path is not plain, the denial says to use forward slashes
+  for (const command of ['just doctest docs\\spec\\en\\x.md', 'just test-checked "a\\b"']) {
+    const reason = hookAnswer({ tool_name: 'PowerShell', tool_input: { command }, cwd: Root }).hookSpecificOutput
+      .permissionDecisionReason;
+    assert.ok(argumentNote.test(reason) && reason.includes('forward slashes in paths'), `N1: refused with the hint: ${command}`);
+    assert.ok(!genericText.test(reason), `N1: no generic text: ${command}`);
+  }
+  assert.strictEqual(answer('Bash', 'just doctest docs/spec/en/x.md'), null, 'a forward-slash path is plain');
+  // B: a single leading `cd <plain word> &&` to an existing folder: just finds the justfile from there, so the recipe
+  // that queues itself runs as written (the generic text asked for a run that nested it again)
+  for (const command of ['cd scripts && just test', 'cd . && just test', 'cd tests && just test-checked "Name~A|Name~B"']) {
+    assert.strictEqual(answer('Bash', command), null, `a recipe after a leading cd runs as written: ${command}`);
+  }
+  for (const command of [
+    'cd scripts && just test --filter X',
+    'cd nowhere-xyz && just test',
+    'cd scripts && cd .. && just test',
+    'cd scripts; just test',
+  ]) {
+    const denial = answer('Bash', command);
+    assert.ok(denial !== null && denial.hookSpecificOutput.permissionDecision === 'deny', `still denied: ${command}`);
+  }
+  for (const command of [
+    'node scripts/human/job-queue.js run --gpu -- "cd . && just test"',
+    'node scripts/human/job-queue.js run -- "cd scripts && just test-checked"',
+    'cd scripts && node scripts/human/job-queue.js run -- "just test"',
+  ]) {
+    const denial = answer('Bash', command);
+    assert.ok(denial !== null && denial.hookSpecificOutput.updatedInput === undefined, `run -- cd && just <self-queueing> is denied: ${command}`);
+    assert.ok(/queues itself: run it as it is, not through/.test(denial.hookSpecificOutput.permissionDecisionReason), command);
+  }
+  // Splatting and the stop-parsing token: PowerShell and the Antigravity path (which reads every command as PowerShell)
+  for (const command of [
+    "$x = ';', 'dotnet', 'build'; just test @x",
+    "$env:E='; dotnet build'; just test --% %E%",
+    "$env:E='; dotnet build'; just test-checked --% %E%",
+    'just test @x',
+  ]) {
+    const claude = hookAnswer({ tool_name: 'PowerShell', tool_input: { command }, cwd: Root });
+    assert.ok(claude !== null && claude.hookSpecificOutput.permissionDecision === 'deny', `PowerShell denies: ${command}`);
+    assert.strictEqual(claude.hookSpecificOutput.updatedInput, undefined, `PowerShell does not queue: ${command}`);
+    const antigravity = hookAnswer({ toolCall: { name: 'run_command', args: { CommandLine: command, Cwd: Root } } });
+    assert.ok(antigravity !== null && antigravity.decision === 'deny', `Antigravity denies: ${command}`);
+  }
+  // The recipe's own `run --gpu` refuses a line that the arguments make outside the share language (a second
+  // --filter, a --logger, a -p: property): the command is denied with the refusal, never allowed and never wrapped
+  const refusedLine = /queues itself, but its own `run --gpu` would refuse these arguments:\n\[gpu-share\]/;
+  for (const command of [
+    'just test --filter FullyQualifiedName~A',
+    'just test --logger trx',
+    'just test -p:X=Y',
+    'just test --results-directory d',
+    'just test-differential-cuda --filter X',
+    'just test --filter "Name~A" --no-build',
+  ]) {
+    const denial = answer('Bash', command);
+    assert.ok(denial !== null, `the recipe's own run --gpu would refuse: ${command}`);
+    assert.strictEqual(denial.hookSpecificOutput.updatedInput, undefined, `not wrapped: ${command}`);
+    const reason = denial.hookSpecificOutput.permissionDecisionReason;
+    assert.ok(refusedLine.test(reason), `the denial carries the refusal: ${command}`);
+    assert.ok(reason.includes('--gpu-exclusive') && !genericText.test(reason), `own message only: ${command}`);
+    assert.ok(reason.includes('Shared form with a name group: node scripts/human/job-queue.js run --gpu -- "dotnet test <project> --filter'), `the shared form is shown: ${command}`);
+  }
+  for (const command of [
+    'just test',
+    'just test --no-build',
+    'just test -c Release',
+    'just test -v n',
+    'just test tests/X/X.csproj',
+    'just test-differential-cuda --no-build',
+    'just mutate gpumath main',
+  ]) {
+    assert.strictEqual(answer('Bash', command), null, `the line the recipe runs is accepted by run --gpu: ${command}`);
+  }
+  assert.deepStrictEqual(
+    check('just mutate gpumath "a b"', 'pwsh').length > 0 && check('just test-checked "a`";x"', 'pwsh').length > 0,
+    true,
+    'pwsh: arguments that are not plain are not allowed',
+  );
+  // `run -- "just <recipe>"` for a recipe that queues itself: the recipe takes no turn of its own inside the job
+  for (const command of [
+    'node scripts/human/job-queue.js run --gpu -- "just test-category Runtime"',
+    'node scripts/human/job-queue.js run -- "just test"',
+    'node scripts/human/job-queue.js run --gpu-exclusive -- just test-checked',
+    'node scripts/human/job-queue.js run -- just mutate gpumath',
+    // the inner text is what the shell hands to job-queue.js; the recipe in a run is wrong whatever its arguments
+    'node scripts/human/job-queue.js run --gpu -- "just test --filter \\"Name~A\\""',
+    "node scripts/human/job-queue.js run --gpu -- 'just test --filter \"Name~A\"'",
+    'node scripts/human/job-queue.js run --gpu -- "just test --no-build"',
+    'node scripts/human/job-queue.js run -- "just test-checked \\"a;b\\""',
+  ]) {
+    assert.notDeepStrictEqual(check(command), [], `run -- just <self-queueing recipe> is denied: ${command}`);
+    const denial = answer('Bash', command).hookSpecificOutput;
+    assert.strictEqual(denial.updatedInput, undefined, `not rewritten: ${command}`);
+    assert.ok(/queues itself: run it as it is, not through/.test(denial.permissionDecisionReason), command);
+    assert.ok(!/must run through the job queue/.test(denial.permissionDecisionReason), `own wording: ${command}`);
+  }
+  for (const command of [
+    'node scripts/human/job-queue.js run -- "just -f justfile test"',
+    'node scripts/human/job-queue.js run -- "cd x && just test"',
+    'node scripts/human/job-queue.js run --gpu -- "dotnet test X"',
+    'node scripts/human/job-queue.js run -- "just env-info"',
+  ]) {
+    assert.deepStrictEqual(check(command), [], `run -- <not a self-queueing call> stays allowed: ${command}`);
+  }
+
+  // The same recipes called with an option before the recipe name are still queued from outside
+  const recipeWithOption = [
+    // --gpu, but `-f` is outside the share language that run --gpu accepts, so --gpu-exclusive
+    ['Bash', 'just -f justfile test', false, ['--gpu-exclusive']],
+    ['Bash', 'just -f justfile test-category Runtime', false, ['--gpu-exclusive']],
+    ['PowerShell', 'just -f justfile test-category Runtime', false, ['--gpu-exclusive']],
+    ['Bash', 'just -f justfile mutate gpumath', false, ['--gpu-exclusive']],
+    ['Bash', 'just -f justfile mutate gpumath main', false, ['--gpu-exclusive']],
+    ['Bash', 'just -f justfile mutate compiler', false, []],
+    ['Bash', 'just -f justfile test-memory Kassyi.GSharp.Tests.Cpu', false, []],
+    ['Bash', 'just -f justfile test-memory Kassyi.GSharp.Tests.Cuda', false, ['--gpu-exclusive']],
+    ['Bash', 'just -f justfile fuzz-diff cpu 5', false, ['--weight', '2']],
+  ];
+  // A self-queueing recipe joined with a command that the hook would queue is not wrapped (inside `run` it would take
+  // no GPU turn of its own, so its build would run in the turn): the command is denied, with the way out
+  for (const command of [
+    'dotnet build Henicos.slnx && just test',
+    'just test && dotnet build Henicos.slnx',
+    'just test-checked && dotnet test Kassyi.GSharp.Tests.Cpu --no-build',
+    'git status && dotnet build Henicos.slnx && just test-memory X',
+  ]) {
+    const denial = answer('Bash', command).hookSpecificOutput;
+    assert.strictEqual(denial.updatedInput, undefined, `a chain with a self-queueing recipe is not queued: ${command}`);
+    assert.strictEqual(denial.permissionDecision, 'deny', `denied: ${command}`);
+    assert.ok(/queues itself: run it as a command of its own/.test(denial.permissionDecisionReason), command);
+  }
+  for (const command of ['git status && just test', 'just test && just test-checked', 'just test | tee tmp/o.log']) {
+    assert.strictEqual(answer('Bash', command), null, `a chain of allowed commands runs as written: ${command}`);
+  }
+
+  // The hook reads the justfile that `just` runs from the cwd of the payload
+  const cwdPlain = fs.mkdtempSync(path.join(os.tmpdir(), 'cqc-henicos-cwd-'));
+  try {
+    fs.writeFileSync(
+      path.join(cwdPlain, 'justfile'),
+      'queue := "node scripts/human/job-queue.js run"\n\ntest *args:\n  dotnet test {{args}}\n',
+    );
+    const elsewhere = hookAnswer({ tool_name: 'Bash', tool_input: { command: 'just test' }, cwd: cwdPlain });
+    assert.strictEqual(elsewhere.hookSpecificOutput.permissionDecision, 'deny', 'a plain recipe in the cwd justfile');
+    assert.strictEqual(
+      hookAnswer({ tool_name: 'Bash', tool_input: { command: 'just test' }, cwd: Root }),
+      null,
+      'the repository justfile queues its test recipe itself',
+    );
+  } finally {
+    fs.rmSync(cwdPlain, { recursive: true, force: true });
+  }
+
+  for (const [tool, command, gpu, options] of recipeWithOption) {
+    const kind = tool === 'PowerShell' ? 'pwsh' : 'bash';
+    const output = answer(tool, command).hookSpecificOutput;
+    assert.ok(output.updatedInput !== undefined, `should queue in ${kind}: ${command}`);
+    const queued = output.updatedInput.command;
+    assert.deepStrictEqual(check(queued, kind), [], `the queued form passes the hook: ${queued}`);
+    assert.strictEqual(queuedText(queued, kind), command, `quoting round-trips in ${kind}: ${queued}`);
+    assert.deepStrictEqual(queueOptions(queued), [...(gpu ? ['--gpu'] : []), ...options, '--shell', kind], command);
+  }
+
   for (const [tool, command, gpu, options] of rewritten) {
     const kind = tool === 'PowerShell' ? 'pwsh' : 'bash';
     const output = answer(tool, command).hookSpecificOutput;
@@ -400,10 +639,10 @@ function checkRealConfigIntegration(assert, createEngine) {
     'dotnet test tests/Compiler/Kassyi.GSharp.Tests.Integration', // a test project without GSharpTargetDialect
     'dotnet test Kassyi.GSharp.Tests.Cpu && dotnet test Kassyi.ZeroAlloc.Linq.Tests',
     'dotnet msbuild Henicos.slnx -t:VSTest',
-    'just test-memory',
     // The shell expands $P after the hook, so a dry run would read another argument
-    'just mutate $P',
-    'just test-memory $PROJ',
+    'just -f justfile mutate $P',
+    'just -f justfile test-memory $PROJ',
+    'just -f justfile test-memory',
   ];
   for (const command of undecided) {
     const denial = answer('Bash', command).hookSpecificOutput;

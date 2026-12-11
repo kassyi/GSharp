@@ -15,11 +15,15 @@ function read(payload) {
       return null;
     }
     const args = payload.toolCall.args;
+    // The directory the command runs in: the payload's `cwd`, else the `Cwd` argument of run_command, else the first
+    // workspace folder; the hook process itself starts elsewhere (.agents/), so its directory is the last resort
+    const workspace = Array.isArray(payload.workspacePaths) ? payload.workspacePaths[0] : undefined;
+    const given = [payload.cwd, args && args.Cwd, workspace].find((value) => typeof value === 'string' && value !== '');
     return {
       agent: 'antigravity',
       command: String((args && args.CommandLine) || ''),
       kind: 'pwsh',
-      cwd: process.cwd(),
+      cwd: given ?? process.cwd(),
       canRewrite: false,
       raw: payload,
     };
