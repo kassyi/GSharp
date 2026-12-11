@@ -12,8 +12,8 @@ Fixes #<issue_number> (<issue title>)
 ## Why
 
 <!--
-The problem, in one or two sentences. When the behavior differs between backends, add a minimal snippet and fill
-the table. Otherwise delete both.
+The problem, in one or two sentences. Whenever a build or a result changes, add a minimal snippet and fill the
+table. Delete both only for docs, tests and tooling.
 -->
 
 ```csharp
