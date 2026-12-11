@@ -3320,6 +3320,72 @@
 - {file: "LanguageFeatures/CSharp13To15FeatureKernels.cu.cs", method: "WindowView.Length", unsupported: "NativePlain:IrFieldReference/-", count: 3}
 - {file: "LanguageFeatures/CSharp13To15FeatureKernels.cu.cs", method: "WindowView.Length", unsupported: "NativePlain:IrPropertyReference/Other", count: 3}
 - {file: "LanguageFeatures/CSharp13To15FeatureKernels.cu.cs", method: "WindowView.Length", unsupported: "NativePlain:IrVariableReference/This", count: 3}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "AdjacentOperatorTokensKernels.AdjacentOperatorTokens", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "AdjacentOperatorTokensKernels.AdjacentOperatorTokens", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "AdjacentOperatorTokensKernels.AdjacentOperatorTokens", unsupported: "NativePlain:IrCompoundAssignment/-", count: 19}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "AdjacentOperatorTokensKernels.AdjacentOperatorTokens", unsupported: "NativePlain:IrIncrement/-", count: 9}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "AdjacentOperatorTokensKernels.AdjacentOperatorTokensAfterBarrier", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "AdjacentOperatorTokensKernels.AdjacentOperatorTokensAfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "AdjacentOperatorTokensKernels.AdjacentOperatorTokensCallKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "AdjacentOperatorTokensKernels.AdjacentOperatorTokensKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.BarrierEcho", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegation", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegation", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegation", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegation", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationAfterBarrier", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationAfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationBoundary", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationBoundary", reason: "UnsupportedForm", detail: "NativePlain:IrElementReference/None", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationBoundary", unsupported: "NativePlain:IrAssignment/-", count: 3}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationBoundary", unsupported: "NativePlain:IrElementReference/None", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationBoundaryAfterBarrier", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationBoundaryAfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationBoundaryBodyKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationBoundaryKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationCallKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationCallsEcho", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationCallsEchoKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationCallsFunction", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationCallsFunctionKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationConst", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationConst", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationConst", unsupported: "NativePlain:IrCompoundAssignment/-", count: 2}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationConstCallKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationConstKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationLongBoundaryBodyKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationLongBoundaryCallKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationLongBoundaryCalled", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationLongBoundaryCalled", reason: "UnsupportedForm", detail: "NativePlain:IrElementReference/None", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationLongBoundaryCalled", unsupported: "NativePlain:IrAssignment/-", count: 3}
+- {file: "LanguageFeatures/CSharp1And2AdjacentOperatorTokensKernels.cu.cs", method: "NegatedNegationKernels.NegatedNegationLongBoundaryCalled", unsupported: "NativePlain:IrElementReference/None", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGeneric", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGeneric", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGeneric", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGeneric", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGeneric", unsupported: "NativePlain:IrInitializedObject/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGeneric", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGenericAfterBarrier", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGenericAfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGenericCallKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGenericKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGenericNamesAfterBarrier", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierGenericKernels.AliasQualifierGenericNamesAfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifier", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifier", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifier", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifier", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifier", unsupported: "NativePlain:IrInitializedObject/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifier", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierAfterBarrier", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierAfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierCallKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierInBarrierLoop", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierInBarrierLoopKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierNamesAfterBarrier", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "LanguageFeatures/CSharp1And2AliasQualifierKernels.cu.cs", method: "AliasQualifierKernels.AliasQualifierNamesAfterBarrierKernel", kind: "Kernel", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ArraysKernels.cu.cs", method: "ArrayIndexTypesKernels.ArrayIndexTypes", kind: "DeviceFunction", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ArraysKernels.cu.cs", method: "ArrayIndexTypesKernels.ArrayIndexTypes", reason: "UnsupportedForm", detail: "NativePlain:IrElementReference/None", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ArraysKernels.cu.cs", method: "ArrayIndexTypesKernels.ArrayIndexTypes", unsupported: "NativePlain:IrElementReference/None", count: 4}
