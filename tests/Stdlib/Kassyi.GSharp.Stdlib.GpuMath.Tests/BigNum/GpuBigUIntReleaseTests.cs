@@ -78,11 +78,12 @@ public class GpuBigUIntReleaseTests
         Assert.Equal(["a", "b"], log);
     }
 
-    // After a failed allocation the original exception comes first in the aggregate, the release failures after it; with
-    // no release failure nothing is thrown, so that the caller's `throw;` keeps the original as it is.
+    // After a failed allocation the original exception comes first in the aggregate, the release failures after it;
+    // with no release failure nothing is thrown, so that the caller's `throw;` keeps the original as it is.
     // mutant: GpuBigUIntRelease.cs:ThrowIfReleaseFailed `releaseErrors.Insert(0, original);` ->
     //         `releaseErrors.Add(original);`
-    // mutant: GpuBigUIntRelease.cs:ThrowIfReleaseFailed `if (releaseErrors is null)` -> `if (releaseErrors is not null)`
+    // mutant: GpuBigUIntRelease.cs:ThrowIfReleaseFailed `if (releaseErrors is null)` ->
+    //         `if (releaseErrors is not null)`
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void ThrowIfReleaseFailed_ReleaseFailed_PutsTheOriginalFirst()

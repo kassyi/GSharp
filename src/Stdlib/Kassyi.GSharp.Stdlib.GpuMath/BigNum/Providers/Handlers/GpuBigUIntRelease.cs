@@ -9,8 +9,8 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
 internal static class GpuBigUIntRelease
 {
     /// <summary>
-    /// Disposes <paramref name="number"/> and collects what the release throws instead of letting it stop the release of
-    /// the numbers after it.
+    /// Disposes <paramref name="number"/> and collects what the release throws instead of letting it stop the release
+    /// of the numbers after it.
     /// </summary>
     /// <typeparam name="T">The number type (<see cref="GpuBigUInt"/>).</typeparam>
     /// <param name="number">The number to release.</param>

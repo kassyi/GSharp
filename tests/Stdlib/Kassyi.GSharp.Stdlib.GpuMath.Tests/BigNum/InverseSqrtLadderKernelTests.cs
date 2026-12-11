@@ -492,7 +492,7 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
         Assert.Equal(0, Runs(2, normalized, OperandWords, exact: true));
     }
 
-    // A result buffer of the wrong width goes to the Newton-Raphson path, which refuses it: the ladder never runs on it.
+    // A result buffer of the wrong width goes to the Newton-Raphson path, which refuses it: the ladder never runs.
     // The control with the right width runs the ladder once.
     // mutant: GpuBigIntDivRem.Sqrt.cs:TryApproximateInverseSqrtLadder `result.NumWords != n + marginWords` removed
     //         (the ladder runs on the 13 words and nothing is thrown)
