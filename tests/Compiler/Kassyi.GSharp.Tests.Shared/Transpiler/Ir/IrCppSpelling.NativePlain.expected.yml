@@ -26471,6 +26471,7 @@
   "CollectionExpressionHeapTargetCases.EmptyHeapTargetKernel":
     "IrBinary/Helper": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
   "CollectionExpressionHeapTargetCases.EnumerableLocalKernel":
