@@ -9,7 +9,7 @@
 // runHook(onError) answers on stdin and hands unreadable input, judgement exceptions, and stream errors to onError.
 
 const { createRules } = require('./command-rules.js');
-const { createRewriter, selectMessages } = require('./queue-rewrite.js');
+const { createRewriter, mixedNote, selectMessages } = require('./queue-rewrite.js');
 const { pluginError } = require('./plugin-loader.js');
 
 const ValidDialects = ['bash', 'pwsh', 'cmd'];
@@ -37,7 +37,7 @@ function createHook(engineConfig, rules = createRules(engineConfig), { tolerant 
       onError(error);
     }
   };
-  const { check } = rules;
+  const { check, checkDetailed } = rules;
   const { planRewrite } = createRewriter(engineConfig, rules, { tolerant, onError });
   const { denialText, additionalContext } = selectMessages(engineConfig, reportError);
 
@@ -65,14 +65,25 @@ function createHook(engineConfig, rules = createRules(engineConfig), { tolerant 
         continue;
       }
 
-      const reasons = check(readResult.command, readResult.kind);
+      const cwd = String(readResult.cwd || process.cwd());
+      const reasons = check(readResult.command, readResult.kind, { cwd });
       if (reasons.length === 0) {
         return null;
       }
+      // A reason with a message of its own (a command that must not go through the queue) is told as it says; the
+      // generic text, which asks for `run`, is added only for the reasons that have none
+      const detailed = checkDetailed(readResult.command, readResult.kind, { cwd });
+      const messages = [...new Set(detailed.filter((r) => typeof r.message === 'string').map((r) => r.message))];
+      const rest = detailed.filter((reason) => typeof reason.message !== 'string').map((reason) => reason.text);
+      const denialOf = () =>
+        messages.length === 0
+          ? denialText(reasons)
+          : [...messages, ...(rest.length > 0 ? [denialText(rest)] : [])].join('\n');
 
+      // A recipe that queues itself, joined with a command that needs the queue: say so even when no rewrite is planned
+      const written = rules.usedAsWritten();
       let note = '';
       if (readResult.canRewrite && typeof io.module.rewrite === 'function') {
-        const cwd = String(readResult.cwd || process.cwd());
         const plan = planRewrite(readResult.command, readResult.kind, cwd);
         if (plan !== null && plan.command !== undefined) {
           // A rewrite that fails falls back to the denial below: the command never runs unqueued
@@ -85,7 +96,10 @@ function createHook(engineConfig, rules = createRules(engineConfig), { tolerant 
         }
         note = plan === null || plan.note === undefined ? '' : `\n${plan.note}`;
       }
-      const denial = answerOf(io, 'deny()', () => io.module.deny(readResult, `${denialText(reasons)}${note}`));
+      if (note === '' && written.length > 0) {
+        note = `\n${mixedNote(written)}`;
+      }
+      const denial = answerOf(io, 'deny()', () => io.module.deny(readResult, `${denialOf()}${note}`));
       if (denial !== null) {
         return denial;
       }

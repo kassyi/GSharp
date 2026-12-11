@@ -108,6 +108,22 @@ function checks(assert, { createEngine }) {
       { decision: 'deny', reason: denialText(['buildtool test']) },
       'Antigravity gets the plain denial of a rewritable command',
     );
+    // The directory of an Antigravity command: the Cwd argument, then the workspace folder, then the process directory
+    const antigravityRead = (extra, args) =>
+      hookIo.read({ toolCall: { name: 'run_command', args: { CommandLine: 'x', ...args } }, ...extra }).cwd;
+    assert.strictEqual(antigravityRead({}, { Cwd: 'X:/__dummy__/a' }), 'X:/__dummy__/a', 'Antigravity reads args.Cwd');
+    assert.strictEqual(
+      antigravityRead({ workspacePaths: ['X:/__dummy__/w'] }, {}),
+      'X:/__dummy__/w',
+      'Antigravity falls back to the workspace folder',
+    );
+    assert.strictEqual(
+      antigravityRead({ workspacePaths: ['X:/__dummy__/w'] }, { Cwd: 'X:/__dummy__/a' }),
+      'X:/__dummy__/a',
+      'Antigravity: Cwd before the workspace folder',
+    );
+    assert.strictEqual(antigravityRead({ cwd: 'X:/__dummy__/p' }, { Cwd: '' }), 'X:/__dummy__/p', 'payload cwd first');
+    assert.strictEqual(antigravityRead({}, {}), process.cwd(), 'Antigravity with none: the process directory');
     assert.strictEqual(
       hookIo.rewrite({ agent: 'antigravity', canRewrite: true }, 'cmd', 'ctx'),
       null,
