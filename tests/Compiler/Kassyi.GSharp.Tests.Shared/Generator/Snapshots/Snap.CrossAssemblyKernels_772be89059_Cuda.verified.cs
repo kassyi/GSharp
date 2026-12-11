@@ -3278,7 +3278,11 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__C
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_tid = (int)threadIdx.x;
 __gsharp_array_at(__gsharp_id_1_result, __gsharp_id_2_tid, 286920439u)=__gsharp_array_at(__gsharp_id_0_data, __gsharp_id_2_tid, 1178619814u).__gsharp_mb_Bits;
-__gsharp_array_at(__gsharp_id_0_data, __gsharp_id_2_tid, 616600425u).__gsharp_mb_Value=-__gsharp_array_at(__gsharp_id_0_data, __gsharp_id_2_tid, 143617817u).__gsharp_mb_Value;
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_data, __gsharp_id_2_tid, 616600425u).__gsharp_mb_Value;
+float __gsharp_seq_1 = -__gsharp_array_at(__gsharp_id_0_data, __gsharp_id_2_tid, 143617817u).__gsharp_mb_Value;
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
 }
 ";
 private static bool __gsharp_layout_checked_IntFloatUnionKernel;

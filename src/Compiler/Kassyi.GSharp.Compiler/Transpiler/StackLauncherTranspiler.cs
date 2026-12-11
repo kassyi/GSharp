@@ -13,8 +13,8 @@ using static GSharpInternalNames.StateMachine;
 /// </summary>
 internal static class StackLauncherTranspiler
 {
-    // Runs each block's GPU threads on their own native stacks while keeping the OpenMP thread's stack pool
-    // for the launch
+    // Runs each block's GPU threads on their own native stacks; the OpenMP thread's pool lives for the launch, and the
+    // stacks it frees stay with the OS thread for the next launch, up to a cap (StackThreads.hpp)
     public static void WriteIndependentBlocks(in HostLauncherTranspiler.KernelStep step, ref TranspileContext context)
     {
         context.Emitter.Writer.Append($"auto {Body} = [&]() ");

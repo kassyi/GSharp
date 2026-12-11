@@ -77,14 +77,22 @@ return __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_0_baseValue,17),0x1234);
 
 inline __device__ void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__InnerGridStep(GSharpArray<int> __gsharp_id_0_phaseBuf, GSharpArray<int> __gsharp_id_1_scratch, int __gsharp_id_2_gid, int __gsharp_id_3_total){
 int __gsharp_id_4_partner = __gsharp_rem_i32(__gsharp_add_i32(__gsharp_id_2_gid,3),__gsharp_id_3_total,""Attempted to divide by zero. at GridSyncAndSingleThreadDifferentialKernels.cs(65,23)"");
-__gsharp_array_at(__gsharp_id_1_scratch, __gsharp_id_2_gid, ""G#: a null array is read at GridSyncAndSingleThreadDifferentialKernels.cs(66,9)"")=__gsharp_array_at(__gsharp_id_0_phaseBuf, __gsharp_id_2_gid, ""G#: a null array is read at GridSyncAndSingleThreadDifferentialKernels.cs(66,24)"")^(__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_phaseBuf, __gsharp_id_4_partner, ""G#: a null array is read at GridSyncAndSingleThreadDifferentialKernels.cs(66,41)""),19));
+__gsharp_array_at(__gsharp_id_1_scratch, __gsharp_id_2_gid, ""G#: a null array is read at GridSyncAndSingleThreadDifferentialKernels.cs(66,9)"")=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_phaseBuf, __gsharp_id_2_gid, ""G#: a null array is read at GridSyncAndSingleThreadDifferentialKernels.cs(66,24)"");
+auto __gsharp_seq_1 = (__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_phaseBuf, __gsharp_id_4_partner, ""G#: a null array is read at GridSyncAndSingleThreadDifferentialKernels.cs(66,41)""),19));
+return __gsharp_seq_0^__gsharp_seq_1;
+}());
 __gsharp_grid_sync();
 }
 
 inline __device__ void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__OuterGridStep(GSharpArray<int> __gsharp_id_0_phaseBuf, GSharpArray<int> __gsharp_id_1_scratch, GSharpArray<int> __gsharp_id_2_output, int __gsharp_id_3_gid, int __gsharp_id_4_total){
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__InnerGridStep(__gsharp_id_0_phaseBuf,__gsharp_id_1_scratch,__gsharp_id_3_gid,__gsharp_id_4_total);
 int __gsharp_id_5_prev = __gsharp_rem_i32(__gsharp_sub_i32(__gsharp_add_i32(__gsharp_id_3_gid,__gsharp_id_4_total),1),__gsharp_id_4_total,""Attempted to divide by zero. at GridSyncAndSingleThreadDifferentialKernels.cs(74,20)"");
-__gsharp_array_at(__gsharp_id_2_output, __gsharp_id_3_gid, ""G#: a null array is read at GridSyncAndSingleThreadDifferentialKernels.cs(75,9)"")=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_1_scratch, __gsharp_id_3_gid, ""G#: a null array is read at GridSyncAndSingleThreadDifferentialKernels.cs(75,23)""),__gsharp_array_at(__gsharp_id_1_scratch, __gsharp_id_5_prev, ""G#: a null array is read at GridSyncAndSingleThreadDifferentialKernels.cs(75,38)""));
+__gsharp_array_at(__gsharp_id_2_output, __gsharp_id_3_gid, ""G#: a null array is read at GridSyncAndSingleThreadDifferentialKernels.cs(75,9)"")=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_1_scratch, __gsharp_id_3_gid, ""G#: a null array is read at GridSyncAndSingleThreadDifferentialKernels.cs(75,23)"");
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_scratch, __gsharp_id_5_prev, ""G#: a null array is read at GridSyncAndSingleThreadDifferentialKernels.cs(75,38)"");
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 
 ";
@@ -769,7 +777,13 @@ int __gsharp_id_6_prev = __gsharp_rem_i32(__gsharp_sub_i32(__gsharp_add_i32(__gs
 int __gsharp_id_7_next = __gsharp_rem_i32(__gsharp_add_i32(__gsharp_id_3_gid,1),__gsharp_id_4_total,1432438396u);
 int __gsharp_id_8_oppositeBlockPeer = __gsharp_rem_i32(__gsharp_add_i32(__gsharp_id_3_gid,__gsharp_id_4_total>>1),__gsharp_id_4_total,1027685076u);
 int __gsharp_id_9_selfVal = __gsharp_array_at(__gsharp_id_0_state, __gsharp_id_3_gid, 1076591755u);
-int __gsharp_id_10_haloDelta = (__gsharp_sub_i32(__gsharp_array_at(__gsharp_id_0_state, __gsharp_id_6_prev, 189417584u),__gsharp_array_at(__gsharp_id_0_state, __gsharp_id_7_next, 1801178738u)))^(__gsharp_array_at(__gsharp_id_0_state, __gsharp_id_8_oppositeBlockPeer, 1574836738u)&0xFF);
+int __gsharp_id_10_haloDelta = ([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_state, __gsharp_id_6_prev, 189417584u);
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_state, __gsharp_id_7_next, 1801178738u);
+auto __gsharp_seq_2 = __gsharp_sub_i32(__gsharp_seq_0,__gsharp_seq_1);
+auto __gsharp_seq_3 = (__gsharp_array_at(__gsharp_id_0_state, __gsharp_id_8_oppositeBlockPeer, 1574836738u)&0xFF);
+return __gsharp_seq_2^__gsharp_seq_3;
+}());
 __gsharp_array_at(__gsharp_id_1_scratch, __gsharp_id_3_gid, 912151265u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_9_selfVal,__gsharp_id_10_haloDelta),__gsharp_mul_i32(__gsharp_id_5_step,7));
 __gsharp_grid_sync();
 int __gsharp_id_11_partner = __gsharp_id_3_gid^1;
@@ -1472,7 +1486,11 @@ atomicAdd(&__gsharp_array_at(__gsharp_id_1_globalState, 1, 432605313u),__gsharp_
 __gsharp_grid_sync();
 if((threadIdx.x|threadIdx.y|threadIdx.z|blockIdx.x|blockIdx.y|blockIdx.z)==0)
 {
-__gsharp_array_at(__gsharp_id_1_globalState, 2, 1858498815u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_1_globalState, 0, 2060181907u),__gsharp_array_at(__gsharp_id_1_globalState, 1, 1697243783u));
+__gsharp_array_at(__gsharp_id_1_globalState, 2, 1858498815u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_1_globalState, 0, 2060181907u);
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_globalState, 1, 1697243783u);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 __gsharp_grid_sync();
 __gsharp_array_at(__gsharp_id_2_output, __gsharp_id_6_gid, 1836821812u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_array_at(__gsharp_id_1_globalState, 2, 118176235u),__gsharp_id_7_sBlockSum[0]),__gsharp_id_3_localTid);
