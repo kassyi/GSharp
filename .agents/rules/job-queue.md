@@ -6,8 +6,7 @@ description: Every build and test command runs through the job queue (scripts/hu
 # Job queue
 
 The machine and its GPU are shared by every agent and worktree. Run every build and test command (`dotnet build`,
-`test`, `msbuild`, `publish`, `pack`, `vstest`, Stryker, the `just` test, fuzz, mutate and benchmark recipes, the long
-test scripts) through the queue, never directly:
+`test`, `msbuild`, `publish`, `pack`, `vstest`, Stryker, the long test scripts) through the queue, never directly:
 
 ```sh
 node scripts/human/job-queue.js run -- "<command>"          # CPU only
@@ -16,19 +15,21 @@ node scripts/human/job-queue.js wait <id>                   # until it ends: exi
 node scripts/human/job-queue.js status [<id>]               # the jobs ahead and the expected start and end
 ```
 
-- `--gpu` for every test run that uses the GPU (a CUDA test project, `just test`), mutant and name-filtered runs
+- The `just` test, fuzz, mutate and benchmark recipes queue themselves: run them as they are (`just test`), never
+  inside `run`. Inside `run --gpu` their own `run` finds the GPU lock held and runs at once, so the build runs inside
+  the GPU turn instead of before it.
+- `--gpu` for every test run that uses the GPU (a CUDA test project), mutant and name-filtered runs
   included. `run --gpu` refuses a command outside the share language at once (exit 2, nothing queued) and prints the
   form it accepts, which selects no test the command would not. When it prints `No accepted form` and a reason, queue
   the command with `--gpu-exclusive`, or change it into one of the documented shared forms (the `just test` filter, a
   name filter, or the leading name group); do not reshape a filter by hand to fit. Also use `--gpu-exclusive` for a
-  benchmark, `just test-category` or a timing measurement. A command that `--gpu` would share or judge (the `just test`
+  benchmark or a timing measurement. A command that `--gpu` would share or judge (the `just test`
   filter, a name filter) is not queued with `--gpu-exclusive`: queue it with `--gpu`; a run that needs the GPU alone on
   purpose (a timing measurement, a profiler) adds `--exclusive-reason <word>` (`timing`, `profile`), which the queue
   logs. Never add `--gpu-exclusive` to be safe: it holds the GPU from every other job. A CPU suite under `--gpu` keeps
-  the GPU from the jobs that need it. `just fuzz-diff` and
-  `fuzz-differential.js` take the GPU lock themselves: queue them without `--gpu`. `just long-checks`
-  (`scripts/human/long-checks.js`) is a slot-free orchestrator that queues each step through `job-queue.js` itself: run
-  it directly without wrapping it in `run`.
+  the GPU from the jobs that need it. `fuzz-differential.js` takes the GPU lock itself: queue it without `--gpu`.
+  `just long-checks` (`scripts/human/long-checks.js`) is a slot-free orchestrator that queues each step through
+  `job-queue.js` itself: run it directly as well.
 - Whether a `--gpu` run shares the GPU or uses it alone is decided for it: only a test run whose filter excludes Stress,
   Benchmark and GpuTrap (as `just test` does; one leading name group `(Name~A|Name~B)&...` is allowed) may share; a
   filter that names tests alone shares only when `--list-tests` finds none of them. `--gpu-exclusive` asks for the GPU
@@ -49,7 +50,8 @@ node scripts/human/job-queue.js status [<id>]               # the jobs ahead and
   `remote-reset [<name>] [--clean]` to recover a stuck worker.
 - A wait can be long: run `run` or `wait <id>` in the background, and the tool calls you when it ends.
 - A PreToolUse hook (`check-queued-command.js`) denies a build or test command that does not go through the queue; in
-  Claude Code it rewrites a plain one (`dotnet ...`, `just ...` joined by `&&`) into a queued one instead.
+  Claude Code it rewrites a plain one (`dotnet ...` joined by `&&`) into a queued one instead. It lets a `just` recipe
+  that queues itself in every line run as written.
 
 Read [job-queue-reference.md](job-queue-reference.md) before using anything else: `--after` dependencies, moving,
 cancelling or pausing jobs, `--weight`, slots and memory budgets, the GPU turn, scheduler restarts, the hook's exact
