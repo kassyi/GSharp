@@ -189,18 +189,20 @@ const valueFlags = new Set([
     '-T', '--template', '-R', '--repo',
 ]);
 
-// The labels, title and body text, and body files given to the `gh issue create` (or `gh issue new`) that starts a
-// word list, or null when the list is another command. `gh -R owner/repo issue create` is read too.
+// The labels, title, body and body file given to the `gh issue create` (or `gh issue new`) that starts a word list,
+// or null when the list is another command. `gh -R owner/repo issue create` is read too. A repeated title, body or
+// body file keeps its last value, as gh does; a short flag may carry its value in the same word (-bText, -b=Text).
 function createArguments(list) {
     let i = 1;
     if (list.length === 0 || shellReader.programName(list[0]) !== 'gh') return null;
     // -R v, --repo v (two words), --repo=v and -Rv (one word)
     while (i < list.length && /^(-R|--repo)(=.*|.+)?$/.test(list[i])) i += /^(-R|--repo)$/.test(list[i]) ? 2 : 1;
     if (list[i] !== 'issue' || !['create', 'new'].includes(list[i + 1])) return null;
-    const parts = { labels: [], texts: [], files: [] };
+    const parts = { labels: [], title: null, body: null, bodyFile: null };
     const valueOf = (w, long, short) => {
         if (w === long || w === short) return i + 1 < list.length ? list[++i] : null;
         if (w.startsWith(`${long}=`)) return w.slice(long.length + 1);
+        if (w.length > 2 && w.startsWith(short)) return w.slice(2).replace(/^=/, '');
         return undefined;
     };
     for (i += 2; i < list.length; i++) {
@@ -212,10 +214,12 @@ function createArguments(list) {
             parts.labels.push(w.slice('--label='.length));
         } else if (/^-l[^-]/.test(w)) {
             parts.labels.push(w.slice(2).replace(/^=/, ''));
-        } else if ((value = valueOf(w, '--title', '-t')) !== undefined || (value = valueOf(w, '--body', '-b')) !== undefined) {
-            if (value !== null) parts.texts.push(value);
+        } else if ((value = valueOf(w, '--title', '-t')) !== undefined) {
+            parts.title = value;
+        } else if ((value = valueOf(w, '--body', '-b')) !== undefined) {
+            parts.body = value;
         } else if ((value = valueOf(w, '--body-file', '-F')) !== undefined) {
-            if (value !== null) parts.files.push(value);
+            parts.bodyFile = value;
         } else if (valueFlags.has(w)) {
             i++;
         }
@@ -258,18 +262,25 @@ function wrapperDialect(name) {
 // The first problem `check` finds in a `gh issue create` of a command, else null. The command is read by the shell
 // reader of check-queued-command (continued lines, heredoc bodies and redirections) in the dialect of its tool; command
 // substitutions (url=$(gh issue create ...)) and the command string of a shell wrapper (bash -c "...") are read too.
-function firstIssueCreateProblem(command, dialect, check) {
+// `check` gets the directory the command runs in (after `cd <dir> &&`); a cd inside a substitution or a wrapper
+// stays inside it.
+function firstIssueCreateProblem(command, dialect, check, cwd = '.') {
     const reader = shellReader.createReader(dialect);
+    let dir = cwd;
     for (const segment of reader.splitSegments(command)) {
         const raw = reader.dropPrefixes(reader.words(segment));
+        const name = raw.length > 0 ? reader.programName(raw[0]) : '';
+        if (name === 'cd' && raw.length === 2) {
+            dir = path.resolve(dir, reader.argumentText(raw[1]));
+            continue;
+        }
         const parts = createArguments(raw.map(word => reader.argumentText(word)));
         if (parts !== null) {
-            const problem = check(parts);
+            const problem = check(parts, dir);
             if (problem !== null) return problem;
         }
         const inner = reader.substitutions(segment).map(body => ({ body, dialect }));
         if (dialect === 'bash') inner.push(...backtickBodies(segment).map(body => ({ body, dialect })));
-        const name = raw.length > 0 ? reader.programName(raw[0]) : '';
         const at = wrapperCommandIndex(reader, name, raw);
         if (at >= 0 && at < raw.length) {
             // cmd and PowerShell take the rest of the words as the command (cmd /c gh issue create ..., a script
@@ -280,7 +291,7 @@ function firstIssueCreateProblem(command, dialect, check) {
             inner.push({ body: joined, dialect: wrapper });
         }
         for (const item of inner) {
-            const problem = firstIssueCreateProblem(item.body, item.dialect, check);
+            const problem = firstIssueCreateProblem(item.body, item.dialect, check, dir);
             if (problem !== null) return problem;
         }
     }
@@ -305,21 +316,22 @@ function foundByProblem(command, dialect) {
 // CUDA or the GPU, but shows no analyzer result there, else null. Other issues (a feature, a refactoring) use these
 // words without claiming a missing diagnostic. Analyzers are off under tests/ (.editorconfig
 // [tests/**]), so a repro built in a test project reports no diagnostic for forms a user project rejects; the issue
-// has to show the result with them on. Each issue is judged by its own title, body and body file; a body read from
-// stdin (--body-file -) is not known here and counts as empty.
+// has to show the result with them on. Each issue is judged by its own title, body and body file (read from the
+// directory that command runs in); a body read from stdin (--body-file -) is not known here and counts as empty.
 const diagnosticClaim = /\b(?:no|without(?: a| any)?)(?: G#)? diagnostics?\b|\bworks on (?:the )?(?:CUDA|GPU)\b/i;
 const analyzerEvidence = /\bGSH\d{4}\b|\banalyzers? on\b/i;
 function diagnosticClaimProblem(command, dialect, cwd) {
-    return firstIssueCreateProblem(command, dialect, ({ labels, texts, files }) => {
+    return firstIssueCreateProblem(command, dialect, ({ labels, title, body, bodyFile }, dir) => {
         if (!labels.flatMap(l => l.split(',')).some(l => l.trim().toLowerCase() === 'bug')) return null;
-        const text = [...texts, ...files.map(file => readBodyFile(path.resolve(cwd, file)))].join('\n');
+        const file = bodyFile === null || bodyFile === '-' ? '' : readBodyFile(path.resolve(dir, bodyFile));
+        const text = [title || '', body || '', file].join('\n');
         return !diagnosticClaim.test(text) || analyzerEvidence.test(text)
             ? null
             : 'The issue says a form gets no diagnostic or works on CUDA or the GPU, but shows no analyzer result. '
                 + 'Analyzers are off under tests/ (.editorconfig [tests/**]), so build the repro outside tests/ with '
                 + 'analyzers on, and quote the GSH diagnostics it reports, or write "Analyzers on: no diagnostic" '
                 + 'in the body.';
-    });
+    }, cwd);
 }
 
 // A body file's text, or '' when it cannot be read (the same command may write it; the reference check reports it).
@@ -516,6 +528,21 @@ function selfTest() {
             assert.strictEqual(hook(`${issueCreate} --label feature --title x --body "Pure refactor; no diagnostic changes"`), null);
             assert.ok(claimDenied(`${feature} --body "It works on GPU and fails on the CPU"`));
             assert.ok(claimDenied(`${feature} --body-file=tmp/claim.md`));
+        });
+        test('diagnostic claim: a short flag with its value in the same word is read', () => {
+            assert.ok(claimDenied(`${feature} -b"No diagnostic"`));
+            assert.ok(claimDenied(`${feature} -b="No diagnostic"`));
+            assert.ok(claimDenied(`${feature} -Ftmp/claim.md`));
+            assert.strictEqual(hook(`${feature} -Ftmp/claim-shown.md`), null);
+        });
+        test('diagnostic claim: a repeated body keeps its last value, as gh does', () => {
+            assert.ok(claimDenied(`${feature} --body "GSH0003" --body "No diagnostic"`));
+            assert.strictEqual(hook(`${feature} --body "No diagnostic" --body "Analyzers on: none"`), null);
+        });
+        test('diagnostic claim: a body file is read from the directory after cd', () => {
+            assert.strictEqual(hook(`cd tmp && ${feature} --body-file claim-shown.md`), null);
+            assert.ok(claimDenied(`cd tmp && ${feature} --body-file claim.md`));
+            assert.ok(claimDenied(`bash -c 'cd tmp'; ${feature} --body-file claim.md; cd tmp`) === false);
         });
         test('diagnostic claim: a body read from stdin is not judged', () => {
             assert.ok(!claimDenied(`echo "no diagnostic" | ${feature} --body-file -`));

@@ -55,8 +55,7 @@ design stages: writing the design and reviewing the result. The implementer stag
    the trait's definition, not its name (`ReachesBlockBarrier` is true for a grid sync, a41f99a3d). Identity is
    a key, never display text (f6d04c322, #2421 follow-ups).
 4. **Count the chain.** If this is the third fix for the same issue, stop approving patches and ask for the
-   invariant to be rewritten (count merged fix pull requests:
-   `git log --merges --format=%s origin/main | grep -cE '/fix/issue-<n>(-|$)'`; see `form-coverage-matrix`).
+   invariant to be rewritten (count merged fix pull requests as `form-coverage-matrix` section 4 does).
 5. **Check the message against the diff.** Commits claimed a ModAdd fix that changed nothing (93d509216,
    7fece29f6), replaced NTT primes and Barrett constants without saying so (fc967f72d), fixed only a newly
    copied file (466d78717), or added a hard-coded absolute log path

@@ -79,8 +79,11 @@ A classifier over an open set (calls, operators, properties, shell commands, fil
 
 ## 4. The second follow-up fix is a stop sign
 
-Before committing a fix, count the fix pull requests already merged for the same issue:
-`git log --merges --format=%s origin/main | grep -cE '/fix/issue-<n>(-|$)'`.
+Before committing a fix, count the fix pull requests already merged for the same issue, squash merges included:
+`gh pr list --state merged --limit 2000 --json headRefName --jq '[.[] | select(.headRefName | test("(^|/)fix/issue-<n>(-|$)"))] | length'`.
+Do not count merge commits in `git log`: a branch merged into other branches before its pull request shows up
+several times (#1307 (CUDA caches ignore the context): three merges, one pull request), and an older squash merge
+shows up as none (#397 (stream watchdog makes a destroyed context current)).
 If this one would be the third, stop patching. Write the invariant as a closed rule (section 1), then implement
 it once. The commit hook (`scripts/human/check-commit-messages.js`) asks for this: the first fix commit of an
 `issue-<n>` branch, when two fix pull requests for the issue are already merged, needs a line
@@ -118,6 +121,7 @@ Related: [generator-invariants.md](../../rules/generator-invariants.md) §2 (no 
 Titles of the issues and pull requests cited above, as GitHub shows them. A "-era fix" or "family"
 reference points at a fix made around that issue, not at its subject.
 
+- #397: [Bug]: Stream completion watchdog can make a destroyed CUDA context current (access violation)
 - #461: [Bug]: GSH0065 is reported twice at the same location (analyzer and transpiler both report it)
 - #512: [Bug]: GSH0060 lets operators of System types without a mapping reach C++
 - #570: [Bug]: ProhibitedApiRule rejects BitOperations and Interlocked members that the transpiler maps
@@ -127,6 +131,7 @@ reference points at a fix made around that issue, not at its subject.
 - #1119: [Bug]: A struct constructor that calls a device function reaching a barrier fails the native build without a diagnostic
 - #1272: [Bug]: Writing a field of an array, span or shared-memory element is not recorded as a memory write, so GSH0083 is missed
 - #1281: [Bug]: default(T) and the default literal in an expression are emitted as {} and do not compile
+- #1307: [Bug]: The CUDA module and function caches ignore the context, so a launch after an isolated GpuWorkspace crashes in cuLaunchKernel
 - #1537: fix(compiler): report a call of a method without [GpuDeviceFunction] from GPU code (GSH0107)
 - #1541: [Bug]: nameof in GPU code is written into the device code and fails the native build with no diagnostic
 - #1721: [Bug]: GSH0031 sees only invocation syntax, so a [GpuKernel] reached through a method group, a function pointer or a pattern-based call runs on the host as plain C#

@@ -362,12 +362,15 @@ function hookTargets(command, kind, cwd) {
     }
     const r = shellReader.createReader(kind);
     const targets = [];
-    const pending = [command];
-    // The directory a later segment runs in after `cd <dir> &&`
-    let dir = cwd;
+    // Each queued command keeps the directory it starts in: a `cd` inside it (or after it in the outer command) does
+    // not move another one.
+    const pending = [{ text: command, dir: cwd }];
     while (pending.length > 0) {
-        for (const segment of r.splitSegments(pending.shift())) {
-            pending.push(...r.substitutions(segment));
+        const item = pending.shift();
+        // The directory a later segment runs in after `cd <dir> &&`
+        let dir = item.dir;
+        for (const segment of r.splitSegments(item.text)) {
+            pending.push(...r.substitutions(segment).map((text) => ({ text, dir })));
             const list = r.dropPrefixes(r.words(segment));
             if (list.length === 0) {
                 continue;
@@ -375,7 +378,7 @@ function hookTargets(command, kind, cwd) {
             const name = r.programName(list[0]);
             const shellIndex = r.shellCommandIndex(name, list);
             if (shellIndex > 0 && shellIndex < list.length) {
-                pending.push(r.argumentText(list[shellIndex]));
+                pending.push({ text: r.argumentText(list[shellIndex]), dir });
                 continue;
             }
             if (name === 'cd' && list.length === 2) {
@@ -889,6 +892,18 @@ function selfTest() {
             { tool_input: { command: 'cd ../other && git commit --amend --no-edit' } },
             { staged: 'T.M.received.cs\n', stagedIn: 'other' },
             true,
+        ],
+        [
+            'a cd after a shell wrapper does not move the commit inside it',
+            { tool_input: { command: "cd ../other && bash -c 'git commit --amend --no-edit'; cd ../clean" } },
+            { staged: 'T.M.received.cs\n', stagedIn: 'other' },
+            true,
+        ],
+        [
+            'a cd inside a shell wrapper stays inside it',
+            { tool_input: { command: "bash -c 'cd ../other'; git commit --amend --no-edit" } },
+            { staged: 'T.M.received.cs\n', stagedIn: 'other' },
+            false,
         ],
         [
             'a commit whose message comes from an editor still has its staged files checked',
