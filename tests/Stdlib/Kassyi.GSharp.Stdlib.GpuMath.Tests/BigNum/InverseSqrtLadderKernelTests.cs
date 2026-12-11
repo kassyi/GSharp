@@ -204,7 +204,8 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
         var traceWords = 2 + schedule.Levels.ToArray().Sum(level => level.P);
         var random = new Random(4001 + 31 * operandWords + marginWords);
         using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
-        IGpuAdvancedMathProvider handler = new KernelAdvancedMathHandler();
+        // The provider of the process: its twiddle tables belong to the CUDA context and are reused by transform length
+        IGpuAdvancedMathProvider handler = GSharpKernelProvider.Instance.KernelAdvancedMath;
 
         foreach (var (operandName, operand) in KernelOperands(operandWords, random, wide: false))
         {
@@ -378,10 +379,13 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
     // The residual check: a seed above Y*(2) makes R of the first level negative, a seed 2^40 below makes D too wide
     // (the word of R at the window end is 0x7f, above the 6 low bits it may use); each is reported at the next read of
     // the stream. A seed at the edge of the contract, 2^34 below, reports nothing and the stream reads. A seed 2^39
-    // below does not do: its first level is exact to the bound (the word is 0x3f), but the second level has a D that is
-    // too wide (0xc000), so the whole ladder reports; the word 0x3f alone is pinned on built words in
-    // LadderResidualCheckTests. The model says which level of the ladder breaks which bound.
+    // below passes the first level (the word is 0x3f) and breaks the second one (D is too wide, the word is 0xc000), so
+    // only a check that runs at every level of the loop reports it. The model says which level breaks first, and the
+    // message of the exception names the ladder kernel, not the Newton-Raphson correction.
     // mutant: GpuBigIntSqrtKernels.cu.cs:ExecuteLadderLevel the call of ReportLadderResidualOutOfRange removed
+    // mutant: GpuBigIntSqrtKernels.cu.cs:ExecuteLadderLevel `checksResidual && BlockIndex.X == 0` ->
+    //         `checksResidual && BlockIndex.X == 0 && row.P == 2` (the check of the first level only: the row of
+    //         2^39 reads)
     // mutant: GpuBigIntSqrtKernels.cu.cs:ExecuteLadderLevel `checksResidual && BlockIndex.X == 0` ->
     //         `false && BlockIndex.X == 0` (no row reports)
     // mutant: GpuBigIntSqrtKernels.cu.cs:ReportLadderResidualOutOfRange
@@ -390,15 +394,18 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
     // mutant: GpuBigIntSqrtKernels.cu.cs:ReportLadderResidualOutOfRange `(word >> 6) != 0u` -> `(word >> 5) != 0u`
     //         (the row of 2^34 reports: the word of its second level is 0x30; LadderResidualCheckTests pins the bound
     //         on built words)
-    // input: h = 8, m = 4, the seeds Y*(2) + 2^34, Y*(2) - 2^40 and Y*(2) - 2^34
+    // mutant: GpuCorrectionStatus.cs:Describe `"GpuBigIntDivRem.ApproximateInverseSqrt (InverseSqrtLadderMegaKernel): a
+    //         residual out of range"` -> `"GpuBigIntDivRem.InverseSqrt (InverseSqrtMega)"` (the Newton diagnostic)
+    // input: h = 8, m = 4, the seeds Y*(2) + 2^34, Y*(2) - 2^40, Y*(2) - 2^39 and Y*(2) - 2^34
     [SkippableTheory]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.SadPath)]
-    [InlineData(34, 1, true, "R is negative")]
-    [InlineData(40, -1, true, "D is too wide")]
-    [InlineData(34, -1, false, "the seed is at the edge of the contract")]
+    [InlineData(34, 1, 0, "R is negative")]
+    [InlineData(40, -1, 0, "D is too wide")]
+    [InlineData(39, -1, 1, "D is too wide at the second level only")]
+    [InlineData(34, -1, -1, "the seed is at the edge of the contract")]
     public void InverseSqrtLadder_SeedAtTheContractBound_ReportsOnlyOutsideIt(int distanceBits, int direction,
-        bool reports, string breaks)
+        int firstBrokenLevel, string breaks)
     {
         CudaCapability.EnsureGpuAvailable();
         const int OperandWords = 8;
@@ -408,22 +415,26 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
         var seed = InverseSqrtLadderReference.SeedTarget(operand, OperandWords)
             + direction * (BigInteger.One << distanceBits);
 
-        // The model, which keeps going on a broken level, says what is broken
-        var modelBroken = InverseSqrtLadderReference.Run(operand, schedule, seed).Levels
-            .Any(level => level.Residual.Sign < 0 || !InverseSqrtLadderReference.DFits(level));
-        Assert.True(modelBroken == reports, $"the model's levels do not agree that: {breaks}");
+        // The model, which keeps going on a broken level, says which level breaks first
+        var levels = InverseSqrtLadderReference.Run(operand, schedule, seed).Levels;
+        var modelFirstBroken = levels.ToList().FindIndex(
+            level => level.Residual.Sign < 0 || !InverseSqrtLadderReference.DFits(level));
+        Assert.True(modelFirstBroken == firstBrokenLevel,
+            $"the model's first broken level is {modelFirstBroken}, not {firstBrokenLevel}: {breaks}");
 
         using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
         using var operandBuffer = GpuBigUInt.FromBigInteger(workspace, operand, OperandWords);
         using var result = new GpuBigUInt(workspace, OperandWords + MarginWords);
         using var scope = new LadderOverrides(null, check: true);
-        IGpuAdvancedMathProvider handler = new KernelAdvancedMathHandler();
+        // The provider of the process: its twiddle tables belong to the CUDA context and are reused by transform length
+        IGpuAdvancedMathProvider handler = GSharpKernelProvider.Instance.KernelAdvancedMath;
 
         handler.TryApproximateInverseSqrtLadderMega(workspace, operandBuffer, result, MarginWords, seed);
 
-        if (reports)
+        if (firstBrokenLevel >= 0)
         {
-            Assert.Throws<InvalidOperationException>(() => result.ToBigInteger());
+            var exception = Assert.Throws<InvalidOperationException>(() => result.ToBigInteger());
+            Assert.Contains("InverseSqrtLadderMegaKernel", exception.Message);
         }
         else
         {
@@ -479,6 +490,36 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
         Assert.Equal(0, Runs(2, notNormalized, OperandWords));
         Assert.Equal(0, Runs(1, oneWord, 1));
         Assert.Equal(0, Runs(2, normalized, OperandWords, exact: true));
+    }
+
+    // A result buffer of the wrong width goes to the Newton-Raphson path, which refuses it: the ladder never runs on it.
+    // The control with the right width runs the ladder once.
+    // mutant: GpuBigIntDivRem.Sqrt.cs:TryApproximateInverseSqrtLadder `result.NumWords != n + marginWords` removed
+    //         (the ladder runs on the 13 words and nothing is thrown)
+    // input: h = 8, m = 4, with the result of 13 words and, as the control, of 12 words
+    [SkippableFact]
+    [Category(TestCategory.Stdlib)]
+    [Scenario(TestScenario.SadPath)]
+    public void InverseSqrtLadder_ResultOfTheWrongWidth_IsRefusedWithoutRunningTheLadder()
+    {
+        CudaCapability.EnsureGpuAvailable();
+        const int OperandWords = 8;
+        const int MarginWords = 4;
+        var operand = (BigInteger.One << (32 * OperandWords - 2)) + 977;
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var operandBuffer = GpuBigUInt.FromBigInteger(workspace, operand, OperandWords);
+        using var tooWide = new GpuBigUInt(workspace, OperandWords + MarginWords + 1);
+        using var exact = new GpuBigUInt(workspace, OperandWords + MarginWords);
+        using var scope = new LadderOverrides(minWords: 2);
+        var runsBefore = workspace.InverseSqrtLadderRuns;
+
+        Assert.Throws<ArgumentException>(
+            () => GpuBigIntDivRem.ApproximateInverseSqrt(operandBuffer, tooWide, MarginWords));
+        Assert.Equal(runsBefore, workspace.InverseSqrtLadderRuns);
+
+        GpuBigIntDivRem.ApproximateInverseSqrt(operandBuffer, exact, MarginWords);
+        Assert.True(exact.ToBigInteger().Sign > 0, "the result of the control is read");
+        Assert.Equal(runsBefore + 1, workspace.InverseSqrtLadderRuns);
     }
 
     // Large operands, through the second launch's transposed and shifted transforms of the widest levels: the result
