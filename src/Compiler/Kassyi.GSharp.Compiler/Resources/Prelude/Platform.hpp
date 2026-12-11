@@ -1,3 +1,11 @@
+// The generated code relies on the C++17 order of evaluation (b before a in a = b, the left operand first in << and
+// a[i], the function of a call before its arguments). MSVC reports its standard in _MSVC_LANG; __cplusplus stays
+// 199711L there without /Zc:__cplusplus.
+#if defined(_MSVC_LANG)
+static_assert(_MSVC_LANG >= 201703L, "G#: the generated C++ relies on the C++17 order of evaluation; compile it with C++17 or later");
+#else
+static_assert(__cplusplus >= 201703L, "G#: the generated C++ relies on the C++17 order of evaluation; compile it with C++17 or later");
+#endif
 #include <cmath>
 #include <algorithm>
 #include <cstdint>

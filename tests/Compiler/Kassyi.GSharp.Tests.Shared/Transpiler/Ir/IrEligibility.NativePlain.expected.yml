@@ -1266,6 +1266,15 @@
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.DivisionChain", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.DivisionChain", unsupported: "NativePlain:IrCompoundAssignment/-", count: 3}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.DivisionChainKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementPlusThrowingConversion", kind: "DeviceFunction", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementPlusThrowingConversion", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementPlusThrowingConversion", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementPlusThrowingConversion", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementPlusThrowingConversion", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementPlusThrowingConversion", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementPlusThrowingConversion", unsupported: "NativePlain:IrInitializedObject/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementPlusThrowingConversion", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementPlusThrowingConversionKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndex", kind: "DeviceFunction", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndex", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndex", unsupported: "NativePlain:IrAssignment/-", count: 1}
@@ -1399,6 +1408,15 @@
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.TargetWritesValueReads", unsupported: "NativePlain:IrIncrement/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.TargetWritesValueReads", unsupported: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.TargetWritesValueReadsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ThrowingConversionPlusElement", kind: "DeviceFunction", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ThrowingConversionPlusElement", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ThrowingConversionPlusElement", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ThrowingConversionPlusElement", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ThrowingConversionPlusElement", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ThrowingConversionPlusElement", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ThrowingConversionPlusElement", unsupported: "NativePlain:IrInitializedObject/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ThrowingConversionPlusElement", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ThrowingConversionPlusElementKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ValueWritesIndex", kind: "DeviceFunction", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ValueWritesIndex", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.ValueWritesIndex", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}

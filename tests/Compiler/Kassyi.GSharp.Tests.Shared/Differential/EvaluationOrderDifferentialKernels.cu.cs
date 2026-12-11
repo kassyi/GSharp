@@ -433,4 +433,33 @@ public static partial class EvaluationOrderDifferentialKernels
     [GpuKernel]
     public static void ParenthesizedNullElementDivideKernel(int[] o, int[]? a, int i, int x, int y) =>
         o[0] = ParenthesizedNullElementDivide(a, i, x, y);
+
+    [GpuDeviceFunction]
+    private static int ElementPlusThrowingConversion(int[]? a, int i, int y)
+    {
+        var w = new ThrowingConversionWrap { V = y };
+        return a[i] + w;
+    }
+
+    [GpuKernel]
+    public static void ElementPlusThrowingConversionKernel(int[] o, int[]? a, int i, int y) =>
+        o[0] = ElementPlusThrowingConversion(a, i, y);
+
+    [GpuDeviceFunction]
+    private static int ThrowingConversionPlusElement(int[]? a, int i, int y)
+    {
+        var w = new ThrowingConversionWrap { V = y };
+        return w + a[i];
+    }
+
+    [GpuKernel]
+    public static void ThrowingConversionPlusElementKernel(int[] o, int[]? a, int i, int y) =>
+        o[0] = ThrowingConversionPlusElement(a, i, y);
+}
+
+public struct ThrowingConversionWrap
+{
+    public int V;
+
+    public static implicit operator int(ThrowingConversionWrap w) => 100 / w.V;
 }

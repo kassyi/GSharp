@@ -73,10 +73,19 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
         GpuBigUInt resultBuffer)
     {
         ScalarResultWidth.ThrowIfNarrower(leftOperand, resultBuffer);
-        GpuBigIntScalarKernels.LaunchScalarSubKernelPtr(
-            leftOperand.ToProxy(), rightOperand, resultBuffer.ToProxy(), leftOperand.NumWords,
-            resultBuffer.NumWords, workspace.CorrectionStatusProxy,
-            gridDimX: 1, blockDimX: ScalarResultWidth.BlockSize(leftOperand), hStream: workspace.Stream);
+        if (GridWideAddSubtract.Applies(leftOperand.NumWords))
+        {
+            GridWideAddSubtract.SubtractScalar(workspace, leftOperand, rightOperand, resultBuffer);
+        }
+        else
+        {
+            GpuBigIntScalarKernels.LaunchScalarSubKernelPtr(
+                leftOperand.ToProxy(), rightOperand, resultBuffer.ToProxy(), leftOperand.NumWords,
+                resultBuffer.NumWords, workspace.CorrectionStatusProxy,
+                gridDimX: 1, blockDimX: ScalarResultWidth.BlockSize(leftOperand), hStream: workspace.Stream);
+            workspace.ScalarSubtractLaunches.CountSingleBlock();
+        }
+
         workspace.CorrectionStatus?.MarkPending();
     }
 

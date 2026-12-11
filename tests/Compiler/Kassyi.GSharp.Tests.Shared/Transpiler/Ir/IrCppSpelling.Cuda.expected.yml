@@ -4410,6 +4410,14 @@
   "EvaluationOrderDifferentialKernels.DivisionChainKernel":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
+  "EvaluationOrderDifferentialKernels.ElementPlusThrowingConversion":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "EvaluationOrderDifferentialKernels.ElementPlusThrowingConversionKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
   "EvaluationOrderDifferentialKernels.ElementShiftCountWritesIndex":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 4}
@@ -4583,6 +4591,14 @@
     "IrConstant/Literal": {matched: 1}
     "IrConversion/FloatToInteger": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 3}
+  "EvaluationOrderDifferentialKernels.ThrowingConversionPlusElement":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "EvaluationOrderDifferentialKernels.ThrowingConversionPlusElementKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
   "EvaluationOrderDifferentialKernels.ValueWritesIndex":
     "IrBinary/Helper": {unobservable: 6}
     "IrConstant/Literal": {matched: 6}

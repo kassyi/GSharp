@@ -17,6 +17,18 @@ internal sealed class GpuWorkspaceLaunchRecord
     private long _modPowGraphLaunches;
 
     /// <summary>
+    /// Gets the launch counts of <c>BigIntWideOps.AddSubtract</c> on this workspace, which tests read to see whether
+    /// the one-block kernel or the two grid-wide passes ran.
+    /// </summary>
+    internal GridWideLaunchCounts AddSubtract { get; } = new();
+
+    /// <summary>
+    /// Gets the launch counts of the scalar subtraction on this workspace, which tests read to see whether the
+    /// one-block kernel or the two grid-wide passes ran.
+    /// </summary>
+    internal GridWideLaunchCounts ScalarSubtract { get; } = new();
+
+    /// <summary>
     /// Gets the block size of the most recent ModPow NTT mega-kernel launch on this workspace, which the tests read to
     /// verify the launcher's block-size rule.
     /// </summary>
