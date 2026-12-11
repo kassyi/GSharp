@@ -242,13 +242,18 @@ function literalArgument(raw, r) {
     return /\$/.test(word.replace(/'[^']*'/g, '')) ? null : text;
 }
 
-// The message of one `git [global options] commit ...` word list, or null when it is not a commit, the message comes
-// from an editor, another commit or stdin, or the shell computes it.
+// The commit of one `git [global options] commit ...` word list, or null when it is not a commit. Its text is null when
+// the message comes from an editor, another commit or stdin, or the shell computes it.
 function gitCommitTarget(list, cwd, r) {
     let i = 1;
+    // The directory git runs in: each -C <dir> is resolved against the one before it, as git does
+    let dir = cwd;
+    let amend = false;
     for (; i < list.length; i++) {
         const option = r.argumentText(list[i]);
-        if (['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path'].includes(option)) {
+        if (option === '-C' && i + 1 < list.length) {
+            dir = path.resolve(dir, r.argumentText(list[++i]));
+        } else if (['-c', '--git-dir', '--work-tree', '--namespace', '--exec-path'].includes(option)) {
             i++;
         } else if (!option.startsWith('-')) {
             break;
@@ -258,6 +263,9 @@ function gitCommitTarget(list, cwd, r) {
         return null;
     }
 
+    // A commit whose message is not known here (an editor, another commit, stdin, a computed value): its staged files
+    // are still checked, its message is left to CI.
+    const unread = () => ({ kind: 'commit', text: null, allowHeaderOnly: false, dir, amend });
     const messages = [];
     let file = null;
     for (let j = i + 1; j < list.length; j++) {
@@ -267,8 +275,11 @@ function gitCommitTarget(list, cwd, r) {
         if (word === '--') {
             break;
         }
+        if (word === '--amend') {
+            amend = true;
+        }
         if (/^--(no-edit|fixup|squash|reuse-message|reedit-message|allow-empty-message)\b/.test(word)) {
-            return null;
+            return unread();
         }
         if (word === '-m' || word === '--message') {
             messages.push(next());
@@ -283,7 +294,7 @@ function gitCommitTarget(list, cwd, r) {
             for (let k = 1; k < word.length; k++) {
                 const letter = word[k];
                 if (letter === 'c' || letter === 'C') {
-                    return null;
+                    return unread();
                 }
                 if (letter === 'm' || letter === 'F') {
                     const attached = raw.slice(raw.indexOf(letter, 1) + 1);
@@ -303,22 +314,23 @@ function gitCommitTarget(list, cwd, r) {
     if (messages.length > 0) {
         const parts = messages.map((raw) => (raw === null ? null : literalArgument(raw, r)));
         if (parts.includes(null)) {
-            return null;
+            return unread();
         }
         text = parts.join('\n\n');
     } else if (file !== null) {
         const name = literalArgument(file, r);
         if (name === null || name === '-') {
-            return null;
+            return unread();
         }
-        const fullPath = path.resolve(cwd, name);
+        // git reads -F <file> after it has moved to the -C directory
+        const fullPath = path.resolve(dir, name);
         try {
             text = fs.readFileSync(fullPath, 'utf8');
         } catch {
-            return null;
+            return unread();
         }
     }
-    return text === null ? null : { kind: 'commit', text, allowHeaderOnly: isMergeCommitMessage(text) };
+    return text === null ? unread() : { kind: 'commit', text, allowHeaderOnly: isMergeCommitMessage(text), dir, amend };
 }
 
 // The title of one `gh pr create|edit ... --title <t>` word list, or null.
@@ -351,6 +363,8 @@ function hookTargets(command, kind, cwd) {
     const r = shellReader.createReader(kind);
     const targets = [];
     const pending = [command];
+    // The directory a later segment runs in after `cd <dir> &&`
+    let dir = cwd;
     while (pending.length > 0) {
         for (const segment of r.splitSegments(pending.shift())) {
             pending.push(...r.substitutions(segment));
@@ -364,8 +378,12 @@ function hookTargets(command, kind, cwd) {
                 pending.push(r.argumentText(list[shellIndex]));
                 continue;
             }
+            if (name === 'cd' && list.length === 2) {
+                dir = path.resolve(dir, r.argumentText(list[1]));
+                continue;
+            }
             const target =
-                name === 'git' ? gitCommitTarget(list, cwd, r) : name === 'gh' ? ghPrTitle(list, r) : null;
+                name === 'git' ? gitCommitTarget(list, dir, r) : name === 'gh' ? ghPrTitle(list, r) : null;
             if (target !== null) {
                 targets.push(target);
             }
@@ -400,7 +418,7 @@ function gitInDirectory(cwd) {
             return execFileSync('git', ['-C', cwd, ...args], {
                 encoding: 'utf8',
                 stdio: ['ignore', 'pipe', 'ignore'],
-                timeout: 5000,
+                timeout: 2000,
             });
         } catch {
             return null;
@@ -426,9 +444,9 @@ function stagedSnapshotErrors(git) {
 // The first fix commit of a branch for an issue that already has two or more fix pull requests merged asks for the
 // invariant those fixes broke, written as one sentence (form-coverage-matrix §4). The issue is the one in the branch
 // name (<type>/issue-<n>-<slug>); a branch without one is not checked.
-function repeatedFixErrors(text, git) {
+function repeatedFixErrors(text, git, amend) {
     const header = headerPattern.exec(String(text).split(/\r?\n/)[0] || '');
-    if (header === null || header.groups.type !== 'fix' || /^\s*-\s*Invariant:\s*\S/m.test(text)) {
+    if (header === null || header.groups.type !== 'fix' || /^[ \t]*-[ \t]*Invariant:[ \t]*\S/m.test(text)) {
         return [];
     }
     const branch = (git(['rev-parse', '--abbrev-ref', 'HEAD']) || '').trim();
@@ -436,7 +454,8 @@ function repeatedFixErrors(text, git) {
     if (issue === null) {
         return [];
     }
-    const branchLog = git(['log', '--no-merges', '--format=%s', 'origin/main..HEAD']);
+    // --amend replaces HEAD, so HEAD itself is not an earlier fix of the branch
+    const branchLog = git(['log', '--no-merges', '--format=%s', amend ? 'origin/main..HEAD^' : 'origin/main..HEAD']);
     const merges = git(['log', '--merges', '--format=%s', 'origin/main']);
     if (branchLog === null || merges === null || branchLog.split(/\r?\n/).some((subject) => /^fix\b/.test(subject))) {
         return [];
@@ -466,6 +485,7 @@ function hookAnswer(input, processCwd = process.cwd(), git = gitInDirectory) {
     const kind = antigravity || input.tool_name === 'PowerShell' ? 'pwsh' : 'bash';
     const targets = hookTargets(command, kind, cwd);
     const findings = targets
+        .filter((target) => target.text !== null)
         .map((target) => ({
             target,
             errors: validateCommitMessage(target.text, {
@@ -474,19 +494,15 @@ function hookAnswer(input, processCwd = process.cwd(), git = gitInDirectory) {
             }),
         }))
         .filter((finding) => finding.errors.length > 0);
-    const commits = targets.filter((target) => target.kind === 'commit');
-    const run = commits.length > 0 ? git(cwd) : null;
-    const contentErrors =
-        run === null
-            ? []
-            : [
-                  ...stagedSnapshotErrors(run).map((error) => `The commit ${error}`),
-                  ...commits.flatMap((target) =>
-                      repeatedFixErrors(target.text, run).map(
-                          (error) => `Commit "${target.text.split(/\r?\n/)[0]}" ${error}`,
-                      ),
-                  ),
-              ];
+    // Each commit is checked in the directory git commits in (git -C <dir> commit ...)
+    const contentErrors = targets
+        .filter((target) => target.kind === 'commit')
+        .flatMap((target) => {
+            const run = git(target.dir);
+            const subject = target.text === null ? 'whose message is not read here' : `"${target.text.split(/\r?\n/)[0]}"`;
+            const fixErrors = target.text === null ? [] : repeatedFixErrors(target.text, run, target.amend);
+            return [...stagedSnapshotErrors(run), ...fixErrors].map((error) => `Commit ${subject} ${error}`);
+        });
     if (findings.length === 0 && contentErrors.length === 0) return null;
 
     const formatReason =
@@ -794,12 +810,16 @@ function selfTest() {
     // Content checks, with git answers given per command: staged snapshot output, and the first fix commit of a
     // branch for an issue that already has two fix pull requests merged
     const fakeGit =
-        ({ staged = '', branch = 'fix/issue-991-receiver', branchLog = '', merges = '' }) =>
-        () =>
+        ({ staged = '', stagedIn = null, branch = 'fix/issue-991-receiver', branchLog = '', merges = '' }) =>
+        (dir) =>
         (args) =>
             args[0] === 'diff'
-                ? staged
-                : args[0] === 'rev-parse'
+                ? stagedIn === null || dir.endsWith(stagedIn)
+                    ? staged
+                    : ''
+                : args.includes('origin/main..HEAD^')
+                  ? ''
+                  : args[0] === 'rev-parse'
                   ? `${branch}\n`
                   : args.includes('--merges')
                     ? merges
@@ -838,6 +858,54 @@ function selfTest() {
         ],
         ['branch without an issue', fixCommit(validFixBody), { merges: twoMerged, branch: 'fix/receiver' }, false],
         ['feat commit on the branch', featCommit, { merges: twoMerged }, false],
+        [
+            'an empty Invariant line does not count',
+            fixCommit(validFixBody.replace('- Symptom:', '  - Invariant:\n- Symptom:')),
+            { merges: twoMerged },
+            true,
+        ],
+        [
+            'amending the only fix commit of the branch is still checked',
+            {
+                tool_input: {
+                    command: `git commit --amend -m "$(cat <<'EOF'\nfix(compiler): order the receiver\n\n${validFixBody}\nEOF\n)"`,
+                },
+            },
+            { merges: twoMerged, branchLog: 'fix(compiler): order the receiver\n' },
+            true,
+        ],
+        [
+            'git -C reads the index of the directory it names',
+            {
+                tool_input: {
+                    command: `git -C ../other commit -m "$(cat <<'EOF'\nfeat(queue): key projects\n\n${validNonFixBody}\nEOF\n)"`,
+                },
+            },
+            { staged: 'T.M.received.cs\n', stagedIn: 'other' },
+            true,
+        ],
+        [
+            'cd before the commit moves the index that is read',
+            { tool_input: { command: 'cd ../other && git commit --amend --no-edit' } },
+            { staged: 'T.M.received.cs\n', stagedIn: 'other' },
+            true,
+        ],
+        [
+            'a commit whose message comes from an editor still has its staged files checked',
+            { tool_input: { command: 'git commit' } },
+            { staged: 'T.M.received.cs\n' },
+            true,
+        ],
+        [
+            'snapshot output staged in another directory does not stop this commit',
+            {
+                tool_input: {
+                    command: `git -C ../clean commit -m "$(cat <<'EOF'\nfeat(queue): key projects\n\n${validNonFixBody}\nEOF\n)"`,
+                },
+            },
+            { staged: 'T.M.received.cs\n', stagedIn: 'other' },
+            false,
+        ],
     ];
     for (const [name, payload, answers, expectedDenied] of contentCases) {
         const denied = hookAnswer(payload, process.cwd(), fakeGit(answers)) !== null;
@@ -990,16 +1058,21 @@ function checkCommits(base, head, github) {
         .map((entry) => ({ sha: entry.slice(0, entry.indexOf('\t')), raw: entry.slice(entry.indexOf('\t') + 1) }));
     const commits = findInvalidCommits(entries, (sha) => descendsFromCutoff(sha, root));
 
-    // The snapshot test output the range adds or changes; the hook stops it at commit time, this catches the commits
-    // made without the hook
-    const snapshots = execFileSync('git', ['diff', '--name-only', '--diff-filter=ACMR', `${base}...${head}`], {
-        cwd: root,
-        encoding: 'utf8',
-    })
-        .split(/\r?\n/)
-        .filter((name) => receivedSnapshot.test(name));
+    // The snapshot test output any commit of the range adds or changes: a merge keeps every commit, so a file added
+    // by one commit and deleted by the next stays in the history. The hook stops it at commit time; this catches the
+    // commits made without the hook.
+    const snapshots = [
+        ...new Set(
+            execFileSync('git', ['log', '--no-merges', '--diff-filter=ACMR', '--name-only', '--format=', `${base}..${head}`], {
+                cwd: root,
+                encoding: 'utf8',
+            })
+                .split(/\r?\n/)
+                .filter((name) => receivedSnapshot.test(name)),
+        ),
+    ];
     for (const name of snapshots) {
-        const text = `${name} is snapshot test output and is never committed; remove it from the branch`;
+        const text = `${name} is snapshot test output and is never committed; remove it from the commit that adds it`;
         console.log(github ? `::error file=${name},title=Snapshot output::${text}` : text);
     }
 
