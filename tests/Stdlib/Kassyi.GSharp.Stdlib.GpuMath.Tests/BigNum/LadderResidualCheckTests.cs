@@ -24,8 +24,8 @@ public class LadderResidualCheckTests
     // mutant: GpuBigIntSqrtKernels.cu.cs:ReportLadderResidualOutOfRange `int idx = windowEnd +` -> `int idx = 0 +`
     //         (the rows with a set word inside the window report)
     // mutant: GpuBigIntSqrtKernels.cu.cs:ReportLadderResidualOutOfRange `idx < residualWords` -> `idx <= residualWords`
-    //         (reads one word past the end: the row of a residual whose window covers it all reports, from the
-    //         0xffffffff after the array)
+    //         (reads the word after the residual, which every row sets to 0xffffffff: the rows that expect no report
+    //         report)
     // input: the word at the window end 0x3f, 0x40 and all ones; a word above it, the top one (a negative R), and one
     //        beyond the first stride of the block; words inside the window; a window that ends with the residual
     [SkippableTheory]
@@ -45,7 +45,9 @@ public class LadderResidualCheckTests
     {
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
-        var residual = new uint[residualWords];
+        // The word after the residual is never read: it is all ones, so that a read past the end shows
+        var residual = new uint[residualWords + 1];
+        residual[residualWords] = 0xffffffffu;
         residual[wordIndex] = value;
         var status = new uint[2];
 
@@ -54,6 +56,7 @@ public class LadderResidualCheckTests
             residual, status, residualWords, windowEnd, gridDimX: 1, blockDimX: 32);
 
         Assert.Equal(expectedReports, status[0]);
-        Assert.Equal(expectedReports == 0u ? 0u : GpuBigIntDivRemKernels.InverseSqrtLadderResidualOutOfRange, status[1]);
+        var expectedCode = expectedReports == 0u ? 0u : GpuBigIntDivRemKernels.InverseSqrtLadderResidualOutOfRange;
+        Assert.Equal(expectedCode, status[1]);
     }
 }

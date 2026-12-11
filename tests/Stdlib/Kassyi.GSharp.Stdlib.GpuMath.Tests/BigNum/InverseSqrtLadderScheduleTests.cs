@@ -243,7 +243,8 @@ public class InverseSqrtLadderScheduleTests
 
     // The launcher splits the ladder at the first level above a length, which needs the lengths to never decrease; a
     // schedule that decreases is refused, and equal neighbours (the common case below 1024 points) are allowed.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:ThrowIfLengthsDecrease `levels[i].Length < levels[i - 1].Length` -> `levels[i].Length <= levels[i - 1].Length`
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:ThrowIfLengthsDecrease
+    //         `levels[i].Length < levels[i - 1].Length` -> `levels[i].Length <= levels[i - 1].Length`
     // mutant: InverseSqrtLadderSchedule.cs:ThrowIfLengthsDecrease `levels[i].Length < levels[i - 1].Length` ->
     //         `levels[i].Length > levels[i - 1].Length`
     // equivalent: removing the call in Build, because the lengths of the levels that Build makes never decrease (p

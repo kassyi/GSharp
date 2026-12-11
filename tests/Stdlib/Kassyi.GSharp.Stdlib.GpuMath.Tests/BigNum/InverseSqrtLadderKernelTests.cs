@@ -173,7 +173,8 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
     // mutant: GpuBigIntSqrtKernels.cu.cs:ExecuteLadderLevel `row.DShiftBits);` of the shift into small ->
     //         `row.DShiftBits + 1);`
     // mutant: GpuBigIntSqrtKernels.cu.cs:ExecuteLadderLevel the transform of A_k
-    //         `ExecuteNttTransformOperand32( core, length, ops.TargetOperand, row.AFirstWord, aWords, nttScratch.Kept2)`
+    //         `ExecuteNttTransformOperand32( core, length, ops.TargetOperand, row.AFirstWord, aWords,
+    //         nttScratch.Kept2)`
     //         run only at the first level of a launch (level 1 at h = 1, and h = 6 with m = 0; equivalent at h = 2
     //         and 3)
     // mutant: GpuBigIntSqrtKernels.cu.cs:ExecuteLadderLevel the inverse of S * A_k
@@ -270,7 +271,8 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
     // mutant: GpuBigIntDivRemKernels.NttProduct32.cu.cs:ExecuteNttTransformOperand32 the `Gpu.SyncGrid();` after the
     //         unpack removed (red in every run)
     // mutant: GpuBigIntSqrtKernels.cu.cs:ExecuteLadderLevel the grid sync after the update of Y
-    //         `AddSmallSigned(yOut, p, -1)); Gpu.SyncGrid();` removed (red in every run, in the shapes that have a second launch)
+    //         `AddSmallSigned(yOut, p, -1)); Gpu.SyncGrid();` removed (red in every run, in the shapes that have a
+    //         second launch)
     // mutant (equivalent): GpuBigIntSqrtKernels.cu.cs:InverseSqrtLadderMegaKernel `dims.LadderLevelEnd == levelCount`
     //         -> `levelCount > 0` (the first launch writes the result too, and the second launch of the same stream
     //         overwrites every word of it; with one launch the two conditions are the same)
