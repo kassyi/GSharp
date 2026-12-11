@@ -26,11 +26,13 @@ list of cases was read as the definition".
      element, span element, inline array, pointer deref, indexer, ref-returning property, `?.` receiver.
      Classify a receiver by the root of its access path, not by its outer shape (the #991 rule that finally
      held, with a 99-cell test matrix).
-   - Bodies: a block body and an expression body are two forms (#2449 follow-ups 1926efe45, 717dca274, on the
-     #2449 branch, fixed only the expression-bodied ones); so are local functions, lambdas and extension-block instance members
+   - Bodies: a block body and an expression body are two forms (the first
+     #2449 follow-ups fixed only the expression-bodied ones); so are local functions, lambdas and extension-block instance members
      (missing from one design's form table; efe9a4376, the generator crashed and every kernel lost its output).
-   - Copies: nodes made by lowering (SyncGrid rewrites, iterator inlining, generic closed copies) are outside
-     the compilation; resolve the original node before asking the semantic model (f3bb72861).
+   - Copies: nodes made by lowering (SyncGrid rewrites, iterator inlining) are outside the compilation; resolve
+     the original node before asking the semantic model. A closed copy of a generic declaration is a member of a
+     derived compilation: ask its semantics through `GetCompilationNode`, and use the original location only to
+     report (generator-invariants §2).
    - Callees: a call graph built from `InvocationExpressionSyntax` misses operator-macro targets and
      implicit-`this` receivers. Use the one callee walk (`DirectCallees`, c9ed19e29) instead of a new one;
      82ade2d6f named this root cause in its own body and still patched it locally, and #2273 followed.
@@ -77,9 +79,9 @@ A classifier over an open set (calls, operators, properties, shell commands, fil
 
 ## 4. The second follow-up fix is a stop sign
 
-Before committing a fix, count earlier fix commits for the same issue:
-`git log --oneline --grep "#<n>" | grep -c " fix"`.
-If this would be the third, stop patching. Write the invariant as a closed rule (section 1), then implement
+Before committing a fix, count the fix pull requests already merged for the same issue:
+`git log --merges --format=%s origin/main | grep -cE '/fix/issue-<n>(-|$)'`.
+If this one would be the third, stop patching. Write the invariant as a closed rule (section 1), then implement
 it once. The commit hook (`scripts/human/check-commit-messages.js`) asks for this: the first fix commit of an
 `issue-<n>` branch, when two fix pull requests for the issue are already merged, needs a line
 `  - Invariant: <one sentence>` under "- Technical background:". Chains that ended only this way:

@@ -15,7 +15,8 @@ second most common reason a bug was missed (about 320 commits). Every entry belo
 1. Write the smallest C# program that exercises the construct with hostile values (0, -1, MinValue, MaxValue,
    NaN, -0.0, an aliased `ref`, a throwing operand) and run it with `dotnet run`. Its output is the expected value.
 2. Run the same program through G# on all three paths (CUDA, native, managed) and compare.
-3. Compile the emitted C++ with MSVC, g++ and nvcc. Each of the three has accepted code another rejected.
+3. Compile the native C++ output with MSVC and g++, and the CUDA output with nvcc (the CUDA prelude refuses a
+   compiler without the nvcc version macro). Each compiler has accepted code another rejected.
 4. For any constant (NTT primes, roots, Barrett constants, CRT inverses), recompute it with
    `python -I -c` before trusting it (fc967f72d changed all of them without saying so; 93d509216 "fixed" a
    ModAdd wrap that a Python check over 800k inputs shows never happened).
@@ -33,7 +34,8 @@ written, each for one more position. Check every new form against this list:
   call arguments still misordered on CPU; 10 fixes).
 - An operand with a user-defined implicit conversion that throws (#2777).
 - Two operands that each run a check: C# throws the earlier one's exception.
-- Roslyn: `IInvocationOperation.Arguments` is in parameter order, not written order; named arguments
+- Roslyn: `IInvocationOperation.Arguments` is in written order, not parameter order; find an argument's parameter
+  by `argument.Parameter.Ordinal`, never by its position in the list. Named arguments
   (#1059 / #1260 / #1263 family: the same ordinal-indexing bug existed in four argument writers,
   f8cd3cbcb, 99decb4bb).
 - A long chain of sequenced operators must not nest one lambda per operator (#2729; MSVC C1061 nesting limit).
@@ -93,7 +95,7 @@ written, each for one more position. Check every new form against this list:
 ## 7. Toolchain and API assumptions
 
 - MSVC accepts what g++/nvcc reject and the reverse (`long long{}` d78f8e3a4, an MSVC ambiguity b52270f9f,
-  g++ declaration order 6d61f13fa, `__int128` 79279315f). Compile with all three before claiming done.
+  g++ declaration order 6d61f13fa, `__int128` 79279315f). Compile each output with its compilers before claiming done.
 - nvcc 13.4 at -O3 miscompiles `c ? T{} : v` when T has a user constructor member; write `T()` (#2022-era fix).
 - nvcc keeps `__align__` of float2/float4 under `#pragma pack` (#962-era fix).
 - gcc strict aliasing breaks type punning through pointers (a8ef905d7, #1858).
@@ -111,7 +113,7 @@ written, each for one more position. Check every new form against this list:
 ## 8. Checklist
 
 - [ ] A `dotnet run` oracle with hostile values gives the expected output, and all three paths match it
-- [ ] The emitted C++ compiles with MSVC, g++ and nvcc
+- [ ] The native C++ output compiles with MSVC and g++, the CUDA output with nvcc
 - [ ] Every operand position of the new form goes through `EvaluationOrder` (or is one C++17 already sequences)
 - [ ] Integer forms were checked against the table in §3, floating forms against §4
 - [ ] Aliased calls `f(ref x, ref x)`, `op(x, x -> x)` and non-adjacent pairs `(0, 2)` of N=3 are tested

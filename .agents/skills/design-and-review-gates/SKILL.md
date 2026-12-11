@@ -35,7 +35,8 @@ design stages: writing the design and reviewing the result. The implementer stag
    gcc tail calls that hide stack growth, nvcc version differences (d7a2ce9d3, fdc14072d, 21016fb6e for kept
    stacks; #2665 for recursion depth).
 8. **Take the oracle from the target, not from the old model.** A CPU model written from the old CPU path
-   inherits its bugs; take expected values from GPU runs or from C# itself.
+   inherits its bugs; take expected values from GPU runs or from C# itself. Where the GPU leaves a value open
+   within bounds (`Warp.ActiveMask()`), one recorded GPU result is not an oracle: check the bounds the spec gives.
 9. **Track planned splits.** If the design says "PR 2 adds X", record X as an open item with an owner. #2429
    was a dropped split PR, not a design gap. The semantics spec promises bounds for `Warp.ActiveMask()` in
    loops that CUDA does not keep for a loop with a thread-dependent jump (#2336, open): a spec must not claim
@@ -48,13 +49,14 @@ design stages: writing the design and reviewing the result. The implementer stag
 1. **Prove the new path ran.** Count launches, frames or calls on the new path and fail on 0. A fallback that
    quietly takes the old path makes every test pass. Keep the list of expected fallbacks as a checked-in file
    that the test compares (one survey of the test kernels found 174 real ReachesWarpShuffle fallbacks and 59 real Cooperative ones).
-2. **Diff the outputs, not only the pass/fail.** Compare the paths canonically (sorted, normalised floats) so
+2. **Diff the outputs, not only the pass/fail.** Compare the paths canonically (normalised floats; sorted only where the output is a multiset) so
    that two paths agreeing on UB is visible: in the #2573 work MSVC gave -1 and nvcc gave 0.
 3. **Fix the rule, not the reported case.** Ask "which other forms reach this code?" before approving. Read
    the trait's definition, not its name (`ReachesBlockBarrier` is true for a grid sync, a41f99a3d). Identity is
    a key, never display text (f6d04c322, #2421 follow-ups).
 4. **Count the chain.** If this is the third fix for the same issue, stop approving patches and ask for the
-   invariant to be rewritten (`git log --oneline --grep "#<n>" | grep -c " fix"`; see `form-coverage-matrix`).
+   invariant to be rewritten (count merged fix pull requests:
+   `git log --merges --format=%s origin/main | grep -cE '/fix/issue-<n>(-|$)'`; see `form-coverage-matrix`).
 5. **Check the message against the diff.** Commits claimed a ModAdd fix that changed nothing (93d509216,
    7fece29f6), replaced NTT primes and Barrett constants without saying so (fc967f72d), fixed only a newly
    copied file (466d78717), or added a hard-coded absolute log path
