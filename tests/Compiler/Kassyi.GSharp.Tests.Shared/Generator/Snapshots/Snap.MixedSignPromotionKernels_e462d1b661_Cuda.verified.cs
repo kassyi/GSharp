@@ -528,7 +528,11 @@ public static partial class AotContexts
 public const string IntPairsKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__MixedSignPromotionKernels__IntPairsKernel(GSharpArray<unsigned int> __gsharp_id_0_us, GSharpArray<int> __gsharp_id_1_ns, GSharpArray<long long> __gsharp_id_2_values, GSharpArray<int> __gsharp_id_3_flags, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_4_pair = (int)threadIdx.x;
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__MixedSignPromotionKernels__IntOperators(__gsharp_array_at(__gsharp_id_0_us, __gsharp_div_i32(__gsharp_id_4_pair,__gsharp_array_ref(__gsharp_id_1_ns, 1664852753u).length,2078038145u), 2114482903u),__gsharp_array_at(__gsharp_id_1_ns, __gsharp_rem_i32(__gsharp_id_4_pair,__gsharp_array_ref(__gsharp_id_1_ns, 174032885u).length,2117174365u), 445879127u),__gsharp_id_2_values,__gsharp_id_3_flags,__gsharp_id_4_pair);
+([&]() {
+unsigned int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_us, __gsharp_div_i32(__gsharp_id_4_pair,__gsharp_array_ref(__gsharp_id_1_ns, 1664852753u).length,2078038145u), 2114482903u);
+int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_ns, __gsharp_rem_i32(__gsharp_id_4_pair,__gsharp_array_ref(__gsharp_id_1_ns, 174032885u).length,2117174365u), 445879127u);
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__MixedSignPromotionKernels__IntOperators(__gsharp_seq_0,__gsharp_seq_1,__gsharp_id_2_values,__gsharp_id_3_flags,__gsharp_id_4_pair);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -785,7 +789,11 @@ finally
 public const string ShortPairsKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__MixedSignPromotionKernels__ShortPairsKernel(GSharpArray<unsigned int> __gsharp_id_0_us, GSharpArray<short> __gsharp_id_1_ss, GSharpArray<long long> __gsharp_id_2_values, GSharpArray<int> __gsharp_id_3_flags, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_4_pair = (int)threadIdx.x;
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__MixedSignPromotionKernels__ShortOperators(__gsharp_array_at(__gsharp_id_0_us, __gsharp_div_i32(__gsharp_id_4_pair,__gsharp_array_ref(__gsharp_id_1_ss, 1597012701u).length,1949844861u), 569077267u),__gsharp_array_at(__gsharp_id_1_ss, __gsharp_rem_i32(__gsharp_id_4_pair,__gsharp_array_ref(__gsharp_id_1_ss, 2111785937u).length,1189487977u), 2126697099u),__gsharp_id_2_values,__gsharp_id_3_flags,__gsharp_id_4_pair);
+([&]() {
+unsigned int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_us, __gsharp_div_i32(__gsharp_id_4_pair,__gsharp_array_ref(__gsharp_id_1_ss, 1597012701u).length,1949844861u), 569077267u);
+short __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_ss, __gsharp_rem_i32(__gsharp_id_4_pair,__gsharp_array_ref(__gsharp_id_1_ss, 2111785937u).length,1189487977u), 2126697099u);
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__MixedSignPromotionKernels__ShortOperators(__gsharp_seq_0,__gsharp_seq_1,__gsharp_id_2_values,__gsharp_id_3_flags,__gsharp_id_4_pair);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1042,7 +1050,11 @@ finally
 public const string SBytePairsKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__MixedSignPromotionKernels__SBytePairsKernel(GSharpArray<unsigned int> __gsharp_id_0_us, GSharpArray<signed char> __gsharp_id_1_bs, GSharpArray<long long> __gsharp_id_2_values, GSharpArray<int> __gsharp_id_3_flags, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_4_pair = (int)threadIdx.x;
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__MixedSignPromotionKernels__SByteOperators(__gsharp_array_at(__gsharp_id_0_us, __gsharp_div_i32(__gsharp_id_4_pair,__gsharp_array_ref(__gsharp_id_1_bs, 1119293045u).length,90214389u), 625318383u),__gsharp_array_at(__gsharp_id_1_bs, __gsharp_rem_i32(__gsharp_id_4_pair,__gsharp_array_ref(__gsharp_id_1_bs, 2098130713u).length,1870694657u), 1011556143u),__gsharp_id_2_values,__gsharp_id_3_flags,__gsharp_id_4_pair);
+([&]() {
+unsigned int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_us, __gsharp_div_i32(__gsharp_id_4_pair,__gsharp_array_ref(__gsharp_id_1_bs, 1119293045u).length,90214389u), 625318383u);
+signed char __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_bs, __gsharp_rem_i32(__gsharp_id_4_pair,__gsharp_array_ref(__gsharp_id_1_bs, 2098130713u).length,1870694657u), 1011556143u);
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__MixedSignPromotionKernels__SByteOperators(__gsharp_seq_0,__gsharp_seq_1,__gsharp_id_2_values,__gsharp_id_3_flags,__gsharp_id_4_pair);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

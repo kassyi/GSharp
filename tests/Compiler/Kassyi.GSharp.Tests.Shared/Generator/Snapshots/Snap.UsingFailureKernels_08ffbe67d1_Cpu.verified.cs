@@ -68,7 +68,11 @@ __gsharp_array_at(__gsharp_mb_Log, 0, ""G#: a null array is read at UsingFailure
 __gsharp_array_at(__gsharp_mb_Log, __gsharp_array_at(__gsharp_mb_Log, 0, ""G#: a null array is read at UsingFailureKernels.cs(24,13)""), ""G#: a null array is read at UsingFailureKernels.cs(24,9)"")=__gsharp_mb_Id;
 if(__gsharp_mb_Fail==1)
 {
-__gsharp_mb_Source.AsSpan().CopyTo(__gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_mb_Source.AsSpan();
+auto __gsharp_seq_1 = __gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 }
 if(__gsharp_mb_Fail==2)
 {
@@ -171,7 +175,11 @@ __gsharp_array_at(__gsharp_mb_Log, 0, ""G#: a null array is read at UsingFailure
 __gsharp_array_at(__gsharp_mb_Log, __gsharp_array_at(__gsharp_mb_Log, 0, ""G#: a null array is read at UsingFailureKernels.cs(24,13)""), ""G#: a null array is read at UsingFailureKernels.cs(24,9)"")=__gsharp_mb_Id;
 if(__gsharp_mb_Fail==1)
 {
-__gsharp_mb_Source.AsSpan().CopyTo(__gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_mb_Source.AsSpan();
+auto __gsharp_seq_1 = __gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 }
 if(__gsharp_mb_Fail==2)
 {
@@ -623,7 +631,11 @@ __gsharp_array_at(__gsharp_mb_Log, 0, 1700108108u)=__gsharp_add_i32(__gsharp_arr
 __gsharp_array_at(__gsharp_mb_Log, __gsharp_array_at(__gsharp_mb_Log, 0, 650956481u), 425228194u)=__gsharp_mb_Id;
 if(__gsharp_mb_Fail==1)
 {
-__gsharp_mb_Source.AsSpan().CopyTo(__gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_mb_Source.AsSpan();
+auto __gsharp_seq_1 = __gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 }
 if(__gsharp_mb_Fail==2)
 {
@@ -1032,7 +1044,11 @@ __gsharp_array_at(__gsharp_mb_Log, 0, 1700108108u)=__gsharp_add_i32(__gsharp_arr
 __gsharp_array_at(__gsharp_mb_Log, __gsharp_array_at(__gsharp_mb_Log, 0, 650956481u), 425228194u)=__gsharp_mb_Id;
 if(__gsharp_mb_Fail==1)
 {
-__gsharp_mb_Source.AsSpan().CopyTo(__gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_mb_Source.AsSpan();
+auto __gsharp_seq_1 = __gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 }
 if(__gsharp_mb_Fail==2)
 {
@@ -1860,7 +1876,11 @@ __gsharp_array_at(__gsharp_mb_Log, 0, 1700108108u)=__gsharp_add_i32(__gsharp_arr
 __gsharp_array_at(__gsharp_mb_Log, __gsharp_array_at(__gsharp_mb_Log, 0, 650956481u), 425228194u)=__gsharp_mb_Id;
 if(__gsharp_mb_Fail==1)
 {
-__gsharp_mb_Source.AsSpan().CopyTo(__gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_mb_Source.AsSpan();
+auto __gsharp_seq_1 = __gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 }
 if(__gsharp_mb_Fail==2)
 {
@@ -2340,7 +2360,11 @@ __gsharp_array_at(__gsharp_mb_Log, 0, 1700108108u)=__gsharp_add_i32(__gsharp_arr
 __gsharp_array_at(__gsharp_mb_Log, __gsharp_array_at(__gsharp_mb_Log, 0, 650956481u), 425228194u)=__gsharp_mb_Id;
 if(__gsharp_mb_Fail==1)
 {
-__gsharp_mb_Source.AsSpan().CopyTo(__gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_mb_Source.AsSpan();
+auto __gsharp_seq_1 = __gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 }
 if(__gsharp_mb_Fail==2)
 {
@@ -2793,7 +2817,11 @@ __gsharp_array_at(__gsharp_mb_Log, 0, 1700108108u)=__gsharp_add_i32(__gsharp_arr
 __gsharp_array_at(__gsharp_mb_Log, __gsharp_array_at(__gsharp_mb_Log, 0, 650956481u), 425228194u)=__gsharp_mb_Id;
 if(__gsharp_mb_Fail==1)
 {
-__gsharp_mb_Source.AsSpan().CopyTo(__gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_mb_Source.AsSpan();
+auto __gsharp_seq_1 = __gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 }
 if(__gsharp_mb_Fail==2)
 {
@@ -3200,7 +3228,11 @@ __gsharp_array_at(__gsharp_mb_Log, 0, 1700108108u)=__gsharp_add_i32(__gsharp_arr
 __gsharp_array_at(__gsharp_mb_Log, __gsharp_array_at(__gsharp_mb_Log, 0, 650956481u), 425228194u)=__gsharp_mb_Id;
 if(__gsharp_mb_Fail==1)
 {
-__gsharp_mb_Source.AsSpan().CopyTo(__gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_mb_Source.AsSpan();
+auto __gsharp_seq_1 = __gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 }
 if(__gsharp_mb_Fail==2)
 {
@@ -3624,7 +3656,11 @@ __gsharp_array_at(__gsharp_mb_Log, 0, 1700108108u)=__gsharp_add_i32(__gsharp_arr
 __gsharp_array_at(__gsharp_mb_Log, __gsharp_array_at(__gsharp_mb_Log, 0, 650956481u), 425228194u)=__gsharp_mb_Id;
 if(__gsharp_mb_Fail==1)
 {
-__gsharp_mb_Source.AsSpan().CopyTo(__gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_mb_Source.AsSpan();
+auto __gsharp_seq_1 = __gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 }
 if(__gsharp_mb_Fail==2)
 {
@@ -4183,7 +4219,11 @@ __gsharp_array_at(__gsharp_mb_Log, 0, 1700108108u)=__gsharp_add_i32(__gsharp_arr
 __gsharp_array_at(__gsharp_mb_Log, __gsharp_array_at(__gsharp_mb_Log, 0, 650956481u), 425228194u)=__gsharp_mb_Id;
 if(__gsharp_mb_Fail==1)
 {
-__gsharp_mb_Source.AsSpan().CopyTo(__gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_mb_Source.AsSpan();
+auto __gsharp_seq_1 = __gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 }
 if(__gsharp_mb_Fail==2)
 {
@@ -4683,7 +4723,11 @@ __gsharp_array_at(__gsharp_mb_Log, 0, 1700108108u)=__gsharp_add_i32(__gsharp_arr
 __gsharp_array_at(__gsharp_mb_Log, __gsharp_array_at(__gsharp_mb_Log, 0, 650956481u), 425228194u)=__gsharp_mb_Id;
 if(__gsharp_mb_Fail==1)
 {
-__gsharp_mb_Source.AsSpan().CopyTo(__gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_mb_Source.AsSpan();
+auto __gsharp_seq_1 = __gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 }
 if(__gsharp_mb_Fail==2)
 {
@@ -5506,7 +5550,11 @@ __gsharp_array_at(__gsharp_mb_Log, 0, 1700108108u)=__gsharp_add_i32(__gsharp_arr
 __gsharp_array_at(__gsharp_mb_Log, __gsharp_array_at(__gsharp_mb_Log, 0, 650956481u), 425228194u)=__gsharp_mb_Id;
 if(__gsharp_mb_Fail==1)
 {
-__gsharp_mb_Source.AsSpan().CopyTo(__gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __gsharp_seq_3 = __gsharp_mb_Source.AsSpan();
+auto __gsharp_seq_4 = __gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __gsharp_seq_3.CopyTo(__gsharp_seq_4);
+}());
 }
 if(__gsharp_mb_Fail==2)
 {
@@ -5981,7 +6029,11 @@ __gsharp_array_at(__gsharp_mb_Log, 0, 1700108108u)=__gsharp_add_i32(__gsharp_arr
 __gsharp_array_at(__gsharp_mb_Log, __gsharp_array_at(__gsharp_mb_Log, 0, 650956481u), 425228194u)=__gsharp_mb_Id;
 if(__gsharp_mb_Fail==1)
 {
-__gsharp_mb_Source.AsSpan().CopyTo(__gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_mb_Source.AsSpan();
+auto __gsharp_seq_1 = __gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 }
 if(__gsharp_mb_Fail==2)
 {
@@ -6382,7 +6434,11 @@ __gsharp_array_at(__gsharp_mb_Log, 0, 1700108108u)=__gsharp_add_i32(__gsharp_arr
 __gsharp_array_at(__gsharp_mb_Log, __gsharp_array_at(__gsharp_mb_Log, 0, 650956481u), 425228194u)=__gsharp_mb_Id;
 if(__gsharp_mb_Fail==1)
 {
-__gsharp_mb_Source.AsSpan().CopyTo(__gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_mb_Source.AsSpan();
+auto __gsharp_seq_1 = __gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 }
 if(__gsharp_mb_Fail==2)
 {
@@ -6848,7 +6904,11 @@ __gsharp_array_at(__gsharp_mb_Log, 0, 1700108108u)=__gsharp_add_i32(__gsharp_arr
 __gsharp_array_at(__gsharp_mb_Log, __gsharp_array_at(__gsharp_mb_Log, 0, 650956481u), 425228194u)=__gsharp_mb_Id;
 if(__gsharp_mb_Fail==1)
 {
-__gsharp_mb_Source.AsSpan().CopyTo(__gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_mb_Source.AsSpan();
+auto __gsharp_seq_1 = __gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 }
 if(__gsharp_mb_Fail==2)
 {
@@ -7245,7 +7305,11 @@ __gsharp_array_at(__gsharp_mb_Log, 0, 1700108108u)=__gsharp_add_i32(__gsharp_arr
 __gsharp_array_at(__gsharp_mb_Log, __gsharp_array_at(__gsharp_mb_Log, 0, 650956481u), 425228194u)=__gsharp_mb_Id;
 if(__gsharp_mb_Fail==1)
 {
-__gsharp_mb_Source.AsSpan().CopyTo(__gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_mb_Source.AsSpan();
+auto __gsharp_seq_1 = __gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 }
 if(__gsharp_mb_Fail==2)
 {
@@ -7766,7 +7830,11 @@ __gsharp_array_at(__gsharp_mb_Log, 0, 1700108108u)=__gsharp_add_i32(__gsharp_arr
 __gsharp_array_at(__gsharp_mb_Log, __gsharp_array_at(__gsharp_mb_Log, 0, 650956481u), 425228194u)=__gsharp_mb_Id;
 if(__gsharp_mb_Fail==1)
 {
-__gsharp_mb_Source.AsSpan().CopyTo(__gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_mb_Source.AsSpan();
+auto __gsharp_seq_1 = __gsharp_mb_Log.AsSpan(0,1, ""G#: index was out of range at UsingFailureKernels.cs(27,36)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 }
 if(__gsharp_mb_Fail==2)
 {

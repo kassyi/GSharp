@@ -76,7 +76,11 @@ break;
 case 8:
 __gsharp_switch_1_state_8:
 {
-__gsharp_id_0_a.AsSpan().CopyTo(__gsharp_id_1_s.AsSpan());
+([&]() {
+auto __gsharp_seq_0 = __gsharp_id_0_a.AsSpan();
+auto __gsharp_seq_1 = __gsharp_id_1_s.AsSpan();
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 break;
 }
 case 9:
@@ -89,10 +93,10 @@ case 10:
 __gsharp_switch_1_state_10:
 {
 ([&]() {
-auto __gsharp_seq_0 = __gsharp_id_0_a;
-auto __gsharp_seq_1 = __gsharp_id_1_s;
-int __gsharp_seq_2 = (-1);
-return __gsharp_copy_arguments(__gsharp_seq_0,__gsharp_seq_1).CopySlice(0,__gsharp_seq_2, ""length must be a non-negative value. (Parameter 'length')"", ""sourceIndex must be greater than or equal to '0'. (Parameter 'sourceIndex')"", ""Source array was not long enough. Check the source index, length, and the array's lower bounds. (Parameter 'sourceArray')"").CopyTo(__gsharp_seq_1.CopySlice(0,__gsharp_seq_2, ""length must be a non-negative value. (Parameter 'length')"", ""destinationIndex must be greater than or equal to '0'. (Parameter 'destinationIndex')"", ""Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')""));
+auto __gsharp_seq_2 = __gsharp_id_0_a;
+auto __gsharp_seq_3 = __gsharp_id_1_s;
+int __gsharp_seq_4 = (-1);
+return __gsharp_copy_arguments(__gsharp_seq_2,__gsharp_seq_3).CopySlice(0,__gsharp_seq_4, ""length must be a non-negative value. (Parameter 'length')"", ""sourceIndex must be greater than or equal to '0'. (Parameter 'sourceIndex')"", ""Source array was not long enough. Check the source index, length, and the array's lower bounds. (Parameter 'sourceArray')"").CopyTo(__gsharp_seq_3.CopySlice(0,__gsharp_seq_4, ""length must be a non-negative value. (Parameter 'length')"", ""destinationIndex must be greater than or equal to '0'. (Parameter 'destinationIndex')"", ""Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')""));
 }());
 break;
 }
@@ -124,10 +128,10 @@ case 15:
 __gsharp_switch_1_state_15:
 {
 ([&]() {
-auto __gsharp_seq_3 = __gsharp_id_0_a;
-auto __gsharp_seq_4 = __gsharp_id_1_s;
-int __gsharp_seq_5 = (-1);
-return __gsharp_copy_arguments(__gsharp_seq_3,__gsharp_seq_4).CopySlice((-1),__gsharp_seq_5, ""length must be a non-negative value. (Parameter 'length')"", ""sourceIndex must be greater than or equal to '0'. (Parameter 'sourceIndex')"", ""Source array was not long enough. Check the source index, length, and the array's lower bounds. (Parameter 'sourceArray')"").CopyTo(__gsharp_seq_4.CopySlice(0,__gsharp_seq_5, ""length must be a non-negative value. (Parameter 'length')"", ""destinationIndex must be greater than or equal to '0'. (Parameter 'destinationIndex')"", ""Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')""));
+auto __gsharp_seq_5 = __gsharp_id_0_a;
+auto __gsharp_seq_6 = __gsharp_id_1_s;
+int __gsharp_seq_7 = (-1);
+return __gsharp_copy_arguments(__gsharp_seq_5,__gsharp_seq_6).CopySlice((-1),__gsharp_seq_7, ""length must be a non-negative value. (Parameter 'length')"", ""sourceIndex must be greater than or equal to '0'. (Parameter 'sourceIndex')"", ""Source array was not long enough. Check the source index, length, and the array's lower bounds. (Parameter 'sourceArray')"").CopyTo(__gsharp_seq_6.CopySlice(0,__gsharp_seq_7, ""length must be a non-negative value. (Parameter 'length')"", ""destinationIndex must be greater than or equal to '0'. (Parameter 'destinationIndex')"", ""Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')""));
 }());
 break;
 }
@@ -450,7 +454,11 @@ break;
 case 8:
 __gsharp_switch_2_state_8:
 {
-__gsharp_id_0_a.AsSpan().CopyTo(__gsharp_id_1_s.AsSpan());
+([&]() {
+auto __gsharp_seq_0 = __gsharp_id_0_a.AsSpan();
+auto __gsharp_seq_1 = __gsharp_id_1_s.AsSpan();
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 break;
 }
 case 9:
@@ -463,10 +471,10 @@ case 10:
 __gsharp_switch_2_state_10:
 {
 ([&]() {
-auto __gsharp_seq_0 = __gsharp_id_0_a;
-auto __gsharp_seq_1 = __gsharp_id_1_s;
-int __gsharp_seq_2 = (-1);
-return __gsharp_copy_arguments(__gsharp_seq_0,__gsharp_seq_1).CopySlice(0,__gsharp_seq_2, 1266805822u, 51488813u, 810640135u).CopyTo(__gsharp_seq_1.CopySlice(0,__gsharp_seq_2, 1266805822u, 160175394u, 259341566u));
+auto __gsharp_seq_2 = __gsharp_id_0_a;
+auto __gsharp_seq_3 = __gsharp_id_1_s;
+int __gsharp_seq_4 = (-1);
+return __gsharp_copy_arguments(__gsharp_seq_2,__gsharp_seq_3).CopySlice(0,__gsharp_seq_4, 1266805822u, 51488813u, 810640135u).CopyTo(__gsharp_seq_3.CopySlice(0,__gsharp_seq_4, 1266805822u, 160175394u, 259341566u));
 }());
 break;
 }
@@ -498,10 +506,10 @@ case 15:
 __gsharp_switch_2_state_15:
 {
 ([&]() {
-auto __gsharp_seq_3 = __gsharp_id_0_a;
-auto __gsharp_seq_4 = __gsharp_id_1_s;
-int __gsharp_seq_5 = (-1);
-return __gsharp_copy_arguments(__gsharp_seq_3,__gsharp_seq_4).CopySlice((-1),__gsharp_seq_5, 1274069872u, 1671509343u, 1510581065u).CopyTo(__gsharp_seq_4.CopySlice(0,__gsharp_seq_5, 1274069872u, 2139556168u, 389875564u));
+auto __gsharp_seq_5 = __gsharp_id_0_a;
+auto __gsharp_seq_6 = __gsharp_id_1_s;
+int __gsharp_seq_7 = (-1);
+return __gsharp_copy_arguments(__gsharp_seq_5,__gsharp_seq_6).CopySlice((-1),__gsharp_seq_7, 1274069872u, 1671509343u, 1510581065u).CopyTo(__gsharp_seq_6.CopySlice(0,__gsharp_seq_7, 1274069872u, 2139556168u, 389875564u));
 }());
 break;
 }
@@ -931,7 +939,13 @@ if((int)threadIdx.x!=0)
 __gsharp_state = -1;return;
 }
 __gsharp_array_at(__gsharp_id_3_o, 0, 1984509408u)=1;
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__ArrayRangeParamNameKernels__RangeCall(__gsharp_array_ref(__gsharp_id_0_a, 855566507u),__gsharp_array_ref(__gsharp_id_1_s, 1527282032u),__gsharp_id_2_call,__gsharp_array_ref(__gsharp_id_3_o, 981335638u));
+([&]() {
+GSharpArray<int> __gsharp_seq_0 = __gsharp_id_0_a;
+GSharpArray<int> __gsharp_seq_1 = __gsharp_id_1_s;
+int __gsharp_seq_2 = __gsharp_id_2_call;
+GSharpArray<int> __gsharp_seq_3 = __gsharp_id_3_o;
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__ArrayRangeParamNameKernels__RangeCall(__gsharp_array_ref(__gsharp_seq_0, 855566507u),__gsharp_array_ref(__gsharp_seq_1, 1527282032u),__gsharp_seq_2,__gsharp_array_ref(__gsharp_seq_3, 981335638u));
+}());
 __gsharp_array_at(__gsharp_id_3_o, 1, 437690156u)=2;
 __gsharp_state=-1;
 return;

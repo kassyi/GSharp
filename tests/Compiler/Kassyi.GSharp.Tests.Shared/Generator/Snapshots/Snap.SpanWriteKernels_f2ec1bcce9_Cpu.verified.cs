@@ -2778,7 +2778,11 @@ if((int)threadIdx.x!=0||(int)blockIdx.x!=0)
 __gsharp_state = -1;return;
 }
 GSharpArray<int> __gsharp_id_4_span = __gsharp_id_0_data;
-__gsharp_id_4_span.Slice(__gsharp_id_1_srcOffset,__gsharp_id_3_count, ""G#: index was out of range at SpanWriteKernels.cs(168,9)"").CopyTo(__gsharp_id_4_span.Slice(__gsharp_id_2_dstOffset,__gsharp_id_3_count, ""G#: index was out of range at SpanWriteKernels.cs(168,45)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_id_4_span.Slice(__gsharp_id_1_srcOffset,__gsharp_id_3_count, ""G#: index was out of range at SpanWriteKernels.cs(168,9)"");
+auto __gsharp_seq_1 = __gsharp_id_4_span.Slice(__gsharp_id_2_dstOffset,__gsharp_id_3_count, ""G#: index was out of range at SpanWriteKernels.cs(168,45)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 __gsharp_state=-1;
 return;
 }
@@ -3102,7 +3106,11 @@ if((int)threadIdx.x!=0||(int)blockIdx.x!=0)
 __gsharp_state = -1;return;
 }
 GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__SpanWritePair> __gsharp_id_4_span = __gsharp_id_0_data;
-__gsharp_id_4_span.Slice(__gsharp_id_1_srcOffset,__gsharp_id_3_count, ""G#: index was out of range at SpanWriteKernels.cs(180,9)"").CopyTo(__gsharp_id_4_span.Slice(__gsharp_id_2_dstOffset,__gsharp_id_3_count, ""G#: index was out of range at SpanWriteKernels.cs(180,45)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_id_4_span.Slice(__gsharp_id_1_srcOffset,__gsharp_id_3_count, ""G#: index was out of range at SpanWriteKernels.cs(180,9)"");
+auto __gsharp_seq_1 = __gsharp_id_4_span.Slice(__gsharp_id_2_dstOffset,__gsharp_id_3_count, ""G#: index was out of range at SpanWriteKernels.cs(180,45)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 __gsharp_state=-1;
 return;
 }
@@ -3424,7 +3432,11 @@ if((int)threadIdx.x!=0||(int)blockIdx.x!=0)
 __gsharp_state = -1;return;
 }
 GSharpArray<int> __gsharp_id_4_ro = __gsharp_id_0_src;
-__gsharp_id_4_ro.Slice(1,4, ""G#: index was out of range at SpanWriteKernels.cs(192,9)"").CopyTo(__gsharp_id_1_dst1.AsSpan(2,5, ""G#: index was out of range at SpanWriteKernels.cs(192,31)""));
+([&]() {
+auto __gsharp_seq_0 = __gsharp_id_4_ro.Slice(1,4, ""G#: index was out of range at SpanWriteKernels.cs(192,9)"");
+auto __gsharp_seq_1 = __gsharp_id_1_dst1.AsSpan(2,5, ""G#: index was out of range at SpanWriteKernels.cs(192,31)"");
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 __gsharp_id_0_src.CopyTo(__gsharp_id_2_dst2.AsSpan(1, ""G#: index was out of range at SpanWriteKernels.cs(194,20)""));
 int __gsharp_id_5_local[3]={ 100, 200, 300 };
 __gsharp_stackalloc_span(__gsharp_id_5_local).CopyTo(__gsharp_id_3_dst3.AsSpan(0,4, ""G#: index was out of range at SpanWriteKernels.cs(197,22)""));
@@ -3752,7 +3764,11 @@ if((int)threadIdx.x!=0||(int)blockIdx.x!=0)
 {
 __gsharp_state = -1;return;
 }
-__gsharp_id_0_src.AsSpan().CopyTo(__gsharp_id_1_dst.AsSpan());
+([&]() {
+auto __gsharp_seq_0 = __gsharp_id_0_src.AsSpan();
+auto __gsharp_seq_1 = __gsharp_id_1_dst.AsSpan();
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
 __gsharp_state=-1;
 return;
 }
@@ -4469,7 +4485,11 @@ int __gsharp_id_5_dstOffset = __gsharp_id_1_range.__gsharp_mb_DestinationOffset;
 int __gsharp_id_6_dstCount = __gsharp_id_1_range.__gsharp_mb_DestinationCount;
 GSharpArray<int> __gsharp_id_7_ok = __gsharp_id_2_copied;
 GSharpArray<int> __gsharp_id_8_span = __gsharp_id_0_data;
-__gsharp_array_at(__gsharp_id_7_ok, 0, 155755762u)=(__gsharp_id_8_span.Slice(__gsharp_id_3_srcOffset,__gsharp_id_4_srcCount, ""G#: index was out of range at SpanWriteKernels.cs(247,17)"").TryCopyTo(__gsharp_id_8_span.Slice(__gsharp_id_5_dstOffset,__gsharp_id_6_dstCount, ""G#: index was out of range at SpanWriteKernels.cs(247,59)""))?1:0);
+__gsharp_array_at(__gsharp_id_7_ok, 0, 155755762u)=(([&]() {
+auto __gsharp_seq_0 = __gsharp_id_8_span.Slice(__gsharp_id_3_srcOffset,__gsharp_id_4_srcCount, ""G#: index was out of range at SpanWriteKernels.cs(247,17)"");
+auto __gsharp_seq_1 = __gsharp_id_8_span.Slice(__gsharp_id_5_dstOffset,__gsharp_id_6_dstCount, ""G#: index was out of range at SpanWriteKernels.cs(247,59)"");
+return __gsharp_seq_0.TryCopyTo(__gsharp_seq_1);
+}())?1:0);
 __gsharp_state=-1;
 return;
 }

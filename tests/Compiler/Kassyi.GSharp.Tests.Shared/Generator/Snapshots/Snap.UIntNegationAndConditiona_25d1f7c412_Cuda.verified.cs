@@ -335,7 +335,12 @@ public const string ConditionalKernel_Source = @"extern ""C"" __global__ void __
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_4_tid = (int)threadIdx.x;
 int __gsharp_id_5_pair = __gsharp_id_4_tid/2;
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__UIntNegationAndConditionalKernels__Choose(__gsharp_id_4_tid%2==0,__gsharp_array_at(__gsharp_id_0_us, __gsharp_id_5_pair, 2062867254u),__gsharp_array_at(__gsharp_id_1_ns, __gsharp_id_5_pair, 1380940002u),__gsharp_id_2_longs,__gsharp_id_3_doubles,__gsharp_id_4_tid);
+([&]() {
+bool __gsharp_seq_0 = __gsharp_id_4_tid%2==0;
+unsigned int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_us, __gsharp_id_5_pair, 2062867254u);
+int __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_1_ns, __gsharp_id_5_pair, 1380940002u);
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__UIntNegationAndConditionalKernels__Choose(__gsharp_seq_0,__gsharp_seq_1,__gsharp_seq_2,__gsharp_id_2_longs,__gsharp_id_3_doubles,__gsharp_id_4_tid);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

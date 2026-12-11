@@ -931,8 +931,16 @@ __gsharp_launch_epoch = __gsharp_epoch;
 __gsharp_id_0_r.AsSpan().Fill(5u);
 __gsharp_array_argument(__gsharp_id_0_r).Fill(6u);
 __gsharp_copy_arguments(__gsharp_id_1_o,__gsharp_id_0_r).CopySlice(0,1, 396555032u, 1195903399u, 677971985u).CopyTo(__gsharp_id_0_r.CopySlice(0,1, 396555032u, 894877056u, 1609142084u));
-__gsharp_id_1_o.AsSpan().CopyTo(__gsharp_id_0_r.AsSpan());
-__gsharp_id_0_r.AsSpan().CopyTo(__gsharp_id_1_o.AsSpan());
+([&]() {
+auto __gsharp_seq_0 = __gsharp_id_1_o.AsSpan();
+auto __gsharp_seq_1 = __gsharp_id_0_r.AsSpan();
+return __gsharp_seq_0.CopyTo(__gsharp_seq_1);
+}());
+([&]() {
+auto __gsharp_seq_2 = __gsharp_id_0_r.AsSpan();
+auto __gsharp_seq_3 = __gsharp_id_1_o.AsSpan();
+return __gsharp_seq_2.CopyTo(__gsharp_seq_3);
+}());
 __gsharp_array_argument(__gsharp_id_0_r).Reverse();
 __gsharp_array_argument(__gsharp_id_1_o).Fill(7u);
 }

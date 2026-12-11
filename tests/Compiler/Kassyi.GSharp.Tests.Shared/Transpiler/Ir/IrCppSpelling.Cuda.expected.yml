@@ -4068,6 +4068,9 @@
     "IrVariableReference/Local": {matched: 14}
     "IrVariableReference/Parameter": {matched: 10}
 "Differential/EvaluationOrderDifferentialKernels.cu.cs":
+  "EvaluationOrderDifferentialKernels.AddArguments":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
   "EvaluationOrderDifferentialKernels.AliasedArrays":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 6}
@@ -4083,6 +4086,26 @@
   "EvaluationOrderDifferentialKernels.Bump":
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 1}
+  "EvaluationOrderDifferentialKernels.CallWithDivisionThenElement":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "EvaluationOrderDifferentialKernels.CallWithDivisionThenElementKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "EvaluationOrderDifferentialKernels.CallWithElementThenDivision":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "EvaluationOrderDifferentialKernels.CallWithElementThenDivisionKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "EvaluationOrderDifferentialKernels.CallWithElementThenThrowingConversion":
+    "IrVariableReference/Local": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "EvaluationOrderDifferentialKernels.CallWithElementThenThrowingConversionKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
   "EvaluationOrderDifferentialKernels.CallWritesTarget":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 3}

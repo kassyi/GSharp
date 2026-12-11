@@ -992,7 +992,11 @@ finally
 public const string QuotientKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__QuotientKernel(GSharpArray<int> __gsharp_id_0_a, GSharpArray<int> __gsharp_id_1_d, GSharpArray<int> __gsharp_id_2_result, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_3_tid = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_2_result, __gsharp_id_3_tid, 779343035u)=__gsharp_fn_Kassyi__GSharp__Tests__DeviceLibrary__LibMath__Quotient(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_tid, 8240549u),__gsharp_array_at(__gsharp_id_1_d, __gsharp_id_3_tid, 543646469u));
+__gsharp_array_at(__gsharp_id_2_result, __gsharp_id_3_tid, 779343035u)=([&]() {
+int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_tid, 8240549u);
+int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_d, __gsharp_id_3_tid, 543646469u);
+return __gsharp_fn_Kassyi__GSharp__Tests__DeviceLibrary__LibMath__Quotient(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

@@ -663,10 +663,18 @@ GSharpArray<unsigned int> __gsharp_id_6_difference = __gsharp_id_1_results.__gsh
 GSharpArray<long long> __gsharp_id_7_borrowOut = __gsharp_id_1_results.__gsharp_mb_BorrowOut;
 int __gsharp_id_8_tid = (int)threadIdx.x;
 unsigned long long __gsharp_id_9_carry = (unsigned long long)(__gsharp_id_8_tid&1);
-__gsharp_array_at(__gsharp_id_4_sum, __gsharp_id_8_tid, 1947060854u)=__gsharp_add_cc(__gsharp_array_at(__gsharp_id_2_a, __gsharp_id_8_tid, 846952579u),__gsharp_array_at(__gsharp_id_3_b, __gsharp_id_8_tid, 72833579u),&__gsharp_id_9_carry);
+__gsharp_array_at(__gsharp_id_4_sum, __gsharp_id_8_tid, 1947060854u)=([&]() {
+unsigned int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_2_a, __gsharp_id_8_tid, 846952579u);
+unsigned int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_3_b, __gsharp_id_8_tid, 72833579u);
+return __gsharp_add_cc(__gsharp_seq_0,__gsharp_seq_1,&__gsharp_id_9_carry);
+}());
 __gsharp_array_at(__gsharp_id_5_carryOut, __gsharp_id_8_tid, 1767116583u)=__gsharp_id_9_carry;
 long long __gsharp_id_10_borrow = __gsharp_id_8_tid&1;
-__gsharp_array_at(__gsharp_id_6_difference, __gsharp_id_8_tid, 63555053u)=__gsharp_sub_cc(__gsharp_array_at(__gsharp_id_2_a, __gsharp_id_8_tid, 2076443715u),__gsharp_array_at(__gsharp_id_3_b, __gsharp_id_8_tid, 1857616987u),&__gsharp_id_10_borrow);
+__gsharp_array_at(__gsharp_id_6_difference, __gsharp_id_8_tid, 63555053u)=([&]() {
+unsigned int __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_2_a, __gsharp_id_8_tid, 2076443715u);
+unsigned int __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_3_b, __gsharp_id_8_tid, 1857616987u);
+return __gsharp_sub_cc(__gsharp_seq_2,__gsharp_seq_3,&__gsharp_id_10_borrow);
+}());
 __gsharp_array_at(__gsharp_id_7_borrowOut, __gsharp_id_8_tid, 1920870228u)=__gsharp_id_10_borrow;
 __gsharp_state=-1;
 return;

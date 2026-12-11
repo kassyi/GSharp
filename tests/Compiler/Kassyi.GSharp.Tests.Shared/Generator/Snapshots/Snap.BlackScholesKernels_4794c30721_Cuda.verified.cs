@@ -594,7 +594,12 @@ int __gsharp_id_1_tid = (int)__gsharp_gsl_0;
 {
 float __gsharp_id_2_c;
 float __gsharp_id_3_p;
-__gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__BlackScholesKernels__CalculateOptionPrice(__gsharp_array_at(__gsharp_id_0_ctx.__gsharp_mb_S, __gsharp_id_1_tid, 1518676323u),__gsharp_array_at(__gsharp_id_0_ctx.__gsharp_mb_X, __gsharp_id_1_tid, 1618486772u),__gsharp_array_at(__gsharp_id_0_ctx.__gsharp_mb_T, __gsharp_id_1_tid, 904618238u),__gsharp_id_0_ctx.__gsharp_mb_R,__gsharp_id_0_ctx.__gsharp_mb_V,&__gsharp_id_2_c,&__gsharp_id_3_p);
+([&]() {
+float __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_ctx.__gsharp_mb_S, __gsharp_id_1_tid, 1518676323u);
+float __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_ctx.__gsharp_mb_X, __gsharp_id_1_tid, 1618486772u);
+float __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_ctx.__gsharp_mb_T, __gsharp_id_1_tid, 904618238u);
+return __gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__BlackScholesKernels__CalculateOptionPrice(__gsharp_seq_0,__gsharp_seq_1,__gsharp_seq_2,__gsharp_id_0_ctx.__gsharp_mb_R,__gsharp_id_0_ctx.__gsharp_mb_V,&__gsharp_id_2_c,&__gsharp_id_3_p);
+}());
 __gsharp_array_at(__gsharp_id_0_ctx.__gsharp_mb_CallResult, __gsharp_id_1_tid, 1677887815u)=__gsharp_id_2_c;
 __gsharp_array_at(__gsharp_id_0_ctx.__gsharp_mb_PutResult, __gsharp_id_1_tid, 1698584356u)=__gsharp_id_3_p;
 }

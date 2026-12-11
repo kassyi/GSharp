@@ -1310,7 +1310,11 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_2_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1809463728u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__IsPatternBasicKernels__DevWith(__gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 2041847893u),__gsharp_array_ref(__gsharp_id_0_i, 1659131812u));
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1809463728u)=([&]() {
+int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 2041847893u);
+GSharpArray<int> __gsharp_seq_1 = __gsharp_id_0_i;
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__IsPatternBasicKernels__DevWith(__gsharp_seq_0,__gsharp_array_ref(__gsharp_seq_1, 1659131812u));
+}());
 __gsharp_state=-1;
 return;
 }
@@ -1985,7 +1989,11 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_2_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 533498868u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__IsPatternEmptyKernels__DevWith(__gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 1501516109u),__gsharp_array_ref(__gsharp_id_0_i, 1676567116u));
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 533498868u)=([&]() {
+int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 1501516109u);
+GSharpArray<int> __gsharp_seq_1 = __gsharp_id_0_i;
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__IsPatternEmptyKernels__DevWith(__gsharp_seq_0,__gsharp_array_ref(__gsharp_seq_1, 1676567116u));
+}());
 __gsharp_state=-1;
 return;
 }

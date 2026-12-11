@@ -523,7 +523,11 @@ finally
 public const string DeviceFunctionRemainderKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Runtime__IntegerDivisionCheckKernels__DeviceFunctionRemainderKernel(GSharpArray<long long> __gsharp_id_0_a, GSharpArray<long long> __gsharp_id_1_d, GSharpArray<long long> __gsharp_id_2_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_3_i = (int)(int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_2_o, __gsharp_id_3_i, 431016817u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Runtime__IntegerDivisionCheckKernels__Remainder(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_i, 1133612296u),__gsharp_array_at(__gsharp_id_1_d, __gsharp_id_3_i, 1436499260u));
+__gsharp_array_at(__gsharp_id_2_o, __gsharp_id_3_i, 431016817u)=([&]() {
+long long __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_i, 1133612296u);
+long long __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_d, __gsharp_id_3_i, 1436499260u);
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Runtime__IntegerDivisionCheckKernels__Remainder(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1515,7 +1519,11 @@ finally
 public const string StructQuotientKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Runtime__IntegerDivisionCheckKernels__StructQuotientKernel(GSharpArray<int> __gsharp_id_0_a, GSharpArray<int> __gsharp_id_1_d, GSharpArray<int> __gsharp_id_2_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_3_i = (int)(int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_2_o, __gsharp_id_3_i, 1616528319u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Runtime__DivisionHolder__Quotient(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_i, 365491276u),__gsharp_array_at(__gsharp_id_1_d, __gsharp_id_3_i, 1301975064u));
+__gsharp_array_at(__gsharp_id_2_o, __gsharp_id_3_i, 1616528319u)=([&]() {
+int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_i, 365491276u);
+int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_d, __gsharp_id_3_i, 1301975064u);
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Runtime__DivisionHolder__Quotient(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1720,10 +1728,26 @@ finally
 #pragma warning restore CS8500
 public const string StructShapesQuotientKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Runtime__IntegerDivisionCheckKernels__StructShapesQuotientKernel(GSharpArray<int> __gsharp_id_0_a, GSharpArray<int> __gsharp_id_1_d, GSharpArray<int> __gsharp_id_2_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-__gsharp_array_at(__gsharp_id_2_o, 0, 1108125117u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Runtime__DivisionGenericHolder_a1__Quotient(__gsharp_array_at(__gsharp_id_0_a, 0, 1507487550u),__gsharp_array_at(__gsharp_id_1_d, 0, 306470279u));
-__gsharp_array_at(__gsharp_id_2_o, 1, 1452535951u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Runtime__DivisionReadonlyHolder__Quotient(__gsharp_array_at(__gsharp_id_0_a, 0, 339246460u),__gsharp_array_at(__gsharp_id_1_d, 0, 417389032u));
-__gsharp_array_at(__gsharp_id_2_o, 2, 1270754781u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Runtime__DivisionRefHolder__Quotient(__gsharp_array_at(__gsharp_id_0_a, 0, 712735854u),__gsharp_array_at(__gsharp_id_1_d, 0, 1295563181u));
-__gsharp_array_at(__gsharp_id_2_o, 3, 1713234705u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Runtime__DivisionOuterHolder__Inner__Quotient(__gsharp_array_at(__gsharp_id_0_a, 0, 961188630u),__gsharp_array_at(__gsharp_id_1_d, 0, 1452573802u));
+__gsharp_array_at(__gsharp_id_2_o, 0, 1108125117u)=([&]() {
+int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_a, 0, 1507487550u);
+int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_d, 0, 306470279u);
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Runtime__DivisionGenericHolder_a1__Quotient(__gsharp_seq_0,__gsharp_seq_1);
+}());
+__gsharp_array_at(__gsharp_id_2_o, 1, 1452535951u)=([&]() {
+int __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_a, 0, 339246460u);
+int __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_1_d, 0, 417389032u);
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Runtime__DivisionReadonlyHolder__Quotient(__gsharp_seq_2,__gsharp_seq_3);
+}());
+__gsharp_array_at(__gsharp_id_2_o, 2, 1270754781u)=([&]() {
+int __gsharp_seq_4 = __gsharp_array_at(__gsharp_id_0_a, 0, 712735854u);
+int __gsharp_seq_5 = __gsharp_array_at(__gsharp_id_1_d, 0, 1295563181u);
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Runtime__DivisionRefHolder__Quotient(__gsharp_seq_4,__gsharp_seq_5);
+}());
+__gsharp_array_at(__gsharp_id_2_o, 3, 1713234705u)=([&]() {
+int __gsharp_seq_6 = __gsharp_array_at(__gsharp_id_0_a, 0, 961188630u);
+int __gsharp_seq_7 = __gsharp_array_at(__gsharp_id_1_d, 0, 1452573802u);
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Runtime__DivisionOuterHolder__Inner__Quotient(__gsharp_seq_6,__gsharp_seq_7);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

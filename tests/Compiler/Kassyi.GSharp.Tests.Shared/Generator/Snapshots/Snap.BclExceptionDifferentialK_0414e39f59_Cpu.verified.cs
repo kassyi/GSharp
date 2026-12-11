@@ -1470,7 +1470,12 @@ auto __gsharp_id_4_vals = __gsharp_id_0_inputs.__gsharp_mb_Values;
 auto __gsharp_id_5_mins = __gsharp_id_0_inputs.__gsharp_mb_Minimums;
 auto __gsharp_id_6_maxs = __gsharp_id_0_inputs.__gsharp_mb_Maximums;
 auto __gsharp_id_7_dst = __gsharp_id_1_results;
-__gsharp_array_at(__gsharp_id_7_dst, __gsharp_id_3_t, 495507925u)=__gsharp_clamp(__gsharp_array_at(__gsharp_id_4_vals, __gsharp_id_3_t, 1702498302u),__gsharp_array_at(__gsharp_id_5_mins, __gsharp_id_3_t, 63071460u),__gsharp_array_at(__gsharp_id_6_maxs, __gsharp_id_3_t, 2134776810u));
+__gsharp_array_at(__gsharp_id_7_dst, __gsharp_id_3_t, 495507925u)=([&]() {
+int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_4_vals, __gsharp_id_3_t, 1702498302u);
+int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_5_mins, __gsharp_id_3_t, 63071460u);
+int __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_6_maxs, __gsharp_id_3_t, 2134776810u);
+return __gsharp_clamp(__gsharp_seq_0,__gsharp_seq_1,__gsharp_seq_2);
+}());
 __gsharp_state=-1;
 return;
 }
@@ -1829,7 +1834,12 @@ auto __gsharp_id_4_vals = __gsharp_id_0_inputs.__gsharp_mb_Values;
 auto __gsharp_id_5_mins = __gsharp_id_0_inputs.__gsharp_mb_Minimums;
 auto __gsharp_id_6_maxs = __gsharp_id_0_inputs.__gsharp_mb_Maximums;
 auto __gsharp_id_7_dst = __gsharp_id_1_results;
-__gsharp_array_at(__gsharp_id_7_dst, __gsharp_id_3_t, 1786803845u)=__gsharp_clamp(__gsharp_array_at(__gsharp_id_4_vals, __gsharp_id_3_t, 1135826398u),__gsharp_array_at(__gsharp_id_5_mins, __gsharp_id_3_t, 1755649908u),__gsharp_array_at(__gsharp_id_6_maxs, __gsharp_id_3_t, 1992742138u));
+__gsharp_array_at(__gsharp_id_7_dst, __gsharp_id_3_t, 1786803845u)=([&]() {
+float __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_4_vals, __gsharp_id_3_t, 1135826398u);
+float __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_5_mins, __gsharp_id_3_t, 1755649908u);
+float __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_6_maxs, __gsharp_id_3_t, 1992742138u);
+return __gsharp_clamp(__gsharp_seq_0,__gsharp_seq_1,__gsharp_seq_2);
+}());
 __gsharp_state=-1;
 return;
 }
@@ -2188,7 +2198,12 @@ auto __gsharp_id_4_vals = __gsharp_id_0_inputs.__gsharp_mb_Values;
 auto __gsharp_id_5_mins = __gsharp_id_0_inputs.__gsharp_mb_Minimums;
 auto __gsharp_id_6_maxs = __gsharp_id_0_inputs.__gsharp_mb_Maximums;
 auto __gsharp_id_7_dst = __gsharp_id_1_results;
-__gsharp_array_at(__gsharp_id_7_dst, __gsharp_id_3_t, 1365273217u)=__gsharp_clamp(__gsharp_array_at(__gsharp_id_4_vals, __gsharp_id_3_t, 1159669728u),__gsharp_array_at(__gsharp_id_5_mins, __gsharp_id_3_t, 218486390u),__gsharp_array_at(__gsharp_id_6_maxs, __gsharp_id_3_t, 749577152u));
+__gsharp_array_at(__gsharp_id_7_dst, __gsharp_id_3_t, 1365273217u)=([&]() {
+double __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_4_vals, __gsharp_id_3_t, 1159669728u);
+double __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_5_mins, __gsharp_id_3_t, 218486390u);
+double __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_6_maxs, __gsharp_id_3_t, 749577152u);
+return __gsharp_clamp(__gsharp_seq_0,__gsharp_seq_1,__gsharp_seq_2);
+}());
 __gsharp_state=-1;
 return;
 }
@@ -2529,7 +2544,12 @@ if(__gsharp_id_4_t>=__gsharp_id_3_rows)
 __gsharp_state = -1;return;
 }
 __gsharp_array_at(__gsharp_id_2_dst, __gsharp_id_4_t, 922922117u)=([&]() -> auto {
-auto&& __gsharp_fusion_src = __gsharp_id_0_backing.AsSpan().Slice(__gsharp_mul_i32(__gsharp_id_4_t,4),__gsharp_array_at(__gsharp_id_1_lengths, __gsharp_id_4_t, 1822863975u), ""G#: index was out of range at BclExceptionDifferentialKernels.cs(268,18)"");
+auto&& __gsharp_fusion_src = ([&]() {
+auto __gsharp_seq_0 = __gsharp_id_0_backing.AsSpan();
+int __gsharp_seq_1 = __gsharp_mul_i32(__gsharp_id_4_t,4);
+int __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_1_lengths, __gsharp_id_4_t, 1822863975u);
+return __gsharp_seq_0.Slice(__gsharp_seq_1,__gsharp_seq_2, ""G#: index was out of range at BclExceptionDifferentialKernels.cs(268,18)"");
+}());
 int __gsharp_fusion_res = {};
 bool __gsharp_fusion_res_found = false;
 int __gsharp_fusion_lo = 0;
@@ -2868,7 +2888,12 @@ if(__gsharp_id_4_t>=__gsharp_id_3_rows)
 __gsharp_state = -1;return;
 }
 __gsharp_array_at(__gsharp_id_2_dst, __gsharp_id_4_t, 36537365u)=([&]() -> auto {
-auto&& __gsharp_fusion_src = __gsharp_id_0_backing.AsSpan().Slice(__gsharp_mul_i32(__gsharp_id_4_t,4),__gsharp_array_at(__gsharp_id_1_lengths, __gsharp_id_4_t, 1562888277u), ""G#: index was out of range at BclExceptionDifferentialKernels.cs(281,18)"");
+auto&& __gsharp_fusion_src = ([&]() {
+auto __gsharp_seq_0 = __gsharp_id_0_backing.AsSpan();
+int __gsharp_seq_1 = __gsharp_mul_i32(__gsharp_id_4_t,4);
+int __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_1_lengths, __gsharp_id_4_t, 1562888277u);
+return __gsharp_seq_0.Slice(__gsharp_seq_1,__gsharp_seq_2, ""G#: index was out of range at BclExceptionDifferentialKernels.cs(281,18)"");
+}());
 int __gsharp_fusion_res = {};
 bool __gsharp_fusion_res_found = false;
 int __gsharp_fusion_lo = 0;
@@ -3206,7 +3231,12 @@ if(__gsharp_id_4_t>=__gsharp_id_3_rows)
 {
 __gsharp_state = -1;return;
 }
-__gsharp_array_at(__gsharp_id_2_dst, __gsharp_id_4_t, 210327385u)=Kassyi::ZeroAlloc::Linq::StackLinq::Single(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_0_backing.AsSpan().Slice(__gsharp_mul_i32(__gsharp_id_4_t,4),__gsharp_array_at(__gsharp_id_1_lengths, __gsharp_id_4_t, 949790965u), ""G#: index was out of range at BclExceptionDifferentialKernels.cs(294,18)"")),1082620515u,331978708u);
+__gsharp_array_at(__gsharp_id_2_dst, __gsharp_id_4_t, 210327385u)=Kassyi::ZeroAlloc::Linq::StackLinq::Single(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(([&]() {
+auto __gsharp_seq_0 = __gsharp_id_0_backing.AsSpan();
+int __gsharp_seq_1 = __gsharp_mul_i32(__gsharp_id_4_t,4);
+int __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_1_lengths, __gsharp_id_4_t, 949790965u);
+return __gsharp_seq_0.Slice(__gsharp_seq_1,__gsharp_seq_2, ""G#: index was out of range at BclExceptionDifferentialKernels.cs(294,18)"");
+}())),1082620515u,331978708u);
 __gsharp_state=-1;
 return;
 }
@@ -3532,7 +3562,12 @@ if(__gsharp_id_4_t>=__gsharp_id_3_rows)
 __gsharp_state = -1;return;
 }
 __gsharp_array_at(__gsharp_id_2_dst, __gsharp_id_4_t, 1344651029u)=([&]() -> auto {
-auto&& __gsharp_fusion_src = __gsharp_id_0_backing.AsSpan().Slice(__gsharp_mul_i32(__gsharp_id_4_t,4),__gsharp_array_at(__gsharp_id_1_lengths, __gsharp_id_4_t, 1891337611u), ""G#: index was out of range at BclExceptionDifferentialKernels.cs(307,18)"");
+auto&& __gsharp_fusion_src = ([&]() {
+auto __gsharp_seq_0 = __gsharp_id_0_backing.AsSpan();
+int __gsharp_seq_1 = __gsharp_mul_i32(__gsharp_id_4_t,4);
+int __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_1_lengths, __gsharp_id_4_t, 1891337611u);
+return __gsharp_seq_0.Slice(__gsharp_seq_1,__gsharp_seq_2, ""G#: index was out of range at BclExceptionDifferentialKernels.cs(307,18)"");
+}());
 int __gsharp_fusion_res = {};
 bool __gsharp_fusion_res_init = false;
 int __gsharp_fusion_lo = 0;
@@ -3876,7 +3911,12 @@ if(__gsharp_id_4_t>=__gsharp_id_3_rows)
 __gsharp_state = -1;return;
 }
 __gsharp_array_at(__gsharp_id_2_dst, __gsharp_id_4_t, 131884765u)=([&]() -> auto {
-auto&& __gsharp_fusion_src = __gsharp_id_0_backing.AsSpan().Slice(__gsharp_mul_i32(__gsharp_id_4_t,4),__gsharp_array_at(__gsharp_id_1_lengths, __gsharp_id_4_t, 2098271665u), ""G#: index was out of range at BclExceptionDifferentialKernels.cs(320,18)"");
+auto&& __gsharp_fusion_src = ([&]() {
+auto __gsharp_seq_0 = __gsharp_id_0_backing.AsSpan();
+int __gsharp_seq_1 = __gsharp_mul_i32(__gsharp_id_4_t,4);
+int __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_1_lengths, __gsharp_id_4_t, 2098271665u);
+return __gsharp_seq_0.Slice(__gsharp_seq_1,__gsharp_seq_2, ""G#: index was out of range at BclExceptionDifferentialKernels.cs(320,18)"");
+}());
 int __gsharp_fusion_res = {};
 bool __gsharp_fusion_res_init = false;
 int __gsharp_fusion_lo = 0;
@@ -4220,7 +4260,12 @@ if(__gsharp_id_4_t>=__gsharp_id_3_rows)
 __gsharp_state = -1;return;
 }
 __gsharp_array_at(__gsharp_id_2_dst, __gsharp_id_4_t, 767314557u)=__gsharp_to_i32(([&]() -> auto {
-auto&& __gsharp_fusion_src = __gsharp_id_0_backing.AsSpan().Slice(__gsharp_mul_i32(__gsharp_id_4_t,4),__gsharp_array_at(__gsharp_id_1_lengths, __gsharp_id_4_t, 1838690998u), ""G#: index was out of range at BclExceptionDifferentialKernels.cs(333,23)"");
+auto&& __gsharp_fusion_src = ([&]() {
+auto __gsharp_seq_0 = __gsharp_id_0_backing.AsSpan();
+int __gsharp_seq_1 = __gsharp_mul_i32(__gsharp_id_4_t,4);
+int __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_1_lengths, __gsharp_id_4_t, 1838690998u);
+return __gsharp_seq_0.Slice(__gsharp_seq_1,__gsharp_seq_2, ""G#: index was out of range at BclExceptionDifferentialKernels.cs(333,23)"");
+}());
 double __gsharp_fusion_res = 0;
 int __gsharp_fusion_res_count = 0;
 int __gsharp_fusion_lo = 0;
@@ -4562,7 +4607,12 @@ if(__gsharp_id_4_t>=__gsharp_id_3_rows)
 __gsharp_state = -1;return;
 }
 __gsharp_array_at(__gsharp_id_2_dst, __gsharp_id_4_t, 349570193u)=([&]() -> auto {
-auto&& __gsharp_fusion_src = __gsharp_id_0_backing.AsSpan().Slice(__gsharp_mul_i32(__gsharp_id_4_t,4),__gsharp_array_at(__gsharp_id_1_lengths, __gsharp_id_4_t, 934690145u), ""G#: index was out of range at BclExceptionDifferentialKernels.cs(346,18)"");
+auto&& __gsharp_fusion_src = ([&]() {
+auto __gsharp_seq_0 = __gsharp_id_0_backing.AsSpan();
+int __gsharp_seq_1 = __gsharp_mul_i32(__gsharp_id_4_t,4);
+int __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_1_lengths, __gsharp_id_4_t, 934690145u);
+return __gsharp_seq_0.Slice(__gsharp_seq_1,__gsharp_seq_2, ""G#: index was out of range at BclExceptionDifferentialKernels.cs(346,18)"");
+}());
 int __gsharp_fusion_res = {};
 bool __gsharp_fusion_res_init = false;
 int __gsharp_fusion_lo = 0;
@@ -5602,7 +5652,12 @@ auto __gsharp_id_6_itemLens = __gsharp_id_0_buffers.__gsharp_mb_ItemLengths;
 auto __gsharp_id_7_dst = __gsharp_id_1_results;
 int __gsharp_id_8_sliceOffset = __gsharp_mul_i32(__gsharp_id_3_t,4);
 GSharpArray<int> __gsharp_id_9_keys = __gsharp_id_4_keysBacking.AsSpan().Slice(__gsharp_id_8_sliceOffset,4, ""G#: index was out of range at BclExceptionDifferentialKernels.cs(416,26)"");
-GSharpArray<int> __gsharp_id_10_items = __gsharp_id_5_itemsBacking.AsSpan().Slice(__gsharp_id_8_sliceOffset,__gsharp_array_at(__gsharp_id_6_itemLens, __gsharp_id_3_t, 402739726u), ""G#: index was out of range at BclExceptionDifferentialKernels.cs(417,27)"");
+GSharpArray<int> __gsharp_id_10_items = ([&]() {
+auto __gsharp_seq_0 = __gsharp_id_5_itemsBacking.AsSpan();
+int __gsharp_seq_1 = __gsharp_id_8_sliceOffset;
+int __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_6_itemLens, __gsharp_id_3_t, 402739726u);
+return __gsharp_seq_0.Slice(__gsharp_seq_1,__gsharp_seq_2, ""G#: index was out of range at BclExceptionDifferentialKernels.cs(417,27)"");
+}());
 __gsharp_sort_pairs(__gsharp_id_9_keys,__gsharp_id_10_items);
 int __gsharp_id_11_baseIdx = __gsharp_mul_i32(__gsharp_id_3_t,4);
 if(__gsharp_id_9_keys.length>=4&&__gsharp_id_10_items.length>=4)
