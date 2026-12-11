@@ -16,6 +16,12 @@ internal static class ReadOnlyReceivers
     /// member, a <see langword="ref readonly"/> call or property result, or a <see langword="ref"/> conditional whose
     /// reachable branch is a readonly variable.
     /// </summary>
+    /// <remarks>
+    /// A <see langword="foreach"/> or <see langword="using"/> local and a pattern variable are not included: C# forbids
+    /// assigning them or passing them as <see langword="ref"/>, but a method called on them receives the variable itself,
+    /// not a copy (<c>using (var e = list.GetEnumerator()) while (e.MoveNext())</c> relies on it). A
+    /// <c>foreach (ref readonly ...)</c> variable is a <see langword="ref readonly"/> local and is included.
+    /// </remarks>
     public static bool IsReadOnlyVariable(IOperation receiver) =>
         IsReadOnlyVariable(receiver, foldConstantRefCondition: true);
 

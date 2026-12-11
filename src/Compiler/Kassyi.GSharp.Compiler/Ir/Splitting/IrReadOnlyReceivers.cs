@@ -39,6 +39,12 @@ internal static class IrReadOnlyReceivers
     /// constructor of that struct, which the constructor may write), a field of such a struct variable, a reference
     /// returned as <see langword="ref readonly"/>, or a <see langword="ref"/> conditional with a readonly branch.
     /// </summary>
+    /// <remarks>
+    /// A <see langword="foreach"/> or <see langword="using"/> local and a pattern variable have <see cref="RefKind.None"/>
+    /// and are not read-only here: C# forbids assigning them or passing them as <see langword="ref"/>, but a method called
+    /// on them receives the variable itself, not a copy. A <c>foreach (ref readonly ...)</c> variable is a
+    /// <see cref="RefKind.RefReadOnly"/> local and is included.
+    /// </remarks>
     /// <param name="location">The location read.</param>
     /// <param name="enclosing">
     /// The method <paramref name="location"/> is in, or <see langword="null"/> to treat every <see langword="readonly"/>
