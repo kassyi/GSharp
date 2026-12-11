@@ -44,8 +44,17 @@ public static partial class GpuBigIntScalarKernels
         uint[] summary)
     {
         SharedMemory<uint> chain = new SharedMemory<uint>(GpuBigIntWideKernels.TileChainWords);
-        GpuBigIntWideKernels.AddTileWords(a, numWords, a, 0, s, true, result, numWords, numWords, false, tileWords,
-            summary, chain);
+        GpuBigIntWideKernels.TileAddOperands operands = new GpuBigIntWideKernels.TileAddOperands
+        {
+            A = a,
+            AWords = numWords,
+            B = a,
+            BWords = 0,
+            ScalarB = s,
+            ComplementB = true,
+        };
+
+        GpuBigIntWideKernels.AddTileWords(operands, result, numWords, numWords, false, tileWords, summary, chain);
     }
 
     /// <summary>

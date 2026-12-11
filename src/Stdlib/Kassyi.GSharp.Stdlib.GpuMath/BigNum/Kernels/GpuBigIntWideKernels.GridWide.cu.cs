@@ -52,8 +52,17 @@ public static partial class GpuBigIntWideKernels
         SharedMemory<uint> chain = new SharedMemory<uint>(TileChainWords);
         bool modular = (subtract & ModuloMode) != 0;
 
-        AddTileWords(a, aWords, b, bWords, 0u, (subtract & 1) == 1, result, resultWords, words, !modular, tileWords,
-            summary, chain);
+        TileAddOperands operands = new TileAddOperands
+        {
+            A = a,
+            AWords = aWords,
+            B = b,
+            BWords = bWords,
+            ScalarB = 0u,
+            ComplementB = (subtract & 1) == 1,
+        };
+
+        AddTileWords(operands, result, resultWords, words, !modular, tileWords, summary, chain);
     }
 
     /// <summary>
@@ -90,16 +99,34 @@ public static partial class GpuBigIntWideKernels
     }
 
     /// <summary>
+    /// The operands of <see cref="AddTileWords"/>: <c>A + B</c>, or <c>A + ~B</c> with <see cref="ComplementB"/>.
+    /// Word <c>i</c> of <c>B</c> is <see cref="ScalarB"/> at <c>i == 0</c> and 0 above when <see cref="BWords"/> is 0
+    /// (a scalar operand); <c>A</c> and <c>B</c> read as 0 at and above their word counts.
+    /// </summary>
+    public struct TileAddOperands
+    {
+        [GpuReadOnly]
+        public uint[] A;
+
+        public int AWords;
+
+        [GpuReadOnly]
+        public uint[] B;
+
+        public int BWords;
+        public uint ScalarB;
+        public bool ComplementB;
+    }
+
+    /// <summary>
     /// The first pass over one tile (the block's own <c>BlockIndex.X</c>): the carry chain of
-    /// <see cref="AddWords"/> over the words of the tile, with 0 going in. Word 0 of <c>b</c> is
-    /// <paramref name="scalarB"/> when <paramref name="bWords"/> is 0 (a scalar operand). With
+    /// <see cref="AddWords"/> over the words of the tile, with 0 going in. With
     /// <paramref name="checkHigh"/> the summary also tells, for 0 and for 1 going in, whether a word at or above
     /// <paramref name="resultWords"/> is not zero. Every thread of the block calls it.
     /// </summary>
     [GpuDeviceFunction]
-    public static void AddTileWords([GpuReadOnly] uint[] a, int aWords, [GpuReadOnly] uint[] b, int bWords,
-        uint scalarB, bool complementB, uint[] result, int resultWords, int words, bool checkHigh, int tileWords,
-        uint[] summary, SharedMemory<uint> chain)
+    public static void AddTileWords(TileAddOperands operands, uint[] result, int resultWords, int words,
+        bool checkHigh, int tileWords, uint[] summary, SharedMemory<uint> chain)
     {
         int tid = ThreadIndex.X;
         int bDim = BlockDimension.X;
@@ -127,9 +154,9 @@ public static partial class GpuBigIntWideKernels
         {
             int idx = offset + tid;
             bool valid = idx < tileEnd;
-            uint valA = valid && idx < aWords ? a[idx] : 0u;
-            uint valB = idx < bWords ? b[idx] : (idx == 0 ? scalarB : 0u);
-            if (complementB)
+            uint valA = valid && idx < operands.AWords ? operands.A[idx] : 0u;
+            uint valB = valid && idx < operands.BWords ? operands.B[idx] : (idx == 0 ? operands.ScalarB : 0u);
+            if (operands.ComplementB)
             {
                 valB = ~valB;
             }
