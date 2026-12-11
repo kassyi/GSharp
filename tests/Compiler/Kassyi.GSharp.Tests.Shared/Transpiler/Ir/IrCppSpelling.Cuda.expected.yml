@@ -26459,6 +26459,56 @@
   "CSharpFormsUnsupportedKernels.SetRef":
     "IrConstant/Value": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 1}
+"TestCases/Diagnostics/CollectionExpressionHeapTargets.cs":
+  "AddBag.Add":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CollectionExpressionHeapTargetCases.Count":
+    "IrConstant/Literal": {matched: 1}
+  "CollectionExpressionHeapTargetCases.EmptyHeapTargetKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CollectionExpressionHeapTargetCases.EnumerableLocalKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CollectionExpressionHeapTargetCases.HeapTargetKernel":
+    "IrBinary/Helper": {unobservable: 8}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 10}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CollectionExpressionHeapTargetCases.ImmutableArrayKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CollectionExpressionHeapTargetCases.NullableHeapTargetKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CollectionExpressionHeapTargetCases.StorageAndBuilderKernel":
+    "IrBinary/Helper": {unobservable: 3}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CollectionExpressionHeapTargetCases.StructWithAddKernel":
+    "IrBinary/Helper": {unobservable: 3}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CollectionExpressionHeapTargetCases.Total":
+    "IrConstant/Literal": {matched: 1}
+  "CollectionExpressionHeapTargetCases.WithElementKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CtorBag.Add":
+    "IrVariableReference/Parameter": {matched: 1}
+  "PairBag.Add":
+    "IrVariableReference/Parameter": {matched: 1}
+  "SpanBagBuilder.Create":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/CollectionInitializerGenericAdd.cs":
   "GenericAddKernels.GenericAddKernel":
     "IrConstant/Literal": {matched: 1}

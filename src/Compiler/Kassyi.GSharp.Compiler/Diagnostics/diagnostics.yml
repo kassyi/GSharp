@@ -24,7 +24,7 @@
 - name: ObjectCreationNotSupported
   id: GSH0001
   title: "Object creation not supported in GPU kernels"
-  messageFormat: "Object creation ('new') is not supported in GPU kernels. Only struct instantiation, SharedMemory<T> and an array of a constant size that initializes a local variable are allowed; use stackalloc for a temporary array."
+  messageFormat: "{0} is not supported in GPU kernels. Only struct instantiation, SharedMemory<T> and an array of a constant size that initializes a local variable are allowed; use stackalloc for a temporary array."
   category: GSharpTranspiler
   defaultSeverity: Error
   isEnabledByDefault: true
