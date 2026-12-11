@@ -370,8 +370,8 @@ function hookTargets(command, kind, cwd) {
         // The directory a later segment runs in after `cd <dir> &&`, and the directories to restore at each `)`
         let dir = item.dir;
         const groups = [];
-        for (const segment of r.splitSegments(item.text)) {
-            const edges = r.subshellEdges(segment);
+        for (const edges of r.scopedSegments(item.text)) {
+            const segment = edges.segment;
             for (let k = 0; k < edges.opens; k++) {
                 groups.push(dir);
             }

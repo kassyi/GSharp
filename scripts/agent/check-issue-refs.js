@@ -269,8 +269,8 @@ function firstIssueCreateProblem(command, dialect, check, cwd = '.') {
     const reader = shellReader.createReader(dialect);
     let dir = cwd;
     const groups = [];
-    for (const segment of reader.splitSegments(command)) {
-        const edges = reader.subshellEdges(segment);
+    for (const edges of reader.scopedSegments(command)) {
+        const segment = edges.segment;
         for (let k = 0; k < edges.opens; k++) groups.push(dir);
         const raw = reader.dropPrefixes(reader.words(edges.command));
         const name = raw.length > 0 ? reader.programName(raw[0]) : '';
@@ -551,6 +551,11 @@ function selfTest() {
             assert.ok(claimDenied(`(cd tmp && pwd); ${feature} --body-file tmp/claim.md`));
             assert.strictEqual(hook(`(cd tmp && ${feature} --body-file claim-shown.md)`), null);
             assert.ok(claimDenied(`(cd tmp && ${feature} --body-file claim.md)`));
+        });
+        test('diagnostic claim: a ) of a substitution cut at ; or of a case pattern closes no group', () => {
+            assert.strictEqual(hook(`(cd tmp && v=$(printf x; printf y); ${feature} -t "No diagnostic" --body-file claim-shown.md; :)`), null);
+            assert.strictEqual(hook(`(cd tmp && case x in x) : ;; esac; ${feature} -t "No diagnostic" --body-file claim-shown.md; :)`), null);
+            assert.ok(claimDenied(`(cd tmp && case x in (x) : ;; esac); ${feature} --body-file tmp/claim.md`));
         });
         test('found-by: an issue created in the substitution of a cd is read', () => {
             assert.ok(denied(`cd "$(${issueCreate} --title x --label bug)"`));
