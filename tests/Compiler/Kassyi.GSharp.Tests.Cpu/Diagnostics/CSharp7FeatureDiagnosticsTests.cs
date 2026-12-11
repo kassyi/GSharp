@@ -52,20 +52,18 @@ public class CSharp7FeatureDiagnosticsTests
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'CasePatternSwitchLabel'"));
     }
 
-    // case null on a Nullable<int>: the label cannot name a C++ case label
+    // case null on a Nullable<int> names a label of its own (the switch tests HasValue first), so the analyzer accepts it
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    [Scenario(TestScenario.SadPath)]
-    public async Task SwitchStatement_CaseNullOnANullableInt_ReportsGsh0003AtTheLabelValue(string dialect)
+    [Scenario(TestScenario.HappyPath)]
+    public async Task SwitchStatement_CaseNullOnANullableInt_ReportsNothingAtTheLabelValue(string dialect)
     {
         AssertValidCSharp();
 
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
-        Assert.Equal(
-            [(Analyzer, 51, 22, 51, 26)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "case value that is not an integer"));
+        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "case value that is not an integer"));
     }
 
     // Gpu.SyncThreads() in a local function: the CPU dialects resume a kernel only in the statements of its body

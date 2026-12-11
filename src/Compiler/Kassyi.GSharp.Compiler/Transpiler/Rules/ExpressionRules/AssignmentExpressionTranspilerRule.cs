@@ -119,6 +119,12 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
                        operation.Syntax.RawKind == node.RawKind
             ? operation
             : null;
+        // A lifted compound assignment (p += q of a Nullable) tests HasValue and operates on the values, as C# lowers it
+        if (compound != null && LiftedOperatorEmitter.TryAppendCompound(node, compound, ref context))
+        {
+            return;
+        }
+
         var compoundOperator = CompoundOperator.ForAssignment(node, compound, ref context);
 
         // C++ has no >>>=; every integer type, nint and nuint included, is handled here

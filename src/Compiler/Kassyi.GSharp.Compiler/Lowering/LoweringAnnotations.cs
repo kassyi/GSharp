@@ -122,6 +122,12 @@ public static class LoweringAnnotations
     public const string ArrayNullCheckAnnotationKind = "GSharpArrayNullCheck";
 
     /// <summary>
+    /// Annotation kind of a <c>switch</c> statement on a <c>Nullable&lt;T&gt;</c> with a split point in a section, which
+    /// the CPU state machine does not flatten (the transpiler reports it).
+    /// </summary>
+    public const string NullableSwitchAcrossBarrierAnnotationKind = "GSharpNullableSwitchAcrossBarrier";
+
+    /// <summary>
     /// Annotation kind of the source of a lowered <c>foreach</c> over an <c>ArraySegment&lt;T&gt;</c>, which the
     /// transpiler writes through the check of a default segment (<c>InvalidOperationException</c>); its data is the
     /// place of the user's expression.

@@ -377,6 +377,13 @@ internal static class GpuCodeConstraints
     /// <summary>The GSH0003 text for a stack array whose size is not a constant.</summary>
     public const string DynamicArraySize = "dynamic array size";
 
+    /// <summary>
+    /// The GSH0003 text for a constant-size local array that lives across a barrier on the CPU state machine, which
+    /// moves the local into a context struct and has no stack array form for it there.
+    /// </summary>
+    public const string StackArrayAcrossBarrier =
+        "a constant-size local array that lives across a barrier on the CPU state machine (declare it after the last barrier it lives across, or build with GSharpNativeBarrierModel=Stack)";
+
     /// <summary>The GSH0003 text for an array of more than one dimension, which has no stack array form.</summary>
     public const string MultidimensionalArray =
         "multidimensional array (GPU memory is flat and linear; C# multi-dimensional arrays have heap headers and cannot be passed to device code. Use a 1D array 'T[]' and calculate the index as 'y * width + x')";
