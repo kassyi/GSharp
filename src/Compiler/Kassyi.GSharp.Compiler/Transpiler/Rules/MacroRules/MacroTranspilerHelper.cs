@@ -80,11 +80,11 @@ internal static class MacroTranspilerHelper
             switch (rewrittenBody)
             {
                 case BlockSyntax block:
-                    context.Visitor.Visit(block);
+                    ActiveMaskIterationEmitter.VisitMacroBody(block, ref context);
                     break;
 
                 case ExpressionSyntax expr:
-                    context.Visitor.Visit(expr);
+                    ActiveMaskIterationEmitter.VisitMacroExpressionBody(expr, ref context);
                     context.Emitter.Writer.AppendLine(";");
                     break;
             }

@@ -6566,6 +6566,8 @@
 - {file: "TestCases/Transpiler/ConstantLiteralCultureSource.cu.cs", method: "CultureKernels.Lower", reason: "None", count: 1}
 - {file: "TestCases/Transpiler/ConstantLiteralCultureSource.cu.cs", method: "CultureKernels.Offset", reason: "None", count: 1}
 - {file: "TestCases/Transpiler/ConstantLiteralCultureSource.cu.cs", method: "CultureKernels.Shift", reason: "None", count: 1}
+- {file: "TestCases/Transpiler/Emission/ActiveMaskNestedCallableKernels.cu.cs", method: "ActiveMaskNestedCallableKernels.SyncGridBodyLoop", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Transpiler/Emission/ActiveMaskNestedCallableKernels.cu.cs", method: "ActiveMaskNestedCallableKernels.SyncGridBodyRead", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Transpiler/Emission/ArrayNullCheckShapeKernels.cu.cs", method: "ArrayNullCheckShapeKernels.ReadFirst", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/None", count: 1}
 - {file: "TestCases/Transpiler/Emission/ArrayNullCheckShapeKernels.cu.cs", method: "ArrayNullCheckShapeKernels.ReadFirst", unsupported: "Cuda:IrElementReference/None", count: 1}
 - {file: "TestCases/Transpiler/Emission/ArrayNullCheckShapeKernels.cu.cs", method: "ArrayNullCheckShapeKernels.ReadHolder", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/ArrayMember", count: 1}

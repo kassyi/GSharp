@@ -4,7 +4,7 @@ using Kassyi.GSharp.Core;
 namespace Kassyi.GSharp.Tests.Shared.Differential;
 
 /// <summary>
-/// Kernels that read <see cref="Warp.ActiveMask"/> after thread-dependent branches, loops and early exits, from device
+/// Kernels that read <see cref="Warp.ActiveMask()"/> after thread-dependent branches, loops and early exits, from device
 /// functions called on both sides of a branch, as the mask of a warp collective, and in the last round of
 /// <see cref="Gpu.GridStrideLoop(int, System.Action{int})"/> (#844).
 /// </summary>
@@ -4304,7 +4304,7 @@ public static partial class WarpActiveMaskDifferentialKernels
     }
 }
 
-/// <summary>A struct whose static device function reads <see cref="Warp.ActiveMask"/>.</summary>
+/// <summary>A struct whose static device function reads <see cref="Warp.ActiveMask()"/>.</summary>
 public readonly partial struct ActiveMaskProbe
 {
     [GpuDeviceFunction]

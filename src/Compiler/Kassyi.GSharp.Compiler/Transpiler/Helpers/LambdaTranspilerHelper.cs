@@ -16,7 +16,7 @@ internal static class LambdaTranspilerHelper
         {
             if (block != null)
             {
-                context.Visitor.VisitStatementOrBlock(block);
+                ActiveMaskIterationEmitter.VisitCallableBody(block, ref context);
             }
             else if (expressionBody != null)
             {

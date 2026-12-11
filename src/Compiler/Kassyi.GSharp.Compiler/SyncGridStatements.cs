@@ -5,9 +5,11 @@ namespace Kassyi.GSharp.Compiler;
 /// <param name="BodyParents">
 /// For each body, the index of the body it is nested in; -1 for the outermost body (index 0).
 /// </param>
+/// <param name="Bodies">For each body, its block or, for an expression body, its expression.</param>
 internal readonly record struct SyncGridStatements(
     ImmutableArray<SyncGridElement> Elements,
-    ImmutableArray<int> BodyParents)
+    ImmutableArray<int> BodyParents,
+    ImmutableArray<CSharpSyntaxNode> Bodies)
 {
     /// <summary>Whether the statements hold anything other than empty statements.</summary>
     public bool HasExecutableStatements => Elements
