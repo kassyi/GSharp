@@ -60,50 +60,12 @@ internal readonly struct TypeArgumentMap
     }
 
     /// <summary><paramref name="type"/> with the mapped type parameters replaced; itself when none is mapped.</summary>
-    /// <remarks>Generic types nested in generic types also replace enclosing and own type arguments.</remarks>
-    public ITypeSymbol Substitute(ITypeSymbol type)
-    {
-        if (_map == null)
-        {
-            return type;
-        }
-
-        switch (type)
-        {
-            case ITypeParameterSymbol parameter:
-                return _map.TryGetValue(parameter.OriginalDefinition, out var argument) ? argument : type;
-            case INamedTypeSymbol { IsGenericType: true, IsUnboundGenericType: false } named:
-                return SubstituteNamed(named);
-            default:
-                return type;
-        }
-    }
-
-    private INamedTypeSymbol SubstituteNamed(INamedTypeSymbol named)
-    {
-        var containing = named.ContainingType is { IsGenericType: true } outer
-            ? Substitute(outer) as INamedTypeSymbol
-            : null;
-        var containingChanged = containing != null && !containing.IsEqualTo(named.ContainingType);
-        var arguments = Substitute(named.TypeArguments);
-        if (!containingChanged && arguments == null)
-        {
-            return named;
-        }
-
-        var definition = named.ConstructedFrom;
-        if (containing != null && containingChanged)
-        {
-            definition = containing.GetTypeMembers(named.Name, named.Arity)
-                .AsStackEnumerable()
-                .FirstOrDefault(named.OriginalDefinition,
-                    static (t, d) => t.OriginalDefinition.IsEqualTo(d)) ?? definition;
-        }
-
-        return named.Arity == 0
-            ? definition
-            : definition.Construct(arguments ?? Copy(named.TypeArguments));
-    }
+    /// <remarks>
+    /// Generic types nested in generic types also replace enclosing and own type arguments, and keep the type
+    /// arguments of an enclosing type that is already constructed. Arrays and pointers are left as they are.
+    /// </remarks>
+    public ITypeSymbol Substitute(ITypeSymbol type) =>
+        _map == null ? type : TypeParameterSubstitution.Substitute(type, new DictionaryTypeArguments(_map), null);
 
     /// <summary>
     /// <paramref name="method"/>, a member of the generic declaration being walked, as the member of the construction:
@@ -118,9 +80,9 @@ internal readonly struct TypeArgumentMap
 
         var result = method;
         if (method.ContainingType is { IsGenericType: true } containing &&
-            Substitute(containing) is INamedTypeSymbol constructed && !constructed.IsEqualTo(containing))
+            Substitute(containing) is INamedTypeSymbol constructed && !ReferenceEquals(constructed, containing))
         {
-            if (FindConstructedMember(constructed, method) is not { } member)
+            if (TypeParameterSubstitution.FindCorrespondingMember(constructed, method) is not IMethodSymbol member)
             {
                 return method;
             }
@@ -141,16 +103,6 @@ internal readonly struct TypeArgumentMap
         return result;
     }
 
-    // The member of constructed that method, a member of another construction of the same type, stands for
-    private static IMethodSymbol? FindConstructedMember(INamedTypeSymbol constructed, IMethodSymbol method)
-    {
-        var definition = method.OriginalDefinition.PartialDefinitionPart ?? method.OriginalDefinition;
-        return constructed.GetMembers(definition.Name)
-            .AsStackEnumerable()
-            .OfType<IMethodSymbol>()
-            .FirstOrDefault(definition, static (m, d) => m.OriginalDefinition.IsEqualTo(d));
-    }
-
     private static ITypeSymbol[] Copy(ImmutableArray<ITypeSymbol> types)
     {
         var copy = new ITypeSymbol[types.Length];
@@ -165,7 +117,7 @@ internal readonly struct TypeArgumentMap
         for (var i = 0; i < types.Length; i++)
         {
             var substituted = Substitute(types[i]);
-            if (result == null && !substituted.IsEqualTo(types[i]))
+            if (result == null && !ReferenceEquals(substituted, types[i]))
             {
                 result = new ITypeSymbol[types.Length];
                 for (var j = 0; j < i; j++)
