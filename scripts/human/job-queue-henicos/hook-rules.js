@@ -135,13 +135,35 @@ function rewrite(segment, list, reason, context) {
   return result.undecided !== undefined ? result : { gpu: result.gpu, options: [] };
 }
 
+const NameGroupFilter = '(Name~A)&Category!=Stress&Category!=Benchmark&Category!=GpuTrap';
+
+/** The example of the shared form with a name group, quoted for `shell` (PowerShell does not read `\\"` as a quote). */
+function nameGroupHint(shell) {
+  const command = `dotnet test <project> --filter "${NameGroupFilter}"`;
+  const quoted = shell === 'pwsh' || shell === 'powershell' ? `'${command}'` : `"${command.replace(/[\\"]/g, '\\$&')}"`;
+  return `Shared form with a name group: node scripts/human/job-queue.js run --gpu -- ${quoted}`;
+}
+
 /**
- * True when `run --gpu` would accept the command (share-refusal.ts, the same definition the queue client applies), so
- * the hook may queue it with --gpu; false sends it with --gpu-exclusive. The TypeScript module is loaded on first use.
+ * The refusal text of `run --gpu` for the words that `run` receives after `--` (already split by the caller's shell), or
+ * null when it would accept them: the queue joins and quotes them for its shell (`CommandShell.join`) and applies the
+ * share language (share-refusal.ts), the same definitions the queue client uses. The TypeScript modules load on first use.
  */
+function sharedGpuRefusal(words, shell, options) {
+  if (!isPlainObject(options) || options.sharedRecipes === undefined) {
+    return null; // without the share options the client refuses nothing (shareOptions in share-rules.ts)
+  }
+  const { CommandShell } = require('../job-queue/shell.ts');
+  // One word is the command text itself (a quoted line of the recipe); several are argv, which the queue quotes
+  const command = words.length === 1 ? words[0] : new CommandShell(shell).join(words);
+  const refusal = require('./share-refusal.ts').sharedTurnRefusal(command, shell, options);
+  return refusal === null ? null : `${refusal}\n${nameGroupHint(shell)}`;
+}
+
+/** True when `run --gpu` would accept the command, so the hook may queue it with --gpu; false sends --gpu-exclusive. */
 function confirmSharedGpu(command, shell, options) {
   if (!isPlainObject(options) || options.sharedRecipes === undefined) {
-    return true; // without the share options the client refuses nothing (shareOptions in share-rules.ts)
+    return true;
   }
   return require('./share-refusal.ts').sharedTurnRefusal(command, shell, options) === null;
 }
@@ -166,6 +188,7 @@ module.exports = {
   legacyQueueScripts: ['build-queue.js'],
   rewrite,
   confirmSharedGpu,
+  sharedGpuRefusal,
   messages: {
     denialText,
     additionalContext,

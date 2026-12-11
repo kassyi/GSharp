@@ -151,10 +151,12 @@ function words(dialect, segment) {
   // LD_PRELOAD=$(g++ -print-file-name=libasan.so) (its body is checked on its own, see substitutions)
   const pattern =
     dialect === 'bash'
-      ? /(?:"(?:[^"\\]|\\.)*"?|'[^']*'?|\$\((?:[^()]|\([^()]*\))*\)|\\.|[^\s"'\\])+/g
+      ? /(?:"(?:[^"\\]|\\.)*"?|'[^']*'?|\$\((?:[^()]|\([^()]*\))*\)|\\.|\\$|[^\s"'\\])+/g
       : dialect === 'pwsh'
-        ? /(?:"(?:[^"`]|`.)*"?|'(?:[^']|'')*'?|`.|[^\s"'`])+/g
+        ? /(?:"(?:[^"`]|`.)*"?|'(?:[^']|'')*'?|`.|`$|[^\s"'`])+/g
         : /(?:"[^"]*"?|[^\s"])+/g;
+  // An escape character at the end of the segment (the splitter cuts a command at an escaped `\;`) stays in its word,
+  // so that a rule reading the word sees it
   const list = segment.match(pattern) || [];
   // PowerShell: the call operator may touch its operand: &"buildtool" test
   return dialect === 'pwsh'

@@ -7,8 +7,9 @@ blame_crash := "--blame-crash --blame-crash-dump-type mini"
 
 # The recipes that build, test, fuzz or benchmark run their command through the job queue
 # (scripts/human/job-queue.js, .agents/rules/job-queue.md): it waits for free slots of the machine and adds the
-# MSBuild node limit (-m:<n>) to each dotnet build / test of the command. --gpu takes the GPU lock first. Inside a job
-# the queue already granted (an agent's job-queue.js run -- "just test") the command runs at once, in that job.
+# MSBuild node limit (-m:<n>) to each dotnet build / test of the command. With --gpu it builds as a CPU job first and
+# then waits for the GPU turn. Run the recipes as they are: inside job-queue.js run --gpu the build would run inside the
+# GPU turn.
 queue := "node scripts/human/job-queue.js run"
 
 # The filter of a normal run: no Stress, Benchmark or GpuTrap tests
