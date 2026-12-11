@@ -572,6 +572,16 @@ public static class GpuBigIntMath
     ) =>
         ShiftAndResizeCore(source.AsBorrowedBigUInt(), signedBitShift, resultBuffer.AsBorrowedBigUInt());
 
+    // Waves of blocks per SM that the shift launch asks for; the kernel strides over the rest of the words
+    private const int ShiftBlocksPerSm = 8;
+
+    // One block per blockDim result words, at most ShiftBlocksPerSm per SM (waves, not resident blocks);
+    // up to blockDim words need one block
+    internal static uint ShiftGridDim(int resultWords, uint blockDim, int smCount) =>
+        (uint)Math.Max(1L, Math.Min(
+            ((long)resultWords + blockDim - 1) / blockDim,
+            (long)Math.Max(1, smCount) * ShiftBlocksPerSm));
+
     // ShiftAndResize on the owned type; the public method above takes views and borrows them
     private static void ShiftAndResizeCore(GpuBigUInt source, int signedBitShift, GpuBigUInt resultBuffer)
     {
@@ -587,6 +597,7 @@ public static class GpuBigIntMath
             }
 
             var blockDim = (uint)Math.Min(1024, Math.Max(32, (resultBuffer.NumWords + 31) / 32 * 32));
+            var gridDim = ShiftGridDim(resultBuffer.NumWords, blockDim, workspace.DeviceSmCount);
             if (DeviceRanges.Overlaps(source.Handle, resultBuffer.Handle))
             {
                 using var tempCopy = workspace.RentTemp(source.NumWords);
@@ -595,7 +606,7 @@ public static class GpuBigIntMath
                     tempCopy.ToProxy(), source.NumWords,
                     resultBuffer.ToProxy(), resultBuffer.NumWords,
                     wordShift, bitShift,
-                    gridDimX: 1, blockDimX: blockDim, hStream: workspace.Stream);
+                    gridDimX: gridDim, blockDimX: blockDim, hStream: workspace.Stream);
             }
             else
             {
@@ -603,7 +614,7 @@ public static class GpuBigIntMath
                     source.ToProxy(), source.NumWords,
                     resultBuffer.ToProxy(), resultBuffer.NumWords,
                     wordShift, bitShift,
-                    gridDimX: 1, blockDimX: blockDim, hStream: workspace.Stream);
+                    gridDimX: gridDim, blockDimX: blockDim, hStream: workspace.Stream);
             }
 
             return;
