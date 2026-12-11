@@ -170,7 +170,9 @@ public static unsafe class DeviceErrorSlot
     /// <returns>The constructed standard .NET exception or <see cref="CudaException"/>.</returns>
     public static Exception CreateExceptionForDriverError(CUresult result, string? fallbackMessage = null)
     {
-        var cudaEx = new CudaException(result, fallbackMessage);
+        // A fault that comes with no record may be a recursion that ran out of the stack of its thread: the exception names
+        // the kernel with recursion that was launched last (RecursiveLaunchNote)
+        var cudaEx = new CudaException(result, RecursiveLaunchNote.DescribeFault(result, fallbackMessage) ?? fallbackMessage);
         // [WHY] Only a fault of a running kernel can come with a record (a thread that traps after recording its
         // error), and it ends every launch of the context, so any record may be taken, also one a launcher waits for.
         // Any other failure, such as a launch the device rejects, would take the record of an unrelated launch.

@@ -528,6 +528,13 @@ __gsharp_trap_site(code, site_id);
 __builtin_unreachable();
 }
 
+// The first statement of a function that can call itself (RecursionCycles) has no instruction on CUDA: the thread stack
+// is the hardware's, and a thread whose recursion needs more than CU_LIMIT_STACK_SIZE faults with an illegal address,
+// which the host reports with the kernel that reaches recursion (RecursiveLaunchNote). The CPU preludes check the stack
+// pointer here (ErrorChannel.hpp)
+template <typename TSite>
+__device__ __forceinline__ void __gsharp_ensure_stack(TSite) {}
+
 template <GSharpErrorCode ErrorCode>
 __device__ inline const char* __gsharp_range_message() {
 if (ErrorCode == GSharpErrorCode::IndexOutOfRange) {

@@ -246,6 +246,7 @@ return false;
 }
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__Rec(int __gsharp_id_0_n, int __gsharp_id_1_depth){
+__gsharp_ensure_stack(504131033u);
 int __gsharp_id_2_tid = (int)threadIdx.x;
 int* __gsharp_id_3_s = (int*)__gsharp_allocate_smem_dynamic(0x7bd5bf3595ca0873ull, (long long)(__gsharp_id_0_n), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(189,17)"");
 if(__gsharp_id_1_depth==0)
@@ -560,6 +561,7 @@ private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__S
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__Rec(int n, int depth)
 {
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_ensure_stack("Rec", "DeviceDynamicSharedMemoryKernels.cs(186,23)");
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 var s = new global::Kassyi.GSharp.Core.SharedMemory<int>(n, 0x7bd5bf3595ca0873UL, "DeviceDynamicSharedMemoryKernels.cs(189,17)");
 if (depth == 0)
@@ -714,6 +716,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2104601468u, "DeviceDynami
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2065998372u, "DeviceDynamicSharedMemoryKernels.cs", 294, 9, "NoParameterCallerKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1058922636u, "DeviceDynamicSharedMemoryKernels.cs", 312, 9, "NestedFunctionCallerKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(209445152u, "DeviceDynamicSharedMemoryKernels.cs", 328, 9, "NegativeCountKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(504131033u, "DeviceDynamicSharedMemoryKernels.cs", 186, 23, "Rec", "Insufficient stack to continue executing the program."),
 };
 }
 }

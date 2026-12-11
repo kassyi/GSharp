@@ -331,6 +331,26 @@ internal static class SuspensionAnalysis
     }
 
     /// <summary>
+    /// The declaration in the user's tree of a local function that calls itself, or null. <paramref name="node"/> may be
+    /// a copy that lowering wrote, whose calls no semantic model resolves.
+    /// </summary>
+    internal static LocalFunctionStatementSyntax? GetRecursiveDeclaration(LocalFunctionStatementSyntax node,
+        SemanticModel semanticModel)
+    {
+        if (semanticModel.GetDeclaredSymbol<IMethodSymbol>(node) is not { DeclaringSyntaxReferences.Length: 1 } symbol ||
+            symbol.DeclaringSyntaxReferences[0].GetSyntax() is not LocalFunctionStatementSyntax original)
+        {
+            return null;
+        }
+
+        var compilation = semanticModel.Compilation;
+        return compilation.ContainsSyntaxTree(original.SyntaxTree) &&
+               IsRecursiveLocalFunction(original, compilation.GetCachedSemanticModel(original.SyntaxTree))
+            ? original
+            : null;
+    }
+
+    /// <summary>
     /// Whether <paramref name="localFunction"/> calls itself directly or through other local functions or method groups.
     /// </summary>
     internal static bool IsRecursiveLocalFunction(LocalFunctionStatementSyntax localFunction,
@@ -652,7 +672,7 @@ internal static class SuspensionAnalysis
         return false;
     }
 
-    private static bool IsAutoPropertyAccessor(IMethodSymbol method) =>
+    internal static bool IsAutoPropertyAccessor(IMethodSymbol method) =>
         method is { MethodKind: MethodKind.PropertyGet or MethodKind.PropertySet, AssociatedSymbol: IPropertySymbol property } &&
         !property.IsStatic &&
         !property.IsIndexer &&

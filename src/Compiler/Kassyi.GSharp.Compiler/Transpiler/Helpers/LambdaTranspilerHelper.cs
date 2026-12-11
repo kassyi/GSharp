@@ -9,19 +9,36 @@ internal static class LambdaTranspilerHelper
         ref TranspileContext context,
         BlockSyntax? block,
         ExpressionSyntax? expressionBody,
-        bool isVoidExpression = false)
+        bool isVoidExpression = false,
+        RecursionStackCheck.Entry? stackCheck = null)
     {
         context.Emitter.CallableDepth++;
         try
         {
             if (block != null)
             {
-                ActiveMaskIterationEmitter.VisitCallableBody(block, ref context);
+                if (stackCheck is { } check && RecursionStackCheck.Needs(check, ref context))
+                {
+                    using (context.Emitter.Writer.Scope())
+                    {
+                        RecursionStackCheck.TryWrite(check, ref context);
+                        ActiveMaskIterationEmitter.VisitCallableBody(block, ref context);
+                    }
+                }
+                else
+                {
+                    ActiveMaskIterationEmitter.VisitCallableBody(block, ref context);
+                }
             }
             else if (expressionBody != null)
             {
                 using (context.Emitter.Writer.Scope())
                 {
+                    if (stackCheck is { } check)
+                    {
+                        RecursionStackCheck.TryWrite(check, ref context);
+                    }
+
                     // A SharedMemory<T> created inside the expression is declared before the return, as for a method
                     StatementPrelude.Emit(expressionBody, ref context);
                     context.Emitter.Writer.AppendIf(!isVoidExpression, "return ");
