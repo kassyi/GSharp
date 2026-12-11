@@ -133,17 +133,21 @@ internal static class CooperativeMegaKernelLauncher
         ctx.Dimensions.LadderTraceOffset = 2;
         LaunchInverseSqrtLadderMegaKernel(workspace, in ctx, plan.SingleBlockShape);
 
+        // The first launch may have reported a residual out of range: the next read must check the status even when the
+        // submission of the second launch throws.
+        workspace.CorrectionStatus?.MarkPending();
+
         if (plan.FullShape is { } fullLaunch)
         {
             ctx.Dimensions.LadderFirstLevel = plan.FirstFullLevel;
             ctx.Dimensions.LadderLevelEnd = plan.Schedule.LevelCount;
             ctx.Dimensions.LadderTraceOffset = plan.FullTraceOffset;
             LaunchInverseSqrtLadderMegaKernel(workspace, in ctx, fullLaunch);
+            workspace.CorrectionStatus?.MarkPending();
         }
 
         workspace.RecordInverseSqrtLadderLaunchShapes(plan.SingleBlockShape, plan.FullShape);
         workspace.CountInverseSqrtLadder();
-        workspace.CorrectionStatus?.MarkPending();
     }
 
     /// <summary>
