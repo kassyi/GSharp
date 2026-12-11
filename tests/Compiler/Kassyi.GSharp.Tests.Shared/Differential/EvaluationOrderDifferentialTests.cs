@@ -330,6 +330,48 @@ public class EvaluationOrderDifferentialTests
             gridDimX: s.GridX, blockDimX: s.BlockX),
         thrown: static seed => seed == 0 ? Throws<DivideByZeroException>() : null);
 
+    // a is null and y is 0: C# evaluates the argument a[i] first, so the null error wins
+    internal static readonly DifferentialCase s_callWithElementThenDivision = Create(
+        nameof(K.CallWithElementThenDivisionKernel),
+        seeds: [0, 1],
+        inputs: static seed => seed switch
+        {
+            0 => Scalars(0, 0).InNullable<int>("a", null, readOnly: true).InScalar("i", 0).InScalar("y", 0),
+            _ => Scalars(51, 0).InNullable("a", new[] { 1 }, OutputPolicy.Exact).InScalar("i", 0).InScalar("y", 2),
+        },
+        launch: static (b, s) => K.LaunchCallWithElementThenDivisionKernel(
+            b.Get<int>("o"), b.GetNullable<int>("a"), b.GetScalar<int>("i"), b.GetScalar<int>("y"),
+            gridDimX: s.GridX, blockDimX: s.BlockX),
+        thrown: static seed => seed == 0 ? Throws<NullReferenceException>() : null);
+
+    // The mirrored arguments: the division runs first, so the division error wins
+    internal static readonly DifferentialCase s_callWithDivisionThenElement = Create(
+        nameof(K.CallWithDivisionThenElementKernel),
+        seeds: [0, 1],
+        inputs: static seed => seed switch
+        {
+            0 => Scalars(0, 0).InNullable<int>("a", null, readOnly: true).InScalar("i", 0).InScalar("y", 0),
+            _ => Scalars(51, 0).InNullable("a", new[] { 1 }, OutputPolicy.Exact).InScalar("i", 0).InScalar("y", 2),
+        },
+        launch: static (b, s) => K.LaunchCallWithDivisionThenElementKernel(
+            b.Get<int>("o"), b.GetNullable<int>("a"), b.GetScalar<int>("i"), b.GetScalar<int>("y"),
+            gridDimX: s.GridX, blockDimX: s.BlockX),
+        thrown: static seed => seed == 0 ? Throws<DivideByZeroException>() : null);
+
+    // a is null and the conversion of the argument w divides by zero: a[i] is evaluated first, so the null error wins
+    internal static readonly DifferentialCase s_callWithElementThenThrowingConversion = Create(
+        nameof(K.CallWithElementThenThrowingConversionKernel),
+        seeds: [0, 1],
+        inputs: static seed => seed switch
+        {
+            0 => Scalars(0, 0).InNullable<int>("a", null, readOnly: true).InScalar("i", 0).InScalar("y", 0),
+            _ => Scalars(51, 0).InNullable("a", new[] { 1 }, OutputPolicy.Exact).InScalar("i", 0).InScalar("y", 2),
+        },
+        launch: static (b, s) => K.LaunchCallWithElementThenThrowingConversionKernel(
+            b.Get<int>("o"), b.GetNullable<int>("a"), b.GetScalar<int>("i"), b.GetScalar<int>("y"),
+            gridDimX: s.GridX, blockDimX: s.BlockX),
+        thrown: static seed => seed == 0 ? Throws<NullReferenceException>() : null);
+
     // C#: a[0] is read (1) with k = 0, k becomes 1, b[0] = 5 writes the same element: 1 + 5 = 6 (10 if the value ran first)
     internal static readonly DifferentialCase s_aliasedSequence = Create(
         nameof(K.AliasedSequenceKernel),
@@ -559,6 +601,21 @@ public class EvaluationOrderDifferentialTests
     [Scenario(TestScenario.SadPath)]
     public void Addition_ThrowingConversionAndNullElement_ThrowsDivideByZeroFirst() =>
         DifferentialRunner.Run(s_throwingConversionPlusElement);
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void CallArguments_NullElementAndZeroDivisor_ThrowsNullReferenceFirst() =>
+        DifferentialRunner.Run(s_callWithElementThenDivision);
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void CallArguments_ZeroDivisorAndNullElement_ThrowsDivideByZeroFirst() =>
+        DifferentialRunner.Run(s_callWithDivisionThenElement);
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void CallArguments_NullElementAndThrowingConversion_ThrowsNullReferenceFirst() =>
+        DifferentialRunner.Run(s_callWithElementThenThrowingConversion);
 
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]

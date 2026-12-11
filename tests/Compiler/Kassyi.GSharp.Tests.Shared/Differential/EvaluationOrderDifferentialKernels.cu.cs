@@ -455,6 +455,35 @@ public static partial class EvaluationOrderDifferentialKernels
     [GpuKernel]
     public static void ThrowingConversionPlusElementKernel(int[] o, int[]? a, int i, int y) =>
         o[0] = ThrowingConversionPlusElement(a, i, y);
+
+    [GpuDeviceFunction]
+    private static int AddArguments(int x, int y) => x + y;
+
+    // C# evaluates the arguments of a call from left to right, so the earlier argument's check fails first
+    [GpuDeviceFunction]
+    private static int CallWithElementThenDivision(int[]? a, int i, int y) => AddArguments(a[i], 100 / y);
+
+    [GpuKernel]
+    public static void CallWithElementThenDivisionKernel(int[] o, int[]? a, int i, int y) =>
+        o[0] = CallWithElementThenDivision(a, i, y);
+
+    [GpuDeviceFunction]
+    private static int CallWithDivisionThenElement(int[]? a, int i, int y) => AddArguments(100 / y, a[i]);
+
+    [GpuKernel]
+    public static void CallWithDivisionThenElementKernel(int[] o, int[]? a, int i, int y) =>
+        o[0] = CallWithDivisionThenElement(a, i, y);
+
+    [GpuDeviceFunction]
+    private static int CallWithElementThenThrowingConversion(int[]? a, int i, int y)
+    {
+        var w = new ThrowingConversionWrap { V = y };
+        return AddArguments(a[i], w);
+    }
+
+    [GpuKernel]
+    public static void CallWithElementThenThrowingConversionKernel(int[] o, int[]? a, int i, int y) =>
+        o[0] = CallWithElementThenThrowingConversion(a, i, y);
 }
 
 public struct ThrowingConversionWrap

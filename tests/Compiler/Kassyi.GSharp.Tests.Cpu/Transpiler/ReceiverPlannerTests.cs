@@ -1058,11 +1058,7 @@ public class ReceiverPlannerTests
 
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("CallReadAfterOnAssignInlineArrayElement")]
-    [InlineData("CallExtReadAfterOnAssignInlineArrayElement")]
     [InlineData("CallReadAfterOnAutoPropertyInlineArrayElement")]
-    [InlineData("CallReadAfterOnCondInlineArrayElement")]
-    [InlineData("CallReadAfterOnAssignInlineArrayFieldChain")]
     public void AppendReceiver_ReadOnlyInlineArrayTemporaryReceivers_EmitTempAddressCopy(string methodName)
     {
         var compilation = CompileCaller();
@@ -1076,6 +1072,32 @@ public class ReceiverPlannerTests
 
         Assert.Contains("__gsharp_temp_address<", emitted, StringComparison.Ordinal);
         Assert.Contains("static_cast<", emitted, StringComparison.Ordinal);
+        Assert.DoesNotContain("&(", emitted, StringComparison.Ordinal);
+    }
+
+    // The receiver element and the ref element argument each run a check, so the call keeps the C# order: the
+    // read-only temporary receiver is copied into a sequence temporary first and its address is passed
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("CallReadAfterOnAssignInlineArrayElement")]
+    [InlineData("CallExtReadAfterOnAssignInlineArrayElement")]
+    [InlineData("CallReadAfterOnCondInlineArrayElement")]
+    [InlineData("CallReadAfterOnAssignInlineArrayFieldChain")]
+    public void BeginReceiverCall_ReadOnlyInlineArrayTemporaryAndCheckedArgument_CopiesIntoSeqAndPassesAddress(
+        string methodName)
+    {
+        var compilation = CompileCaller();
+        var (method, _, model) = FindMethod(compilation, "PlannerCases", methodName);
+
+        var emitted = MethodTranspiler.GenerateCudaSource(
+            MethodEmissionPlan.Create(method, model, isKernel: false),
+            reportFailure: null,
+            new StandardCppDialect(),
+            out _);
+
+        Assert.Contains("auto __gsharp_seq_0 = ", emitted, StringComparison.Ordinal);
+        Assert.DoesNotContain("auto&& __gsharp_seq_0", emitted, StringComparison.Ordinal);
+        Assert.Contains("(&__gsharp_seq_0,", emitted, StringComparison.Ordinal);
         Assert.DoesNotContain("&(", emitted, StringComparison.Ordinal);
     }
 
