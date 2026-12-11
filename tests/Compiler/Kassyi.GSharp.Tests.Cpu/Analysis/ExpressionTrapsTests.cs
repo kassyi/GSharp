@@ -53,8 +53,21 @@ public class ExpressionTrapsTests
     [InlineData("StringLength")]
     [InlineData("ClampedValue")]
     [InlineData("StaticComputedProperty")]
+    [InlineData("RootUserConversion")]
+    [InlineData("NullableRootUserConversion")]
+    [InlineData("NullableWrapOfArray")]
     public void MayTrap_ExpressionThatMayRaise_IsTrue(string name) =>
         Assert.True(MayTrap(name));
+
+    // The implicit conversion C# applies to the operand shares its syntax with it, and op_Implicit may throw
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void EmitsCheck_OperandWithThrowingUserConversion_IsTrue()
+    {
+        // mutant: classifying the operand without lifting it to its implicit conversion makes this false
+        var body = GetBody("ExpressionTrapCases.Traps", "RootUserConversion");
+        Assert.True(ExpressionTraps.EmitsCheck(body, s_compilation.GetSemanticModel(body.SyntaxTree)));
+    }
 
     // The Skip after a selector that may trap stays in the loop, so the selector runs for the element it drops
     [Theory]

@@ -302,6 +302,34 @@ public class EvaluationOrderDifferentialTests
             _ => null,
         });
 
+    // a is null and the conversion of w divides by zero: C# evaluates a[i] first, so the null error wins
+    internal static readonly DifferentialCase s_elementPlusThrowingConversion = Create(
+        nameof(K.ElementPlusThrowingConversionKernel),
+        seeds: [0, 1],
+        inputs: static seed => seed switch
+        {
+            0 => Scalars(0, 0).InNullable<int>("a", null, readOnly: true).InScalar("i", 0).InScalar("y", 0),
+            _ => Scalars(51, 0).InNullable("a", new[] { 1 }, OutputPolicy.Exact).InScalar("i", 0).InScalar("y", 2),
+        },
+        launch: static (b, s) => K.LaunchElementPlusThrowingConversionKernel(
+            b.Get<int>("o"), b.GetNullable<int>("a"), b.GetScalar<int>("i"), b.GetScalar<int>("y"),
+            gridDimX: s.GridX, blockDimX: s.BlockX),
+        thrown: static seed => seed == 0 ? Throws<NullReferenceException>() : null);
+
+    // The mirrored form: the conversion of w runs first, so the division error wins
+    internal static readonly DifferentialCase s_throwingConversionPlusElement = Create(
+        nameof(K.ThrowingConversionPlusElementKernel),
+        seeds: [0, 1],
+        inputs: static seed => seed switch
+        {
+            0 => Scalars(0, 0).InNullable<int>("a", null, readOnly: true).InScalar("i", 0).InScalar("y", 0),
+            _ => Scalars(51, 0).InNullable("a", new[] { 1 }, OutputPolicy.Exact).InScalar("i", 0).InScalar("y", 2),
+        },
+        launch: static (b, s) => K.LaunchThrowingConversionPlusElementKernel(
+            b.Get<int>("o"), b.GetNullable<int>("a"), b.GetScalar<int>("i"), b.GetScalar<int>("y"),
+            gridDimX: s.GridX, blockDimX: s.BlockX),
+        thrown: static seed => seed == 0 ? Throws<DivideByZeroException>() : null);
+
     // C#: a[0] is read (1) with k = 0, k becomes 1, b[0] = 5 writes the same element: 1 + 5 = 6 (10 if the value ran first)
     internal static readonly DifferentialCase s_aliasedSequence = Create(
         nameof(K.AliasedSequenceKernel),
@@ -521,6 +549,16 @@ public class EvaluationOrderDifferentialTests
     [Scenario(TestScenario.SadPath)]
     public void ElementAssignment_ParenthesizedNullArrayAndZeroDivisor_ThrowsDivideByZeroFirst() =>
         DifferentialRunner.Run(s_parenthesizedNullElementDivide);
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void Addition_NullElementAndThrowingConversion_ThrowsNullReferenceFirst() =>
+        DifferentialRunner.Run(s_elementPlusThrowingConversion);
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void Addition_ThrowingConversionAndNullElement_ThrowsDivideByZeroFirst() =>
+        DifferentialRunner.Run(s_throwingConversionPlusElement);
 
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]

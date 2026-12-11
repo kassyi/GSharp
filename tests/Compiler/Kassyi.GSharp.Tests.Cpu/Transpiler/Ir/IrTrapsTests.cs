@@ -249,6 +249,19 @@ public class IrTrapsTests
         Assert.True(IrEffects.Of(result, compilation).EmitsCheck);
     }
 
+    // The operand t is converted by an implicit user-defined conversion, whose body may throw
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void EmitsCheck_OperandWithThrowingUserConversion_ReturnsTrue()
+    {
+        var (irMethod, _, _, compilation) = GetMethod("ThrowingUserConversion");
+        var result = IrTestCases.Result(irMethod);
+
+        // mutant: treating a conversion with a Method as trap-free in IrTraps makes EmitsCheck false here
+        Assert.True(IrTraps.EmitsCheck(result, IrTrapReading.Undecided));
+        Assert.True(IrEffects.Of(result, compilation).EmitsCheck);
+    }
+
     private static (IrMethod Method, MethodDeclarationSyntax Syntax, SemanticModel Model, Compilation Compilation)
         GetMethod(string name)
     {
