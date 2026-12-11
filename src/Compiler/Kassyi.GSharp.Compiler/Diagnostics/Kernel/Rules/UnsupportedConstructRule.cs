@@ -149,7 +149,8 @@ internal sealed class UnsupportedConstructRule :
 
         if (!GpuCodeConstraints.IsSupportedObjectCreation(created))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.ObjectCreationNotSupported, node);
+            context.ReportDiagnostic(GSharpDiagnostics.ObjectCreationNotSupported, node,
+                GpuCodeConstraints.ObjectCreation);
         }
     }
 
