@@ -4280,6 +4280,26 @@
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", unsupported: "Managed:IrVariableReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "Managed:IrConstant/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CtorBag.Add", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "PairBag.Add", unsupported: "Managed:IrVariableReference/-", count: 2}
 - {file: "TestCases/Diagnostics/CollectionInitializerSuspendingElement.cs", method: "ValueBagExtensions.Add", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Diagnostics/CollectionInitializerSuspendingElement.cs", method: "ValueBagExtensions.Add", unsupported: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Diagnostics/CollectionInitializerSuspendingElement.cs", method: "ValueBagExtensions.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
