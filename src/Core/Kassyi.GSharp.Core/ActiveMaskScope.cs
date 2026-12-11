@@ -6,7 +6,8 @@ namespace Kassyi.GSharp.Core;
 /// </summary>
 /// <remarks>
 /// The default <c>Warp.ActiveMask()</c> holds, inside a loop, only the lanes that are in the same iteration of every
-/// enclosing loop, which costs one warp instruction (<c>__match_any_sync</c>) per call. The overload that takes a scope
+/// enclosing loop, which costs one warp instruction (<c>__match_any_sync</c>) for each loop whose iteration it tells
+/// apart. The overload that takes a scope
 /// is the marker that turns that off: it is the plain <c>__activemask()</c> instruction.
 /// </remarks>
 public enum ActiveMaskScope
