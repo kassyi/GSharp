@@ -165,18 +165,20 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
 
     // The ladder run on the injected seeds: the trace of every level equals the model's, word by word, the result
     // equals the model's, the status is clear, the trace has no overrun, and the launches have the expected shapes.
-    // mutant: BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:InverseSqrtLadderMegaKernel
+    // mutant: BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:ExecuteLadderLevel
     //         `GpuBigIntDivRemKernels.AddSmallSigned(yOut, p, -1)` -> `AddSmallSigned(yOut, p, 0)` (the trace of
     //         level 0 is the model's plus 1 in every row; X = 2^(32h-2) with the seed 2^63 gives the model's x as well)
-    // mutant: GpuBigIntSqrtKernels.cu.cs:InverseSqrtLadderMegaKernel `sFirstWord, p + 1, nttScratch.Product` ->
+    // mutant: GpuBigIntSqrtKernels.cu.cs:ExecuteLadderLevel `row.SFirstWord, p + 1, nttScratch.Product` ->
     //         `0, p + 1, nttScratch.Product` (level 0 in every row)
-    // mutant: GpuBigIntSqrtKernels.cu.cs:InverseSqrtLadderMegaKernel `dShiftBits);` of the shift into small ->
-    //         `dShiftBits + 1);`
-    // mutant: GpuBigIntSqrtKernels.cu.cs:InverseSqrtLadderMegaKernel the transform of A_k run only
-    //         `if (level == dims.LadderFirstLevel)` (level 1 at h = 1, and h = 6 with m = 0; equivalent at h = 2 and 3)
-    // mutant: GpuBigIntSqrtKernels.cu.cs:InverseSqrtLadderMegaKernel the inverse of S * A_k at the length of the table
-    //         (`ExecuteNttResiduesToWords32(core, nttScratch.Product, wide, productWords, chunkSize)`; h = 6 with m = 0
-    //         has a top length of 16 against 8 at level 0; equivalent at h = 2 and 3)
+    // mutant: GpuBigIntSqrtKernels.cu.cs:ExecuteLadderLevel `row.DShiftBits);` of the shift into small ->
+    //         `row.DShiftBits + 1);`
+    // mutant: GpuBigIntSqrtKernels.cu.cs:ExecuteLadderLevel the transform of A_k
+    //         `ExecuteNttTransformOperand32( core, length, ops.TargetOperand, row.AFirstWord, aWords, nttScratch.Kept2)`
+    //         run only at the first level of a launch (level 1 at h = 1, and h = 6 with m = 0; equivalent at h = 2
+    //         and 3)
+    // mutant: GpuBigIntSqrtKernels.cu.cs:ExecuteLadderLevel the inverse of S * A_k
+    //         `nttScratch.Product, wide, productWords, chunkSize` at the length of the table, without the level
+    //         (h = 6 with m = 0 has a top length of 16 against 8 at level 0; equivalent at h = 2 and 3)
     // mutant: GpuBigIntSqrtKernels.cu.cs:InverseSqrtLadderMegaKernel `uint[] yIn = (level & 1) == 0 ? y0 : y1`
     //         -> `? y1 : y0` (the seed echo and the contract, every row)
     // mutant: GpuBigIntSqrtKernels.cu.cs:InverseSqrtLadderMegaKernel `uint[] yLast = (levelCount & 1) == 0 ? y0 : y1`
@@ -184,10 +186,10 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
     // mutant: GpuBigIntSqrtKernels.cu.cs:InverseSqrtLadderMegaKernel `(int)levels[LadderOutShiftWord]` -> `- 1`
     //         (the result doubles, every row)
     // mutant: CooperativeMegaKernelLauncher.cs:InverseSqrtLadderMega the second launch's
-    //         `LadderTraceOffset = traceOffset` -> `2` (the trace of the levels of the first launch is
+    //         `LadderTraceOffset = plan.FullTraceOffset` -> `2` (the trace of the levels of the first launch is
     //         overwritten, the result is right; run with the single-block length 8)
     // mutant: CooperativeMegaKernelLauncher.cs:InverseSqrtLadderMega the second launch's
-    //         `LadderFirstLevel = firstFullLevel` -> `+ 1` and `- 1` (a level is skipped, a level runs twice;
+    //         `LadderFirstLevel = plan.FirstFullLevel` -> `+ 1` and `- 1` (a level is skipped, a level runs twice;
     //         run with the single-block length 8)
     // input: h = 1 .. 32, every margin, the single-block length null and 8
     [SkippableTheory]
@@ -256,18 +258,19 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
     // mutant: GpuBigIntSqrtKernels.cu.cs:InverseSqrtLadderMegaKernel `(level & 1) == 0 ? y0 : y1` ->
     //         `((level - dims.LadderFirstLevel) & 1) == 0 ? y0 : y1` (an odd count of levels in the first launch:
     //         h = 512, 1022; equal for 700 and 1100)
-    // mutant: CooperativeMegaKernelLauncher.cs:InverseSqrtLadderMega `smCount: 1` removed from the first launch (three
+    // mutant: CooperativeMegaKernelLauncher.cs:PlanLadderLaunches `smCount: 1` removed from the first launch (three
     //         blocks: the shape assertion only, the values are the same)
     // mutant: CooperativeMegaKernelLauncher.cs:InverseSqrtLadderMega the two launches in the other order
     // mutant: GpuBigIntSqrtKernels.cu.cs:InverseSqrtLadderMegaKernel `dims.LadderLevelEnd == levelCount` ->
     //         `dims.LadderLevelEnd != levelCount` (the first launch writes the result, the second does not)
     // mutant: GpuBigIntDivRemKernels.NttProduct.cu.cs:ExecuteNttPointwiseResidues the `Gpu.SyncGrid();` removed (a
-    //         race among the warps of a block, so a run of the suite is red in about one run of three, in the small
-    //         RealSeed shapes and in the 20000 word operand)
+    //         race among the warps of a block: this test is red in about one run of three, so the deterministic
+    //         catcher is NttLevelProductTests.LevelProduct_ThreadsArriveLate_MatchesBigIntegerProduct, whose threads
+    //         sleep before the product, with the row of 256 points over a table of 4096 and 512 threads)
     // mutant: GpuBigIntDivRemKernels.NttProduct32.cu.cs:ExecuteNttTransformOperand32 the `Gpu.SyncGrid();` after the
     //         unpack removed (red in every run)
-    // mutant: GpuBigIntSqrtKernels.cu.cs:InverseSqrtLadderMegaKernel the `Gpu.SyncGrid();` after the update of Y
-    //         removed (red in every run, in the shapes that have a second launch)
+    // mutant: GpuBigIntSqrtKernels.cu.cs:ExecuteLadderLevel the grid sync after the update of Y
+    //         `AddSmallSigned(yOut, p, -1)); Gpu.SyncGrid();` removed (red in every run, in the shapes that have a second launch)
     // mutant (equivalent): GpuBigIntSqrtKernels.cu.cs:InverseSqrtLadderMegaKernel `dims.LadderLevelEnd == levelCount`
     //         -> `levelCount > 0` (the first launch writes the result too, and the second launch of the same stream
     //         overwrites every word of it; with one launch the two conditions are the same)
@@ -331,7 +334,8 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
 
     // The levels above 1024 points in one block: the two-pass transforms of a 2048 and a 4096 point level run with a
     // grid of one block and give the model's result.
-    // mutant: GpuBigIntNttKernels.cu.cs:ExecuteForwardNtt the `Gpu.SyncGrid();` after the second pass removed
+    // mutant: GpuBigIntNttKernels.cu.cs:ExecuteForwardNtt the grid sync after the second pass
+    //         `ExecuteNttSharedRow(argsRow2); Gpu.SyncGrid();` removed
     //         (the 2048 and 4096 point levels in one block)
     // input: h = 1100, m = 550 and h = 2046, m = 0 with the single-block length 2048 and 4096
     [SkippableTheory]
@@ -369,20 +373,30 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
         }
     }
 
-    // The residual check: a seed above Y*(2) makes R of the first level negative, a seed 2^44 below makes D too wide;
-    // each is reported at the next read of the stream. The model says which of the two bounds the seed breaks.
-    // mutant: GpuBigIntSqrtKernels.cu.cs:InverseSqrtLadderMegaKernel the call of ReportLadderResidualOutOfRange removed
+    // The residual check: a seed above Y*(2) makes R of the first level negative, a seed 2^40 below makes D too wide
+    // (the word of R at the window end is 0x7f, above the 6 low bits it may use); each is reported at the next read of
+    // the stream. A seed at the edge of the contract, 2^34 below, reports nothing and the stream reads. A seed 2^39
+    // below does not do: its first level is exact to the bound (the word is 0x3f), but the second level has a D that is
+    // too wide (0xc000), so the whole ladder reports; the word 0x3f alone is pinned on built words in
+    // LadderResidualCheckTests. The model says which level of the ladder breaks which bound.
+    // mutant: GpuBigIntSqrtKernels.cu.cs:ExecuteLadderLevel the call of ReportLadderResidualOutOfRange removed
+    // mutant: GpuBigIntSqrtKernels.cu.cs:ExecuteLadderLevel `checksResidual && BlockIndex.X == 0` ->
+    //         `false && BlockIndex.X == 0` (no row reports)
     // mutant: GpuBigIntSqrtKernels.cu.cs:ReportLadderResidualOutOfRange
     //         `idx == windowEnd ? (word >> 6) != 0u : word != 0u` -> `idx == windowEnd ? false : word != 0u`
     //         (the negative seed still fires, the wide D does not)
-    // input: h = 8, m = 4, the seeds Y*(2) + 2^34 and Y*(2) - 2^44
+    // mutant: GpuBigIntSqrtKernels.cu.cs:ReportLadderResidualOutOfRange `(word >> 6) != 0u` -> `(word >> 5) != 0u`
+    //         (the row of 2^34 reports: the word of its second level is 0x30; LadderResidualCheckTests pins the bound
+    //         on built words)
+    // input: h = 8, m = 4, the seeds Y*(2) + 2^34, Y*(2) - 2^40 and Y*(2) - 2^34
     [SkippableTheory]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.SadPath)]
-    [InlineData(34, 1, "R is negative")]
-    [InlineData(44, -1, "D is too wide")]
-    public void InverseSqrtLadder_SeedOutsideTheContract_ReportsAtTheNextRead(int distanceBits, int direction,
-        string breaks)
+    [InlineData(34, 1, true, "R is negative")]
+    [InlineData(40, -1, true, "D is too wide")]
+    [InlineData(34, -1, false, "the seed is at the edge of the contract")]
+    public void InverseSqrtLadder_SeedAtTheContractBound_ReportsOnlyOutsideIt(int distanceBits, int direction,
+        bool reports, string breaks)
     {
         CudaCapability.EnsureGpuAvailable();
         const int OperandWords = 8;
@@ -393,9 +407,9 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
             + direction * (BigInteger.One << distanceBits);
 
         // The model, which keeps going on a broken level, says what is broken
-        var firstLevel = InverseSqrtLadderReference.Run(operand, schedule, seed).Levels[0];
-        Assert.True(direction > 0 ? firstLevel.Residual.Sign < 0 : !InverseSqrtLadderReference.DFits(firstLevel),
-            $"the model's first level does not show that {breaks}");
+        var modelBroken = InverseSqrtLadderReference.Run(operand, schedule, seed).Levels
+            .Any(level => level.Residual.Sign < 0 || !InverseSqrtLadderReference.DFits(level));
+        Assert.True(modelBroken == reports, $"the model's levels do not agree that: {breaks}");
 
         using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
         using var operandBuffer = GpuBigUInt.FromBigInteger(workspace, operand, OperandWords);
@@ -405,7 +419,14 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
 
         handler.TryApproximateInverseSqrtLadderMega(workspace, operandBuffer, result, MarginWords, seed);
 
-        Assert.Throws<InvalidOperationException>(() => result.ToBigInteger());
+        if (reports)
+        {
+            Assert.Throws<InvalidOperationException>(() => result.ToBigInteger());
+        }
+        else
+        {
+            Assert.True(result.ToBigInteger().Sign > 0, "the result of a seed inside the contract is read");
+        }
     }
 
     // The flag: off by default, on from the word count it names, never for one word or a result buffer of another
@@ -513,8 +534,8 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
 
     // The public result: SqrtFloor with the ladder forced on is the exact floor of the square root, from a root of
     // one word to 640, and takes the ladder, not the precision doubling.
-    // mutant: GpuBigIntDivRem.Sqrt.cs:TryApproximateInverseSqrtLadder the result of the ladder shifted by one bit
-    //         (`OutShift - 1`: x doubles and the floor is wrong)
+    // mutant: GpuBigIntSqrtKernels.cu.cs:InverseSqrtLadderMegaKernel the result of the ladder shifted by one bit
+    //         (`(int)levels[LadderOutShiftWord]` -> `... - 1`: x doubles and the floor is wrong)
     // input: roots of 1, 2, 3, 7, 31, 32, 33, 127 and 640 words, the extremes and a random operand
     [SkippableTheory]
     [Category(TestCategory.Stdlib)]
