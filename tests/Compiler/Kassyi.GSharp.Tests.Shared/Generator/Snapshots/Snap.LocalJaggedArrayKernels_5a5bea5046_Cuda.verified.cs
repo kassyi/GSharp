@@ -58,7 +58,11 @@ internal static class GSharpSharedCudaDeviceCode
 public const string Source = @"inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__LocalJaggedArrayKernels__RowsValue(GSharpArray<GSharpArray<int>> __gsharp_id_0_rows, int __gsharp_id_1_index);
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__LocalJaggedArrayKernels__RowsValue(GSharpArray<GSharpArray<int>> __gsharp_id_0_rows, int __gsharp_id_1_index){
-return __gsharp_add_i32(__gsharp_add_i32(__gsharp_mul_i32(__gsharp_array_at(__gsharp_id_0_rows[0], __gsharp_id_1_index, ""G#: a null array is read at LocalJaggedArrayKernels.cs(13,62)""),100),__gsharp_array_at(__gsharp_id_0_rows[1], __gsharp_id_1_index, ""G#: a null array is read at LocalJaggedArrayKernels.cs(13,86)"")),__gsharp_id_0_rows.length);
+return __gsharp_add_i32(([&]() {
+auto __gsharp_seq_0 = (__gsharp_mul_i32(__gsharp_array_at(__gsharp_id_0_rows[0], __gsharp_id_1_index, ""G#: a null array is read at LocalJaggedArrayKernels.cs(13,62)""),100));
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_rows[1], __gsharp_id_1_index, ""G#: a null array is read at LocalJaggedArrayKernels.cs(13,86)"");
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}()),__gsharp_id_0_rows.length);
 }
 
 ";

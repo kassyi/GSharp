@@ -104,7 +104,15 @@ public static partial class AotContexts
 public const string UsingStaticMathFKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__UsingStaticMathFKernels__UsingStaticMathFKernel(GSharpArray<float> __gsharp_id_0_inputs, GSharpArray<float> __gsharp_id_1_results, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_tid = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_2_tid, 1231548716u)=sqrtf(fabsf(__gsharp_array_at(__gsharp_id_0_inputs, __gsharp_id_2_tid, 280216464u)))+__gsharp_max_f32(__gsharp_array_at(__gsharp_id_0_inputs, __gsharp_id_2_tid, 407320440u),1.0f)+__gsharp_min_f32(__gsharp_array_at(__gsharp_id_0_inputs, __gsharp_id_2_tid, 514207617u),(-1.0f))+floorf(__gsharp_array_at(__gsharp_id_0_inputs, __gsharp_id_2_tid, 1517388912u))+3.1415927f;
+__gsharp_array_at(__gsharp_id_1_results, __gsharp_id_2_tid, 1231548716u)=([&]() {
+auto __gsharp_seq_0 = sqrtf(fabsf(__gsharp_array_at(__gsharp_id_0_inputs, __gsharp_id_2_tid, 280216464u)));
+auto __gsharp_seq_1 = __gsharp_max_f32(__gsharp_array_at(__gsharp_id_0_inputs, __gsharp_id_2_tid, 407320440u),1.0f);
+auto __gsharp_seq_2 = __gsharp_seq_0+__gsharp_seq_1;
+auto __gsharp_seq_3 = __gsharp_min_f32(__gsharp_array_at(__gsharp_id_0_inputs, __gsharp_id_2_tid, 514207617u),(-1.0f));
+auto __gsharp_seq_4 = __gsharp_seq_2+__gsharp_seq_3;
+auto __gsharp_seq_5 = floorf(__gsharp_array_at(__gsharp_id_0_inputs, __gsharp_id_2_tid, 1517388912u));
+return __gsharp_seq_4+__gsharp_seq_5;
+}())+3.1415927f;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

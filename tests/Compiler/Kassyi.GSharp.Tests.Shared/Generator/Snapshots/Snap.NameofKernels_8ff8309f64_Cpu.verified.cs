@@ -23,7 +23,11 @@ internal static class GSharpSharedCpuDeviceCode
 public const string Source = @"inline void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__AddNameLength(int __gsharp_id_0_t, GSharpArray<int> __gsharp_id_1_inputs, GSharpArray<int> __gsharp_id_2_r);
 
 inline void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__AddNameLength(int __gsharp_id_0_t, GSharpArray<int> __gsharp_id_1_inputs, GSharpArray<int> __gsharp_id_2_r){
-__gsharp_array_at(__gsharp_id_2_r, __gsharp_id_0_t, ""G#: a null array is read at NameofKernels.cs(17,9)"")=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_1_inputs, __gsharp_id_0_t, ""G#: a null array is read at NameofKernels.cs(17,16)""),13);
+__gsharp_array_at(__gsharp_id_2_r, __gsharp_id_0_t, ""G#: a null array is read at NameofKernels.cs(17,9)"")=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_1_inputs, __gsharp_id_0_t, ""G#: a null array is read at NameofKernels.cs(17,16)"");
+auto __gsharp_seq_1 = 13;
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 
 ";
@@ -755,7 +759,11 @@ return;
 case 1:
 __gsharp_switch_1_state_1:
 {
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_r, __gsharp_ctx->__gsharp_id_1_t, 985232370u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_r, __gsharp_ctx->__gsharp_id_1_t, 985232370u),22);
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_ctx->__gsharp_id_0_r, __gsharp_ctx->__gsharp_id_1_t, 985232370u);
+auto __gsharp_seq_1 = 22;
+return __gsharp_seq_0 = (int)__gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 __gsharp_state=-1;
 return;
 }

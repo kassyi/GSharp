@@ -70,11 +70,35 @@ unsigned int __gsharp_id_4_w[64]{};
 int __gsharp_id_5_offset = __gsharp_mul_i32(__gsharp_id_0_tid,64);
 for(int __gsharp_id_6_i = 0;__gsharp_id_6_i<16;__gsharp_id_6_i++)
 {
-__gsharp_id_4_w[__gsharp_id_6_i]=(unsigned int)(__gsharp_shl_i32(__gsharp_array_at(__gsharp_id_1_input, __gsharp_add_i32(__gsharp_id_5_offset,__gsharp_mul_i32(__gsharp_id_6_i,4)), ""G#: a null array is read at Sha256Kernels.cs(59,27)""),24))|(unsigned int)(__gsharp_shl_i32(__gsharp_array_at(__gsharp_id_1_input, __gsharp_add_i32(__gsharp_add_i32(__gsharp_id_5_offset,__gsharp_mul_i32(__gsharp_id_6_i,4)),1), ""G#: a null array is read at Sha256Kernels.cs(60,27)""),16))|(unsigned int)(__gsharp_shl_i32(__gsharp_array_at(__gsharp_id_1_input, __gsharp_add_i32(__gsharp_add_i32(__gsharp_id_5_offset,__gsharp_mul_i32(__gsharp_id_6_i,4)),2), ""G#: a null array is read at Sha256Kernels.cs(61,27)""),8))|__gsharp_array_at(__gsharp_id_1_input, __gsharp_add_i32(__gsharp_add_i32(__gsharp_id_5_offset,__gsharp_mul_i32(__gsharp_id_6_i,4)),3), ""G#: a null array is read at Sha256Kernels.cs(62,20)"");
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_id_4_w[__gsharp_id_6_i];
+unsigned int __gsharp_seq_1 = ([&]() {
+auto __gsharp_seq_2 = (unsigned int)(__gsharp_shl_i32(__gsharp_array_at(__gsharp_id_1_input, __gsharp_add_i32(__gsharp_id_5_offset,__gsharp_mul_i32(__gsharp_id_6_i,4)), ""G#: a null array is read at Sha256Kernels.cs(59,27)""),24));
+auto __gsharp_seq_3 = (unsigned int)(__gsharp_shl_i32(__gsharp_array_at(__gsharp_id_1_input, __gsharp_add_i32(__gsharp_add_i32(__gsharp_id_5_offset,__gsharp_mul_i32(__gsharp_id_6_i,4)),1), ""G#: a null array is read at Sha256Kernels.cs(60,27)""),16));
+auto __gsharp_seq_4 = __gsharp_seq_2|__gsharp_seq_3;
+auto __gsharp_seq_5 = (unsigned int)(__gsharp_shl_i32(__gsharp_array_at(__gsharp_id_1_input, __gsharp_add_i32(__gsharp_add_i32(__gsharp_id_5_offset,__gsharp_mul_i32(__gsharp_id_6_i,4)),2), ""G#: a null array is read at Sha256Kernels.cs(61,27)""),8));
+auto __gsharp_seq_6 = __gsharp_seq_4|__gsharp_seq_5;
+auto __gsharp_seq_7 = __gsharp_array_at(__gsharp_id_1_input, __gsharp_add_i32(__gsharp_add_i32(__gsharp_id_5_offset,__gsharp_mul_i32(__gsharp_id_6_i,4)),3), ""G#: a null array is read at Sha256Kernels.cs(62,20)"");
+return __gsharp_seq_6|__gsharp_seq_7;
+}());
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
 }
 for(int __gsharp_id_7_i = 16;__gsharp_id_7_i<64;__gsharp_id_7_i++)
 {
-__gsharp_id_4_w[__gsharp_id_7_i]=__gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__MessageSigma1(__gsharp_id_4_w[__gsharp_sub_i32(__gsharp_id_7_i,2)])+__gsharp_id_4_w[__gsharp_sub_i32(__gsharp_id_7_i,7)]+__gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__MessageSigma0(__gsharp_id_4_w[__gsharp_sub_i32(__gsharp_id_7_i,15)])+__gsharp_id_4_w[__gsharp_sub_i32(__gsharp_id_7_i,16)];
+([&]() {
+auto&& __gsharp_seq_8 = __gsharp_id_4_w[__gsharp_id_7_i];
+unsigned int __gsharp_seq_9 = ([&]() {
+auto __gsharp_seq_10 = __gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__MessageSigma1(__gsharp_id_4_w[__gsharp_sub_i32(__gsharp_id_7_i,2)]);
+auto __gsharp_seq_11 = __gsharp_id_4_w[__gsharp_sub_i32(__gsharp_id_7_i,7)];
+auto __gsharp_seq_12 = __gsharp_seq_10+__gsharp_seq_11;
+auto __gsharp_seq_13 = __gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__MessageSigma0(__gsharp_id_4_w[__gsharp_sub_i32(__gsharp_id_7_i,15)]);
+auto __gsharp_seq_14 = __gsharp_seq_12+__gsharp_seq_13;
+auto __gsharp_seq_15 = __gsharp_id_4_w[__gsharp_sub_i32(__gsharp_id_7_i,16)];
+return __gsharp_seq_14+__gsharp_seq_15;
+}());
+return __gsharp_seq_8 = __gsharp_seq_9;
+}());
 }
 unsigned int __gsharp_id_8_a = 0x6a09e667;
 unsigned int __gsharp_id_9_b = 0xbb67ae85;
@@ -86,7 +110,11 @@ unsigned int __gsharp_id_14_g = 0x1f83d9ab;
 unsigned int __gsharp_id_15_h = 0x5be0cd19;
 for(int __gsharp_id_16_i = 0;__gsharp_id_16_i<64;__gsharp_id_16_i++)
 {
-unsigned int __gsharp_id_17_t1 = __gsharp_id_15_h+__gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__RoundSigma1(__gsharp_id_12_e)+__gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__Ch(__gsharp_id_12_e,__gsharp_id_13_f,__gsharp_id_14_g)+__gsharp_id_3_k[__gsharp_id_16_i]+__gsharp_id_4_w[__gsharp_id_16_i];
+unsigned int __gsharp_id_17_t1 = ([&]() {
+auto __gsharp_seq_16 = __gsharp_id_15_h+__gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__RoundSigma1(__gsharp_id_12_e)+__gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__Ch(__gsharp_id_12_e,__gsharp_id_13_f,__gsharp_id_14_g)+__gsharp_id_3_k[__gsharp_id_16_i];
+auto __gsharp_seq_17 = __gsharp_id_4_w[__gsharp_id_16_i];
+return __gsharp_seq_16+__gsharp_seq_17;
+}());
 unsigned int __gsharp_id_18_t2 = __gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__RoundSigma0(__gsharp_id_8_a)+__gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__Maj(__gsharp_id_8_a,__gsharp_id_9_b,__gsharp_id_10_c);
 __gsharp_id_15_h=__gsharp_id_14_g;
 __gsharp_id_14_g=__gsharp_id_13_f;

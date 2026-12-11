@@ -3810,7 +3810,11 @@ try
 {
 GSharpArray<int> __gsharp_il_1_3_firstView = __gsharp_il_1_0_data;
 {
-int __gsharp_il_2_6_v = __gsharp_add_i32(__gsharp_il_1_3_firstView[0],__gsharp_il_1_3_firstView[1]);
+int __gsharp_il_2_6_v = ([&]() {
+auto __gsharp_seq_0 = __gsharp_il_1_3_firstView[0];
+auto __gsharp_seq_1 = __gsharp_il_1_3_firstView[1];
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 {
 __gsharp_id_5_sum=__gsharp_add_i32(__gsharp_id_5_sum,__gsharp_il_2_6_v);
 __gsharp_id_4_count=__gsharp_add_i32(__gsharp_id_4_count,1);
@@ -3823,7 +3827,11 @@ __gsharp_iter_next_1_0:;
 }
 GSharpArray<int> __gsharp_il_1_4_secondView = __gsharp_il_1_0_data;
 {
-int __gsharp_il_3_6_v = __gsharp_add_i32(__gsharp_il_1_4_secondView[2],__gsharp_il_1_4_secondView[3]);
+int __gsharp_il_3_6_v = ([&]() {
+auto __gsharp_seq_2 = __gsharp_il_1_4_secondView[2];
+auto __gsharp_seq_3 = __gsharp_il_1_4_secondView[3];
+return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
+}());
 {
 __gsharp_id_5_sum=__gsharp_add_i32(__gsharp_id_5_sum,__gsharp_il_3_6_v);
 __gsharp_id_4_count=__gsharp_add_i32(__gsharp_id_4_count,1);

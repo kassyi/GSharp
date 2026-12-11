@@ -327,11 +327,19 @@ return __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__IntProducer_
 }
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__StringDefaultValues(int __gsharp_id_0_t, __gsharp_string __gsharp_id_1_s, __gsharp_string __gsharp_id_2_z){
-return __gsharp_add_i32(__gsharp_add_i32(__gsharp_id_0_t,__gsharp_mul_i32(__gsharp_string_length(__gsharp_id_1_s, ""G#: a null string is read at CSharp4To6MemberKernels.cs(268,98)""),10)),((__gsharp_id_2_z.data==nullptr)?1000:__gsharp_string_length(__gsharp_id_2_z, ""G#: a null string is read at CSharp4To6MemberKernels.cs(268,135)"")));
+return ([&]() {
+auto __gsharp_seq_0 = __gsharp_add_i32(__gsharp_id_0_t,__gsharp_mul_i32(__gsharp_string_length(__gsharp_id_1_s, ""G#: a null string is read at CSharp4To6MemberKernels.cs(268,98)""),10));
+auto __gsharp_seq_1 = (((__gsharp_id_2_z.data==nullptr)?1000:__gsharp_string_length(__gsharp_id_2_z, ""G#: a null string is read at CSharp4To6MemberKernels.cs(268,135)"")));
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__MemberNameCode(__gsharp_string __gsharp_id_0_name){
-return __gsharp_add_i32(__gsharp_mul_i32(__gsharp_string_length(__gsharp_id_0_name, ""G#: a null string is read at CSharp4To6MemberKernels.cs(280,82)""),1000),__gsharp_string_at(__gsharp_id_0_name, 0, ""G#: a null string is read at CSharp4To6MemberKernels.cs(280,103)"", ""G#: a string index is outside the string at CSharp4To6MemberKernels.cs(280,103)""));
+return ([&]() {
+auto __gsharp_seq_0 = __gsharp_mul_i32(__gsharp_string_length(__gsharp_id_0_name, ""G#: a null string is read at CSharp4To6MemberKernels.cs(280,82)""),1000);
+auto __gsharp_seq_1 = __gsharp_string_at(__gsharp_id_0_name, 0, ""G#: a null string is read at CSharp4To6MemberKernels.cs(280,103)"", ""G#: a string index is outside the string at CSharp4To6MemberKernels.cs(280,103)"");
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__MemberNameOfCaller(int __gsharp_id_0_t){
@@ -2603,7 +2611,11 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 469320853u)=__gsharp_add_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__StringDefaultValues(__gsharp_id_1_t,__gsharp_string_of(u""abc""),__gsharp_string{}),__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__StringDefaultValues(__gsharp_id_1_t,__gsharp_string_of(u""hello""),__gsharp_string_of(u""xy"")));
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 469320853u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__StringDefaultValues(__gsharp_id_1_t,__gsharp_string_of(u""abc""),__gsharp_string{});
+auto __gsharp_seq_1 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__StringDefaultValues(__gsharp_id_1_t,__gsharp_string_of(u""hello""),__gsharp_string_of(u""xy""));
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 __gsharp_state=-1;
 return;
 }

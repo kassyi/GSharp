@@ -1697,7 +1697,11 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__LayoutReproInlineOuter* __gshar
 __gsharp_array_at(__gsharp_id_1_o, 3, 1073514823u)=(float)((unsigned char*)(__gsharp_id_3_p+1)-(unsigned char*)__gsharp_id_3_p);
 __gsharp_array_at(__gsharp_id_1_o, 4, 311670921u)=(float)((unsigned char*)&__gsharp_id_2_s.__gsharp_mb_C-(unsigned char*)__gsharp_id_3_p);
 }
-(*__gsharp_id_0_x).__gsharp_mb_Items[1].__gsharp_mb_V=__gsharp_ty_Kassyi__GSharp__Core__Float2{9.0f, 10.0f};
+([&]() {
+auto&& __gsharp_seq_0 = (*__gsharp_id_0_x).__gsharp_mb_Items[1].__gsharp_mb_V;
+__gsharp_ty_Kassyi__GSharp__Core__Float2 __gsharp_seq_1 = __gsharp_ty_Kassyi__GSharp__Core__Float2{9.0f, 10.0f};
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
 (*__gsharp_id_0_x).__gsharp_mb_C=__gsharp_add_i32((*__gsharp_id_0_x).__gsharp_mb_C,1);
 __gsharp_state=-1;
 return;

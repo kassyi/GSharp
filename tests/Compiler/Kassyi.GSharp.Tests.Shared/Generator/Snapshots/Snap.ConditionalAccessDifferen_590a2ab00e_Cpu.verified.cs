@@ -238,7 +238,11 @@ return 0;
 }
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__ConditionalAccessExtensionMethods__ConditionalAccessExtensions__SumOfFirstTwo(GSharpArray<int> __gsharp_id_0_values){
-return __gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_values, 0, ""G#: a null array is read at ConditionalAccessDifferentialKernels.cs(611,63)""),__gsharp_array_at(__gsharp_id_0_values, 1, ""G#: a null array is read at ConditionalAccessDifferentialKernels.cs(611,75)""));
+return ([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_values, 0, ""G#: a null array is read at ConditionalAccessDifferentialKernels.cs(611,63)"");
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_values, 1, ""G#: a null array is read at ConditionalAccessDifferentialKernels.cs(611,75)"");
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 
 #ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ConditionalPoint__
@@ -1431,19 +1435,23 @@ System_Nullable<int> __gsharp_id_6_y = ([&]() {
 auto __gsharp_seq_1 = __gsharp_id_4_p;
 return (__gsharp_seq_1.HasValue) ? System_Nullable<int>(__gsharp_seq_1.Value.__gsharp_mb_Y) : System_Nullable<int>();
 }());
-int __gsharp_id_7_sum = __gsharp_add_i32(([&]() {
-auto __gsharp_coalesce_tmp = ([&]() {
-auto __gsharp_seq_2 = __gsharp_id_4_p;
-return (__gsharp_seq_2.HasValue) ? System_Nullable<int>(__gsharp_seq_2.Value.__gsharp_mb_X) : System_Nullable<int>();
-}());
-return __gsharp_coalesce_tmp.HasValue ? __gsharp_coalesce_tmp.Value : 100;
-}()),([&]() {
+int __gsharp_id_7_sum = ([&]() {
+auto __gsharp_seq_2 = (([&]() {
 auto __gsharp_coalesce_tmp = ([&]() {
 auto __gsharp_seq_3 = __gsharp_id_4_p;
-return (__gsharp_seq_3.HasValue) ? System_Nullable<int>(__gsharp_seq_3.Value.__gsharp_mb_Y) : System_Nullable<int>();
+return (__gsharp_seq_3.HasValue) ? System_Nullable<int>(__gsharp_seq_3.Value.__gsharp_mb_X) : System_Nullable<int>();
+}());
+return __gsharp_coalesce_tmp.HasValue ? __gsharp_coalesce_tmp.Value : 100;
+}()));
+auto __gsharp_seq_4 = (([&]() {
+auto __gsharp_coalesce_tmp = ([&]() {
+auto __gsharp_seq_5 = __gsharp_id_4_p;
+return (__gsharp_seq_5.HasValue) ? System_Nullable<int>(__gsharp_seq_5.Value.__gsharp_mb_Y) : System_Nullable<int>();
 }());
 return __gsharp_coalesce_tmp.HasValue ? __gsharp_coalesce_tmp.Value : 1000;
 }()));
+return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_4);
+}());
 int __gsharp_id_8_col = __gsharp_mul_i32(__gsharp_id_3_t,5);
 __gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_8_col+0, 821879130u)=(__gsharp_id_5_x.HasValue?1:0);
 __gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_8_col,1), 698784826u)=([&]() {

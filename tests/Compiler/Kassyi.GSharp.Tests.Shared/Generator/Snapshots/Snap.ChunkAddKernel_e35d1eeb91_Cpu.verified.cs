@@ -92,7 +92,11 @@ __gsharp_id_8_end=__gsharp_id_4_numWords;
 unsigned long long __gsharp_id_9_localCarry = 0;
 for(int __gsharp_id_10_i = __gsharp_id_7_start;__gsharp_id_10_i<__gsharp_id_8_end;__gsharp_id_10_i=__gsharp_add_i32(__gsharp_id_10_i,1))
 {
-unsigned long long __gsharp_id_11_current = (unsigned long long)__gsharp_array_at(__gsharp_id_0_dA, __gsharp_id_10_i, 366770229u)+(unsigned long long)__gsharp_array_at(__gsharp_id_1_dB, __gsharp_id_10_i, 1858889893u)+__gsharp_id_9_localCarry;
+unsigned long long __gsharp_id_11_current = ([&]() {
+auto __gsharp_seq_0 = (unsigned long long)__gsharp_array_at(__gsharp_id_0_dA, __gsharp_id_10_i, 366770229u);
+auto __gsharp_seq_1 = (unsigned long long)__gsharp_array_at(__gsharp_id_1_dB, __gsharp_id_10_i, 1858889893u);
+return __gsharp_seq_0+__gsharp_seq_1;
+}())+__gsharp_id_9_localCarry;
 __gsharp_array_at(__gsharp_id_2_dResult, __gsharp_id_10_i, 992488369u)=(unsigned int)(__gsharp_id_11_current&0xFFFFFFFF);
 __gsharp_id_9_localCarry=__gsharp_id_11_current>>32;
 }

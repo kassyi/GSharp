@@ -401,12 +401,22 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InlineBufferHolder 
 ());
 for(int __gsharp_id_2_i = 0;__gsharp_id_2_i<3;__gsharp_id_2_i++)
 {
-__gsharp_id_1_h.__gsharp_mb_Items[__gsharp_id_2_i]=([&]() {
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_id_1_h.__gsharp_mb_Items[__gsharp_id_2_i];
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InlineElement __gsharp_seq_1 = ([&]() {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InlineElement __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_A = __gsharp_add_i32(__gsharp_sub_i32(__gsharp_id_0_t,16),__gsharp_id_2_i); __gsharp_tmp.__gsharp_mb_B = __gsharp_mul_i32(__gsharp_id_2_i,7); return __gsharp_tmp; }
 ());
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
 }
 __gsharp_id_1_h.__gsharp_mb_Items[1].__gsharp_mb_B=__gsharp_add_i32(__gsharp_id_1_h.__gsharp_mb_Items[1].__gsharp_mb_B,100);
-return __gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_1_h.__gsharp_mb_Items[0].__gsharp_mb_A,1000),__gsharp_id_1_h.__gsharp_mb_Items[1].__gsharp_mb_B),__gsharp_mul_i32(__gsharp_id_1_h.__gsharp_mb_Items[2].__gsharp_mb_A,100000)),__gsharp_id_1_h.__gsharp_mb_Tag);
+return __gsharp_add_i32(([&]() {
+auto __gsharp_seq_2 = __gsharp_mul_i32(__gsharp_id_1_h.__gsharp_mb_Items[0].__gsharp_mb_A,1000);
+auto __gsharp_seq_3 = __gsharp_id_1_h.__gsharp_mb_Items[1].__gsharp_mb_B;
+auto __gsharp_seq_4 = __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
+auto __gsharp_seq_5 = __gsharp_mul_i32(__gsharp_id_1_h.__gsharp_mb_Items[2].__gsharp_mb_A,100000);
+return __gsharp_add_i32(__gsharp_seq_4,__gsharp_seq_5);
+}()),__gsharp_id_1_h.__gsharp_mb_Tag);
 }
 
 #ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__StaticFactoryValue__
@@ -3373,12 +3383,22 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InlineBufferHolder 
 ());
 for(int __gsharp_id_3_i = 0;__gsharp_id_3_i<3;__gsharp_id_3_i=__gsharp_add_i32(__gsharp_id_3_i,1))
 {
-__gsharp_id_2_h.__gsharp_mb_Items[__gsharp_id_3_i]=([&]() {
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_id_2_h.__gsharp_mb_Items[__gsharp_id_3_i];
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InlineElement __gsharp_seq_1 = ([&]() {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InlineElement __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_A = __gsharp_add_i32(__gsharp_sub_i32(__gsharp_id_1_t,16),__gsharp_id_3_i); __gsharp_tmp.__gsharp_mb_B = __gsharp_mul_i32(__gsharp_id_3_i,7); return __gsharp_tmp; }
 ());
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
 }
 __gsharp_id_2_h.__gsharp_mb_Items[1].__gsharp_mb_B=__gsharp_add_i32(__gsharp_id_2_h.__gsharp_mb_Items[1].__gsharp_mb_B,100);
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_add_i32(__gsharp_id_1_t,32), 18413922u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_2_h.__gsharp_mb_Items[0].__gsharp_mb_A,1000),__gsharp_id_2_h.__gsharp_mb_Items[1].__gsharp_mb_B),__gsharp_mul_i32(__gsharp_id_2_h.__gsharp_mb_Items[2].__gsharp_mb_A,100000)),__gsharp_id_2_h.__gsharp_mb_Tag);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_add_i32(__gsharp_id_1_t,32), 18413922u)=__gsharp_add_i32(([&]() {
+auto __gsharp_seq_2 = __gsharp_mul_i32(__gsharp_id_2_h.__gsharp_mb_Items[0].__gsharp_mb_A,1000);
+auto __gsharp_seq_3 = __gsharp_id_2_h.__gsharp_mb_Items[1].__gsharp_mb_B;
+auto __gsharp_seq_4 = __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
+auto __gsharp_seq_5 = __gsharp_mul_i32(__gsharp_id_2_h.__gsharp_mb_Items[2].__gsharp_mb_A,100000);
+return __gsharp_add_i32(__gsharp_seq_4,__gsharp_seq_5);
+}()),__gsharp_id_2_h.__gsharp_mb_Tag);
 __gsharp_state=-1;
 return;
 }

@@ -45,7 +45,7 @@ internal static class IrBinarySequencing
         }
 
         var compilation = context.Compilation;
-        return IrSequenceGate.Interferes(
+        return IrSequenceGate.MustSequence(
             IrEffects.Of(binary.Left, compilation, IrTrapReading.Decided),
             IrEffects.Of(binary.Right, compilation, IrTrapReading.Decided))
             ? IrSequencePlan.All(kind, kind)

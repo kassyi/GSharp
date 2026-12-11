@@ -23,7 +23,11 @@ internal static class GSharpSharedCpuDeviceCode
 public const string Source = @"inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__SpanExtensions__FirstTwo(GSharpArray<int> __gsharp_id_0_s);
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__SpanExtensions__FirstTwo(GSharpArray<int> __gsharp_id_0_s){
-return __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_0_s[0],100),__gsharp_id_0_s[1]);
+return ([&]() {
+auto __gsharp_seq_0 = __gsharp_mul_i32(__gsharp_id_0_s[0],100);
+auto __gsharp_seq_1 = __gsharp_id_0_s[1];
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 }
 
 ";

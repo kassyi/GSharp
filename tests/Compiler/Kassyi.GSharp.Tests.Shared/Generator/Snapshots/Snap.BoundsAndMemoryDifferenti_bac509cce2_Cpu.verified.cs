@@ -941,7 +941,11 @@ int __gsharp_id_6_arrLast = __gsharp_array_at(__gsharp_id_0_src, __gsharp_sub_i3
 int __gsharp_id_7_arrRow = __gsharp_array_at(__gsharp_id_0_src, __gsharp_id_3_t, 1323900759u);
 GSharpArray<int> __gsharp_id_8_span = __gsharp_id_0_src.AsSpan();
 GSharpArray<int> __gsharp_id_9_roSpan = __gsharp_id_0_src.AsSpan().Slice(0,__gsharp_id_4_len, ""G#: index was out of range at BoundsAndMemoryDifferentialKernels.cs(81,36)"");
-int __gsharp_id_10_spanFirstLast = __gsharp_id_8_span[0]^__gsharp_id_9_roSpan[__gsharp_sub_i32(__gsharp_id_4_len,1)];
+int __gsharp_id_10_spanFirstLast = ([&]() {
+auto __gsharp_seq_0 = __gsharp_id_8_span[0];
+auto __gsharp_seq_1 = __gsharp_id_9_roSpan[__gsharp_sub_i32(__gsharp_id_4_len,1)];
+return __gsharp_seq_0^__gsharp_seq_1;
+}());
 GSharpArray<int> __gsharp_id_11_emptyAtEnd = __gsharp_id_8_span.Slice(__gsharp_id_4_len,0, ""G#: index was out of range at BoundsAndMemoryDifferentialKernels.cs(84,32)"");
 int __gsharp_id_12_emptySliceLen = __gsharp_id_11_emptyAtEnd.length;
 int __gsharp_id_13_localStack[4]{};
@@ -949,13 +953,21 @@ __gsharp_id_13_localStack[0]=__gsharp_add_i32(__gsharp_id_5_arrFirst,1);
 __gsharp_id_13_localStack[1]=__gsharp_add_i32(__gsharp_id_7_arrRow,2);
 __gsharp_id_13_localStack[2]=__gsharp_add_i32(__gsharp_id_7_arrRow,3);
 __gsharp_id_13_localStack[3]=__gsharp_add_i32(__gsharp_id_6_arrLast,4);
-int __gsharp_id_14_stackEdges = __gsharp_add_i32(__gsharp_id_13_localStack[0],__gsharp_id_13_localStack[3]);
+int __gsharp_id_14_stackEdges = ([&]() {
+auto __gsharp_seq_2 = __gsharp_id_13_localStack[0];
+auto __gsharp_seq_3 = __gsharp_id_13_localStack[3];
+return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
+}());
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__DiffInlineBuffer4 __gsharp_id_15_inlineBuf = {};
 __gsharp_id_15_inlineBuf[0]=__gsharp_id_5_arrFirst^0x55;
 __gsharp_id_15_inlineBuf[1]=__gsharp_id_7_arrRow;
 __gsharp_id_15_inlineBuf[2]=__gsharp_id_7_arrRow^0xAA;
 __gsharp_id_15_inlineBuf[3]=__gsharp_id_6_arrLast^0xFF;
-int __gsharp_id_16_inlineEdges = __gsharp_add_i32(__gsharp_id_15_inlineBuf[0],__gsharp_id_15_inlineBuf[3]);
+int __gsharp_id_16_inlineEdges = ([&]() {
+auto __gsharp_seq_4 = __gsharp_id_15_inlineBuf[0];
+auto __gsharp_seq_5 = __gsharp_id_15_inlineBuf[3];
+return __gsharp_add_i32(__gsharp_seq_4,__gsharp_seq_5);
+}());
 int __gsharp_id_17_baseIdx = __gsharp_mul_i32(__gsharp_id_3_t,7);
 __gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_17_baseIdx+0, 399885174u)=__gsharp_id_5_arrFirst;
 __gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_baseIdx,1), 506820674u)=__gsharp_id_6_arrLast;
@@ -2797,7 +2809,11 @@ if(__gsharp_id_4_t>=__gsharp_id_3_rows)
 __gsharp_state = -1;return;
 }
 int __gsharp_id_5_idx = __gsharp_array_at(__gsharp_id_1_indices, __gsharp_id_4_t, 92865170u);
-__gsharp_array_at(__gsharp_id_2_dst, __gsharp_id_4_t, 1138658694u)=__gsharp_add_i32(__gsharp_id_0_seg[__gsharp_id_5_idx],__gsharp_id_0_seg.length);
+__gsharp_array_at(__gsharp_id_2_dst, __gsharp_id_4_t, 1138658694u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_id_0_seg[__gsharp_id_5_idx];
+auto __gsharp_seq_1 = __gsharp_id_0_seg.length;
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 __gsharp_state=-1;
 return;
 }
@@ -3161,7 +3177,11 @@ __gsharp_state = -1;return;
 auto __gsharp_id_5_indices = __gsharp_id_2_indexInputs.__gsharp_mb_Indices;
 auto __gsharp_id_6_dst = __gsharp_id_3_results;
 int __gsharp_id_7_idx = __gsharp_array_at(__gsharp_id_5_indices, __gsharp_id_4_t, 1038606896u);
-__gsharp_array_at(__gsharp_id_6_dst, __gsharp_id_4_t, 341802738u)=__gsharp_add_i32(__gsharp_id_0_memory[__gsharp_id_7_idx],__gsharp_id_1_readOnlyMemory[__gsharp_id_7_idx]);
+__gsharp_array_at(__gsharp_id_6_dst, __gsharp_id_4_t, 341802738u)=([&]() {
+auto __gsharp_seq_0 = __gsharp_id_0_memory[__gsharp_id_7_idx];
+auto __gsharp_seq_1 = __gsharp_id_1_readOnlyMemory[__gsharp_id_7_idx];
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 __gsharp_state=-1;
 return;
 }

@@ -4193,7 +4193,15 @@ __gsharp_switch_1_state_0:
 int __gsharp_id_1_i = (int)threadIdx.x;
 if(__gsharp_id_1_i<__gsharp_id_0_s.length)
 {
-__gsharp_id_0_s[__gsharp_id_1_i].Item1=__gsharp_add_i32(__gsharp_id_0_s[__gsharp_id_1_i].Item1,__gsharp_id_0_s[__gsharp_id_1_i].Item2);
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_id_0_s[__gsharp_id_1_i].Item1;
+int __gsharp_seq_1 = ([&]() {
+auto __gsharp_seq_2 = __gsharp_id_0_s[__gsharp_id_1_i].Item1;
+auto __gsharp_seq_3 = __gsharp_id_0_s[__gsharp_id_1_i].Item2;
+return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
+}());
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
 }
 __gsharp_state=-1;
 return;
@@ -4861,7 +4869,11 @@ __gsharp_switch_1_state_0:
 __gsharp_ctx->__gsharp_id_2_shared={ (System_ValueTuple<int, int>*)__gsharp_allocate_smem_static(0x1a48398004e89e08ull, (32) * sizeof(System_ValueTuple<int, int>), alignof(System_ValueTuple<int, int>)) };
 __gsharp_ctx->__gsharp_id_3_i=(int)threadIdx.x;
 __gsharp_ctx->__gsharp_id_2_shared[__gsharp_ctx->__gsharp_id_3_i].Item1=__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_values, __gsharp_ctx->__gsharp_id_3_i, 1559018847u);
-__gsharp_ctx->__gsharp_id_2_shared[__gsharp_ctx->__gsharp_id_3_i].Item2=__gsharp_mul_i32(__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_values, __gsharp_ctx->__gsharp_id_3_i, 957610823u),__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_values, __gsharp_ctx->__gsharp_id_3_i, 174218032u));
+__gsharp_ctx->__gsharp_id_2_shared[__gsharp_ctx->__gsharp_id_3_i].Item2=([&]() {
+auto __gsharp_seq_0 = __gsharp_array_at(__gsharp_ctx->__gsharp_id_0_values, __gsharp_ctx->__gsharp_id_3_i, 957610823u);
+auto __gsharp_seq_1 = __gsharp_array_at(__gsharp_ctx->__gsharp_id_0_values, __gsharp_ctx->__gsharp_id_3_i, 174218032u);
+return __gsharp_mul_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 __gsharp_yielded_for_block_barrier=true;
 __gsharp_state=1;
 return;
