@@ -29,7 +29,7 @@ internal static class IrAssignmentSequencing
         }
 
         var compilation = context.Compilation;
-        if (!IrSequenceGate.Interferes(
+        if (!IrSequenceGate.MustSequence(
                 IrEffects.OfAssignmentTarget(assignment.Target, compilation, IrTrapReading.Decided),
                 IrEffects.Of(assignment.Value, compilation, IrTrapReading.Decided)))
         {

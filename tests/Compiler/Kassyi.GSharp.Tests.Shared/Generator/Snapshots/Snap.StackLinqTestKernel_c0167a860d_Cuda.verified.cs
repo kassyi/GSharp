@@ -127,12 +127,12 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-if (([&](auto __gsharp_id_3_x) {
+if (([&](int __gsharp_id_3_x) {
 return __gsharp_id_3_x>5;
 }
 )(__gsharp_val_0))
 {
-auto __gsharp_val_1 = ([&](auto __gsharp_id_4_x) {
+auto __gsharp_val_1 = ([&](int __gsharp_id_4_x) {
 return __gsharp_mul_i32(__gsharp_id_4_x,2);
 }
 )(__gsharp_val_0);
@@ -268,7 +268,7 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-if (([&](auto __gsharp_id_3_x) {
+if (([&](int __gsharp_id_3_x) {
 return __gsharp_id_3_x%2==0;
 }
 )(__gsharp_val_0))
@@ -403,7 +403,7 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-auto __gsharp_val_1 = ([&](auto __gsharp_id_3_x) {
+auto __gsharp_val_1 = ([&](int __gsharp_id_3_x) {
 return __gsharp_mul_i32(__gsharp_id_3_x,2);
 }
 )(__gsharp_val_0);
@@ -538,7 +538,7 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-if (([&](auto __gsharp_id_3_x) {
+if (([&](int __gsharp_id_3_x) {
 return __gsharp_id_3_x>10;
 }
 )(__gsharp_val_0))
@@ -665,13 +665,13 @@ __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_tid = __gsharp_add_i32(__gsharp_mul_i32((int)blockIdx.x,(int)blockDim.x),(int)threadIdx.x);
 if(__gsharp_id_1_tid==0)
 {
-int __gsharp_id_2_sum = Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::SelectAt(Kassyi::ZeroAlloc::Linq::StackLinq::WhereAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_source_argument(__gsharp_id_0_data, 1995239331u)),[&](auto __gsharp_id_3_x, auto __gsharp_id_4_i) {
+int __gsharp_id_2_sum = Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::SelectAt(Kassyi::ZeroAlloc::Linq::StackLinq::WhereAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_source_argument(__gsharp_id_0_data, 1995239331u)),[&](int __gsharp_id_3_x, int __gsharp_id_4_i) {
 return __gsharp_id_3_x>5&&__gsharp_id_4_i%2==0;
 }
-),[&](auto __gsharp_id_5_x, auto __gsharp_id_6_i) {
+),[&](int __gsharp_id_5_x, int __gsharp_id_6_i) {
 return __gsharp_add_i32(__gsharp_id_5_x,__gsharp_id_6_i);
 }
-),[&](auto __gsharp_id_7_x) {
+),[&](int __gsharp_id_7_x) {
 return __gsharp_mul_i32(__gsharp_id_7_x,3);
 }
 );

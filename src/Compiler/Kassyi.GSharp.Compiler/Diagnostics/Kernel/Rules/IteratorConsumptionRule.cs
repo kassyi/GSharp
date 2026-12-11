@@ -190,6 +190,10 @@ internal sealed class IteratorConsumptionRule :
             IdentifierNameSyntax identifier =>
                 semanticModel.GetSymbol(identifier) is ILocalSymbol local &&
                 IteratorTypeResolver.IsGenericIEnumerable(local.Type, out _),
+            // IEnumerable<int> e = [t, 2]: the collection expression is a class value (GSH0001), not an iterator
+            CollectionExpressionSyntax collection =>
+                CollectionExpressionTargets.Classify(collection, semanticModel).Kind ==
+                CollectionExpressionTargetKind.HeapObject,
             _ => false
         };
 

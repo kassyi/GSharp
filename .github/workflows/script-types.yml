@@ -81,7 +81,12 @@ jobs:
             sleep $((attempt * 10))
           done
           echo "$sum  $dir/$asset" | sha256sum -c -
-          if [ "$RUNNER_OS" = "Windows" ]; then unzip -q "$dir/$asset" just.exe -d "$dir"; else tar -xzf "$dir/$asset" -C "$dir" just; fi
+          # Windows: PowerShell unpacks the zip; the Git Bash of the windows runner no longer has unzip
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            pwsh -NoProfile -Command "Expand-Archive -LiteralPath '$dir/$asset' -DestinationPath '$dir' -Force"
+          else
+            tar -xzf "$dir/$asset" -C "$dir" just
+          fi
           echo "$dir" >> "$GITHUB_PATH"
           "$dir/just" --version
 

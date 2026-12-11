@@ -149,7 +149,7 @@ Floating-point `%` and `%=` use C `fmod` semantics to match C#. Signed integer a
 
 Computed struct properties support compound assignment, increment/decrement, and chained assignment (`x = s.P = v`). User-defined or lifted operators and `??=` on computed properties report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md).
 
-Built-in `sizeof` is accepted inside a larger constant expression (`sizeof(int) * 10`) or a `const` initializer (`const int Size = sizeof(int);`). Standalone `sizeof(int)`, `sizeof(nint)`, and `sizeof(MyStruct)` report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2507, #2526).
+`sizeof` of a built-in type or an enum is a C# constant and is accepted wherever it stands: as the whole expression (`o[t] = sizeof(int);`), inside a larger constant expression (`sizeof(int) * 10`) or in a `const` initializer (`const int Size = sizeof(int);`). `sizeof(nint)` and `sizeof(MyStruct)` report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2526).
 
 Operands, arguments, and assignment targets are evaluated left to right, as in C#. When one operand modifies state that another reads (such as `F(Next(ref i), Next(ref i))`), the transpiler evaluates the operands into temporaries in C# order. Expressions that do not interfere are emitted as written.
 

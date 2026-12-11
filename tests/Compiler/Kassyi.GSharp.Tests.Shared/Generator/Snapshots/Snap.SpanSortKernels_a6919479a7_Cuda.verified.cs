@@ -1012,7 +1012,11 @@ int __gsharp_id_1_segment = __gsharp_add_i32(__gsharp_mul_i32((int)blockIdx.x,(i
 int __gsharp_id_2_buffer[33]{};
 for(int __gsharp_id_3_i = 0;__gsharp_id_3_i<33;__gsharp_id_3_i++)
 {
-__gsharp_id_2_buffer[__gsharp_id_3_i]=__gsharp_array_at(__gsharp_id_0_data, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_1_segment,33),__gsharp_id_3_i), 138539502u);
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_id_2_buffer[__gsharp_id_3_i];
+int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_data, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_1_segment,33),__gsharp_id_3_i), 138539502u);
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
 }
 __gsharp_sort(__gsharp_id_2_buffer);
 for(int __gsharp_id_4_i = 0;__gsharp_id_4_i<33;__gsharp_id_4_i++)
@@ -1423,7 +1427,7 @@ public const string SortComparisonKernel_Source = @"extern ""C"" __global__ void
 __gsharp_launch_epoch = __gsharp_epoch;
 if(((int)threadIdx.x|(int)threadIdx.y|(int)threadIdx.z|(int)blockIdx.x|(int)blockIdx.y|(int)blockIdx.z)==0)
 {
-__gsharp_sort(__gsharp_id_0_data,[&](auto __gsharp_id_2_a, auto __gsharp_id_3_b) {
+__gsharp_sort(__gsharp_id_0_data,[&](int __gsharp_id_2_a, int __gsharp_id_3_b) {
 return ((__gsharp_id_2_a&__gsharp_id_1_mask)<(__gsharp_id_3_b&__gsharp_id_1_mask)?(-1):(((__gsharp_id_2_a&__gsharp_id_1_mask)>(__gsharp_id_3_b&__gsharp_id_1_mask)?1:0)));
 }
 );
@@ -2631,7 +2635,7 @@ public const string SortPairsComparisonKernel_Source = @"extern ""C"" __global__
 __gsharp_launch_epoch = __gsharp_epoch;
 if(((int)threadIdx.x|(int)threadIdx.y|(int)threadIdx.z|(int)blockIdx.x|(int)blockIdx.y|(int)blockIdx.z)==0)
 {
-__gsharp_sort_pairs(__gsharp_id_0_keys,__gsharp_id_1_items,[&](auto __gsharp_id_3_a, auto __gsharp_id_4_b) {
+__gsharp_sort_pairs(__gsharp_id_0_keys,__gsharp_id_1_items,[&](int __gsharp_id_3_a, int __gsharp_id_4_b) {
 return ((__gsharp_id_3_a&__gsharp_id_2_mask)<(__gsharp_id_4_b&__gsharp_id_2_mask)?(-1):(((__gsharp_id_3_a&__gsharp_id_2_mask)>(__gsharp_id_4_b&__gsharp_id_2_mask)?1:0)));
 }
 );
@@ -3491,7 +3495,7 @@ public const string SortTrappingComparisonKernel_Source = @"extern ""C"" __globa
 __gsharp_launch_epoch = __gsharp_epoch;
 if(((int)threadIdx.x|(int)threadIdx.y|(int)threadIdx.z|(int)blockIdx.x|(int)blockIdx.y|(int)blockIdx.z)==0)
 {
-__gsharp_sort(__gsharp_id_0_data,[&](auto __gsharp_id_2_a, auto __gsharp_id_3_b) {
+__gsharp_sort(__gsharp_id_0_data,[&](int __gsharp_id_2_a, int __gsharp_id_3_b) {
 return (([&]() {
 auto __gsharp_seq_0 = Kassyi::ZeroAlloc::Linq::StackLinq::ElementAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_source_argument(__gsharp_id_1_table, 451616303u)),__gsharp_id_2_a,166922133u);
 auto __gsharp_seq_1 = Kassyi::ZeroAlloc::Linq::StackLinq::ElementAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_source_argument(__gsharp_id_1_table, 2088338615u)),__gsharp_id_3_b,506488466u);

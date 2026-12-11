@@ -513,7 +513,7 @@ export function checkRunHistory(assert: AssertModule): void {
   }
 }
 
-/** start <id>: granted at once over the slots and the memory pool, never as a GPU turn or before its predecessor. */
+/** start <id>: granted at once over the slots and the memory pool, never before its predecessor. */
 export function checkStartNow(assert: AssertModule): void {
   const s = new Scheduler<SchedulerJob>(2, 0, "hrrn", 1000);
   const a = Object.assign(job(1, 2, 1), { memoryMb: 800 });

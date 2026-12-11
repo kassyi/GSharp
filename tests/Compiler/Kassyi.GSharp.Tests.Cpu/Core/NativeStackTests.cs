@@ -2,6 +2,7 @@
 using System;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using Kassyi.GSharp.Tests.Shared.Differential;
 using Kassyi.GSharp.Tests.Shared.Stdlib;
 using Kassyi.GSharp.Tests.Shared.Syntax;
@@ -187,6 +188,63 @@ public class NativeStackTests
 
         Assert.Equal([100, 101, 102, 103], before);
         Assert.Equal([50, 51, 62, 53], after);
+    }
+
+    // The stacks the calling thread has created in this module so far
+    private static unsafe ulong ReadCreatedStackCount()
+    {
+        var export = NativeLibrary.GetExport(NativeLibrary.Load(s_dllPath), "__gsharp_stack_get_created_count");
+        return ((delegate* unmanaged[Cdecl]<ulong>)export)();
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void NeighbourKernel_SecondLaunchOnTheSameThread_CreatesNoStacks()
+    {
+        Skip.IfNot(IsStackBuild(), "Runs only when GSharpNativeBarrierModel=Stack.");
+        DiffPaths.EnsureNativeLibrary(s_dllPath);
+        var buffer = new int[4];
+        var output = new int[4];
+
+        // One block: the launch runs on the calling thread
+        NativeStackKernels.LaunchNeighbourKernel(buffer, output, gridDimX: 1, blockDimX: 4);
+        ulong before = ReadCreatedStackCount();
+        NativeStackKernels.LaunchNeighbourKernel(buffer, output, gridDimX: 1, blockDimX: 4);
+        ulong after = ReadCreatedStackCount();
+
+        // mutant: __gsharp_stack_trim_kept sets want to 0: the second launch creates 4
+        Assert.Equal([2, 3, 4, 1], output);
+        Assert.Equal(before, after);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void FailureAfterBarrierKernel_LaunchAfterAFailedLaunch_ReusesItsStacks()
+    {
+        Skip.IfNot(IsStackBuild(), "Runs only when GSharpNativeBarrierModel=Stack.");
+        DiffPaths.EnsureNativeLibrary(s_dllPath);
+        int[] source = [50, 60];
+        var before = Enumerable.Repeat(Sentinel, 4).ToArray();
+        var after = Enumerable.Repeat(Sentinel, 4).ToArray();
+
+        Assert.Throws<IndexOutOfRangeException>(() =>
+            NativeStackKernels.LaunchFailureAfterBarrierKernel(
+                buffers: new FailureAfterBarrierBuffers { Source = source, Before = before, After = after },
+                failingThread: 2, badIndex: 5, blockDimX: 4));
+
+        ulong createdBefore = ReadCreatedStackCount();
+        before = Enumerable.Repeat(Sentinel, 4).ToArray();
+        after = Enumerable.Repeat(Sentinel, 4).ToArray();
+        NativeStackKernels.LaunchFailureAfterBarrierKernel(
+            buffers: new FailureAfterBarrierBuffers { Source = source, Before = before, After = after },
+            failingThread: 2, badIndex: 1, blockDimX: 4);
+        ulong createdAfter = ReadCreatedStackCount();
+
+        // mutant (caught on Windows; on Linux every stack is released): ~__gsharp_stack_block_of keeps only the stacks
+        // of threads that never started: the second launch creates 4
+        Assert.Equal([100, 101, 102, 103], before);
+        Assert.Equal([50, 51, 62, 53], after);
+        Assert.Equal(createdBefore, createdAfter);
     }
 
     [SkippableFact]

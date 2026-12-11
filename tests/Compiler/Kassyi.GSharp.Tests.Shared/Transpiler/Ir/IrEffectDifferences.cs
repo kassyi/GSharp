@@ -119,7 +119,7 @@ internal static class IrEffectDifferences
     /// <paramref name="bound"/>.</summary>
     public static bool IsWithin(ExpressionEffects effects, ExpressionEffects bound) =>
         effects.Reads.IsSubsetOf(bound.Reads) && effects.Writes.IsSubsetOf(bound.Writes) &&
-        (!effects.MayThrow || bound.MayThrow);
+        (!effects.MayThrow || bound.MayThrow) && (!effects.EmitsCheck || bound.EmitsCheck);
 
     // narrow lies within wide, and wide within narrow plus exactly the given reads and writes
     private static bool Differs(ExpressionEffects narrow, ExpressionEffects wide, VariableSet reads = default,

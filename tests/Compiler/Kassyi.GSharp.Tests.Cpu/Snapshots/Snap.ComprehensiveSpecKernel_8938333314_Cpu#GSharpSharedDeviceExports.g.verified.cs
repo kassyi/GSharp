@@ -10,7 +10,7 @@ __forceinline__ float __gsharp_fn_DebugReduc__ComprehensiveSpecKernel__ComputeMa
 ", CppBody = @"__forceinline__ float __gsharp_fn_DebugReduc__ComprehensiveSpecKernel__ComputeMagnitude(__gsharp_ty_DebugReduc__PhysicsVector __gsharp_id_0_v){
 return (float)sqrt((double)(__gsharp_id_0_v.__gsharp_mb_X*__gsharp_id_0_v.__gsharp_mb_X+__gsharp_id_0_v.__gsharp_mb_Y*__gsharp_id_0_v.__gsharp_mb_Y+__gsharp_id_0_v.__gsharp_mb_Z*__gsharp_id_0_v.__gsharp_mb_Z));
 }
-")]
+", MayThrow = false)]
 [assembly: global::Kassyi.GSharp.Core.GpuDeviceExportAttribute({FormatVersion}, @"{PreludeHash}", @"Function", @"M:DebugReduc.ComprehensiveSpecKernel.IsPositive(System.Single)", CppName = @"__gsharp_fn_DebugReduc__ComprehensiveSpecKernel__IsPositive", Effect = @"None", CudaSignature = @"__noinline__ __device__ bool __gsharp_fn_DebugReduc__ComprehensiveSpecKernel__IsPositive(float __gsharp_id_0_value);
 ", CudaBody = @"__noinline__ __device__ bool __gsharp_fn_DebugReduc__ComprehensiveSpecKernel__IsPositive(float __gsharp_id_0_value){
 return __gsharp_id_0_value>0;
@@ -19,7 +19,7 @@ return __gsharp_id_0_value>0;
 ", CppBody = @"inline __noinline__ bool __gsharp_fn_DebugReduc__ComprehensiveSpecKernel__IsPositive(float __gsharp_id_0_value){
 return __gsharp_id_0_value>0;
 }
-")]
+", MayThrow = false)]
 [assembly: global::Kassyi.GSharp.Core.GpuDeviceExportAttribute({FormatVersion}, @"{PreludeHash}", @"Struct", @"T:DebugReduc.ComprehensiveSpecKernel.PhysicsState", CppName = @"__gsharp_ty_DebugReduc__ComprehensiveSpecKernel__PhysicsState", Effect = @"Memory", CudaBody = @"#ifndef __GSHARP_STRUCT___gsharp_ty_DebugReduc__ComprehensiveSpecKernel__PhysicsState__
 #define __GSHARP_STRUCT___gsharp_ty_DebugReduc__ComprehensiveSpecKernel__PhysicsState__
 struct __gsharp_ty_DebugReduc__ComprehensiveSpecKernel__PhysicsState
