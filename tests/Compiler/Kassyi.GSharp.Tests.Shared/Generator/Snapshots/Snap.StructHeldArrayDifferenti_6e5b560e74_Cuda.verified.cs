@@ -2978,6 +2978,7 @@ void** __gsharp_kernel_params = stackalloc void*[3];
 // Find the arguments that overlap and give each group one device region
 __gsharp_alias_held = new();
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref pair, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(a))
@@ -3203,6 +3204,7 @@ void** __gsharp_kernel_params = stackalloc void*[3];
 // Find the arguments that overlap and give each group one device region
 __gsharp_alias_held = new();
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref pair, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(a.AsSpan()))
@@ -3610,6 +3612,7 @@ void** __gsharp_kernel_params = stackalloc void*[3];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayPair), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldArrayPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref pair, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref pair), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(other))
@@ -3864,6 +3867,7 @@ void** __gsharp_kernel_params = stackalloc void*[3];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayPair), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldArrayPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref pair, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref pair), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(other))
@@ -4118,6 +4122,7 @@ void** __gsharp_kernel_params = stackalloc void*[2];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayPair), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldArrayPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref pair, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref pair))
@@ -4312,8 +4317,10 @@ void** __gsharp_kernel_params = stackalloc void*[3];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayPair), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldArrayPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref pair, __gsharp_alias_held);
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref source, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref pair))
@@ -4529,6 +4536,7 @@ void** __gsharp_kernel_params = stackalloc void*[3];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayOuter), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldArrayOuter));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayOuter(ref outer, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref outer), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(other))
@@ -4987,8 +4995,10 @@ __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldPairList), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldPairList));
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayPair), 2, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldArrayPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldPairList(ref list, __gsharp_alias_held);
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < other.Length; __gsharp_alias_index++)
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref other[__gsharp_alias_index], __gsharp_alias_held);
@@ -5480,6 +5490,7 @@ void** __gsharp_kernel_params = stackalloc void*[5];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayPair), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldArrayPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref pair, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref pair), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(items), __gsharp_alias_pin_2 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(other), __gsharp_alias_pin_3 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(o))
@@ -6325,6 +6336,7 @@ void** __gsharp_kernel_params = stackalloc void*[5];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayOuter), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldArrayOuter));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayOuter(ref outer, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref outer), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(items), __gsharp_alias_pin_2 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(other), __gsharp_alias_pin_3 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(o))
@@ -6919,6 +6931,7 @@ void** __gsharp_kernel_params = stackalloc void*[3];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayPair>), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.__gsharp_nullable_of_HeldArrayPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays___gsharp_nullable_of_HeldArrayPair(ref pair, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref pair), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(other))
@@ -7173,6 +7186,7 @@ void** __gsharp_kernel_params = stackalloc void*[3];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayPair), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldArrayPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref pair, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref pair), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(other))
@@ -7387,7 +7401,11 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignFieldThroughSpanKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__HeldArrayPair> __gsharp_id_0_pairs, GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__HeldArrayPair> __gsharp_id_1_view, GSharpArray<int> __gsharp_id_2_other, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 __gsharp_id_1_view[0].__gsharp_mb_Items=__gsharp_id_2_other;
-__gsharp_id_1_view[1].__gsharp_mb_Items=__gsharp_id_1_view[1].__gsharp_mb_Other;
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_id_1_view[1].__gsharp_mb_Items;
+GSharpArray<int> __gsharp_seq_1 = __gsharp_id_1_view[1].__gsharp_mb_Other;
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -7431,11 +7449,13 @@ void** __gsharp_kernel_params = stackalloc void*[4];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayPair), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldArrayPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = false;
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < pairs.Length; __gsharp_alias_index++)
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref pairs[__gsharp_alias_index], __gsharp_alias_held);
 }
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < view.Length; __gsharp_alias_index++)
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref view[__gsharp_alias_index], __gsharp_alias_held);
@@ -7809,8 +7829,10 @@ void** __gsharp_kernel_params = stackalloc void*[6];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayPair), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldArrayPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref first, __gsharp_alias_held);
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = false;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref second, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref first), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref second), __gsharp_alias_pin_2 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(items), __gsharp_alias_pin_3 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(other), __gsharp_alias_pin_4 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(o))
@@ -8269,6 +8291,7 @@ void** __gsharp_kernel_params = stackalloc void*[3];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldPairTwins), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldPairTwins));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldPairTwins(ref twins, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref twins), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(other))
@@ -8535,6 +8558,7 @@ void** __gsharp_kernel_params = stackalloc void*[3];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldPairTwins), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldPairTwins));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldPairTwins(ref twins, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref twins), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(source))
@@ -9825,6 +9849,7 @@ void** __gsharp_kernel_params = stackalloc void*[3];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayPair), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldArrayPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref pair, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref pair), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(a))
@@ -10116,6 +10141,7 @@ void** __gsharp_kernel_params = stackalloc void*[3];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayPair), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldArrayPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref pair, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref pair), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(a))
@@ -10373,6 +10399,7 @@ void** __gsharp_kernel_params = stackalloc void*[4];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayPair), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldArrayPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref pair, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref pair), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(other))
@@ -11057,6 +11084,7 @@ void** __gsharp_kernel_params = stackalloc void*[4];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayPair), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldArrayPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref holder, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref holder), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(items), __gsharp_alias_pin_2 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(result))
@@ -11470,8 +11498,10 @@ __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldBagTwins), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldBagTwins));
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldLeaf), 2, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldLeaf));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldBagTwins(ref twins, __gsharp_alias_held);
 __gsharp_alias_held.CopiesBack = false;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < source.Length; __gsharp_alias_index++)
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldLeaf(ref source[__gsharp_alias_index], __gsharp_alias_held);
@@ -11784,13 +11814,16 @@ __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Diff
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldBag), 2, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldBag));
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldLeaf), 3, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldLeaf));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldBagHolder(ref holder, __gsharp_alias_held);
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = false;
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < bags.Length; __gsharp_alias_index++)
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldBag(ref bags[__gsharp_alias_index], __gsharp_alias_held);
 }
 __gsharp_alias_held.CopiesBack = false;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < source.Length; __gsharp_alias_index++)
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldLeaf(ref source[__gsharp_alias_index], __gsharp_alias_held);
@@ -12702,6 +12735,7 @@ void** __gsharp_kernel_params = stackalloc void*[5];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldMethodPair), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldMethodPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldMethodPair(ref holder, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref holder), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(read), __gsharp_alias_pin_2 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(other), __gsharp_alias_pin_3 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(o))
@@ -13118,6 +13152,7 @@ void** __gsharp_kernel_params = stackalloc void*[5];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayPair), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldArrayPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref holder, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref holder), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(read), __gsharp_alias_pin_2 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(other), __gsharp_alias_pin_3 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(o))
@@ -13528,8 +13563,10 @@ void** __gsharp_kernel_params = stackalloc void*[4];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayPair), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldArrayPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref pair, __gsharp_alias_held);
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref other, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref other), __gsharp_alias_pin_2 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(o))
@@ -14235,13 +14272,16 @@ __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldBag), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldBag));
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldLeaf), 2, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldLeaf));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldBag(ref holder, __gsharp_alias_held);
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = false;
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < items.Length; __gsharp_alias_index++)
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldLeaf(ref items[__gsharp_alias_index], __gsharp_alias_held);
 }
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < source.Length; __gsharp_alias_index++)
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldLeaf(ref source[__gsharp_alias_index], __gsharp_alias_held);
@@ -14666,6 +14706,7 @@ void** __gsharp_kernel_params = stackalloc void*[4];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayPair), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldArrayPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldArrayPair(ref holder, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref holder), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(items), __gsharp_alias_pin_2 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(source))
@@ -15360,6 +15401,7 @@ void** __gsharp_kernel_params = stackalloc void*[2];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayPair>), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.__gsharp_nullable_of_HeldArrayPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays___gsharp_nullable_of_HeldArrayPair(ref pair, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref pair))
@@ -15567,6 +15609,7 @@ void** __gsharp_kernel_params = stackalloc void*[2];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.HeldBag>), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.__gsharp_nullable_of_HeldBag));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays___gsharp_nullable_of_HeldBag(ref bag, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref bag))
@@ -15767,6 +15810,7 @@ void** __gsharp_kernel_params = stackalloc void*[3];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayPair>), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.__gsharp_nullable_of_HeldArrayPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays___gsharp_nullable_of_HeldArrayPair(ref pair, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref pair), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(source))
@@ -16037,8 +16081,10 @@ __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.HeldBag>), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.__gsharp_nullable_of_HeldBag));
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldLeaf), 2, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldLeaf));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays___gsharp_nullable_of_HeldBag(ref bag, __gsharp_alias_held);
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < source.Length; __gsharp_alias_index++)
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldLeaf(ref source[__gsharp_alias_index], __gsharp_alias_held);
@@ -16345,6 +16391,7 @@ void** __gsharp_kernel_params = stackalloc void*[3];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.HeldArrayPair>), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.__gsharp_nullable_of_HeldArrayPair));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays___gsharp_nullable_of_HeldArrayPair(ref pair, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref pair), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(source))
@@ -16615,8 +16662,10 @@ __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.HeldBag>), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.__gsharp_nullable_of_HeldBag));
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldLeaf), 2, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldLeaf));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays___gsharp_nullable_of_HeldBag(ref bag, __gsharp_alias_held);
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < source.Length; __gsharp_alias_index++)
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldLeaf(ref source[__gsharp_alias_index], __gsharp_alias_held);
@@ -17695,8 +17744,10 @@ __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.HeldBag>), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.__gsharp_nullable_of_HeldBag));
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldLeaf), 2, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldLeaf));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays___gsharp_nullable_of_HeldBag(ref bag, __gsharp_alias_held);
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = false;
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < leaves.Length; __gsharp_alias_index++)
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldLeaf(ref leaves[__gsharp_alias_index], __gsharp_alias_held);
@@ -18031,13 +18082,16 @@ __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.HeldBag>), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.__gsharp_nullable_of_HeldBag));
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldLeaf), 2, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldLeaf));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays___gsharp_nullable_of_HeldBag(ref bag, __gsharp_alias_held);
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = false;
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < first.Length; __gsharp_alias_index++)
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldLeaf(ref first[__gsharp_alias_index], __gsharp_alias_held);
 }
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = false;
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < second.Length; __gsharp_alias_index++)
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldLeaf(ref second[__gsharp_alias_index], __gsharp_alias_held);
@@ -20237,7 +20291,11 @@ int __gsharp_id_1_n = __gsharp_array_ref(__gsharp_id_0_pairs, 298203040u).length
 for(int __gsharp_id_2_i = 0;__gsharp_id_2_i<__gsharp_id_1_n/2;__gsharp_id_2_i++)
 {
 GSharpArray<int> __gsharp_id_3_items = __gsharp_array_at(__gsharp_id_0_pairs, __gsharp_id_2_i, 841029510u).__gsharp_mb_Items;
-__gsharp_array_at(__gsharp_id_0_pairs, __gsharp_id_2_i, 2084810445u).__gsharp_mb_Items=__gsharp_array_at(__gsharp_id_0_pairs, __gsharp_sub_i32(__gsharp_sub_i32(__gsharp_id_1_n,1),__gsharp_id_2_i), 1047898645u).__gsharp_mb_Items;
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_pairs, __gsharp_id_2_i, 2084810445u).__gsharp_mb_Items;
+GSharpArray<int> __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_pairs, __gsharp_sub_i32(__gsharp_sub_i32(__gsharp_id_1_n,1),__gsharp_id_2_i), 1047898645u).__gsharp_mb_Items;
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
 __gsharp_array_at(__gsharp_id_0_pairs, __gsharp_sub_i32(__gsharp_sub_i32(__gsharp_id_1_n,1),__gsharp_id_2_i), 1704875919u).__gsharp_mb_Items=__gsharp_id_3_items;
 }
 for(int __gsharp_id_4_i = 0;__gsharp_id_4_i<__gsharp_id_1_n;__gsharp_id_4_i++)
@@ -20411,7 +20469,11 @@ int __gsharp_id_1_n = __gsharp_array_ref(__gsharp_id_0_bags, 1271029567u).length
 for(int __gsharp_id_2_i = 0;__gsharp_id_2_i<__gsharp_id_1_n/2;__gsharp_id_2_i++)
 {
 GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__HeldLeaf> __gsharp_id_3_items = __gsharp_array_at(__gsharp_id_0_bags, __gsharp_id_2_i, 1196203010u).__gsharp_mb_Items;
-__gsharp_array_at(__gsharp_id_0_bags, __gsharp_id_2_i, 363563174u).__gsharp_mb_Items=__gsharp_array_at(__gsharp_id_0_bags, __gsharp_sub_i32(__gsharp_sub_i32(__gsharp_id_1_n,1),__gsharp_id_2_i), 1698006991u).__gsharp_mb_Items;
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_bags, __gsharp_id_2_i, 363563174u).__gsharp_mb_Items;
+GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__HeldLeaf> __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_bags, __gsharp_sub_i32(__gsharp_sub_i32(__gsharp_id_1_n,1),__gsharp_id_2_i), 1698006991u).__gsharp_mb_Items;
+return __gsharp_seq_0 = __gsharp_seq_1;
+}());
 __gsharp_array_at(__gsharp_id_0_bags, __gsharp_sub_i32(__gsharp_sub_i32(__gsharp_id_1_n,1),__gsharp_id_2_i), 1366327876u).__gsharp_mb_Items=__gsharp_id_3_items;
 }
 for(int __gsharp_id_4_i = 0;__gsharp_id_4_i<__gsharp_id_1_n;__gsharp_id_4_i++)
@@ -20626,8 +20688,10 @@ void** __gsharp_kernel_params = stackalloc void*[3];
 __gsharp_alias_held = new();
 __gsharp_alias_held.MapConversion(typeof(global::Kassyi.GSharp.Tests.Shared.Differential.HeldBag), 1, sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.HeldBag));
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldBag(ref first, __gsharp_alias_held);
 __gsharp_alias_held.CopiesBack = true;
+__gsharp_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.AliasHeldArrays_HeldBag(ref second, __gsharp_alias_held);
 __gsharp_alias_held.Pin();
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref first), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref second))
