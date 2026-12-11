@@ -50,7 +50,7 @@ internal static class ExpressionTraps
         }
 
         return GetOperation(expression, model) is { } operation
-            ? MayTrap(operation, written)
+            ? MayTrap(WithImplicitConversion(operation), written)
             : MayTrapUnresolved(expression, model, written);
     }
 
@@ -159,6 +159,20 @@ internal static class ExpressionTraps
         model.GetSafeOperation(expression) is { } operation && operation.Syntax.RawKind == expression.RawKind
             ? operation
             : null;
+
+    // The implicit conversion C# applies to the operand shares its syntax with the operand, and a user-defined
+    // op_Implicit may throw (an implicit wrap into a Nullable may hold it as its operand, with the same syntax). The
+    // operation of a lowered copy belongs to the original node, so the syntax is compared with the operation's
+    private static IOperation WithImplicitConversion(IOperation operation)
+    {
+        while (operation.Parent is IConversionOperation { IsImplicit: true } conversion &&
+               conversion.Syntax == operation.Syntax)
+        {
+            operation = conversion;
+        }
+
+        return operation;
+    }
 
     // A node that lowering synthesized, which has no operation: a temporary or a variable of the frame
     // (__gsharp_ctx->x) reads a variable of the thread, which raises nothing; any other node may trap. Parentheses and
