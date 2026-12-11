@@ -61,7 +61,8 @@ public sealed class BigIntWideOpsGridWidePathTests : IDisposable
             Assert.Equal(tiles, Workspace.AddSubtractLaunches.LastTileCount);
         }
 
-        Assert.Equal(0, Workspace.ScalarSubtractLaunches.GridWideRuns + Workspace.ScalarSubtractLaunches.SingleBlockRuns);
+        var scalar = Workspace.ScalarSubtractLaunches;
+        Assert.Equal(0, scalar.GridWideRuns + scalar.SingleBlockRuns);
     }
 
     [Theory]

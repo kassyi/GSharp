@@ -40,7 +40,8 @@ internal static class GridWideAddSubtract
         {
             if (value is { } words && (words <= 0 || words % 32 != 0))
             {
-                throw new ArgumentOutOfRangeException(nameof(value), value, "A tile is a positive multiple of 32 words.");
+                throw new ArgumentOutOfRangeException(
+                    nameof(value), value, "A tile is a positive multiple of 32 words.");
             }
 
             s_tileWordsOverride.Value = value;
@@ -58,7 +59,7 @@ internal static class GridWideAddSubtract
     }
 
     /// <summary>
-    /// Queues the two passes of <c>result = a + b</c> or <c>a - b</c> (<see cref="BigIntWideOps.AddSubtract(GpuBigUInt, GpuBigUInt, GpuBigUInt, bool)"/>)
+    /// Queues the two passes of <c>result = a + b</c> or <c>a - b</c> (<see cref="BigIntWideOps"/>.AddSubtract)
     /// over <paramref name="words"/> words on the stream of the workspace. The kernel flags are the
     /// <c>subtract</c> argument of <see cref="GpuBigIntWideKernels.AddSubWideKernel"/>.
     /// </summary>

@@ -11,11 +11,14 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 //
 // Each check fails under a one-line change of the scalar passes; the input that makes it fail is named by the shape:
 // - the borrow is not reported (ZeroMinusOne, OneWordBelowZero):
-//   // mutant: GpuBigIntScalarKernels.cu.cs:ScalarSubCarryKernel `topCarry == 0u` -> `topCarry != 0u`
+// mutant: GpuBigIntScalarKernels.cu.cs:ScalarSubCarryKernel `topCarry == 0u`
+//   -> `topCarry != 0u`
 // - the words of a wider result above the difference are cleared by one block only (the result 2048 + words wide):
-//   // mutant: GpuBigIntScalarKernels.cu.cs:ScalarSubCarryKernel `i = numWords + (tile * bDim) + tid;` -> `i = numWords + tid;`
+// mutant: :ScalarSubCarryKernel `i = numWords + (tile * bDim) + tid;`
+//   -> `i = numWords + tid;`
 // - the +1 of the two's complement is not carried into tile 0 (every shape):
-//   // mutant: GpuBigIntScalarKernels.cu.cs:ScalarSubCarryKernel `ScanTileSummaries(summary, tileCount, true, false, chain)` -> `ScanTileSummaries(summary, tileCount, false, false, chain)`
+// mutant: :ScalarSubCarryKernel `ScanTileSummaries(summary, tileCount, true, false, chain)`
+//   -> `ScanTileSummaries(summary, tileCount, false, false, chain)`
 
 /// <summary>The scalar subtraction as two passes over the whole grid, on the GPU.</summary>
 [Category(TestCategory.Stdlib)]
