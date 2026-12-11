@@ -33,7 +33,7 @@ GPUs have no garbage collector, no runtime type metadata, and no standard .NET h
 | **Generics** | Partial | Closed generic structs are supported. Generic kernels ([GSH0111](../03_bcl_api/diagnostics/GSH0111.md)), generic device functions using type parameters ([GSH0123](../03_bcl_api/diagnostics/GSH0123.md)), and generic iterators ([GSH0070](../03_bcl_api/diagnostics/GSH0070.md)) are rejected. |
 | **Delegates & Lambdas** | Partial | Non-capturing and value-capturing lambdas and local functions are supported. Reference-type captures and several delegate patterns are unsupported (see [feature matrix](07_csharp_feature_support.md)). |
 | **`switch` Expressions** | Partial | Constant and discard (`_`) arms are supported; `when` and other patterns report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md). `ref switch` is not supported by C#. |
-| **Expression Bodies, Defaults, `? :`, Braceless `if`** | Supported | Supported across kernels and device functions; non-literal default values have known limits (see [feature matrix](07_csharp_feature_support.md)). |
+| **Expression Bodies, Defaults, `? :`, Braceless `if`** | Supported | Supported across kernels and device functions; an optional argument that is omitted is written as the default value the compiler bound (see [feature matrix](07_csharp_feature_support.md)). |
 
 **Example: Read-only `string` device view**
 

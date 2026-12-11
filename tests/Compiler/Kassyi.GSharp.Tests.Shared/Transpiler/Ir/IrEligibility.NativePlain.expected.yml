@@ -811,6 +811,79 @@
 - {file: "Differential/BoundsAndMemoryDifferentialKernels.cu.cs", method: "BoundsAndMemoryDifferentialKernels.SpanCanaryIndexBoundsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/BoundsAndMemoryDifferentialKernels.cu.cs", method: "BoundsAndMemoryDifferentialKernels.SpanSliceStartCountKernel", kind: "Kernel", count: 1}
 - {file: "Differential/BoundsAndMemoryDifferentialKernels.cu.cs", method: "BoundsAndMemoryDifferentialKernels.SpanSliceStartKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.IsConstantExtraKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.IsConstantNameKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.LauncherDefaultKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.NullableSwitchKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalDefaultKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalDefaultOfStruct", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalDefaultOfStruct", reason: "UnsupportedForm", detail: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalDefaultOfStruct", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalDefaultStruct", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalDefaultStruct", reason: "UnsupportedForm", detail: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalDefaultStruct", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalDefaultWithFieldInitializer", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalDefaultWithFieldInitializer", reason: "UnsupportedForm", detail: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalDefaultWithFieldInitializer", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalEnum", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalEnum", reason: "None", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalExpression", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalExpression", reason: "None", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalExtraKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalFlags", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalFlags", reason: "None", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalFloatEpsilon", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalFloatEpsilon", reason: "None", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalLong", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalLong", reason: "None", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalLongMinimum", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalLongMinimum", reason: "None", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalNegativeInfinityFloat", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalNegativeInfinityFloat", reason: "None", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalNegativeZero", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalNegativeZero", reason: "None", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalNewStruct", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalNewStruct", reason: "UnsupportedForm", detail: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalNewStruct", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalNotANumber", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalNotANumber", reason: "None", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalNullableEnum", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalNullableEnum", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalNullableEnum", unsupported: "NativePlain:IrPropertyReference/Other", count: 2}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalNullableNull", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalNullableNull", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalNullableNull", unsupported: "NativePlain:IrPropertyReference/Other", count: 2}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalPositiveInfinity", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalPositiveInfinity", reason: "None", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalUnsignedMax", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalUnsignedMax", reason: "None", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OverloadWithDefault", kind: "DeviceFunction", count: 2}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OverloadWithDefault", reason: "None", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OverloadWithDefault", reason: "UnsupportedForm", detail: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OverloadWithDefault", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.PointerSwitch", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.PointerSwitch", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchExpression", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.PointerSwitchKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.Step", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.Step", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.Step", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.StepNotANumber", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.StepNotANumber", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.StepNotANumber", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.StepNullable", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.StepNullable", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.StepNullable", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.StepNullable", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.StringCoalesceIsA", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.StringCoalesceIsA", reason: "OpaqueNode", detail: "UnsupportedShape/IsExpression", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.StringConditionalIsA", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.StringConditionalIsA", reason: "OpaqueNode", detail: "UnsupportedShape/IsExpression", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.StringConditionalParameterIsA", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.StringConditionalParameterIsA", reason: "OpaqueNode", detail: "UnsupportedShape/IsExpression", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.StringIsA", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.StringIsA", reason: "OpaqueNode", detail: "UnsupportedShape/IsExpression", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.StringIsEmpty", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.StringIsEmpty", reason: "OpaqueNode", detail: "UnsupportedShape/IsExpression", count: 1}
 - {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FieldInitializerNameKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringCallees", kind: "DeviceFunction", count: 1}
 - {file: "Differential/CSharpFormsDifferentialKernels.cu.cs", method: "CSharpFormsDifferentialKernels.FixedStringCallees", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
@@ -846,6 +919,10 @@
 - {file: "Differential/CSharpFormsFollowUpKernels.cu.cs", method: "CSharpFormsFollowUpKernels.Identity", reason: "None", count: 1}
 - {file: "Differential/CSharpFormsFollowUpKernels.cu.cs", method: "CSharpFormsFollowUpKernels.PatternInitializerKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CSharpFormsFollowUpKernels.cu.cs", method: "CSharpFormsFollowUpKernels.RefPointerLocalKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CSharpFormsOptionalLibrary.cu.cs", method: "FormsOptionalLibrary.Combine", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsOptionalLibrary.cu.cs", method: "FormsOptionalLibrary.Combine", reason: "None", count: 1}
+- {file: "Differential/CSharpFormsOptionalLibrary.cu.cs", method: "FormsOptionalLibrary.CombineStatic", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CSharpFormsOptionalLibrary.cu.cs", method: "FormsOptionalLibrary.CombineStatic", reason: "None", count: 1}
 - {file: "Differential/CallerInfoDifferentialKernels.cu.cs", method: "CallerInfoDifferentialKernels.CallerLineIteratorKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallerInfoDifferentialKernels.cu.cs", method: "CallerInfoDifferentialKernels.CallerLineKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CallerInfoDifferentialKernels.cu.cs", method: "CallerInfoDifferentialKernels.CallerLineManagedVersionKernel", kind: "Kernel", count: 1}
@@ -9197,6 +9274,14 @@
 - {file: "TestCases/Diagnostics/ConditionalAccessUnsupported.cu.cs", method: "ConditionalIndexedExtensions.Bump", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/ConditionalAccessUnsupported.cu.cs", method: "ConditionalIndexedExtensions.Bump", unsupported: "NativePlain:IrFieldReference/-", count: 1}
 - {file: "TestCases/Diagnostics/ConditionalAccessUnsupported.cu.cs", method: "ConditionalIndexedExtensions.Bump", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/ConstantPatternUnsupported.cu.cs", method: "ConstantPatternUnsupportedKernels.DecimalIsKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/ConstantPatternUnsupported.cu.cs", method: "ConstantPatternUnsupportedKernels.DecimalSwitchKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/ConstantPatternUnsupported.cu.cs", method: "ConstantPatternUnsupportedKernels.NullConstantOnAString", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/ConstantPatternUnsupported.cu.cs", method: "ConstantPatternUnsupportedKernels.NullConstantOnAString", reason: "UnsupportedForm", detail: "NativePlain:IrLocalDeclaration/Const", count: 1}
+- {file: "TestCases/Diagnostics/ConstantPatternUnsupported.cu.cs", method: "ConstantPatternUnsupportedKernels.NullConstantOnAString", unsupported: "NativePlain:IrConstant/NonDeviceValue", count: 1}
+- {file: "TestCases/Diagnostics/ConstantPatternUnsupported.cu.cs", method: "ConstantPatternUnsupportedKernels.NullConstantOnAString", unsupported: "NativePlain:IrLocalDeclaration/Const", count: 1}
+- {file: "TestCases/Diagnostics/ConstantPatternUnsupported.cu.cs", method: "ConstantPatternUnsupportedKernels.NullConstantOnAString", unsupported: "NativePlain:IrNullTest/-", count: 1}
+- {file: "TestCases/Diagnostics/ConstantPatternUnsupported.cu.cs", method: "ConstantPatternUnsupportedKernels.NullConstantOnAString", unsupported: "NativePlain:IrVariableReference/Type:String", count: 1}
 - {file: "TestCases/Diagnostics/ConstantStringElement.cu.cs", method: "ConstantStringElementKernels.ConstantStringElementKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/BoxConsumer.cs", method: "BoxKernels.BoxKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/BoxConsumer.cs", method: "BoxKernels.IteratorKernel", kind: "Kernel", count: 1}
