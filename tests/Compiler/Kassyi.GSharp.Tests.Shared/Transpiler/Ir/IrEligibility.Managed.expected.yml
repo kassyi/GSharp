@@ -140,6 +140,32 @@
 - {file: "Core/SharedMemoryLocalFormsKernels.cu.cs", method: "SharedMemoryLocalFormsKernels.StoreAndLoad", unsupported: "Managed:IrPropertyReference/Other", count: 2}
 - {file: "Core/SharedMemoryLocalFormsKernels.cu.cs", method: "SharedMemoryLocalFormsKernels.StoreAndLoad", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "Core/SharedMemoryLocalFormsKernels.cu.cs", method: "SharedMemoryLocalFormsKernels.StoreAndLoad", unsupported: "Managed:IrVariableReference/-", count: 5}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.AssignThenStoreThroughIn", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.AssignThenStoreThroughIn", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.AssignThenStoreThroughIn", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.AssignThenStoreThroughIn", unsupported: "Managed:IrConstant/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.AssignThenStoreThroughIn", unsupported: "Managed:IrExpressionStatement/-", count: 2}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.AssignThenStoreThroughIn", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.AssignThenStoreThroughIn", unsupported: "Managed:IrVariableReference/-", count: 4}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreAndLoadThroughIn", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreAndLoadThroughIn", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreAndLoadThroughIn", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreAndLoadThroughIn", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreAndLoadThroughIn", unsupported: "Managed:IrPropertyReference/Other", count: 2}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreAndLoadThroughIn", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreAndLoadThroughIn", unsupported: "Managed:IrVariableReference/-", count: 5}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughIn", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughIn", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughIn", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughIn", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughIn", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughIn", unsupported: "Managed:IrVariableReference/-", count: 3}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughRefReadOnly", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughRefReadOnly", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughRefReadOnly", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughRefReadOnly", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughRefReadOnly", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughRefReadOnly", unsupported: "Managed:IrVariableReference/-", count: 3}
 - {file: "Core/ThreadStopKernels.cu.cs", method: "ThreadStopKernels.CopyThenWrite", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "Core/ThreadStopKernels.cu.cs", method: "ThreadStopKernels.CopyThenWrite", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Core/ThreadStopKernels.cu.cs", method: "ThreadStopKernels.CopyThenWrite", unsupported: "Managed:IrBlock/-", count: 1}

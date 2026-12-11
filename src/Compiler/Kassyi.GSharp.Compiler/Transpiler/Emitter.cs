@@ -139,6 +139,9 @@ public struct Emitter(
         public int Using;
         public int StackAlloc;
         public int ReceiverCopy;
+
+        // The next number of a SharedMemory<T> storage (SharedMemoryCreationLift.AppendStorageName)
+        public int SharedMemoryStorage;
     }
 
     /// <summary>The packed counters of the method being transpiled.</summary>

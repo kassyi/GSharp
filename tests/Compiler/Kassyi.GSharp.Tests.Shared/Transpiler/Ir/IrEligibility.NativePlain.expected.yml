@@ -392,6 +392,39 @@
 - {file: "Core/SharedMemoryOutKernels.cu.cs", method: "SharedMemoryOutKernels.PickOut", kind: "DeviceFunction", count: 1}
 - {file: "Core/SharedMemoryOutKernels.cu.cs", method: "SharedMemoryOutKernels.PickOut", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Core/SharedMemoryOutKernels.cu.cs", method: "SharedMemoryOutKernels.PickOut", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.AssignThenStoreThroughIn", kind: "DeviceFunction", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.AssignThenStoreThroughIn", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.AssignThenStoreThroughIn", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.AssignThenStoreThroughIn", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.DynamicLocalRefKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.InAndRefOfOneLocalKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.InCreationArgumentKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.InElementWriteDynamicKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.InElementWriteKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.InFrameLocalKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.InWithoutKeywordKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.PickReadOnly", kind: "DeviceFunction", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.PickReadOnly", reason: "None", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.PickRef", kind: "DeviceFunction", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.PickRef", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.PickRef", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.RefReadOnlyElementWriteKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.RefReadOnlyReturnElementWriteKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StaticLocalReassignedKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StaticLocalRefKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StaticLocalRefLocalKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreAndLoadThroughIn", kind: "DeviceFunction", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreAndLoadThroughIn", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreAndLoadThroughIn", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreAndLoadThroughIn", unsupported: "NativePlain:IrPropertyReference/Other", count: 2}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughIn", kind: "DeviceFunction", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughIn", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughIn", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughIn", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughRefReadOnly", kind: "DeviceFunction", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughRefReadOnly", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughRefReadOnly", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughRefReadOnly", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "Core/SharedMemoryRefIndexerKernels.cu.cs", method: "SharedMemoryRefIndexerKernels.AtomicAddSharedMemoryKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryRefIndexerKernels.cu.cs", method: "SharedMemoryRefIndexerKernels.MBarrierSharedMemoryKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryRegionKernels.cu.cs", method: "SharedMemoryRegionKernels.GrowingDeclarationKernel", kind: "Kernel", count: 1}

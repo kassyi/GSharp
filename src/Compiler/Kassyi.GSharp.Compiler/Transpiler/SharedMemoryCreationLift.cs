@@ -33,13 +33,20 @@ internal static class SharedMemoryCreationLift
             return;
         }
 
-        var number = context.Emitter.SharedMemoryLifts.Count;
+        var number = context.Emitter.Counters.SharedMemoryStorage++;
         context.Emitter.SharedMemoryLifts[creation] = number;
         var statement = creation.FirstAncestorOrSelf<StatementSyntax>();
         SharedMemoryDeclarationWriter.Write(SharedMemoryName.Lifted(NamePrefix + number), creation,
             type.TypeArguments[0], statement != null && GotoJumpAnalysis.MayBeJumpedOver(statement), ref context);
         context.Emitter.Writer.AppendLine();
     }
+
+    /// <summary>
+    /// Takes the next storage number of the method: the one name of a <c>__shared__</c> array that a creation or a
+    /// local that is passed by address declares, so that no two storages of a method share one.
+    /// </summary>
+    public static string NextStorageName(ref TranspileContext context) =>
+        NamePrefix + context.Emitter.Counters.SharedMemoryStorage++;
 
     /// <summary>
     /// Writes the name of the memory declared for <paramref name="creation"/>; false when the prelude declared none

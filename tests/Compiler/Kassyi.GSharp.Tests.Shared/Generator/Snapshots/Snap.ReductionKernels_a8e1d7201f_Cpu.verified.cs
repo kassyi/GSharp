@@ -91,7 +91,7 @@ uint32_t __gsharp_warp_visits[8] = {};
 GSharpArray<__gsharp_ty_Kassyi__GSharp__Core__Float4> __gsharp_id_0_input;
 GSharpArray<float> __gsharp_id_1_output;
 int __gsharp_id_2_n;
-Kassyi_GSharp_Core_SharedMemory<float> __gsharp_id_3_sdata;
+float* __gsharp_id_3_sdata;
 int __gsharp_id_4_tid;
 int __gsharp_id_5_i;
 float __gsharp_id_6_sum;

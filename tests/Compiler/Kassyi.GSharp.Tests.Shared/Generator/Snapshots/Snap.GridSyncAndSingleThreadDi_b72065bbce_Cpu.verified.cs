@@ -515,7 +515,7 @@ int __gsharp_id_8_blockId;
 int __gsharp_id_9_blockSize;
 int __gsharp_id_10_numBlocks;
 int __gsharp_id_11_gid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_12_sBlock;
+int* __gsharp_id_12_sBlock;
 int __gsharp_id_13_v;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__CooperativeMultiPhaseReduceNormalizeKernel(const GSharpArray<int>& __gsharp_in___gsharp_id_0_input, __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__MultiPhaseReductionWorkspace __gsharp_in___gsharp_id_1_workspace, const GSharpArray<int>& __gsharp_in___gsharp_id_2_output, int __gsharp_in___gsharp_id_3_sharedBlockCapacity, __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__CooperativeMultiPhaseReduceNormalizeKernel* __gsharp_ctx){
@@ -2348,7 +2348,7 @@ int __gsharp_id_3_localTid;
 int __gsharp_id_4_blockSize;
 int __gsharp_id_5_blockId;
 int __gsharp_id_6_gid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_7_sBroadcast;
+int* __gsharp_id_7_sBroadcast;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__SingleThreadMultiDimAndReturnKernel(const GSharpArray<int>& __gsharp_in___gsharp_id_0_counters, const GSharpArray<int>& __gsharp_in___gsharp_id_1_output, int __gsharp_in___gsharp_id_2_seedArg, __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__SingleThreadMultiDimAndReturnKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
@@ -2783,7 +2783,7 @@ int __gsharp_id_3_localTid;
 int __gsharp_id_4_blockId;
 int __gsharp_id_5_blockSize;
 int __gsharp_id_6_gid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_7_sBlockSum;
+int* __gsharp_id_7_sBlockSum;
 int __gsharp_id_8_v;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__SingleThreadCooperativeBarrierKernel(const GSharpArray<int>& __gsharp_in___gsharp_id_0_input, const GSharpArray<int>& __gsharp_in___gsharp_id_1_globalState, const GSharpArray<int>& __gsharp_in___gsharp_id_2_output, __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__SingleThreadCooperativeBarrierKernel* __gsharp_ctx){

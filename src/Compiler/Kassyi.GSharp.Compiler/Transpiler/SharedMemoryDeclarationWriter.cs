@@ -35,7 +35,7 @@ internal static class SharedMemoryDeclarationWriter
         }
         else
         {
-            WriteStatic(name, count, constantCount.Value, elementType, ref context);
+            WriteStatic(name, count, constantCount.Value, elementType, splitDeclaration, ref context);
         }
     }
 
@@ -61,16 +61,31 @@ internal static class SharedMemoryDeclarationWriter
     }
 
     // __shared__ <T> <name>[<n>];
+    // A local whose address is taken or that is assigned again (SharedMemoryLocalUses) is a pointer, since a C++ array
+    // is neither assignable nor a T* whose address a T** parameter takes:
+    // __shared__ <T> __gsharp_smem_<n>[<count>];
+    // <T>* <name> = __gsharp_smem_<n>;
     // [WHY] C++ has no array of 0 elements, so an empty declaration (a count of 0, like new int[0]) is declared with
     // one element, as the CPU paths allocate at least one byte. C# reaches no element of it either way: the count
     // stays 0
     private static void WriteStatic(SharedMemoryName name, ExpressionSyntax count, int constantCount,
-        ITypeSymbol elementType, ref TranspileContext context)
+        ITypeSymbol elementType, bool splitDeclaration, ref TranspileContext context)
     {
+        var needsPointer = name.Declarator is { } declarator &&
+                           SharedMemoryLocalUses.NeedsPointerVariable(declarator, context.Query.SemanticModel);
+        var storage = needsPointer ? SharedMemoryCreationLift.NextStorageName(ref context) : null;
         context.Emitter.Writer.Append("__shared__ ");
         context.Emitter.Dialect.AppendType(ref context, elementType);
         context.Emitter.Writer.Append(' ');
-        name.Append(ref context);
+        if (storage != null)
+        {
+            context.Emitter.Writer.Append(storage);
+        }
+        else
+        {
+            name.Append(ref context);
+        }
+
         using (context.Emitter.Writer.Brackets())
         {
             if (constantCount == 0)
@@ -84,5 +99,22 @@ internal static class SharedMemoryDeclarationWriter
         }
 
         context.Emitter.Writer.Append(";");
+        if (storage == null)
+        {
+            return;
+        }
+
+        // <T>* <name> = <storage>;   (a goto may jump past an initialization, which C++ forbids: <T>* <name>; <name> = <storage>;)
+        context.Emitter.Writer.AppendLine();
+        context.Emitter.Dialect.AppendType(ref context, elementType);
+        context.Emitter.Writer.Append("* ");
+        name.Append(ref context);
+        if (splitDeclaration)
+        {
+            context.Emitter.Writer.AppendLine(";");
+            name.Append(ref context);
+        }
+
+        context.Emitter.Writer.Append(" = ").Append(storage).Append(';');
     }
 }
