@@ -5,6 +5,11 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
 /// </summary>
 internal static class LambdaTranspilerHelper
 {
+    /// <summary>Writes the body of a lambda, a local function or a member of a struct that the kernel's code reaches. A failed check in it disposes the guards around its definition.</summary>
+    /// <param name="context">The context whose writer receives the body.</param>
+    /// <param name="block">The block body, or null for an expression body.</param>
+    /// <param name="expressionBody">The expression body, or null for a block body.</param>
+    /// <param name="isVoidExpression">Whether the expression body has no value to return.</param>
     public static void TranspileLambdaBody(
         ref TranspileContext context,
         BlockSyntax? block,

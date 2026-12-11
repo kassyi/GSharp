@@ -2092,6 +2092,9 @@
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 4}
 "Core/UsingFailureKernels.cu.cs":
+  "UsingFailureKernels.AbsInBodyKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
   "UsingFailureKernels.BlockScopeKernel":
     "IrBinary/Plain": {matched: 1}
     "IrConstant/Literal": {matched: 6}
@@ -2104,6 +2107,19 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 7}
+  "UsingFailureKernels.DivideAfterUsingKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UsingFailureKernels.DivideInBodyKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "UsingFailureKernels.DivideInSecondDeclaratorKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "UsingFailureKernels.DivideUnderNestedKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
   "UsingFailureKernels.ExpressionKernel":
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Parameter": {matched: 3}
@@ -2119,10 +2135,31 @@
     "IrConstant/Literal": {matched: 7}
     "IrVariableReference/Local": {matched: 5}
     "IrVariableReference/Parameter": {matched: 5}
+  "UsingFailureKernels.LambdaInOwnUsingKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
   "UsingFailureKernels.LambdaKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 3}
+  "UsingFailureKernels.LambdaOwnUsingUnderDeeperUsingKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "UsingFailureKernels.LambdaRunByLibraryKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "UsingFailureKernels.LambdaStoredRunByLibraryKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "UsingFailureKernels.LambdaSwitchInOwnUsingKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "UsingFailureKernels.LambdaSwitchRunByLibraryKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "UsingFailureKernels.LambdaUnderDeeperUsingKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
   "UsingFailureKernels.LinqKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
@@ -2138,6 +2175,9 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 3}
+  "UsingFailureKernels.NullArrayInBodyKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
   "UsingFailureKernels.PickRef":
     "IrBinary/Plain": {matched: 1}
     "IrConstant/Literal": {matched: 2}
@@ -2160,6 +2200,9 @@
     "IrVariableReference/Parameter": {matched: 3}
   "UsingFailureKernels.SwitchAfterUsingKernel":
     "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "UsingFailureKernels.SwitchInBodyDisposeFailsKernel":
+    "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
   "UsingFailureKernels.SwitchInBodyKernel":
     "IrConstant/Literal": {matched: 2}
@@ -34279,6 +34322,10 @@
     "IrUnary/Plain": {matched: 4}
     "IrVariableReference/Local": {matched: 14}
     "IrVariableReference/Parameter": {matched: 15}
+"TestCases/Transpiler/Emission/UsingUnwindShapeKernels.cu.cs":
+  "UsingUnwindShapeKernels.BodyKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Transpiler/EvaluationOrderCases.cs":
   "Order.Apply":
     "IrVariableReference/Parameter": {matched: 1}

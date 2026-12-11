@@ -113,7 +113,7 @@ On the CUDA build, the resource is disposed only for checks written directly ins
 
 Other checks do not dispose the resource on CUDA yet. This covers a check in a local function or lambda declared before the `using` and called inside it, and a check inside a called device function. These compile and fail as usual, but the resource is not disposed.
 
-If `Dispose` fails while guards unwind on CUDA, it does not replace the first failure, and outer guards are not run.
+If `Dispose` fails while guards unwind on CUDA, its failure replaces the first one, as on the CPU paths, but the outer guards are not run.
 
 A `using` can make a kernel larger. Kernels without a `using` are generated as before. A kernel with a `using` and a failing check grows in code size, because each guard's `Dispose` is copied into every failing check, and it may use more registers.
 
