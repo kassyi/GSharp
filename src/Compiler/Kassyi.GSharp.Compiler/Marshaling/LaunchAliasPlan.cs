@@ -17,6 +17,7 @@ internal readonly struct LaunchAliasPlan
     // HostAliasGroups traits
     internal const byte CopiesIn = 1;
     internal const byte CopiesBack = 2;
+    internal const byte ReadOnly = 4;
     internal const byte WholeArray = 8;
     internal const byte SpanView = 16;
 
@@ -202,9 +203,13 @@ internal readonly struct LaunchAliasPlan
                 (shape.IsCustomStruct && (!shape.Cuda.IsIdenticalStruct || shape.HasArrayFields))
             : shape.IsCpuConvertedArray || shape.IsCpuConvertedStruct;
 
+    // [WHY] ReadOnly is what the kernel cannot write through (a read-only container, an in argument), not the absence of
+    // CopiesBack: an [In] Span<T> is not copied back either, and the kernel writes it. A kernel that pins the argument or
+    // takes its address can write through the pointer (fixed (int* p = readOnlySpan) { p[1] = 99; }), so it is a writer
     private static byte GetTraits(in KernelParameterShape shape, bool copiesIn, bool copiesBack, bool spanView)
     {
         var traits = 0;
+        traits |= (shape.IsReadOnlyContainer || shape.IsInReference) && !shape.PointerEscapes ? ReadOnly : 0;
         traits |= copiesIn ? CopiesIn : 0;
         traits |= copiesBack ? CopiesBack : 0;
         traits |= shape.IsSharableArray ? WholeArray : 0;

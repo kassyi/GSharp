@@ -102,10 +102,11 @@ internal static class CppTypeWriter
         {
             AppendStorageType(in context, typeSymbol);
         }
-        else if (parameterSymbol is not null && StackLinqParameterTypes.IsTemplated(parameterSymbol))
+        else if (parameterSymbol is not null && StackLinqParameterTypes.IsTemplated(parameterSymbol, context.Dialect))
         {
-            // A StackLinq query has no C++ name to write: the device function is a template over its type
-            context.Writer.Append(StackLinqParameterTypes.GetTypeParameterName(parameterSymbol));
+            // A StackLinq query, and a delegate on the device, have no C++ name to write: the device function is a
+            // template over its type
+            context.Writer.Append(StackLinqParameterTypes.GetTypeParameterName(parameterSymbol, context.Dialect));
         }
         else if (parameterSymbol is not null && StackLinqParameterTypes.IsLocalFunctionParameter(parameterSymbol))
         {
@@ -172,7 +173,7 @@ internal static class CppTypeWriter
             return true;
         }
 
-        if (TryAppendParameterlessAction(in context, typeSymbol) || TryAppendDelegateType(in context, typeSymbol))
+        if (TryAppendDelegateType(in context, typeSymbol))
         {
             return true;
         }
@@ -254,31 +255,10 @@ internal static class CppTypeWriter
         return true;
     }
 
-    // System_Action of the Prelude is a variadic alias template, which C++17 names only with its argument list: the
-    // Action of System without type arguments is System_Action<>, the alias with an empty argument list
-    private static bool TryAppendParameterlessAction<TServices>(
-        in CppTypeContext<TServices> context,
-        ITypeSymbol typeSymbol)
-        where TServices : struct, ICppTypeServices
-    {
-        if (typeSymbol is not INamedTypeSymbol
-            {
-                TypeKind: TypeKind.Delegate,
-                IsGenericType: false,
-                Name: "Action"
-            } action ||
-            !action.ContainingNamespace.IsSystemNamespace())
-        {
-            return false;
-        }
-
-        context.Writer.Append("System_Action<>");
-        return true;
-    }
-
-    // A delegate type that is not Func or Action of System (those are the Prelude aliases) is the std::function of its
-    // Invoke signature on the CPU: MyFn(int) returning int is std::function<int(int)>. A delegate with a ref, out or in
-    // parameter keeps its name.
+    // A delegate type is the std::function of its Invoke signature on the CPU: Func<int, long> is std::function<long(int)>,
+    // MyFn(int) returning int is std::function<int(int)>. The signature is read from Invoke, never from the order of the
+    // type arguments (the arguments of Func come first and its result last). A delegate with a ref, out or in parameter
+    // takes a pointer for it.
     private static bool TryAppendDelegateType<TServices>(in CppTypeContext<TServices> context, ITypeSymbol typeSymbol)
         where TServices : struct, ICppTypeServices
     {
@@ -286,8 +266,7 @@ internal static class CppTypeWriter
             {
                 TypeKind: TypeKind.Delegate,
                 DelegateInvokeMethod: { } invoke
-            } named ||
-            (named.ContainingNamespace.IsSystemNamespace() && named.Name is "Func" or "Action"))
+            })
         {
             return false;
         }
@@ -295,20 +274,84 @@ internal static class CppTypeWriter
         // The signature of the device function that it holds: a ref, out or in parameter is a pointer, a ref result a
         // reference (MethodSignatureTranspiler)
         context.Writer.Append("std::function<");
-        context.Writer.AppendIf(invoke.RefKind == RefKind.RefReadOnly, "const ");
-        AppendType(in context, invoke.ReturnType);
-        context.Writer.AppendIf(invoke.RefKind is RefKind.Ref or RefKind.RefReadOnly, "&");
+        AppendDelegateResult(in context, invoke);
         using (context.Writer.Parentheses())
         {
             for (var i = 0; i < invoke.Parameters.Length; i++)
             {
                 context.Writer.AppendIf(i > 0, ", ");
-                AppendType(in context, invoke.Parameters[i].Type);
+                // A string parameter is a view of UTF-16 code units, as in the parameter list of a device function
+                if (invoke.Parameters[i].Type.SpecialType == SpecialType.System_String)
+                {
+                    context.Writer.Append(GSharpInternalNames.Prelude.StringView);
+                }
+                else
+                {
+                    AppendType(in context, invoke.Parameters[i].Type);
+                }
+
                 context.Writer.AppendIf(invoke.Parameters[i].RefKind != RefKind.None, "*");
             }
         }
 
         context.Writer.Append(">");
+        return true;
+    }
+
+    /// <summary>
+    /// Writes the <c>const</c> that comes before <paramref name="type"/> when the thing it names is read-only: the
+    /// referent of <c>ref readonly</c> and <c>in</c>. A pointer type takes it after the type
+    /// (<see cref="AppendReadOnlyAfter"/>), so that the pointer is const and not the value it points at.
+    /// </summary>
+    public static void AppendReadOnlyBefore(SourceWriter writer, bool isReadOnly, ITypeSymbol? type) =>
+        writer.AppendIf(isReadOnly && !IsPointerSpelled(type), "const ");
+
+    /// <summary>
+    /// Writes the <c>const</c> that follows a pointer <paramref name="type"/> when the thing it names is read-only:
+    /// <c>int* const</c> for <c>ref readonly int*</c>, where <c>const int*</c> would make the pointee const and cannot
+    /// bind to an <c>int*</c> lvalue.
+    /// </summary>
+    public static void AppendReadOnlyAfter(SourceWriter writer, bool isReadOnly, ITypeSymbol? type) =>
+        writer.AppendIf(isReadOnly && IsPointerSpelled(type), " const");
+
+    // A function pointer is written as void*
+    private static bool IsPointerSpelled(ITypeSymbol? type) => type is IPointerTypeSymbol or IFunctionPointerTypeSymbol;
+
+    // The result of the Invoke method of a delegate type: a ref result is a reference
+    private static void AppendDelegateResult<TServices>(in CppTypeContext<TServices> context, IMethodSymbol invoke)
+        where TServices : struct, ICppTypeServices
+    {
+        var isReadOnly = invoke.RefKind == RefKind.RefReadOnly;
+        AppendReadOnlyBefore(context.Writer, isReadOnly, invoke.ReturnType);
+        AppendType(in context, invoke.ReturnType);
+        AppendReadOnlyAfter(context.Writer, isReadOnly, invoke.ReturnType);
+        context.Writer.AppendIf(invoke.RefKind is RefKind.Ref or RefKind.RefReadOnly, "&");
+    }
+
+    /// <summary>
+    /// Writes the null of the delegate type <paramref name="delegateType"/> on the device: <c>__gsharp_null_delegate&lt;R&gt;{}</c>
+    /// with the result type <c>R</c> of its <c>Invoke</c>, a value whose call fails as C# throws
+    /// <see cref="NullReferenceException"/> (a delegate there is a closure or a function pointer, never null, so
+    /// <c>nullptr</c> would give <c>auto f = nullptr</c>).
+    /// </summary>
+    /// <returns>
+    /// <see langword="false"/>, writing nothing, when <paramref name="delegateType"/> is not a delegate type of the device
+    /// or its result is a delegate again (a result that has no name to write).
+    /// </returns>
+    public static bool TryAppendNullDelegate<TServices>(in CppTypeContext<TServices> context, ITypeSymbol delegateType)
+        where TServices : struct, ICppTypeServices
+    {
+        if (!IsSpelledAsAuto(context.Dialect, delegateType) ||
+            delegateType is not INamedTypeSymbol { DelegateInvokeMethod: { } invoke } ||
+            IsSpelledAsAuto(context.Dialect, invoke.ReturnType))
+        {
+            return false;
+        }
+
+        context.Writer.Append(GSharpInternalNames.Prelude.NullDelegate);
+        context.Writer.Append('<');
+        AppendDelegateResult(in context, invoke);
+        context.Writer.Append(">{}");
         return true;
     }
 

@@ -167,7 +167,8 @@ internal static class DeviceFunctionRecords
             PrivateManagedFrame: forms.Managed.PrivateFrame,
             ReachesWarpShuffle: SuspensionAnalysis.ReachesWarpShuffleOnStack(method, compilation),
             ReachesActiveMask: SuspensionAnalysis.ReachesActiveMaskOnStack(method, compilation),
-            ReachesGridBarrier: SuspensionAnalysis.ReachesGridBarrierOnStack(method, compilation));
+            ReachesGridBarrier: SuspensionAnalysis.ReachesGridBarrierOnStack(method, compilation),
+            MayThrow: DeviceFunctionTraps.MayThrow(method, compilation));
 
         return new DeviceExportRecord(
             DeviceExportRecord.FunctionKind,

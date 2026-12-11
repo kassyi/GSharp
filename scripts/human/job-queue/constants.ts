@@ -25,6 +25,13 @@ export const OrphanPollMs = 2000;
 export const MemorySampleMs = 2000;
 /** The compile memory of a command with no learned value anywhere, in MB (about what one Tests.Cpu compile adds). */
 export const DefaultCompilerUnknownMb = 3800;
+/** The free memory of the machine kept back from the grants of jobs that compile, in MB (memory headroom). */
+export const DefaultCompilerReserveMb = 2048;
+/**
+ * How long the first waiting job may wait for the machine's free memory before the grants behind it stop, in ms: the
+ * running jobs then drain and the job is granted alone (memory held outside the queue never comes back by itself).
+ */
+export const HeadroomDrainMs = 10 * 60 * 1000;
 /** The share of the distance to a lower sample that a learned compile memory moves (a higher one is taken at once). */
 export const CompileMemoryDecay = 0.2;
 export const LogRotateBytes = 5 * 1024 * 1024;
@@ -115,6 +122,11 @@ export const SlotsVariable = "GSHARP_JOB_QUEUE_SLOTS";
 export const MemoryVariable = "GSHARP_JOB_QUEUE_MEMORY_MB";
 /** "0": the scheduler does not sample the memory of the compiler servers (the self-test's schedulers set it). */
 export const MemoryWatchVariable = "GSHARP_JOB_QUEUE_MEMORY_WATCH";
+/**
+ * "0": the scheduler does not count the machine's free memory in its grants (memory headroom; the self-test's
+ * schedulers set it, as the machine's memory is no business of their checks).
+ */
+export const MemoryHeadroomVariable = "GSHARP_JOB_QUEUE_MEMORY_HEADROOM";
 /** "0": disable transparent remote offload; "1": allow (default when configured). */
 export const OffloadVariable = "GSHARP_JOB_QUEUE_OFFLOAD";
 /** "0": keep --disable-build-servers / -nodeReuse:false on remote Linux runs instead of keeping VBCSCompiler warm. */

@@ -525,7 +525,11 @@ __gsharp_id_2_v.__gsharp_mb_Scaled(__gsharp_seq_2);
 }());
 __gsharp_id_2_v.__gsharp_mb_Automatic(__gsharp_sub_i32(__gsharp_id_1_t,4));
 __syncthreads();
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1823543941u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_2_v.__gsharp_mb_Scaled(),100),__gsharp_id_2_v.__gsharp_mb_Automatic()),__gsharp_id_2_v.__gsharp_mb_Raw);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 1823543941u)=__gsharp_add_i32(([&]() {
+auto __gsharp_seq_3 = __gsharp_mul_i32(__gsharp_id_2_v.__gsharp_mb_Scaled(),100);
+auto __gsharp_seq_4 = __gsharp_id_2_v.__gsharp_mb_Automatic();
+return __gsharp_add_i32(__gsharp_seq_3,__gsharp_seq_4);
+}()),__gsharp_id_2_v.__gsharp_mb_Raw);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1128,7 +1132,11 @@ finally
 public const string NameofUnboundKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp13To15FeatureKernels__NameofUnboundKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 352564287u)=__gsharp_add_i32(9,10);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 352564287u)=([&]() {
+auto __gsharp_seq_0 = 9;
+auto __gsharp_seq_1 = 10;
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}());
 __gsharp_array_at(__gsharp_id_0_o, __gsharp_add_i32(__gsharp_id_1_t,32), 2014098913u)=9;
 }
 ";
@@ -1371,7 +1379,7 @@ auto __gsharp_id_2_triple = [&](auto __gsharp_id_3_x) {
 return __gsharp_mul_i32((*__gsharp_id_3_x),3);
 }
 ;
-auto __gsharp_id_4_step = [&](auto __gsharp_id_5_x, auto __gsharp_id_6_r) {
+auto __gsharp_id_4_step = [&](int __gsharp_id_5_x, auto __gsharp_id_6_r) {
 (*__gsharp_id_6_r)=__gsharp_add_i32(__gsharp_id_5_x,1);
 return __gsharp_id_5_x>0;
 }

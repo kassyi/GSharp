@@ -36,7 +36,7 @@ import {
   checkQueuedRunMemoryMb,
   checkRepoBaselineConfig,
 } from "./offload-checks.ts";
-import henicosPlugin, { isHenicosTest, selectsLargeMemory } from "./plugin.ts";
+import henicosPlugin, { ForwardingRecipes, isHenicosTest, selectsLargeMemory } from "./plugin.ts";
 import { shareDecision } from "./share-rules.ts";
 
 const require = createRequire(import.meta.url);
@@ -1450,7 +1450,121 @@ function checkOutsideLanguageRefusal(assert: AssertModule): void {
   }
 }
 
+/** compiles: the test recipes build before they test; the dotnet plugin answers for dotnet commands; the rest is unknown. */
+function checkCompiles(assert: AssertModule, host: PluginHost): void {
+  const cases: [string, boolean | undefined][] = [
+    ["just test", true],
+    ["just -f justfile test-category Stress", true],
+    ["just mutate gpumath", true],
+    ["node scripts/human/test-stability.js --count 3", true],
+    ["dotnet test tests/App", undefined],
+    ["node scripts/human/job-queue.js status", undefined],
+    ["just build", undefined],
+    ["echo test", undefined],
+    // A recipe that forwards its arguments to dotnet test passes --no-build on: nothing builds
+    ["just test-differential-cpu --no-build", false],
+    ["just test --no-build", false],
+    ["just -f justfile test-category Stress --no-build", undefined],
+    ['just test-checked "" --no-build', false],
+    ["just test-gpu-trap 3000 --no-build", false],
+    ["just test --no-build && just test-differential-cpu --no-build", false],
+    // Not forwarded to dotnet test, or not an argument of the recipe: the recipe builds
+    ["just test-differential-cpu", true],
+    ["just test --filter X --no-build -- --no-build", false],
+    ["just test -- --no-build", true],
+    ["just test-checked --no-build", true], // --no-build is the filter parameter there, not an argument
+    ["just test-sanitized --no-build", true],
+    ['just test-stability 1 false true "" --filter test --no-build', true], // "test" is an argument, not the recipe
+    ["node scripts/human/test-memory.js Kassyi.GSharp.Tests.Cpu --no-build", true], // a script's options are not read
+    ["just mutate gpumath --no-build", true],
+    ["node scripts/human/test-stability.js --count 3 --no-build", true],
+    ["just test --no-build && just test", true],
+    // The table describes the repository's justfile: another one (or another directory) may build in `test`
+    ["just -f justfile test --no-build", undefined],
+    ["just --justfile justfile test --no-build", undefined],
+    ["just --justfile=./justfile test --no-build", undefined],
+    ["just -f alternate.just test --no-build", undefined],
+    ["just -f sub/justfile test --no-build", undefined],
+    ["just --justfile alternate.just test --no-build", undefined],
+    ["just --justfile=alternate.just test --no-build", undefined],
+    ["just -fother.just test --no-build", undefined],
+    ["just -d sub test --no-build", undefined],
+    ["just --working-directory sub test --no-build", undefined],
+    ["just --working-directory=sub test --no-build", undefined],
+    ["just test --no-build --justfile alternate.just", false], // after the recipe it is an argument of dotnet test
+    // A step that only assigns or changes directory builds nothing; one that expands a variable may run anything
+    ["cd tests; just test --no-build", undefined],
+    ["just test --no-build && echo done", undefined],
+    ["$x = 1; just test --no-build", undefined],
+    ["$env:A='b'; just test --no-build", undefined],
+    ["$x += 1; just test --no-build", undefined],
+    ["just test --no-build && $BUILD_COMMAND", undefined],
+    ["just test --no-build && ${BUILD_COMMAND}", undefined],
+    ["$BUILD_COMMAND && just test --no-build", undefined],
+    ["just test --no-build; $x build", undefined],
+    ["just test --no-build && ./build.sh", undefined],
+    // E1/E2: another directory has another justfile, and the right side of an assignment runs
+    ["cd /tmp/other && just -f justfile test --no-build", undefined],
+    ["cd /tmp/other && just test --no-build", undefined],
+    ["$x = dotnet build X; just test --no-build", undefined],
+    ["$x = $(dotnet build X); just test --no-build", true], // not readable: charged as a build
+    ["x=$(dotnet build X); just test --no-build", true], // not readable: charged as a build
+    // Only a bare recipe (VAR=value words in front are fine) is a non-build
+    ["DiffEngine_Disabled=true just test --no-build", false],
+    ["A=1 B=2 just test-category Stress --no-build", false],
+    ["just test --no-build && just test-category Stress --no-build", false],
+    // Another step that builds, or a justfile that is not read, never gives false
+    ["just -f alternate.just test", true],
+    ["cd tests && just test", true],
+    ["just -f justfile test", true],
+    ["# just test --no-build", undefined], // a comment runs nothing
+    // A stage the reader does not see, or another program, keeps a non-build from being claimed
+    ["just test --no-build | tee out.log", undefined],
+    ["just test --no-build && node scripts/human/other.js", undefined],
+    ["dotnet build X && just test --no-build", undefined],
+  ];
+  for (const [command, expected] of cases) {
+    assert.strictEqual(henicosPlugin.compiles(command), expected, `henicos compiles: ${command}`);
+  }
+  const together: [string, boolean | undefined][] = [
+    ["just test", true],
+    ["dotnet test tests/App", true],
+    ["dotnet test tests/App --no-build", false],
+    ["node scripts/human/job-queue.js status", undefined],
+    ["just test-differential-cpu --no-build", false],
+    ["dotnet build X && just test --no-build", true], // a separate build step counts as a build
+    ["just test --no-build && dotnet build X", true],
+  ];
+  for (const [command, expected] of together) {
+    assert.strictEqual(host.compiles(command, "bash"), expected, `both plugins compile: ${command}`);
+  }
+}
+
+/**
+ * ForwardingRecipes names exactly the recipes of the justfile that run `dotnet test` with their `*args` (a --no-build
+ * among them reaches dotnet test), with the number of parameters in front of `*args`.
+ */
+function checkForwardingRecipes(assert: AssertModule): void {
+  const repoRoot = path.resolve(import.meta.dirname, "..", "..", "..");
+  const justfile = fs.readFileSync(path.join(repoRoot, "justfile"), "utf8");
+  const forwarding = new Map<string, number>();
+  for (const match of justfile.matchAll(/^(test[\w-]*)(?:[ \t][^\n:]*)?:[ \t]*\r?$/gm)) {
+    const recipe = match[1] as string;
+    const bodies = justfileReader.recipeBodies(justfile, recipe);
+    if (bodies.some((body) => /\bdotnet test\b/.test(body) && body.includes("{{args}}"))) {
+      const parameters = justfileReader.recipeParameters(justfile, recipe);
+      forwarding.set(recipe, parameters.indexOf("args"));
+    }
+  }
+  assert.deepStrictEqual(
+    [...forwarding.entries()].sort(),
+    [...ForwardingRecipes.entries()].sort(),
+    "ForwardingRecipes lists the test recipes that give {{args}} to dotnet test, with the parameters before *args",
+  );
+}
+
 export async function checks(assert: AssertModule): Promise<void> {
+  checkForwardingRecipes(assert);
   await checkRepoBaselineConfig(assert);
   checkDialectOf(assert);
   const loaded = loadConfig({ mode: "status", fromDirectory: path.dirname(EntryScript), warn: () => {} });
@@ -1468,6 +1582,7 @@ export async function checks(assert: AssertModule): Promise<void> {
     "henicos plugin loaded from repo config",
   );
 
+  checkCompiles(assert, host);
   checkMovedBudgetBasics(assert);
   checkMovedCpuOnlyProjects(assert);
   checkCharacterizationAndBudgets(assert, host);

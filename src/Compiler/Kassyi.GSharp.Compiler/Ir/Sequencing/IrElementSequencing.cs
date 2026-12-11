@@ -26,7 +26,7 @@ internal static class IrElementSequencing
         }
 
         var compilation = context.Compilation;
-        return IrSequenceGate.Interferes(
+        return IrSequenceGate.MustSequence(
             IrEffects.Of(element.Receiver, compilation, IrTrapReading.Decided),
             IrEffects.Of(element.Index, compilation, IrTrapReading.Decided)
                 .WithThrow(decided.IndexNeedsOverflowCheck))

@@ -282,6 +282,35 @@ function describeHold(hold) {
     (hold.note === '' ? '' : ` (${hold.note})`);
 }
 
+/**
+ * An exclusive hold this long or longer, with the GPU busy in fewer samples than IdleHintBusyPercent, gets a hint: such
+ * holds spend the turn on work that does not use the GPU while every other GPU job waits (2026-12-02 to 12-09: 28% of
+ * the exclusive time was below 10%). The queue already builds a split test command outside the turn, so the hint names
+ * no build step: what is left is CPU work inside the command itself.
+ */
+const IdleHintMinSeconds = 60;
+const IdleHintBusyPercent = 10;
+
+/** The console line that tells the holder of a mostly idle exclusive hold how to give the GPU back; '' for any other. */
+function idleHint(hold) {
+  if (hold.mode === 'shared' || hold.samples === 0 || hold.busySharePercent === null) {
+    return '';
+  }
+  if (hold.heldSeconds < IdleHintMinSeconds || hold.busySharePercent >= IdleHintBusyPercent) {
+    return '';
+  }
+  // Truncated, so that a share just under the threshold never reads as 10.0%
+  const busy = (Math.floor(hold.busySharePercent * 10) / 10).toFixed(1);
+  return `the GPU was held alone for ${duration(hold.heldSeconds)} and busy in ${busy}% of the samples: ` +
+    'run the parts that do not use the GPU (builds, CPU-only tests) as jobs of their own without --gpu and ' +
+    'queue only the GPU part; a timing run of small kernels can be idle by nature';
+}
+
+/** The console lines of one hold: its figures, then the idle hint when there is one. */
+function consoleLines(hold) {
+  return [describeHold(hold), idleHint(hold)].filter((line) => line !== '');
+}
+
 /** The hold record of one run of `commandText` under the lock directory `lockPath`. */
 function createHoldWatch(lockPath, commandText, options = {}) {
   const mode = options && options.mode === 'shared' ? 'shared' : 'exclusive';
@@ -368,7 +397,9 @@ function createHoldWatch(lockPath, commandText, options = {}) {
         command: commandText,
         mode,
       };
-      process.stderr.write(`[gpu-lock] ${describeHold(hold)}\n`);
+      for (const line of consoleLines(hold)) {
+        process.stderr.write(`[gpu-lock] ${line}\n`);
+      }
       const header = fs.existsSync(logPath) ? '' : `${Columns.join('\t')}\n`;
       fs.appendFileSync(logPath, `${header}${formatRow(hold)}\n`);
     } catch (error) {
@@ -488,6 +519,21 @@ function selfTest() {
   assert.match(formatRow(failed), /\t1\t1000\t0\t\t\t\t\tnvidia-smi could not run: ENOENT\tjust test\texclusive$/);
   assert.match(describeHold(failed), /GPU hold 50\.0 s, GPU not sampled \(nvidia-smi could not run: ENOENT\)$/);
   assert.match(describeHold(hold), /busy 50% of 4 samples .*memory 3517 -> peak 5000 MiB$/);
+  // The idle hint: exclusive, 60 s or longer, busy in fewer than 10% of the samples
+  const quiet = { ...hold, heldSeconds: 552, busySharePercent: 0.7, mode: 'exclusive' };
+  assert.match(idleHint(quiet), /^the GPU was held alone for 9m 12s and busy in 0\.7% of the samples: run the parts/);
+  // Rounded before the split into minutes: 119.6 s is 2m 0s, not 1m 60s
+  assert.match(idleHint({ ...quiet, heldSeconds: 119.6 }), /held alone for 2m 0s /);
+  assert.match(idleHint({ ...quiet, busySharePercent: 9.99 }), /busy in 9\.9% /, 'under 10% never reads as 10.0%');
+  assert.strictEqual(idleHint({ ...quiet, busySharePercent: 10 }), '', 'busy in 10%: no hint');
+  assert.notStrictEqual(idleHint({ ...quiet, busySharePercent: 9.9 }), '', 'busy in 9.9%: a hint');
+  assert.strictEqual(idleHint({ ...quiet, heldSeconds: 59.9 }), '', 'shorter than a minute: no hint');
+  assert.notStrictEqual(idleHint({ ...quiet, heldSeconds: 60 }), '', 'a minute: a hint');
+  assert.strictEqual(idleHint({ ...quiet, mode: 'shared' }), '', 'a shared hold waits for nobody: no hint');
+  // Long and exclusive, so that only the missing samples keep the hint away (and busySharePercent null never formats)
+  assert.strictEqual(idleHint({ ...failed, heldSeconds: 300, mode: 'exclusive' }), '', 'not sampled: no hint');
+  assert.deepStrictEqual(consoleLines(quiet), [describeHold(quiet), idleHint(quiet)], 'the hint follows the figures');
+  assert.deepStrictEqual(consoleLines(hold), [describeHold(hold)], 'a busy hold prints its figures alone');
   const idle = {
     ...hold,
     start: '2026-11-14T11:00:00.000Z',

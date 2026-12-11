@@ -1886,7 +1886,11 @@ int __gsharp_id_2_t = (int)threadIdx.x;
 GSharpArray<int> __gsharp_id_3_d = __gsharp_id_0_data;
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__SetAfterBarrier(&([&]() -> decltype(auto) {
 auto __gsharp_seq_0 = __gsharp_id_3_d;
-auto __gsharp_seq_1 = __gsharp_add_i32(__gsharp_array_ref((__gsharp_id_3_d=__gsharp_id_1_other), 1947707719u).length-__gsharp_array_ref(__gsharp_id_1_other, 1484774440u).length,__gsharp_id_2_t);
+auto __gsharp_seq_1 = __gsharp_add_i32(([&]() {
+auto __gsharp_seq_2 = __gsharp_array_ref((__gsharp_id_3_d=__gsharp_id_1_other), 1947707719u).length;
+auto __gsharp_seq_3 = __gsharp_array_ref(__gsharp_id_1_other, 1484774440u).length;
+return __gsharp_seq_2-__gsharp_seq_3;
+}()),__gsharp_id_2_t);
 return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, 1880182653u);
 }()),5);
 }
@@ -2047,7 +2051,11 @@ int __gsharp_id_2_t = (int)threadIdx.x;
 GSharpArray<int> __gsharp_id_3_d = __gsharp_id_0_data;
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__SetAfterBarrier(&([&]() -> decltype(auto) {
 auto __gsharp_seq_0 = __gsharp_id_3_d;
-auto __gsharp_seq_1 = __gsharp_add_i32(__gsharp_array_ref((__gsharp_id_3_d=__gsharp_id_1_other), 154387847u).length-__gsharp_array_ref(__gsharp_id_1_other, 1761959076u).length,__gsharp_id_2_t);
+auto __gsharp_seq_1 = __gsharp_add_i32(([&]() {
+auto __gsharp_seq_2 = __gsharp_array_ref((__gsharp_id_3_d=__gsharp_id_1_other), 154387847u).length;
+auto __gsharp_seq_3 = __gsharp_array_ref(__gsharp_id_1_other, 1761959076u).length;
+return __gsharp_seq_2-__gsharp_seq_3;
+}()),__gsharp_id_2_t);
 return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, 1617623709u);
 }()),5);
 }
@@ -2208,7 +2216,11 @@ int __gsharp_id_2_t = (int)threadIdx.x;
 GSharpArray<int> __gsharp_id_3_d = __gsharp_id_0_data;
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__SetAfterBarrier(&([&]() -> decltype(auto) {
 auto __gsharp_seq_0 = __gsharp_id_3_d;
-auto __gsharp_seq_1 = __gsharp_add_i32(__gsharp_array_ref((__gsharp_id_3_d=__gsharp_id_1_other), 1068413457u).length-__gsharp_array_ref(__gsharp_id_1_other, 2023640578u).length,__gsharp_id_2_t);
+auto __gsharp_seq_1 = __gsharp_add_i32(([&]() {
+auto __gsharp_seq_2 = __gsharp_array_ref((__gsharp_id_3_d=__gsharp_id_1_other), 1068413457u).length;
+auto __gsharp_seq_3 = __gsharp_array_ref(__gsharp_id_1_other, 2023640578u).length;
+return __gsharp_seq_2-__gsharp_seq_3;
+}()),__gsharp_id_2_t);
 return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, 995712535u);
 }()),5);
 }
@@ -2365,9 +2377,13 @@ int __gsharp_id_2_t = (int)threadIdx.x;
 GSharpArray<int> __gsharp_id_3_d = __gsharp_id_0_data;
 ([&]() {
 auto __gsharp_seq_0 = __gsharp_id_3_d;
-auto __gsharp_seq_1 = __gsharp_add_i32(__gsharp_array_ref((__gsharp_id_3_d=__gsharp_id_1_other), 1204085221u).length-__gsharp_array_ref(__gsharp_id_1_other, 1891970302u).length,__gsharp_id_2_t);
-int __gsharp_seq_2 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Reduce5();
-return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, 1907038873u) = __gsharp_seq_2;
+auto __gsharp_seq_1 = __gsharp_add_i32(([&]() {
+auto __gsharp_seq_2 = __gsharp_array_ref((__gsharp_id_3_d=__gsharp_id_1_other), 1204085221u).length;
+auto __gsharp_seq_3 = __gsharp_array_ref(__gsharp_id_1_other, 1891970302u).length;
+return __gsharp_seq_2-__gsharp_seq_3;
+}()),__gsharp_id_2_t);
+int __gsharp_seq_4 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Reduce5();
+return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, 1907038873u) = __gsharp_seq_4;
 }());
 }
 ";
@@ -2527,9 +2543,13 @@ int __gsharp_id_2_t = (int)threadIdx.x;
 GSharpArray<int> __gsharp_id_3_d = __gsharp_id_0_data;
 ([&]() {
 auto __gsharp_seq_0 = __gsharp_id_3_d;
-auto __gsharp_seq_1 = __gsharp_add_i32(__gsharp_array_ref((__gsharp_id_3_d=__gsharp_id_1_other), 218562825u).length-__gsharp_array_ref(__gsharp_id_1_other, 372071602u).length,__gsharp_id_2_t);
-int __gsharp_seq_2 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Reduce5();
-return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, 1478863745u) = __gsharp_seq_2;
+auto __gsharp_seq_1 = __gsharp_add_i32(([&]() {
+auto __gsharp_seq_2 = __gsharp_array_ref((__gsharp_id_3_d=__gsharp_id_1_other), 218562825u).length;
+auto __gsharp_seq_3 = __gsharp_array_ref(__gsharp_id_1_other, 372071602u).length;
+return __gsharp_seq_2-__gsharp_seq_3;
+}()),__gsharp_id_2_t);
+int __gsharp_seq_4 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Reduce5();
+return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, 1478863745u) = __gsharp_seq_4;
 }());
 }
 ";
@@ -2686,12 +2706,16 @@ GSharpArray<int> __gsharp_id_3_d = __gsharp_id_0_data;
 ([&]() {
 auto&& __gsharp_seq_0 = ([&]() -> decltype(auto) {
 auto __gsharp_seq_1 = __gsharp_id_3_d;
-auto __gsharp_seq_2 = __gsharp_add_i32(__gsharp_array_ref((__gsharp_id_3_d=__gsharp_id_1_other), 733921209u).length-__gsharp_array_ref(__gsharp_id_1_other, 1609599182u).length,__gsharp_id_2_t);
+auto __gsharp_seq_2 = __gsharp_add_i32(([&]() {
+auto __gsharp_seq_3 = __gsharp_array_ref((__gsharp_id_3_d=__gsharp_id_1_other), 733921209u).length;
+auto __gsharp_seq_4 = __gsharp_array_ref(__gsharp_id_1_other, 1609599182u).length;
+return __gsharp_seq_3-__gsharp_seq_4;
+}()),__gsharp_id_2_t);
 return __gsharp_array_at(__gsharp_seq_1, __gsharp_seq_2, 1735689129u);
 }());
-auto __gsharp_seq_3 = __gsharp_seq_0;
-auto __gsharp_seq_4 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Reduce5();
-return __gsharp_seq_0 = (int)__gsharp_add_i32(__gsharp_seq_3,__gsharp_seq_4);
+auto __gsharp_seq_5 = __gsharp_seq_0;
+auto __gsharp_seq_6 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Reduce5();
+return __gsharp_seq_0 = (int)__gsharp_add_i32(__gsharp_seq_5,__gsharp_seq_6);
 }());
 }
 ";
@@ -2852,12 +2876,16 @@ GSharpArray<int> __gsharp_id_3_d = __gsharp_id_0_data;
 ([&]() {
 auto&& __gsharp_seq_0 = ([&]() -> decltype(auto) {
 auto __gsharp_seq_1 = __gsharp_id_3_d;
-auto __gsharp_seq_2 = __gsharp_add_i32(__gsharp_array_ref((__gsharp_id_3_d=__gsharp_id_1_other), 515052739u).length-__gsharp_array_ref(__gsharp_id_1_other, 444301808u).length,__gsharp_id_2_t);
+auto __gsharp_seq_2 = __gsharp_add_i32(([&]() {
+auto __gsharp_seq_3 = __gsharp_array_ref((__gsharp_id_3_d=__gsharp_id_1_other), 515052739u).length;
+auto __gsharp_seq_4 = __gsharp_array_ref(__gsharp_id_1_other, 444301808u).length;
+return __gsharp_seq_3-__gsharp_seq_4;
+}()),__gsharp_id_2_t);
 return __gsharp_array_at(__gsharp_seq_1, __gsharp_seq_2, 2020788985u);
 }());
-auto __gsharp_seq_3 = __gsharp_seq_0;
-auto __gsharp_seq_4 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Reduce5();
-return __gsharp_seq_0 = (int)__gsharp_add_i32(__gsharp_seq_3,__gsharp_seq_4);
+auto __gsharp_seq_5 = __gsharp_seq_0;
+auto __gsharp_seq_6 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Reduce5();
+return __gsharp_seq_0 = (int)__gsharp_add_i32(__gsharp_seq_5,__gsharp_seq_6);
 }());
 }
 ";
@@ -4240,7 +4268,7 @@ finally
 public const string OutDeclarationNameShadowedByALambdaLocalKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationNameShadowedByALambdaLocalKernel(GSharpArray<int> __gsharp_id_0_result, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-auto __gsharp_id_2_twice = [&](auto __gsharp_id_3_v) {
+auto __gsharp_id_2_twice = [&](int __gsharp_id_3_v) {
 int __gsharp_id_4_y = __gsharp_mul_i32(__gsharp_id_3_v,2);
 return __gsharp_id_4_y;
 }
@@ -4255,7 +4283,11 @@ return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
 }());
 return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Pair(__gsharp_seq_0,__gsharp_seq_1);
 }());
-__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 295871746u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 295871746u),__gsharp_id_2_twice(1));
+([&]() {
+auto&& __gsharp_seq_4 = __gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 295871746u);
+auto __gsharp_seq_5 = __gsharp_id_2_twice(1);
+return __gsharp_seq_4 = (int)__gsharp_add_i32(__gsharp_seq_4,__gsharp_seq_5);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -4369,7 +4401,7 @@ if(__activemask()==0u)
 return;
 }
 int __gsharp_id_1_t = (int)threadIdx.x;
-auto __gsharp_id_2_twice = [&](auto __gsharp_id_3_v) {
+auto __gsharp_id_2_twice = [&](int __gsharp_id_3_v) {
 int __gsharp_id_4_y = __gsharp_mul_i32(__gsharp_id_3_v,2);
 return __gsharp_id_4_y;
 }
@@ -4384,7 +4416,11 @@ return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
 }());
 return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Pair(__gsharp_seq_0,__gsharp_seq_1);
 }());
-__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 691043246u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 691043246u),__gsharp_id_2_twice(1));
+([&]() {
+auto&& __gsharp_seq_4 = __gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 691043246u);
+auto __gsharp_seq_5 = __gsharp_id_2_twice(1);
+return __gsharp_seq_4 = (int)__gsharp_add_i32(__gsharp_seq_4,__gsharp_seq_5);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -4494,7 +4530,7 @@ finally
 public const string OutDeclarationInABranchWithoutBracesKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationInABranchWithoutBracesKernel(GSharpArray<int> __gsharp_id_0_result, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-auto __gsharp_id_2_twice = [&](auto __gsharp_id_3_v) {
+auto __gsharp_id_2_twice = [&](int __gsharp_id_3_v) {
 int __gsharp_id_4_y = __gsharp_mul_i32(__gsharp_id_3_v,2);
 return __gsharp_id_4_y;
 }
@@ -4512,7 +4548,11 @@ return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
 return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Pair(__gsharp_seq_0,__gsharp_seq_1);
 }());
 }
-__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 283595822u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 283595822u),__gsharp_id_2_twice(1));
+([&]() {
+auto&& __gsharp_seq_4 = __gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 283595822u);
+auto __gsharp_seq_5 = __gsharp_id_2_twice(1);
+return __gsharp_seq_4 = (int)__gsharp_add_i32(__gsharp_seq_4,__gsharp_seq_5);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -4626,7 +4666,7 @@ if(__activemask()==0u)
 return;
 }
 int __gsharp_id_1_t = (int)threadIdx.x;
-auto __gsharp_id_2_twice = [&](auto __gsharp_id_3_v) {
+auto __gsharp_id_2_twice = [&](int __gsharp_id_3_v) {
 int __gsharp_id_4_y = __gsharp_mul_i32(__gsharp_id_3_v,2);
 return __gsharp_id_4_y;
 }
@@ -4644,7 +4684,11 @@ return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
 return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Pair(__gsharp_seq_0,__gsharp_seq_1);
 }());
 }
-__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 987901158u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 987901158u),__gsharp_id_2_twice(1));
+([&]() {
+auto&& __gsharp_seq_4 = __gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 987901158u);
+auto __gsharp_seq_5 = __gsharp_id_2_twice(1);
+return __gsharp_seq_4 = (int)__gsharp_add_i32(__gsharp_seq_4,__gsharp_seq_5);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

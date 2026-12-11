@@ -92,7 +92,8 @@ internal static class IrNullAgreementComparer
     {
         var d = assignment.Decided;
         var label = $"{where}: {syntax.Kind()} {syntax.Span}";
-        var leftElem = syntax.Left as ElementAccessExpressionSyntax;
+        // The sequenced assignment of the syntax route plans the store of (a[i]) like that of a[i]
+        var leftElem = syntax.Left.UnwrapParentheses() as ElementAccessExpressionSyntax;
         var legacyIsArrayElem = !assignment.IsRef && leftElem is not null &&
                                 ArrayNullCheck.IsArrayElement(leftElem, model);
         if ((d.Store is not null) != legacyIsArrayElem)

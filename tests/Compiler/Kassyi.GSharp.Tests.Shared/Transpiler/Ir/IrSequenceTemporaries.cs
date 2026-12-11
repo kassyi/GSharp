@@ -27,6 +27,18 @@ internal sealed record IrSequenceTemporaries(
     ImmutableArray<(int Number, IrSequenceDeclarationForm Form)> Declarations,
     int OtherLambdas)
 {
+    /// <summary>
+    /// The numbers of the temporaries in the order the syntax path writes their declarations (<see cref="Declarations"/>
+    /// is sorted by number); empty for the temporaries of the IR, which are numbered in declaration order.
+    /// </summary>
+    public ImmutableArray<int> WrittenOrder { get; init; } = [];
+
+    /// <summary>
+    /// For each declaration in the order the syntax path writes them, the numbers of the temporaries its initializer
+    /// reads; empty for the temporaries of the IR.
+    /// </summary>
+    public ImmutableArray<ImmutableArray<int>> WrittenReads { get; init; } = [];
+
     private const string Lambda = "([&]()";
     private const string Temp = "__gsharp_seq_";
 
@@ -92,6 +104,7 @@ internal sealed record IrSequenceTemporaries(
         }
 
         var declarations = ImmutableArray.CreateBuilder<(int Number, IrSequenceDeclarationForm Form)>();
+        var reads = ImmutableArray.CreateBuilder<ImmutableArray<int>>();
         for (var at = text.IndexOf(Temp, StringComparison.Ordinal); at >= 0;
              at = text.IndexOf(Temp, at + Temp.Length, StringComparison.Ordinal))
         {
@@ -99,11 +112,16 @@ internal sealed record IrSequenceTemporaries(
             if (text.IndexOf(Temp, start, StringComparison.Ordinal) == at && Declaration(text, start) is { } declaration)
             {
                 declarations.Add(declaration);
+                reads.Add(TempsRead(text, at + Temp.Length));
             }
         }
 
         return new IrSequenceTemporaries(firsts.ToImmutable(),
-            declarations.OrderBy(static d => d.Number).ToImmutableArray(), others);
+            declarations.OrderBy(static d => d.Number).ToImmutableArray(), others)
+        {
+            WrittenOrder = declarations.Select(static d => d.Number).ToImmutableArray(),
+            WrittenReads = reads.ToImmutable()
+        };
     }
 
     /// <summary>The sequences in a printable form.</summary>
@@ -156,6 +174,29 @@ internal sealed record IrSequenceTemporaries(
                 ? IrSequenceDeclarationForm.Deduced
                 : IrSequenceDeclarationForm.Named;
         return (number, form);
+    }
+
+    // The numbers of the temporaries that the statement reads after the name of the one it declares (which ends at <from>)
+    private static ImmutableArray<int> TempsRead(string text, int from)
+    {
+        var end = text.IndexOf(';', from);
+        end = end < 0 ? text.Length : end;
+        var numbers = ImmutableArray.CreateBuilder<int>();
+        for (var at = text.IndexOf(Temp, from, StringComparison.Ordinal); at >= 0 && at < end;
+             at = text.IndexOf(Temp, at + Temp.Length, StringComparison.Ordinal))
+        {
+            var digits = at + Temp.Length;
+            var number = 0;
+            while (digits < end && char.IsDigit(text[digits]))
+            {
+                number = (number * 10) + (text[digits] - '0');
+                digits++;
+            }
+
+            numbers.Add(number);
+        }
+
+        return numbers.ToImmutable();
     }
 
     // The first character of the statement that holds <at>: after the last ';', '{' or '}' before it

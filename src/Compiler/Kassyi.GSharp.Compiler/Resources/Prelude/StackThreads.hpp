@@ -88,6 +88,8 @@ struct __gsharp_stack_thread {
     __gsharp_stack_block_base* block = nullptr;
     void* stack = nullptr;                           // Windows: the fiber. Linux: the base of the mapping
     size_t reserve = 0;                              // reserved bytes of this stack
+    // Windows x64: the bytes this stack has committed (0 where not known)
+    size_t committed = 0;
     void* sp = nullptr;                              // Linux: the stack pointer saved while the thread does not run
 };
 
@@ -135,14 +137,36 @@ extern "C" __declspec(dllexport) GSHARP_EXPORT_INLINE uint64_t __gsharp_stack_ge
     return __gsharp_stack_created_count;
 }
 
+// The stacks that one OS thread keeps between launches, per module: at most this many, and at most this much reserve.
+// A block of up to 256 GPU threads (the common size) finds all its stacks again in the next launch
+inline constexpr size_t __gsharp_stack_keep_count = 256;
+inline constexpr size_t __gsharp_stack_keep_bytes = 256u * 1024u * 1024u;
+// Windows x64: a fiber whose stack has committed more than this is not kept, as its pages stay committed while it lives
+inline constexpr size_t __gsharp_stack_keep_commit_bytes = 64u * 1024u;
+
 struct __gsharp_stack_free_entry {
     void* stack = nullptr;
     size_t reserve = 0;
+    size_t committed = 0;   // Windows x64: the bytes its stack has committed (0 where it is not known)
 };
 
-// The stacks of one OpenMP thread, kept between the blocks of one launch
+// The free stacks of the calling OS thread, kept between launches. Trivially destructible: the destructor of
+// __gsharp_stack_kept_release empties it when the thread ends
+struct __gsharp_stack_kept_state {
+    std::vector<__gsharp_stack_free_entry>* free = nullptr; // created by the first release on the thread
+    size_t counted = 0;              // the entries this thread counts in __gsharp_stack_kept_total
+    bool closed = false;             // the release ran: a launch after it keeps nothing
+    bool release_registered = false; // __gsharp_stack_kept_release is constructed on this thread
+};
+
+inline thread_local __gsharp_stack_kept_state __gsharp_stack_kept{};
+
+// The stacks that all threads keep. Linux: two VMAs each
+inline std::atomic<size_t> __gsharp_stack_kept_total{0};
+
+// The stacks of one OpenMP thread for one launch: the fiber of the thread and the floating-point state of the launch.
+// The free stacks are the thread's (__gsharp_stack_kept), so that the next launch on the thread finds them
 struct __gsharp_stack_pool {
-    std::vector<__gsharp_stack_free_entry> free;
     // Windows: the fiber of the OpenMP thread. Linux: its stack pointer while a GPU thread runs
     void* scheduler = nullptr;
     bool converted = false;      // Windows: this pool made the OpenMP thread a fiber
@@ -154,11 +178,54 @@ struct __gsharp_stack_pool {
     }
     __gsharp_stack_pool(const __gsharp_stack_pool&) = delete;
     __gsharp_stack_pool& operator=(const __gsharp_stack_pool&) = delete;
-    void* acquire(size_t reserveBytes);                     // a free stack or a new one; throws std::bad_alloc
-    void release(void* stack, size_t reserveBytes) noexcept;  // back into free
-    void destroy(void* stack, size_t reserveBytes) noexcept;  // DeleteFiber / munmap
-    ~__gsharp_stack_pool() noexcept;     // destroys the free stacks; Windows: ConvertFiberToThread() when converted
+    // a kept stack of that size or a new one; throws std::bad_alloc
+    __gsharp_stack_free_entry acquire(size_t reserveBytes);
+    void release(const __gsharp_stack_free_entry& entry) noexcept;  // into the thread's free stacks, else destroy
+    static void destroy(void* stack, size_t reserveBytes) noexcept; // DeleteFiber / munmap
+    ~__gsharp_stack_pool() noexcept;     // __gsharp_stack_trim_kept(); Windows: ConvertFiberToThread() when converted
 };
+
+inline void __gsharp_stack_drop_kept() noexcept;
+
+// Frees the stacks the thread keeps when the thread ends. A launch from a thread_local destructor that runs after this
+// one keeps nothing (closed).
+// [WHY] The constructor stores into the state, so this object is initialized at its first use on each thread: MSVC
+// registers the destructor of a thread_local that is initialized as a constant only on threads that start after the
+// module is loaded, so a thread that ran before (a .NET thread) would never free its stacks
+struct __gsharp_stack_kept_release {
+    __gsharp_stack_kept_release() noexcept { __gsharp_stack_kept.release_registered = true; }
+    __gsharp_stack_kept_release(const __gsharp_stack_kept_release&) = delete;
+    __gsharp_stack_kept_release& operator=(const __gsharp_stack_kept_release&) = delete;
+    void arm() noexcept {}
+    ~__gsharp_stack_kept_release() noexcept {
+        __gsharp_stack_drop_kept();
+        __gsharp_stack_kept.closed = true;
+    }
+};
+
+inline thread_local __gsharp_stack_kept_release __gsharp_stack_kept_releaser;
+
+// The free stacks of the calling thread, created at the first use; nullptr when that allocation fails
+inline std::vector<__gsharp_stack_free_entry>* __gsharp_stack_kept_list() noexcept {
+    __gsharp_stack_kept_state& state = __gsharp_stack_kept;
+    if (state.free == nullptr) {
+        state.free = new (std::nothrow) std::vector<__gsharp_stack_free_entry>();
+        if (state.free != nullptr && !state.release_registered) {
+            __gsharp_stack_kept_releaser.arm();
+        }
+    }
+    return state.free;
+}
+
+// The stacks the calling thread keeps, read by the tests
+extern "C" __declspec(dllexport) GSHARP_EXPORT_INLINE uint64_t __gsharp_stack_get_kept_count() noexcept {
+    return __gsharp_stack_kept.free != nullptr ? __gsharp_stack_kept.free->size() : 0;
+}
+
+// The stacks all threads keep, read by the tests
+extern "C" __declspec(dllexport) GSHARP_EXPORT_INLINE uint64_t __gsharp_stack_get_kept_total() noexcept {
+    return __gsharp_stack_kept_total.load(std::memory_order_relaxed);
+}
 
 // One block, apart from the type of its GPU threads
 struct __gsharp_stack_block_base {
@@ -236,6 +303,10 @@ inline void __gsharp_stack_run_guarded(__gsharp_stack_thread* self) noexcept {
 inline void __stdcall __gsharp_stack_fiber_main(void*) {
     for (;;) {
         __gsharp_stack_run_guarded(__gsharp_stack_current);
+#if defined(_M_X64)
+        // NT_TIB StackBase (gs:0x08) and StackLimit (gs:0x10) of this fiber: the bytes its stack has committed so far
+        __gsharp_stack_current->committed = static_cast<size_t>(__readgsqword(0x08) - __readgsqword(0x10));
+#endif
         SwitchToFiber(__gsharp_stack_current->block->pool.scheduler);
     }
 }
@@ -416,18 +487,24 @@ inline void __gsharp_stack_pool::destroy(void* stack, size_t reserveBytes) noexc
 #endif
 }
 
-inline void __gsharp_stack_pool::release(void* stack, size_t reserveBytes) noexcept {
-    if (stack == nullptr) {
+inline void __gsharp_stack_pool::release(const __gsharp_stack_free_entry& entry) noexcept {
+    if (entry.stack == nullptr) {
         return;
     }
-    try {
-        free.push_back({stack, reserveBytes});
-    } catch (...) {
-        destroy(stack, reserveBytes);
+    std::vector<__gsharp_stack_free_entry>* kept = __gsharp_stack_kept_list();
+    if (kept != nullptr) {
+        try {
+            kept->push_back(entry);
+            return;
+        } catch (...) {
+            destroy(entry.stack, entry.reserve);
+            return;
+        }
     }
+    destroy(entry.stack, entry.reserve);
 }
 
-inline void* __gsharp_stack_pool::acquire(size_t reserveBytes) {
+inline __gsharp_stack_free_entry __gsharp_stack_pool::acquire(size_t reserveBytes) {
 #if defined(_WIN32)
     if (scheduler == nullptr) {
         if (IsThreadAFiber()) {
@@ -441,12 +518,14 @@ inline void* __gsharp_stack_pool::acquire(size_t reserveBytes) {
         }
         converted = true;
     }
-    for (size_t i = free.size(); i > 0; --i) {
-        if (free[i - 1].reserve == reserveBytes) {
-            void* stack = free[i - 1].stack;
-            free[i - 1] = free.back();
-            free.pop_back();
-            return stack;
+    if (std::vector<__gsharp_stack_free_entry>* kept = __gsharp_stack_kept.free) {
+        for (size_t i = kept->size(); i > 0; --i) {
+            if ((*kept)[i - 1].reserve == reserveBytes) {
+                __gsharp_stack_free_entry entry = (*kept)[i - 1];
+                (*kept)[i - 1] = kept->back();
+                kept->pop_back();
+                return entry;
+            }
         }
     }
     void* stack = CreateFiberEx(4096, reserveBytes, 1, __gsharp_stack_fiber_main, nullptr);
@@ -454,7 +533,7 @@ inline void* __gsharp_stack_pool::acquire(size_t reserveBytes) {
         throw std::bad_alloc();
     }
     ++__gsharp_stack_created_count;
-    return stack;
+    return {stack, reserveBytes, 0};
 #elif defined(__linux__) && defined(__x86_64__)
 #if !defined(__GSHARP_STACK_ASAN)
     std::call_once(__gsharp_segv_once, []() {
@@ -529,47 +608,45 @@ inline void* __gsharp_stack_pool::acquire(size_t reserveBytes) {
         }
     }
 #endif
-    for (size_t i = free.size(); i > 0; --i) {
-        if (free[i - 1].reserve == reserveBytes) {
-            void* stack = free[i - 1].stack;
-            free[i - 1] = free.back();
-            free.pop_back();
-            return stack;
+    if (std::vector<__gsharp_stack_free_entry>* kept = __gsharp_stack_kept.free) {
+        for (size_t i = kept->size(); i > 0; --i) {
+            if ((*kept)[i - 1].reserve == reserveBytes) {
+                __gsharp_stack_free_entry entry = (*kept)[i - 1];
+                (*kept)[i - 1] = kept->back();
+                kept->pop_back();
+                return entry;
+            }
         }
     }
     long page = ::sysconf(_SC_PAGESIZE);
     if (page <= 0 || __gsharp_stack_guard_bytes >= reserveBytes) {
         throw std::bad_alloc();
     }
-    void* base = ::mmap(
-        nullptr,
-        reserveBytes,
-        PROT_READ | PROT_WRITE,
-        MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE,
-        -1,
-        0);
+    // The kept stacks left here are of another size; near the process mapping limit they can be what makes the
+    // mapping or the guard (which splits the mapping in two) fail, so give them back and try once more, as a launch
+    // without kept stacks would have room
+    void* base = MAP_FAILED;
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        base = ::mmap(
+            nullptr, reserveBytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+        if (base != MAP_FAILED) {
+            if (::mprotect(base, __gsharp_stack_guard_bytes, PROT_NONE) == 0) {
+                break;
+            }
+            ::munmap(base, reserveBytes);
+            base = MAP_FAILED;
+        }
+        if (attempt != 0 || __gsharp_stack_kept.free == nullptr || __gsharp_stack_kept.free->empty()) {
+            throw std::bad_alloc();
+        }
+        __gsharp_stack_drop_kept();
+    }
     if (base == MAP_FAILED) {
         throw std::bad_alloc();
     }
-    if (::mprotect(base, __gsharp_stack_guard_bytes, PROT_NONE) != 0) {
-        ::munmap(base, reserveBytes);
-        throw std::bad_alloc();
-    }
     ++__gsharp_stack_created_count;
-    return base;
+    return {base, reserveBytes, 0};
 #endif
-}
-
-inline __gsharp_stack_pool::~__gsharp_stack_pool() noexcept {
-    for (const __gsharp_stack_free_entry& entry : free) {
-        destroy(entry.stack, entry.reserve);
-    }
-#if defined(_WIN32)
-    if (converted) {
-        ConvertFiberToThread();
-    }
-#endif
-    __gsharp_stack_owner = previous_owner;
 }
 
 template <typename TThread>
@@ -584,7 +661,9 @@ inline __gsharp_stack_block_of<TThread>::__gsharp_stack_block_of(__gsharp_stack_
             TThread& thread = threads[i];
             thread.block = this;
             thread.reserve = __GSHARP_STACK_RESERVE_BYTES;
-            thread.stack = pool.acquire(thread.reserve);
+            __gsharp_stack_free_entry entry = pool.acquire(thread.reserve);
+            thread.stack = entry.stack;
+            thread.committed = entry.committed;
 #if defined(__linux__) && defined(__x86_64__)
             char* topPtr = nullptr;
             __gsharp_stack_range_of(&thread, nullptr, nullptr, &topPtr);
@@ -606,7 +685,7 @@ inline __gsharp_stack_block_of<TThread>::__gsharp_stack_block_of(__gsharp_stack_
     } catch (...) {
         for (TThread& thread : threads) {
             if (thread.stack != nullptr) {
-                pool.release(thread.stack, thread.reserve);
+                pool.release({thread.stack, thread.reserve, thread.committed});
                 thread.stack = nullptr;
             }
         }
@@ -622,14 +701,14 @@ inline __gsharp_stack_block_of<TThread>::~__gsharp_stack_block_of() noexcept {
         }
 #if defined(_WIN32)
         if (!thread.overflowed && (!thread.started || thread.__gsharp_state == -1)) {
-            pool.release(thread.stack, thread.reserve);
+            pool.release({thread.stack, thread.reserve, thread.committed});
         } else {
             pool.destroy(thread.stack, thread.reserve);
         }
 #else
         char* low = nullptr;
         __gsharp_stack_range_of(&thread, &low, nullptr, nullptr);
-        pool.release(low, thread.reserve);
+        pool.release({low, thread.reserve, 0});
 #endif
         thread.stack = nullptr;
     }
@@ -1043,6 +1122,89 @@ inline size_t __gsharp_linux_available_vmas() noexcept {
     return maxMaps > usedPlusMargin ? maxMaps - usedPlusMargin : 0;
 }
 #endif
+
+// The most stacks that all threads keep. Linux: two VMAs each, so at most a quarter of vm.max_map_count
+inline size_t __gsharp_stack_kept_total_limit() noexcept {
+#if defined(__linux__) && defined(__x86_64__)
+    static const size_t limit = __gsharp_read_max_map_count() / 8;
+    return limit;
+#else
+    return (std::numeric_limits<size_t>::max)();
+#endif
+}
+
+// At the end of a launch on the calling thread: keeps the stacks of this module's size (and, on Windows x64, those that
+// committed at most __gsharp_stack_keep_commit_bytes), at most __gsharp_stack_keep_count of them and
+// __gsharp_stack_keep_bytes of reserve, within what all threads may keep, and destroys the others
+inline void __gsharp_stack_trim_kept() noexcept {
+    __gsharp_stack_kept_state& state = __gsharp_stack_kept;
+    std::vector<__gsharp_stack_free_entry>* kept = state.free;
+    if (kept == nullptr) {
+        return;
+    }
+    size_t usable = 0;
+    for (size_t i = 0; i < kept->size(); ++i) {
+        __gsharp_stack_free_entry entry = (*kept)[i];
+        if (entry.reserve == __GSHARP_STACK_RESERVE_BYTES && entry.committed <= __gsharp_stack_keep_commit_bytes) {
+            (*kept)[usable++] = entry;
+        } else {
+            __gsharp_stack_pool::destroy(entry.stack, entry.reserve);
+        }
+    }
+    kept->erase(kept->begin() + static_cast<std::ptrdiff_t>(usable), kept->end());
+    size_t perThread = __gsharp_stack_keep_bytes / __GSHARP_STACK_RESERVE_BYTES;
+    if (perThread > __gsharp_stack_keep_count) {
+        perThread = __gsharp_stack_keep_count;
+    }
+    size_t want = state.closed ? 0 : (usable < perThread ? usable : perThread);
+    // The thread's share of the stacks of all threads, claimed in one step: the total never passes the limit
+    size_t limit = __gsharp_stack_kept_total_limit();
+    size_t current = __gsharp_stack_kept_total.load(std::memory_order_relaxed);
+    size_t grant = 0;
+    for (;;) {
+        size_t others = current >= state.counted ? current - state.counted : 0;
+        size_t room = limit > others ? limit - others : 0;
+        grant = want < room ? want : room;
+        if (__gsharp_stack_kept_total.compare_exchange_weak(current, others + grant, std::memory_order_relaxed)) {
+            break;
+        }
+    }
+    state.counted = grant;
+    while (kept->size() > grant) {
+        __gsharp_stack_pool::destroy(kept->back().stack, kept->back().reserve);
+        kept->pop_back();
+    }
+    if (state.closed) {
+        delete kept;
+        state.free = nullptr;
+    }
+}
+
+// Destroys every stack the calling thread keeps (the end of the thread; the probes call it to start from none)
+inline void __gsharp_stack_drop_kept() noexcept {
+    __gsharp_stack_kept_state& state = __gsharp_stack_kept;
+    if (state.free != nullptr) {
+        for (const __gsharp_stack_free_entry& entry : *state.free) {
+            __gsharp_stack_pool::destroy(entry.stack, entry.reserve);
+        }
+        delete state.free;
+        state.free = nullptr;
+    }
+    if (state.counted != 0) {
+        __gsharp_stack_kept_total.fetch_sub(state.counted, std::memory_order_relaxed);
+        state.counted = 0;
+    }
+}
+
+inline __gsharp_stack_pool::~__gsharp_stack_pool() noexcept {
+    __gsharp_stack_trim_kept();
+#if defined(_WIN32)
+    if (converted) {
+        ConvertFiberToThread();
+    }
+#endif
+    __gsharp_stack_owner = previous_owner;
+}
 
 // Caps OpenMP concurrency per launch so active stacks stay within Linux's VMA budget (2 VMAs per stack)
 inline int __gsharp_stack_thread_limit(

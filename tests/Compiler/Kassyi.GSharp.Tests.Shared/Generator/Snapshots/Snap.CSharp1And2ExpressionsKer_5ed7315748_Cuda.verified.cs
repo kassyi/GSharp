@@ -261,14 +261,22 @@ int __gsharp_id_2_i = __gsharp_add_i32(8,__gsharp_mul_i32(2,__gsharp_id_0_t));
 auto __gsharp_seq_0 = __gsharp_sub_i32((__gsharp_id_2_i=__gsharp_add_i32(__gsharp_id_2_i,1)),1);
 return __gsharp_id_1_a[__gsharp_seq_0]=__gsharp_add_i32(__gsharp_id_1_a[__gsharp_seq_0],5);
 }());
-__gsharp_id_1_a[__gsharp_id_2_i]=__gsharp_add_i32(__gsharp_id_1_a[__gsharp_id_2_i],__gsharp_mul_i32(__gsharp_id_1_a[__gsharp_sub_i32(__gsharp_id_2_i,1)],2));
 ([&]() {
-auto __gsharp_seq_1 = __gsharp_add_i32((__gsharp_id_2_i=__gsharp_sub_i32(__gsharp_id_2_i,1)),1);
-return __gsharp_id_1_a[__gsharp_seq_1]=__gsharp_shl_i32(__gsharp_id_1_a[__gsharp_seq_1],1);
+auto&& __gsharp_seq_1 = __gsharp_id_1_a[__gsharp_id_2_i];
+auto __gsharp_seq_2 = __gsharp_mul_i32(__gsharp_id_1_a[__gsharp_sub_i32(__gsharp_id_2_i,1)],2);
+return __gsharp_seq_1 = (int)__gsharp_add_i32(__gsharp_seq_1,__gsharp_seq_2);
+}());
+([&]() {
+auto __gsharp_seq_3 = __gsharp_add_i32((__gsharp_id_2_i=__gsharp_sub_i32(__gsharp_id_2_i,1)),1);
+return __gsharp_id_1_a[__gsharp_seq_3]=__gsharp_shl_i32(__gsharp_id_1_a[__gsharp_seq_3],1);
 }());
 __gsharp_id_1_a[__gsharp_id_2_i]=__gsharp_add_i32(__gsharp_id_1_a[__gsharp_id_2_i],1);
 __gsharp_id_1_a[__gsharp_add_i32(__gsharp_id_2_i,1)]=__gsharp_sub_i32(__gsharp_id_1_a[__gsharp_add_i32(__gsharp_id_2_i,1)],1);
-int __gsharp_id_3_r = __gsharp_add_i32(__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_1_a[__gsharp_add_i32(8,__gsharp_mul_i32(2,__gsharp_id_0_t))],10000),__gsharp_mul_i32(__gsharp_id_1_a[__gsharp_add_i32(9,__gsharp_mul_i32(2,__gsharp_id_0_t))],100)),__gsharp_id_2_i);
+int __gsharp_id_3_r = __gsharp_add_i32(([&]() {
+auto __gsharp_seq_4 = __gsharp_mul_i32(__gsharp_id_1_a[__gsharp_add_i32(8,__gsharp_mul_i32(2,__gsharp_id_0_t))],10000);
+auto __gsharp_seq_5 = __gsharp_mul_i32(__gsharp_id_1_a[__gsharp_add_i32(9,__gsharp_mul_i32(2,__gsharp_id_0_t))],100);
+return __gsharp_add_i32(__gsharp_seq_4,__gsharp_seq_5);
+}()),__gsharp_id_2_i);
 return __gsharp_id_3_r;
 }
 
@@ -279,14 +287,22 @@ __syncthreads();
 auto __gsharp_seq_0 = __gsharp_sub_i32((__gsharp_id_2_i=__gsharp_add_i32(__gsharp_id_2_i,1)),1);
 return __gsharp_id_1_a[__gsharp_seq_0]=__gsharp_add_i32(__gsharp_id_1_a[__gsharp_seq_0],5);
 }());
-__gsharp_id_1_a[__gsharp_id_2_i]=__gsharp_add_i32(__gsharp_id_1_a[__gsharp_id_2_i],__gsharp_mul_i32(__gsharp_id_1_a[__gsharp_sub_i32(__gsharp_id_2_i,1)],2));
 ([&]() {
-auto __gsharp_seq_1 = __gsharp_add_i32((__gsharp_id_2_i=__gsharp_sub_i32(__gsharp_id_2_i,1)),1);
-return __gsharp_id_1_a[__gsharp_seq_1]=__gsharp_shl_i32(__gsharp_id_1_a[__gsharp_seq_1],1);
+auto&& __gsharp_seq_1 = __gsharp_id_1_a[__gsharp_id_2_i];
+auto __gsharp_seq_2 = __gsharp_mul_i32(__gsharp_id_1_a[__gsharp_sub_i32(__gsharp_id_2_i,1)],2);
+return __gsharp_seq_1 = (int)__gsharp_add_i32(__gsharp_seq_1,__gsharp_seq_2);
+}());
+([&]() {
+auto __gsharp_seq_3 = __gsharp_add_i32((__gsharp_id_2_i=__gsharp_sub_i32(__gsharp_id_2_i,1)),1);
+return __gsharp_id_1_a[__gsharp_seq_3]=__gsharp_shl_i32(__gsharp_id_1_a[__gsharp_seq_3],1);
 }());
 __gsharp_id_1_a[__gsharp_id_2_i]=__gsharp_add_i32(__gsharp_id_1_a[__gsharp_id_2_i],1);
 __gsharp_id_1_a[__gsharp_add_i32(__gsharp_id_2_i,1)]=__gsharp_sub_i32(__gsharp_id_1_a[__gsharp_add_i32(__gsharp_id_2_i,1)],1);
-int __gsharp_id_3_r = __gsharp_add_i32(__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_1_a[__gsharp_add_i32(8,__gsharp_mul_i32(2,__gsharp_id_0_t))],10000),__gsharp_mul_i32(__gsharp_id_1_a[__gsharp_add_i32(9,__gsharp_mul_i32(2,__gsharp_id_0_t))],100)),__gsharp_id_2_i);
+int __gsharp_id_3_r = __gsharp_add_i32(([&]() {
+auto __gsharp_seq_4 = __gsharp_mul_i32(__gsharp_id_1_a[__gsharp_add_i32(8,__gsharp_mul_i32(2,__gsharp_id_0_t))],10000);
+auto __gsharp_seq_5 = __gsharp_mul_i32(__gsharp_id_1_a[__gsharp_add_i32(9,__gsharp_mul_i32(2,__gsharp_id_0_t))],100);
+return __gsharp_add_i32(__gsharp_seq_4,__gsharp_seq_5);
+}()),__gsharp_id_2_i);
 return __gsharp_id_3_r;
 }
 
@@ -364,12 +380,10 @@ inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeature
 int __gsharp_id_2_c = 0;
 int __gsharp_id_3_r = ([&]() {
 auto __gsharp_seq_0 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,1);
-auto __gsharp_seq_1 = ([&]() {
-auto __gsharp_seq_2 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,2);
-auto __gsharp_seq_3 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,3);
-return __gsharp_mul_i32(__gsharp_seq_2,__gsharp_seq_3);
-}());
-return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+auto __gsharp_seq_1 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,2);
+auto __gsharp_seq_2 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,3);
+auto __gsharp_seq_3 = __gsharp_mul_i32(__gsharp_seq_1,__gsharp_seq_2);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_3);
 }());
 __gsharp_id_3_r=__gsharp_add_i32(__gsharp_id_3_r,([&]() {
 int __gsharp_seq_4 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,4);
@@ -393,12 +407,10 @@ int __gsharp_id_2_c = 0;
 __syncthreads();
 int __gsharp_id_3_r = ([&]() {
 auto __gsharp_seq_0 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,1);
-auto __gsharp_seq_1 = ([&]() {
-auto __gsharp_seq_2 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,2);
-auto __gsharp_seq_3 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,3);
-return __gsharp_mul_i32(__gsharp_seq_2,__gsharp_seq_3);
-}());
-return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+auto __gsharp_seq_1 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,2);
+auto __gsharp_seq_2 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,3);
+auto __gsharp_seq_3 = __gsharp_mul_i32(__gsharp_seq_1,__gsharp_seq_2);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_3);
 }());
 __gsharp_id_3_r=__gsharp_add_i32(__gsharp_id_3_r,([&]() {
 int __gsharp_seq_4 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_2_c,4);
@@ -659,14 +671,22 @@ int __gsharp_id_3_i = __gsharp_add_i32(8,__gsharp_mul_i32(2,__gsharp_id_2_t));
 auto __gsharp_seq_0 = __gsharp_sub_i32((__gsharp_id_3_i=__gsharp_add_i32(__gsharp_id_3_i,1)),1);
 return __gsharp_array_at(__gsharp_id_1_a, __gsharp_seq_0, 1242789227u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_1_a, __gsharp_seq_0, 1242789227u),5);
 }());
-__gsharp_array_at(__gsharp_id_1_a, __gsharp_id_3_i, 863463477u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_1_a, __gsharp_id_3_i, 863463477u),__gsharp_mul_i32(__gsharp_array_at(__gsharp_id_1_a, __gsharp_sub_i32(__gsharp_id_3_i,1), 1897729727u),2));
 ([&]() {
-auto __gsharp_seq_1 = __gsharp_add_i32((__gsharp_id_3_i=__gsharp_sub_i32(__gsharp_id_3_i,1)),1);
-return __gsharp_array_at(__gsharp_id_1_a, __gsharp_seq_1, 1280677171u)=__gsharp_shl_i32(__gsharp_array_at(__gsharp_id_1_a, __gsharp_seq_1, 1280677171u),1);
+auto&& __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_1_a, __gsharp_id_3_i, 863463477u);
+auto __gsharp_seq_2 = __gsharp_mul_i32(__gsharp_array_at(__gsharp_id_1_a, __gsharp_sub_i32(__gsharp_id_3_i,1), 1897729727u),2);
+return __gsharp_seq_1 = (int)__gsharp_add_i32(__gsharp_seq_1,__gsharp_seq_2);
+}());
+([&]() {
+auto __gsharp_seq_3 = __gsharp_add_i32((__gsharp_id_3_i=__gsharp_sub_i32(__gsharp_id_3_i,1)),1);
+return __gsharp_array_at(__gsharp_id_1_a, __gsharp_seq_3, 1280677171u)=__gsharp_shl_i32(__gsharp_array_at(__gsharp_id_1_a, __gsharp_seq_3, 1280677171u),1);
 }());
 __gsharp_array_at(__gsharp_id_1_a, __gsharp_id_3_i, 1392266025u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_1_a, __gsharp_id_3_i, 1392266025u),1);
 __gsharp_array_at(__gsharp_id_1_a, __gsharp_add_i32(__gsharp_id_3_i,1), 1877544255u)=__gsharp_sub_i32(__gsharp_array_at(__gsharp_id_1_a, __gsharp_add_i32(__gsharp_id_3_i,1), 1877544255u),1);
-int __gsharp_id_4_r = __gsharp_add_i32(__gsharp_add_i32(__gsharp_mul_i32(__gsharp_array_at(__gsharp_id_1_a, __gsharp_add_i32(8,__gsharp_mul_i32(2,__gsharp_id_2_t)), 1644188991u),10000),__gsharp_mul_i32(__gsharp_array_at(__gsharp_id_1_a, __gsharp_add_i32(9,__gsharp_mul_i32(2,__gsharp_id_2_t)), 201906895u),100)),__gsharp_id_3_i);
+int __gsharp_id_4_r = __gsharp_add_i32(([&]() {
+auto __gsharp_seq_4 = __gsharp_mul_i32(__gsharp_array_at(__gsharp_id_1_a, __gsharp_add_i32(8,__gsharp_mul_i32(2,__gsharp_id_2_t)), 1644188991u),10000);
+auto __gsharp_seq_5 = __gsharp_mul_i32(__gsharp_array_at(__gsharp_id_1_a, __gsharp_add_i32(9,__gsharp_mul_i32(2,__gsharp_id_2_t)), 201906895u),100);
+return __gsharp_add_i32(__gsharp_seq_4,__gsharp_seq_5);
+}()),__gsharp_id_3_i);
 __gsharp_array_at(__gsharp_id_0_o, __gsharp_id_2_t, 382134339u)=__gsharp_id_4_r;
 }
 ";
@@ -2092,12 +2112,10 @@ int __gsharp_id_2_t = (int)threadIdx.x;
 int __gsharp_id_3_c = 0;
 int __gsharp_id_4_r = ([&]() {
 auto __gsharp_seq_0 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_3_c,1);
-auto __gsharp_seq_1 = ([&]() {
-auto __gsharp_seq_2 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_3_c,2);
-auto __gsharp_seq_3 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_3_c,3);
-return __gsharp_mul_i32(__gsharp_seq_2,__gsharp_seq_3);
-}());
-return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+auto __gsharp_seq_1 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_3_c,2);
+auto __gsharp_seq_2 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_3_c,3);
+auto __gsharp_seq_3 = __gsharp_mul_i32(__gsharp_seq_1,__gsharp_seq_2);
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_3);
 }());
 __gsharp_id_4_r=__gsharp_add_i32(__gsharp_id_4_r,([&]() {
 int __gsharp_seq_4 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__gsharp_id_3_c,4);

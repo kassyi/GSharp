@@ -196,6 +196,42 @@ internal sealed class GpuKernelValidationWalker : PooledWalker<GpuKernelValidati
         base.VisitLocalDeclarationStatement(node);
     }
 
+    public override void VisitArrayType(ArrayTypeSyntax node)
+    {
+        Analyze(node);
+        base.VisitArrayType(node);
+    }
+
+    public override void VisitImplicitArrayCreationExpression(ImplicitArrayCreationExpressionSyntax node)
+    {
+        Analyze(node);
+        base.VisitImplicitArrayCreationExpression(node);
+    }
+
+    public override void VisitSwitchExpression(SwitchExpressionSyntax node)
+    {
+        Analyze(node);
+        base.VisitSwitchExpression(node);
+    }
+
+    public override void VisitSimpleLambdaExpression(SimpleLambdaExpressionSyntax node)
+    {
+        Analyze(node);
+        base.VisitSimpleLambdaExpression(node);
+    }
+
+    public override void VisitParenthesizedLambdaExpression(ParenthesizedLambdaExpressionSyntax node)
+    {
+        Analyze(node);
+        base.VisitParenthesizedLambdaExpression(node);
+    }
+
+    public override void VisitAnonymousMethodExpression(AnonymousMethodExpressionSyntax node)
+    {
+        Analyze(node);
+        base.VisitAnonymousMethodExpression(node);
+    }
+
     public override void VisitCollectionExpression(CollectionExpressionSyntax node)
     {
         Analyze(node);
