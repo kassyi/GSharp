@@ -575,7 +575,8 @@ public static class GpuBigIntMath
     // Waves of blocks per SM that the shift launch asks for; the kernel strides over the rest of the words
     private const int ShiftBlocksPerSm = 8;
 
-    // One block per blockDim result words, at most ShiftBlocksPerSm per SM (waves, not resident blocks); up to blockDim words need one block
+    // One block per blockDim result words, at most ShiftBlocksPerSm per SM (waves, not resident blocks);
+    // up to blockDim words need one block
     internal static uint ShiftGridDim(int resultWords, uint blockDim, int smCount) =>
         (uint)Math.Max(1L, Math.Min(
             ((long)resultWords + blockDim - 1) / blockDim,
