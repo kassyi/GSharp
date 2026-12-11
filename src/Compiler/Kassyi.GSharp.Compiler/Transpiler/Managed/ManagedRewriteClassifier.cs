@@ -10,7 +10,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The list has four cases today:
+/// The list has five cases today:
 /// <list type="bullet">
 /// <item><description>an operator macro assignment (<c>c = a + b;</c> with a <c>[GpuOperatorMacro]</c> operator), whose
 /// operator body throws <c>GpuOnlyException</c> and has no run-time stand-in;</description></item>
@@ -21,7 +21,10 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// <see cref="NotSupportedException"/> throw instead of the stub's <c>GpuOnlyException</c>;</description></item>
 /// <item><description>an int or long <c>/</c>, <c>%</c>, <c>/=</c> or <c>%=</c> that may divide the minimum by -1
 /// (<see cref="ManagedDivision"/>, #718), where .NET throws <see cref="OverflowException"/> and G# gives the GPU
-/// result.</description></item>
+/// result;</description></item>
+/// <item><description><c>Math.DivRem</c> named as a method group, which the managed path replaces with the
+/// <c>ManagedGpuContext</c> function of the same signature (<see cref="ManagedDivision.PlanDivRemMethodGroup"/>), so
+/// that a delegate call gives the GPU result too.</description></item>
 /// </list>
 /// </para>
 /// <para>
@@ -51,7 +54,9 @@ internal static class ManagedRewriteClassifier
             "a float or double StackLinq Sum",
         InvocationExpressionSyntax invocation when IsInlinePtx(invocation, semanticModel) => "Gpu.InlinePtx",
         _ when ManagedDivision.Plan(node, semanticModel) != null =>
-            "an integer division or remainder (int.MinValue / -1 is int.MinValue on the GPU and throws in C#)",
+            "an integer division or remainder, or Math.DivRem (int.MinValue / -1 is int.MinValue on the GPU and throws in C#)",
+        _ when ManagedDivision.PlanDivRemMethodGroup(node, semanticModel) != null =>
+            "Math.DivRem named as a method group (int.MinValue / -1 is int.MinValue on the GPU and throws in C#)",
         _ => null
     };
 

@@ -329,7 +329,7 @@ case 0:
 __gsharp_ctx.t = global::Kassyi.GSharp.Core.ThreadIndex.X;
 __gsharp_ctx.c = '\e';
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.o[__gsharp_ctx.t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp13To15FeatureKernels__EscapeCharacterKernel) = __gsharp_ctx.c + __gsharp_ctx.t;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.o, __gsharp_ctx.t + 32, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp13To15FeatureKernels.EscapeCode(__gsharp_ctx.t - 20), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp13To15FeatureKernels__EscapeCharacterKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.o[__gsharp_ctx.t + 32], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp13To15FeatureKernels__EscapeCharacterKernel + 1) = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp13To15FeatureKernels.EscapeCode(__gsharp_ctx.t - 20);
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx.__gsharp_state = 1;
 return;
@@ -1340,7 +1340,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 __gsharp_ctx.t = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.o, __gsharp_ctx.t, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp13To15FeatureKernels.Choose(__gsharp_ctx.t), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp13To15FeatureKernels__OverloadPriorityKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.o[__gsharp_ctx.t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp13To15FeatureKernels__OverloadPriorityKernel) = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp13To15FeatureKernels.Choose(__gsharp_ctx.t);
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx.__gsharp_state = 1;
 return;
@@ -1348,7 +1348,7 @@ return;
 
 case 1:
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.o, __gsharp_ctx.t + 32, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp13To15FeatureKernels.Choose(-__gsharp_ctx.t), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp13To15FeatureKernels__OverloadPriorityKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.o[__gsharp_ctx.t + 32], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp13To15FeatureKernels__OverloadPriorityKernel + 1) = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp13To15FeatureKernels.Choose(-__gsharp_ctx.t);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

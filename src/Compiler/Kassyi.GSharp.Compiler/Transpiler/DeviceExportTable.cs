@@ -319,7 +319,10 @@ internal sealed class DeviceExportTable
             ReachesActiveMask: GetBool(named, AttributeNames.Traits.ReachesActiveMask),
             ReachesGridBarrier: GetBool(named, AttributeNames.Traits.ReachesGridBarrier),
             ManagedStackForm: GetBool(named, AttributeNames.Traits.ManagedStackForm),
-            StackOnly: GetBool(named, AttributeNames.Traits.StackOnly));
+            StackOnly: GetBool(named, AttributeNames.Traits.StackOnly),
+            // [WHY] A record written before the trait existed has none, and its function may throw
+            MayThrow: !(named.TryGetValue(AttributeNames.Traits.MayThrow, out var recorded) &&
+                        recorded.Value is false));
 
         var record = new DeviceExportRecord(
             kind,

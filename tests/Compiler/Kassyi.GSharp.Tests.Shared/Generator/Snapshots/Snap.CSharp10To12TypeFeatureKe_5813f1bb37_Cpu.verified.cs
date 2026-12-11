@@ -3822,7 +3822,7 @@ case 0:
 int t = global::Kassyi.GSharp.Core.ThreadIndex.X;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, t, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp10To12TypeFeatureKernels.StaticAbstract(t), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp10To12TypeFeatureKernels__StaticAbstractMemberKernel);
 global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.StaticFactoryValue s = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.StaticFactoryValue.Make(t - 16);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, t + 32, s.V + global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.StaticFactoryValue.Id() * 1000, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp10To12TypeFeatureKernels__StaticAbstractMemberKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[t + 32], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp10To12TypeFeatureKernels__StaticAbstractMemberKernel + 1) = s.V + global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.StaticFactoryValue.Id() * 1000;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -4147,7 +4147,7 @@ global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.GlobalUsingPoint p = new glo
 X = t - 16,
 Y = 3
 };
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, t + 32, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.GlobalUsingHelpers.DoubleOf(p.X) + p.Y, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp10To12TypeFeatureKernels__GlobalUsingKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[t + 32], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp10To12TypeFeatureKernels__GlobalUsingKernel + 1) = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.GlobalUsingHelpers.DoubleOf(p.X) + p.Y;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -4791,7 +4791,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int t = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, t, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp10To12TypeFeatureKernels.NativeParameterValue(t, seed), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp10To12TypeFeatureKernels__NativeIntegerParameterKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp10To12TypeFeatureKernels__NativeIntegerParameterKernel) = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp10To12TypeFeatureKernels.NativeParameterValue(t, seed);
 nint v = seed + ((nint)t << 33);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[t + 32], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp10To12TypeFeatureKernels__NativeIntegerParameterKernel + 1) = (int)(v >> 33) * 1000 + (int)((v >> 10) & 0xFFFF);
 __gsharp_ctx.__gsharp_state = -1;

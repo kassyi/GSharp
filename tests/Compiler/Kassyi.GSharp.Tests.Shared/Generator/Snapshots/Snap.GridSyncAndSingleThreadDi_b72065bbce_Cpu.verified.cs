@@ -2541,7 +2541,7 @@ case 1:
 if ((global::Kassyi.GSharp.Core.ManagedGpuContext.ThreadIdxX | global::Kassyi.GSharp.Core.ManagedGpuContext.ThreadIdxY | global::Kassyi.GSharp.Core.ManagedGpuContext.ThreadIdxZ | global::Kassyi.GSharp.Core.ManagedGpuContext.BlockIdxX | global::Kassyi.GSharp.Core.ManagedGpuContext.BlockIdxY | global::Kassyi.GSharp.Core.ManagedGpuContext.BlockIdxZ) == 0)
 {
 global::Kassyi.GSharp.Core.Gpu.AtomicAdd(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref __gsharp_ctx.counters[0], out var __gsharp_race_stage_1), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_value<int>(__gsharp_race_stage_1, 1, 0, false, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__SingleThreadMultiDimAndReturnKernel + 1));
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.counters, 1, global::Kassyi.GSharp.Tests.Shared.Differential.GridSyncAndSingleThreadDifferentialKernels.ComputeLeaderSeed(__gsharp_ctx.seedArg), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__SingleThreadMultiDimAndReturnKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.counters[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__SingleThreadMultiDimAndReturnKernel + 2) = global::Kassyi.GSharp.Tests.Shared.Differential.GridSyncAndSingleThreadDifferentialKernels.ComputeLeaderSeed(__gsharp_ctx.seedArg);
 }
 
 // 2. SingleThread with early return (#693) and local function return
@@ -2554,7 +2554,7 @@ return (x * 10) + y;
 }
 
 global::Kassyi.GSharp.Core.Gpu.AtomicAdd(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref __gsharp_ctx.counters[2], out var __gsharp_race_stage_3), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_value<int>(__gsharp_race_stage_3, 1, 0, false, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__SingleThreadMultiDimAndReturnKernel + 3));
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.counters, 3, LocalCombine(__gsharp_ctx.seedArg, 7), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__SingleThreadMultiDimAndReturnKernel + 4);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.counters[3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__SingleThreadMultiDimAndReturnKernel + 4) = LocalCombine(__gsharp_ctx.seedArg, 7);
 if (__gsharp_ctx.seedArg >= 0)
 {
 goto __gsharp_st_end_0;

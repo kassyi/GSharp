@@ -3407,7 +3407,7 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 0, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.Difference(pair), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__DeviceFunctionKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__DeviceFunctionKernel) = global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.Difference(pair);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

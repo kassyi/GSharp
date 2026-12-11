@@ -1144,7 +1144,7 @@ __gsharp_alias_ranges[32] = sizeof(global::System.Int32);
 __gsharp_alias_ranges[33] = sizeof(global::System.Int32);
 __gsharp_alias_ranges[34] = 4;
 __gsharp_alias_ranges[35] = 0;
-global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.ThrowIfNoDeviceAlignment(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 36), new byte[] {1, 3, 3, 11, 3, 11}, "iv,rv,ov,arr,pack,probe", stackalloc int[] {1, 1, 1, 1, 4, 4});
+global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.ThrowIfNoDeviceAlignment(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 36), new byte[] {5, 3, 3, 11, 3, 11}, "iv,rv,ov,arr,pack,probe", stackalloc int[] {1, 1, 1, 1, 4, 4});
 }
 if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
 {
@@ -1635,7 +1635,7 @@ __gsharp_alias_ranges[32] = sizeof(global::System.Int32);
 __gsharp_alias_ranges[33] = sizeof(global::System.Int32);
 __gsharp_alias_ranges[34] = 4;
 __gsharp_alias_ranges[35] = 0;
-global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.ThrowIfNoDeviceAlignment(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 36), new byte[] {1, 3, 3, 11, 3, 11}, "iv,rv,ov,arr,pack,probe", stackalloc int[] {2, 2, 2, 2, 4, 4});
+global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.ThrowIfNoDeviceAlignment(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 36), new byte[] {5, 3, 3, 11, 3, 11}, "iv,rv,ov,arr,pack,probe", stackalloc int[] {2, 2, 2, 2, 4, 4});
 }
 if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
 {
@@ -4322,9 +4322,9 @@ return;
 
 global::Kassyi.GSharp.Tests.Shared.Differential.DiffAutoMixed elem = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in arr[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 6);
 int o = tid * 4;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(probe, o + 0, global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.WeightAutoMixed(val), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 7);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(probe, o + 1, global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.WeightAutoMixed(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inVal, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 9)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 8);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(probe, o + 2, global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.WeightAutoMixed(elem), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 10);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref probe[o + 0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 7) = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.WeightAutoMixed(val);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref probe[o + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 8) = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.WeightAutoMixed(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inVal, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 9));
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref probe[o + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 10) = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.WeightAutoMixed(elem);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref probe[o + 3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 11) = 0L;
 global::Kassyi.GSharp.Tests.Shared.Differential.DiffAutoMixed updated = new global::Kassyi.GSharp.Tests.Shared.Differential.DiffAutoMixed
 {
@@ -4337,7 +4337,7 @@ C = (char)(elem.C ^ 0x0020),
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref arr[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 13) = updated;
 if (tid == 0)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(probe, o + 3, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in nested.Header, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 15) + global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.WeightAutoMixed(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in nested.Inner, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 16)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 14);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref probe[o + 3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 14) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in nested.Header, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 15) + global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.WeightAutoMixed(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in nested.Inner, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 16));
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref refVal.B1, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 17) = (byte)(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in refVal.B1, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 18) + 7);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref refVal.L, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 19) += 1000L;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref refVal.Flag, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 20) = !global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in refVal.Flag, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel + 21);
@@ -4466,7 +4466,7 @@ __gsharp_alias_ranges[32] = sizeof(global::System.Int64);
 __gsharp_alias_ranges[33] = sizeof(global::System.Int64);
 __gsharp_alias_ranges[34] = 8;
 __gsharp_alias_ranges[35] = 0;
-__gsharp_aliases = global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.Find(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 36), new byte[] {1, 3, 3, 11, 3, 11}, "inVal,refVal,outVal,arr,nested,probe", stackalloc int[] {-1, -1, -1, -1, -1, 8});
+__gsharp_aliases = global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.Find(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 36), new byte[] {5, 3, 3, 11, 3, 11}, "inVal,refVal,outVal,arr,nested,probe", stackalloc int[] {-1, -1, -1, -1, -1, 8});
 }
 if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
 {
@@ -6292,8 +6292,8 @@ global::Kassyi.GSharp.Tests.Shared.Differential.DiffVecAlignTorture tElem = glob
 global::Kassyi.GSharp.Tests.DeviceLibrary.PackedPair pElem = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in extPackedArr[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__VectorAlignmentAndExternalStructsKernel + 1);
 global::Kassyi.GSharp.Tests.DeviceLibrary.SwapPair sElem = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in extSwapArr[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__VectorAlignmentAndExternalStructsKernel + 2);
 int o = tid * 5;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(probe, o + 0, global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.SumTorture(tortVal), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__VectorAlignmentAndExternalStructsKernel + 3);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(probe, o + 1, global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.SumTorture(tElem), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__VectorAlignmentAndExternalStructsKernel + 4);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref probe[o + 0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__VectorAlignmentAndExternalStructsKernel + 3) = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.SumTorture(tortVal);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref probe[o + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__VectorAlignmentAndExternalStructsKernel + 4) = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.SumTorture(tElem);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref probe[o + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__VectorAlignmentAndExternalStructsKernel + 5) = pElem.Tag + pElem.Value;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref probe[o + 3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__VectorAlignmentAndExternalStructsKernel + 6) = sElem.A - sElem.B;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref probe[o + 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__VectorAlignmentAndExternalStructsKernel + 7) = 0.0f;
@@ -6988,7 +6988,7 @@ __gsharp_alias_ranges[38] = sizeof(global::System.Int32);
 __gsharp_alias_ranges[39] = sizeof(global::System.Int32);
 __gsharp_alias_ranges[40] = 4;
 __gsharp_alias_ranges[41] = 0;
-global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.ThrowIfNoDeviceAlignment(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 42), new byte[] {1, 3, 3, 3, 3, 11, 11}, "inScalar,refA,refB,refF,outSum,roTable,probe", stackalloc int[] {4, 4, 4, 4, 4, 4, 4});
+global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.ThrowIfNoDeviceAlignment(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 42), new byte[] {5, 3, 3, 3, 3, 11, 11}, "inScalar,refA,refB,refF,outSum,roTable,probe", stackalloc int[] {4, 4, 4, 4, 4, 4, 4});
 }
 if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
 {

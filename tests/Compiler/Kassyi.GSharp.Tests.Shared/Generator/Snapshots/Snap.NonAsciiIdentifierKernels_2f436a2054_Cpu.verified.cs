@@ -227,7 +227,7 @@ global::Kassyi.GSharp.Tests.Shared.Runtime.NonAsciiPoint p = default;
 p.é = é;
 p.変 = 変数;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 変 - 2, global::Kassyi.GSharp.Tests.Shared.Runtime.NonAsciiIdentifierKernels.計算(p.é + p.変, 変) * 1000 + p.和, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__NonAsciiIdentifierKernels__NonAsciiNamesKernel);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 1, 補助(変数), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__NonAsciiIdentifierKernels__NonAsciiNamesKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__NonAsciiIdentifierKernels__NonAsciiNamesKernel + 1) = 補助(変数);
 static int 補助(int 値) => 値 * 3;
 __gsharp_ctx.__gsharp_state = -1;
 return;

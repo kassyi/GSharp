@@ -2078,6 +2078,7 @@
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.ElementFieldAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.ElementMemoryFieldAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.FieldAndSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.FixedWriteHeldReadOnlyMemoryKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.ImmutableArrayElementsAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.ImmutableArrayFieldAndReadOnlySliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.InConvertedFieldAndInSliceKernel", kind: "Kernel", count: 1}
@@ -2087,10 +2088,12 @@
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.InFieldAndInSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.InImmutableArrayOfBagsAndInSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.InImmutableFieldAndInShortMemoryFieldKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.InLongMemoryOfBagsAndReadOnlySpanKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.InReadOnlyMemoryOfBagsAndInSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.InShortMemoryFieldAndInIntArrayCandidateKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.InShortMemoryFieldAndInIntSegmentKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.InStructAndSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.LongMemoryFieldAndReadOnlySpanKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.MemoryFieldAndMemoryArgumentKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.MemoryFieldAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.MemoryFieldAndWholeArrayKernel", kind: "Kernel", count: 1}
@@ -2099,6 +2102,9 @@
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.NullableStructAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.OutConvertedStructAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.OutStructAndSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.PartialPropertyPinKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.PropertyGetterPinKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.ReadOnlyLongMemoryFieldAndReadOnlySpanKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.ReadOnlyMemoryElementsAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.ReadOnlyMemoryFieldAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingFieldOverlapDifferentialKernels.cu.cs", method: "MarshalingFieldOverlapDifferentialKernels.ReadOnlySpanElementsAndSliceKernel", kind: "Kernel", count: 1}
@@ -2118,10 +2124,14 @@
 - {file: "Differential/MarshalingNullableDifferentialKernels.cu.cs", method: "MarshalingNullableDifferentialKernels.ReturnInnerKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingNullableDifferentialKernels.cu.cs", method: "MarshalingNullableDifferentialKernels.ReturnVector2Kernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingNullableDifferentialKernels.cu.cs", method: "MarshalingNullableDifferentialKernels.ScalarsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.AddressOfElementWriteKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.AdjacentSlicesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.ArrayAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.ConvertedSlicesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.DeepBagSlicesKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.FixedWriteInDeviceFunctionKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.FixedWritePartialKernel", kind: "Kernel", count: 2}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.FixedWriteReadOnlyViewKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.InAndOutOneVariableKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.InAndRefConvertedKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.InAndRefOneVariableKernel", kind: "Kernel", count: 1}
@@ -2139,6 +2149,7 @@
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.InReadBeforeOutKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.InSpanAndOutArrayKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.InSpanAndSpanKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.InStructAndReadOnlyFloatsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.InStructAndRefFieldKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.IntAndLongViewsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.MemoryAndSegmentKernel", kind: "Kernel", count: 1}
@@ -2148,6 +2159,9 @@
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.OutStructAndRefOfItKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.OutStructWithArrayKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.OutThenRefWriteKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.PokeSecond", kind: "DeviceFunction", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.PokeSecond", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.ReadOnlyPaddedViewAndFloatsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.RefAndSpanOfDeepBagsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.RefElementAndArrayKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.RefThenOutWriteKernel", kind: "Kernel", count: 1}
@@ -2157,11 +2171,15 @@
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoArraysSliceAndStructKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoConvertedRefsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoInFieldsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoInLongViewsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoInSpansKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoLongViewsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoReadOnlyLongViewsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoReadOnlyPaddedViewsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoRefLongsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoRefStructsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.TwoVector2ViewsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.WritablePaddedViewBesideReadOnlyViewsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingTwoFormsDifferentialKernels.cu.cs", method: "MarshalingTwoFormsDifferentialKernels.InAndRefSeparateVariablesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingTwoFormsDifferentialKernels.cu.cs", method: "MarshalingTwoFormsDifferentialKernels.MultiBlockInAndRefKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingTwoFormsDifferentialKernels.cu.cs", method: "MarshalingTwoFormsDifferentialKernels.NestedFunctionsAndCtorKernel", kind: "Kernel", count: 1}
@@ -2185,6 +2203,9 @@
 - {file: "Differential/MathDifferentialKernels.cu.cs", method: "MathDifferentialKernels.SingleTranscendentalMatrixKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MathDifferentialKernels.cu.cs", method: "MathDifferentialKernels.SubnormalIeeeExactMatrixKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MathDifferentialKernels.cu.cs", method: "MathDifferentialKernels.TranscendentalSpecialValuesKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MathMagnitudeDifferentialKernels.cu.cs", method: "MathMagnitudeDifferentialKernels.DoubleMagnitudeKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MathMagnitudeDifferentialKernels.cu.cs", method: "MathMagnitudeDifferentialKernels.ILogBKernel", kind: "Kernel", count: 1}
+- {file: "Differential/MathMagnitudeDifferentialKernels.cu.cs", method: "MathMagnitudeDifferentialKernels.SingleMagnitudeKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MethodGroupCastDifferentialKernels.cu.cs", method: "MethodGroupCastDifferentialKernels.Accumulate", kind: "DeviceFunction", count: 1}
 - {file: "Differential/MethodGroupCastDifferentialKernels.cu.cs", method: "MethodGroupCastDifferentialKernels.Accumulate", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/MethodGroupCastDifferentialKernels.cu.cs", method: "MethodGroupCastDifferentialKernels.Accumulate", unsupported: "NativePlain:IrAssignment/-", count: 1}
@@ -4734,6 +4755,7 @@
 - {file: "Runtime/GridBarrierKernels.cu.cs", method: "GridBarrierKernels.CrossBlockVisibilityKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/GridBarrierKernels.cu.cs", method: "GridBarrierKernels.GridSyncAfterFailKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/GridBarrierKernels.cu.cs", method: "GridBarrierKernels.GridSyncRoundsKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/GridBarrierKernels.cu.cs", method: "GridBarrierKernels.NextWarpRoundsKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/GridBarrierKernels.cu.cs", method: "GridBarrierKernels.WholeBlockFailsBeforeGridSyncKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/GridSyncModeKernels.cu.cs", method: "GridSyncModeKernels.DeterministicOnlyKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/GridSyncModeKernels.cu.cs", method: "GridSyncModeKernels.EveryModeSpellingKernel", kind: "Kernel", count: 1}
@@ -4763,6 +4785,47 @@
 - {file: "Runtime/IntegerDivisionCheckKernels.cu.cs", method: "IntegerDivisionCheckKernels.StructQuotientKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/IntegerDivisionCheckKernels.cu.cs", method: "IntegerDivisionCheckKernels.StructShapesQuotientKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/IntegerDivisionCheckKernels.cu.cs", method: "IntegerDivisionCheckKernels.ValueWritingCompoundKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathBigMulKernels.cu.cs", method: "MathBigMulKernels.BigMulInt32Kernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathBigMulKernels.cu.cs", method: "MathBigMulKernels.BigMulInt64Kernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathBigMulKernels.cu.cs", method: "MathBigMulKernels.BigMulNativeIntKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathBigMulKernels.cu.cs", method: "MathBigMulKernels.BigMulNativeUIntKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathBigMulKernels.cu.cs", method: "MathBigMulKernels.BigMulUInt32Kernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathBigMulKernels.cu.cs", method: "MathBigMulKernels.BigMulUInt64Kernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.DivRemConstantDivisorKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.DivRemEvaluationOrderKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.DivRemInt32Kernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.DivRemInt64Kernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.DivRemIntoElementKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.DivRemIntoOperandKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.DivRemNamedDivisorKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.DivRemNamedMinusOneKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", kind: "DeviceFunction", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "NativePlain:IrElementReference/None", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.AlwaysMinusOne", kind: "DeviceFunction", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.AlwaysMinusOne", reason: "None", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.DivRemGroupInDeviceFunctionKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.DivRemInt32GroupKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.DivRemInt64GroupKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.DivideThroughGroup", kind: "DeviceFunction", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.DivideThroughGroup", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleMemberAccessExpression", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.SignConditionalGroupsKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.SignDoubleFuncKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.SignDoubleGroupKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.SignMixedGroupsKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.SignReassignedGroupKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.SignSingleGroupKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.SignStackLinqKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupSimpleNameKernels.cu.cs", method: "MathMethodGroupSimpleNameKernels.DivRemSimpleNameKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathMethodGroupSimpleNameKernels.cu.cs", method: "MathMethodGroupSimpleNameKernels.SignDoubleSimpleNameKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathSignFloatKernels.cu.cs", method: "MathSignFloatKernels.SignDoubleKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathSignFloatKernels.cu.cs", method: "MathSignFloatKernels.SignInDeviceFunctionKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/MathSignFloatKernels.cu.cs", method: "MathSignFloatKernels.SignOf", kind: "DeviceFunction", count: 1}
+- {file: "Runtime/MathSignFloatKernels.cu.cs", method: "MathSignFloatKernels.SignOf", reason: "UnsupportedForm", detail: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "Runtime/MathSignFloatKernels.cu.cs", method: "MathSignFloatKernels.SignOf", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "Runtime/MathSignFloatKernels.cu.cs", method: "MathSignFloatKernels.SignSingleKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/NestedVectorAlignmentKernels.cu.cs", method: "NestedVectorAlignmentKernels.RoundtripKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/NestedVectorAlignmentKernels.cu.cs", method: "NestedVectorAlignmentKernels.WriteExpectedOffsetsKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/NonAsciiIdentifierKernels.cu.cs", method: "NonAsciiIdentifierKernels.NonAsciiNamesKernel", kind: "Kernel", count: 1}
@@ -5563,6 +5626,10 @@
 - {file: "Syntax/MathFloorCeilingKernels.cu.cs", method: "MathFloorCeilingKernels.FloorCeilingKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/MathFloorCeilingKernels.cu.cs", method: "MathFloorCeilingKernels.PowKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/MathFloorCeilingKernels.cu.cs", method: "MathFloorCeilingKernels.RoundKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/MathMagnitudeKernels.cu.cs", method: "MathMagnitudeKernels.DoubleILogBKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/MathMagnitudeKernels.cu.cs", method: "MathMagnitudeKernels.DoubleMagnitudeKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/MathMagnitudeKernels.cu.cs", method: "MathMagnitudeKernels.SingleILogBKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/MathMagnitudeKernels.cu.cs", method: "MathMagnitudeKernels.SingleMagnitudeKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/MathMaxMinKernels.cu.cs", method: "MathMaxMinKernels.DoubleClampKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/MathMaxMinKernels.cu.cs", method: "MathMaxMinKernels.DoubleMaxMinKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/MathMaxMinKernels.cu.cs", method: "MathMaxMinKernels.MixedOperandMaxKernel", kind: "Kernel", count: 1}
@@ -6808,6 +6875,116 @@
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.WriteStatic", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.WriteStatic", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.WriteStatic", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.AbsOfInteger", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.AbsOfInteger", reason: "UnsupportedForm", detail: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.AbsOfInteger", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Atomic", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Atomic", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Atomic", unsupported: "NativePlain:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Barrier", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Branches", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Branches", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsCallsThrower", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsCallsThrower", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsCallsThrower", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsQuiet", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsQuiet", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsQuiet", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsQuietTwice", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsQuietTwice", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsQuietTwice", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsThrower", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsThrower", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsThrower", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Clamped", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Clamped", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Clamped", unsupported: "NativePlain:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ClampedFloat", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ClampedFloat", reason: "UnsupportedForm", detail: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ClampedFloat", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CoalescesThroughTheOperator", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CoalescesThroughTheOperator", reason: "UnsupportedForm", detail: "NativePlain:IrCoalesce/-", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CoalescesThroughTheOperator", unsupported: "NativePlain:IrCoalesce/-", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsAtTheRoot", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsAtTheRoot", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsAtTheRoot", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsInAReturn", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsInAReturn", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsInAReturn", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.DivideByConstant", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.DivideByConstant", reason: "None", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.DivideByVariable", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.DivideByVariable", reason: "None", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.IgnoresArray", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.IgnoresArray", reason: "None", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LambdaNotCalled", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LambdaNotCalled", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LambdaThrows", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LambdaThrows", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LocalFunction", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LocalFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LocalFunctionThrows", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LocalFunctionThrows", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LocalsOnly", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LocalsOnly", reason: "OpaqueNode", detail: "UnsupportedOperation/ForStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.NarrowsEachElement", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.NarrowsEachElement", reason: "OpaqueNode", detail: "UnsupportedShape/CheckedStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Ping", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Ping", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Ping", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Pong", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Pong", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Pong", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsBadStatic", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsBadStatic", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsBadStatic", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsConstantStatic", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsConstantStatic", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsConstantStatic", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsElement", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsElement", reason: "UnsupportedForm", detail: "NativePlain:IrElementReference/None", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsElement", unsupported: "NativePlain:IrElementReference/None", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsLiteralLength", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsLiteralLength", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsLiteralLength", unsupported: "NativePlain:IrConstant/NonDeviceValue", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsLiteralLength", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsNullableValue", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsNullableValue", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsNullableValue", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsOptionalStringLength", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsOptionalStringLength", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsOptionalStringLength", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsOptionalStringLength", unsupported: "NativePlain:IrVariableReference/Type:String", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsStringLength", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsStringLength", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsStringLength", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsStringLength", unsupported: "NativePlain:IrVariableReference/Type:String", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Root", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Root", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Root", unsupported: "NativePlain:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Square", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Square", reason: "None", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Sum", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Sum", reason: "OpaqueNode", detail: "UnsupportedOperation/ForEachStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.SumOfNullable", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.SumOfNullable", reason: "OpaqueNode", detail: "UnsupportedOperation/ForEachStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.SwitchWithDiscard", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.SwitchWithDiscard", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchExpression", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.SwitchWithoutDiscard", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.SwitchWithoutDiscard", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchExpression", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ThrowExpression", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ThrowExpression", reason: "OpaqueNode", detail: "UnsupportedOperation/ThrowExpression", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Throws", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Throws", reason: "OpaqueNode", detail: "UnsupportedOperation/ThrowStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.UnwrapsNullable", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.UnwrapsNullable", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.UnwrapsNullable", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.WidensEachElement", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.WidensEachElement", reason: "OpaqueNode", detail: "UnsupportedOperation/ForEachStatement", count: 1}
+- {file: "TestCases/Analysis/ExpressionTrapCases.cs", method: "Traps.Divide", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ExpressionTrapCases.cs", method: "Traps.Divide", reason: "None", count: 1}
+- {file: "TestCases/Analysis/ExpressionTrapCases.cs", method: "Traps.Quiet", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/ExpressionTrapCases.cs", method: "Traps.Quiet", reason: "None", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.ActiveMaskDeviceWait", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.ActiveMaskWithUsing", kind: "Kernel", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.ActiveMaskWithUsingHelper", kind: "SuspendingDeviceFunction", count: 1}
@@ -9754,6 +9931,11 @@
 - {file: "TestCases/Diagnostics/MathClampInvertedBounds.cu.cs", method: "MathClampInvertedBoundsKernels.InvertedInDevice", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/MathClampInvertedBounds.cu.cs", method: "MathClampInvertedBoundsKernels.InvertedInDevice", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/MathClampInvertedBounds.cu.cs", method: "MathClampInvertedBoundsKernels.InvertedInDevice", unsupported: "NativePlain:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/MathMembers.cu.cs", method: "MathMemberKernels.Int128BigMulKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/MathMembers.cu.cs", method: "MathMemberKernels.MappedBigMulKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/MathMembers.cu.cs", method: "MathMemberKernels.MappedFloatingPointKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/MathMethodGroups.cu.cs", method: "MathMethodGroupDiagnosticKernels.OtherGroupsKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/MathMethodGroups.cu.cs", method: "MathMethodGroupDiagnosticKernels.WritableGroupsKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/MultidimensionalParameterDiagnostics.cs", method: "MultidimensionalParameterDiagnostics.MatrixParamKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/NameofString.cu.cs", method: "NameofStringKernels.NameofStringKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/NameofString.cu.cs", method: "NameofStringKernels.NullConstantLengthKernel", kind: "Kernel", count: 1}
@@ -11754,6 +11936,12 @@
 - {file: "TestCases/Ir/IrSplitLoweringCases.cs", method: "Cases.TakeLong", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Ir/IrSplitLoweringCases.cs", method: "Cases.TakeLong", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrSplitLoweringCases.cs", method: "Cases.TwoSplitStatements", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrTrapCases.cs", method: "Traps.Divide", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrTrapCases.cs", method: "Traps.Divide", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrTrapCases.cs", method: "Traps.IgnoresArray", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrTrapCases.cs", method: "Traps.IgnoresArray", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrTrapCases.cs", method: "Traps.Quiet", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrTrapCases.cs", method: "Traps.Quiet", reason: "None", count: 1}
 - {file: "TestCases/LabeledJumps/LabeledJumpPlanCases.cs", method: "LabeledJumpPlanCases.CountTwo", kind: "Iterator", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/ArrayGrowthGeneric.cu.cs", method: "ArrayGrowthGeneric.GrowthKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/ArrayTree3.cu.cs", method: "ArrayTree3.ArrayTreeKernel", kind: "Kernel", count: 1}
@@ -11845,10 +12033,16 @@
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.NullableThreeLevelOptionalViewAlone", kind: "Kernel", count: 1}
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.NullableViewFieldAndWholeArray", kind: "Kernel", count: 1}
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.OutViewBagAndSlice", kind: "Kernel", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.ReadOnlyViewPassedOn", kind: "Kernel", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.ReadOnlyViewPinned", kind: "Kernel", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.ReadOnlyViewsRead", kind: "Kernel", count: 1}
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.SingleArrayBagAlone", kind: "Kernel", count: 1}
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.SingleViewBagAlone", kind: "Kernel", count: 1}
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.SingleViewBagWithArrayCandidate", kind: "Kernel", count: 1}
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.StructWithTwoViewsAlone", kind: "Kernel", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.Sum", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.Sum", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.Sum", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.ThreeLevelOptionalViewAlone", kind: "Kernel", count: 1}
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.TwoArrayBagsAlone", kind: "Kernel", count: 1}
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.TwoDeepNestedViewFieldsAlone", kind: "Kernel", count: 1}

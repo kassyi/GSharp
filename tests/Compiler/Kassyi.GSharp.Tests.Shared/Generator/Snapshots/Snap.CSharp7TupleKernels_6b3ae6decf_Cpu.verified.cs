@@ -676,7 +676,7 @@ return;
 
 case 1:
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.o, __gsharp_ctx.t, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp7TupleKernels.Weigh(__gsharp_ctx.p), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7TupleKernels__TupleDeviceFunctionKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.o[__gsharp_ctx.t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7TupleKernels__TupleDeviceFunctionKernel) = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp7TupleKernels.Weigh(__gsharp_ctx.p);
 __gsharp_ctx.q = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp7TupleKernels.Make(__gsharp_ctx.t);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.o[__gsharp_ctx.t + 32], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7TupleKernels__TupleDeviceFunctionKernel + 1) = __gsharp_ctx.q.A * 10 + __gsharp_ctx.q.B;
 global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp7TupleKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7TupleKernels__Bump(ref __gsharp_ctx.p);

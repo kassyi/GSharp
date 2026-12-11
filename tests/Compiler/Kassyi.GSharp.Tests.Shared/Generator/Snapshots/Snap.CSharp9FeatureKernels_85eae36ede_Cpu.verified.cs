@@ -2999,7 +2999,7 @@ static int Dec(int x) => x - 1;
 [return: global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.TestMarker]
 static int Id([global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.TestMarker] int x) => x;
 #pragma warning disable CS0618
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, t, Inc(v) + Dec(v) * 3 + Id(v) * 5, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__LocalFunctionAttributesKernels__InlineKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__LocalFunctionAttributesKernels__InlineKernel + 1) = Inc(v) + Dec(v) * 3 + Id(v) * 5;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

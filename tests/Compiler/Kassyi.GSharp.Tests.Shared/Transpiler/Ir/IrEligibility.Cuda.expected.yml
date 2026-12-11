@@ -944,6 +944,7 @@
 - {file: "Differential/MarshalingBoundaryDifferentialKernels.cu.cs", method: "MarshalingBoundaryDifferentialKernels.SumTorture", unsupported: "Cuda:IrFieldReference/-", count: 21}
 - {file: "Differential/MarshalingBoundaryDifferentialKernels.cu.cs", method: "MarshalingBoundaryDifferentialKernels.WeightAutoMixed", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/-", count: 1}
 - {file: "Differential/MarshalingBoundaryDifferentialKernels.cu.cs", method: "MarshalingBoundaryDifferentialKernels.WeightAutoMixed", unsupported: "Cuda:IrFieldReference/-", count: 5}
+- {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.PokeSecond", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
 - {file: "Differential/MarshalingTwoFormsDifferentialKernels.cu.cs", method: "MarshalingTwoFormsDifferentialKernels.ProbeDeviceAdd", reason: "None", count: 1}
 - {file: "Differential/MethodGroupCastDifferentialKernels.cu.cs", method: "MethodGroupCastDifferentialKernels.Accumulate", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/MethodGroupCastDifferentialKernels.cu.cs", method: "MethodGroupCastDifferentialKernels.Accumulate", unsupported: "Cuda:IrAssignment/-", count: 1}
@@ -2401,6 +2402,14 @@
 - {file: "Runtime/IntegerDivisionCheckKernels.cu.cs", method: "DivisionRefHolder.Quotient", reason: "None", count: 1}
 - {file: "Runtime/IntegerDivisionCheckKernels.cu.cs", method: "Inner.Quotient", reason: "None", count: 1}
 - {file: "Runtime/IntegerDivisionCheckKernels.cu.cs", method: "IntegerDivisionCheckKernels.Remainder", reason: "None", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "Cuda:IrElementReference/None", count: 1}
+- {file: "Runtime/MathDivRemKernels.cu.cs", method: "MathDivRemKernels.Tick", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.AlwaysMinusOne", reason: "None", count: 1}
+- {file: "Runtime/MathMethodGroupKernels.cu.cs", method: "MathMethodGroupKernels.DivideThroughGroup", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleMemberAccessExpression", count: 1}
+- {file: "Runtime/MathSignFloatKernels.cu.cs", method: "MathSignFloatKernels.SignOf", reason: "UnsupportedForm", detail: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "Runtime/MathSignFloatKernels.cu.cs", method: "MathSignFloatKernels.SignOf", unsupported: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "Runtime/NonAsciiIdentifierKernels.cu.cs", method: "NonAsciiIdentifierKernels.計算", reason: "None", count: 1}
 - {file: "Runtime/ParallelAggregateKernels.cu.cs", method: "ParallelAggregateKernels.Square", reason: "None", count: 1}
 - {file: "Runtime/ParallelAggregateKernels.cu.cs", method: "ParallelAggregateKernels.Tid", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
@@ -3252,6 +3261,75 @@
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.WriteStatic", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.WriteStatic", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.WriteStatic", unsupported: "Cuda:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.AbsOfInteger", reason: "UnsupportedForm", detail: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.AbsOfInteger", unsupported: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Atomic", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Atomic", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Barrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Barrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Branches", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsCallsThrower", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsCallsThrower", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsQuiet", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsQuiet", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsQuietTwice", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsQuietTwice", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsThrower", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CallsThrower", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Clamped", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Clamped", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ClampedFloat", reason: "UnsupportedForm", detail: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ClampedFloat", unsupported: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CoalescesThroughTheOperator", reason: "UnsupportedForm", detail: "Cuda:IrCoalesce/-", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.CoalescesThroughTheOperator", unsupported: "Cuda:IrCoalesce/-", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsAtTheRoot", reason: "UnsupportedForm", detail: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsAtTheRoot", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsInAReturn", reason: "UnsupportedForm", detail: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ConvertsInAReturn", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.DivideByConstant", reason: "None", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.DivideByVariable", reason: "None", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.IgnoresArray", reason: "None", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LambdaNotCalled", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LambdaThrows", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LocalFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LocalFunctionThrows", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.LocalsOnly", reason: "OpaqueNode", detail: "UnsupportedOperation/ForStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.NarrowsEachElement", reason: "OpaqueNode", detail: "UnsupportedShape/CheckedStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Ping", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Ping", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Pong", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Pong", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsBadStatic", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsBadStatic", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsConstantStatic", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsConstantStatic", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsElement", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/None", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsElement", unsupported: "Cuda:IrElementReference/None", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsLiteralLength", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsLiteralLength", unsupported: "Cuda:IrConstant/NonDeviceValue", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsLiteralLength", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsNullableValue", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsNullableValue", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsOptionalStringLength", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsOptionalStringLength", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsOptionalStringLength", unsupported: "Cuda:IrVariableReference/Type:String", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsStringLength", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsStringLength", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ReadsStringLength", unsupported: "Cuda:IrVariableReference/Type:String", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Root", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Root", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Square", reason: "None", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Sum", reason: "OpaqueNode", detail: "UnsupportedOperation/ForEachStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.SumOfNullable", reason: "OpaqueNode", detail: "UnsupportedOperation/ForEachStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.SwitchWithDiscard", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchExpression", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.SwitchWithoutDiscard", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchExpression", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.ThrowExpression", reason: "OpaqueNode", detail: "UnsupportedOperation/ThrowExpression", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.Throws", reason: "OpaqueNode", detail: "UnsupportedOperation/ThrowStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.UnwrapsNullable", reason: "UnsupportedForm", detail: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.UnwrapsNullable", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.WidensEachElement", reason: "OpaqueNode", detail: "UnsupportedOperation/ForEachStatement", count: 1}
+- {file: "TestCases/Analysis/ExpressionTrapCases.cs", method: "Traps.Divide", reason: "None", count: 1}
+- {file: "TestCases/Analysis/ExpressionTrapCases.cs", method: "Traps.Quiet", reason: "None", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.ActiveMaskDeviceWait", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.ActiveMaskDeviceWait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.ActiveMaskDeviceWait", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
@@ -6272,6 +6350,9 @@
 - {file: "TestCases/Ir/IrSplitLoweringCases.cs", method: "Cases.SuspendOut", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrSplitLoweringCases.cs", method: "Cases.SuspendOut", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrSplitLoweringCases.cs", method: "Cases.TakeLong", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrTrapCases.cs", method: "Traps.Divide", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrTrapCases.cs", method: "Traps.IgnoresArray", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrTrapCases.cs", method: "Traps.Quiet", reason: "None", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructDeviceFunction.cu.cs", method: "CyclicStructDeviceFunction.Read", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/-", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructDeviceFunction.cu.cs", method: "CyclicStructDeviceFunction.Read", unsupported: "Cuda:IrFieldReference/-", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructLocal.cu.cs", method: "CyclicStructLocal.Make", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
@@ -6282,6 +6363,8 @@
 - {file: "TestCases/MacroOperatorTranspilation.cu.cs", method: "DummyKernels.DummyOp", reason: "None", count: 1}
 - {file: "TestCases/MacroOperatorTranspilation.cu.cs", method: "DummyKernels.DummyShiftOp", reason: "None", count: 1}
 - {file: "TestCases/MacroOperatorTranspilation.cu.cs", method: "DummyKernels.DummyUnaryOp", reason: "None", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.Sum", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.Sum", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Marshaling/ProtectedNestedLauncherSource.cs", method: "ProtectedLauncherBase.SumProtectedPayload", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
 - {file: "TestCases/Marshaling/ProtectedNestedLauncherSource.cs", method: "ProtectedLauncherBase.SumProtectedPayload", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Marshaling/ProtectedNestedLauncherSource.cs", method: "ProtectedLauncherBase.SumProtectedPayload", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}

@@ -1533,7 +1533,7 @@ case 0:
 {
 const int K = 7;
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, tid, global::Kassyi.GSharp.Tests.Shared.Syntax.LocalConstCaseLabelKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__LocalConstCaseLabelKernels__AddIn(K, tid), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalConstCaseLabelKernels__InArgumentLocalConstKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalConstCaseLabelKernels__InArgumentLocalConstKernel) = global::Kassyi.GSharp.Tests.Shared.Syntax.LocalConstCaseLabelKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__LocalConstCaseLabelKernels__AddIn(K, tid);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

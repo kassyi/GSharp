@@ -3397,7 +3397,7 @@ A = v
 s.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__RoMember__Bump();
 s.Q = s.Q + 1;
 int peeked = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.ReadOnlyMembersKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ReadOnlyMembersKernels__Peek(in s);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, t, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.ReadOnlyMembersKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ReadOnlyMembersKernels__ReadIn(in s) + s.Count + peeked, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ReadOnlyMembersKernels__InlineKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ReadOnlyMembersKernels__InlineKernel + 1) = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.ReadOnlyMembersKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ReadOnlyMembersKernels__ReadIn(in s) + s.Count + peeked;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -4080,7 +4080,7 @@ case 1:
 {
 __gsharp_ctx.s.Q = __gsharp_ctx.s.Q + 1;
 int peeked = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.ReadOnlyMembersKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ReadOnlyMembersKernels__Peek(in __gsharp_ctx.s);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.o, __gsharp_ctx.t, global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.ReadOnlyMembersKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ReadOnlyMembersKernels__ReadIn(in __gsharp_ctx.s) + __gsharp_ctx.s.Count + peeked, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ReadOnlyMembersKernels__BarrierKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.o[__gsharp_ctx.t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ReadOnlyMembersKernels__BarrierKernel + 1) = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.ReadOnlyMembersKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ReadOnlyMembersKernels__ReadIn(in __gsharp_ctx.s) + __gsharp_ctx.s.Count + peeked;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

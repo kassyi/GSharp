@@ -1942,7 +1942,7 @@ case 2:
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.values[__gsharp_ctx.tid * 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__MixedSignPromotionKernels__AcrossBarrierKernel + 2) = __gsharp_ctx.sum;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.flags[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__MixedSignPromotionKernels__AcrossBarrierKernel + 3) = __gsharp_ctx.u < __gsharp_ctx.n ? 1 : 0;
 int k = __gsharp_ctx.tid;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(__gsharp_ctx.values, __gsharp_ctx.tid * 2 + 1, global::Kassyi.GSharp.Tests.Shared.Syntax.MixedSignPromotionKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__MixedSignPromotionKernels__TakeFive(ref k) + k, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__MixedSignPromotionKernels__AcrossBarrierKernel + 4);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.values[__gsharp_ctx.tid * 2 + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__MixedSignPromotionKernels__AcrossBarrierKernel + 4) = global::Kassyi.GSharp.Tests.Shared.Syntax.MixedSignPromotionKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__MixedSignPromotionKernels__TakeFive(ref k) + k;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

@@ -185,13 +185,69 @@ public sealed class GridBarrierTests
         Assert.All(result, static value => Assert.Equal(Untouched, value));
     }
 
-    private static void AssertGridSyncAfterFail(int[] keys)
+    // [WHY] A launch of one block waits with block barriers instead of the global counter. Thread 5 fails before the
+    // barrier and the other threads reach it; none of them may run the code after it, as with several blocks.
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task GridBarrier_OneBlockOneThreadFails_NoThreadPassesBarrier()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        var keys = new int[BlockSize];
+        keys[5] = GridBarrierKernels.FailKey;
+        int[] result = Filled(keys.Length);
+
+        var launch = Task.Run(() => Assert.Throws<SwitchExpressionException>(() =>
+            GridBarrierKernels.LaunchWholeBlockFailsBeforeGridSyncKernel(keys, result, gridDimX: 1u,
+                blockDimX: BlockSize)));
+        var ex = await launch.WaitAsync(TimeSpan.FromSeconds(30));
+
+        Assert.Equal("(5,0,0)", ex.Data["GSharp.ThreadIndex"]);
+        Assert.All(result, static value => Assert.Equal(Untouched, value));
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void GridBarrier_OneBlockPartOfEveryWarpFails_NoThreadPassesBarrier()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        // Every third thread fails, thread 0 among them; thread 1 writes the block value
+        var keys = new int[BlockSize];
+        for (int i = 0; i < keys.Length; i++)
+        {
+            keys[i] = i % 3 == 0 ? GridBarrierKernels.FailKey : i % 2;
+        }
+
+        AssertGridSyncAfterFail(keys, blocks: 1);
+    }
+
+    // Each value is the number of rounds only if every barrier of the one block waited for the other warps and made
+    // their writes visible
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void GridBarrier_OneBlock_ExecutesThousandRoundsExactly()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        const int ThreadsPerBlock = 1024;
+        const int ThousandRounds = 1000;
+        var buffer = new int[2 * ThreadsPerBlock];
+
+        GridBarrierKernels.LaunchNextWarpRoundsKernel(buffer, ThousandRounds, gridDimX: 1u,
+            blockDimX: ThreadsPerBlock);
+
+        // An even number of rounds ends in the first half
+        for (int i = 0; i < ThreadsPerBlock; i++)
+        {
+            Assert.Equal(ThousandRounds, buffer[i]);
+        }
+    }
+
+    private static void AssertGridSyncAfterFail(int[] keys, int blocks = Blocks)
     {
         int[] result = Filled(keys.Length);
-        var blockValues = new int[Blocks];
+        var blockValues = new int[blocks];
 
         var ex = Assert.Throws<SwitchExpressionException>(() =>
-            GridBarrierKernels.LaunchGridSyncAfterFailKernel(keys, Rounds, blockValues, result, gridDimX: Blocks,
+            GridBarrierKernels.LaunchGridSyncAfterFailKernel(keys, Rounds, blockValues, result, gridDimX: (uint)blocks,
                 blockDimX: BlockSize));
         Assert.Null(ex.InnerException);
 

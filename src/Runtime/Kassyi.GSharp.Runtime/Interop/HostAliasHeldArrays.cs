@@ -60,6 +60,7 @@ public sealed class HostAliasHeldArrays
         public int CudaAlignment;
         public int Conversion;
         public bool CopiesBack;
+        public bool ReadOnly;
         public bool RequiresTypedArray;
         public CopySharer Sharer;
     }
@@ -72,6 +73,13 @@ public sealed class HostAliasHeldArrays
     /// that two arguments hold is copied back when either does (provided the view itself is writable).
     /// </summary>
     public bool CopiesBack { get; set; }
+
+    /// <summary>
+    /// Whether the kernel can write the views of the argument whose arrays and views are being added, though they are
+    /// read-only (<c>ReadOnlyMemory&lt;T&gt;</c>): it pins them or takes their address. They are then compared as
+    /// writable views, so a read-only view of the same memory shares their copy and sees the writes.
+    /// </summary>
+    public bool ViewsMayBeWritten { get; set; }
 
     /// <summary>
     /// Maps a converted host element type to the launcher's conversion key and device element size, so that a held
@@ -175,6 +183,7 @@ public sealed class HostAliasHeldArrays
             CudaAlignment = cudaAlignment == 0 ? deviceAlignment : cudaAlignment,
             Conversion = conversionKey,
             CopiesBack = CopiesBack && writable,
+            ReadOnly = !writable && !ViewsMayBeWritten,
             RequiresTypedArray = requiresTypedArray,
             Sharer = ShareCopyView<T>
         });
@@ -301,7 +310,9 @@ public sealed class HostAliasHeldArrays
             _heldRanges[at + 4] = entry.Alignment;
             _heldRanges[at + 5] = entry.Conversion;
             var back = entry.CopiesBack ? HostAliasGroups.CopiesBack : 0;
-            _heldTraits[i] = (byte)(HostAliasGroups.CopiesIn | back | whole);
+            // [WHY] Not CopiesBack: an [In] Memory<T> view is not copied back and the kernel still writes it
+            var readOnly = entry.ReadOnly ? HostAliasGroups.ReadOnly : 0;
+            _heldTraits[i] = (byte)(HostAliasGroups.CopiesIn | back | whole | readOnly);
             _heldCudaAlignments[i] = entry.CudaAlignment;
         }
 

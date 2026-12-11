@@ -4183,7 +4183,7 @@ return;
 int x = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in xs[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageControlAndResourceDifferentialKernels__StaticLocalFunctionKernel) & 0x3FF;
 int y = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ys[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageControlAndResourceDifferentialKernels__StaticLocalFunctionKernel + 1) & 0x3FF;
 static int StaticBlend(int u, int v) => (u * 3) - v + 7;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, tid, StaticBlend(x, y), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageControlAndResourceDifferentialKernels__StaticLocalFunctionKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageControlAndResourceDifferentialKernels__StaticLocalFunctionKernel + 2) = StaticBlend(x, y);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
