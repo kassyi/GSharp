@@ -30,4 +30,13 @@ public struct DimensionContext
     /// leaves a result a few units below it. The default (<see langword="false"/>) gives the exact floor.
     /// </summary>
     public bool SkipsFloorCorrection;
+    /// <summary>The index of the first level of the inverse square root ladder that this launch runs.</summary>
+    public int LadderFirstLevel;
+    /// <summary>The index after the last level of the inverse square root ladder that this launch runs.</summary>
+    public int LadderLevelEnd;
+    /// <summary>
+    /// The word of the ladder trace where the <c>Y</c> of the first level of this launch is written; the seed is
+    /// words 0 and 1.
+    /// </summary>
+    public int LadderTraceOffset;
 }

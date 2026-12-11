@@ -22,6 +22,12 @@ public static partial class GpuBigIntDivRemKernels
     /// </summary>
     public const uint NWordBarrettCorrectionFailed = 5u;
 
+    /// <summary>
+    /// The correction status written when a level of the inverse square root ladder has a residual below zero or too
+    /// wide for its scaled value: the initial guess or a level is wrong, or the operand is not normalized.
+    /// </summary>
+    public const uint InverseSqrtLadderResidualOutOfRange = 6u;
+
     /// <summary>The most subtractions of the modulus that the n-word Barrett correction makes.</summary>
     public const int NWordBarrettMaxCorrections = 2;
 

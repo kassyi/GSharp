@@ -77,6 +77,7 @@ public class GpuWorkspace : IGpuResourceScope
     private readonly DefaultGpuMemoryManager? _manager;
     private int _disposed;
     private int _inverseSqrtDoublingRuns;
+    private int _inverseSqrtLadderRuns;
     private readonly List<IDisposable> _trackedResources = [];
 
     /// <summary>
@@ -184,6 +185,15 @@ public class GpuWorkspace : IGpuResourceScope
 
     /// <summary>Counts an inverse square root computed by precision doubling.</summary>
     internal void CountInverseSqrtDoubling() => Interlocked.Increment(ref _inverseSqrtDoublingRuns);
+
+    /// <summary>
+    /// Gets the number of approximate inverse square roots this workspace computed by the precision-doubling ladder
+    /// kernel, which the tests read to see which path ran.
+    /// </summary>
+    internal int InverseSqrtLadderRuns => Volatile.Read(ref _inverseSqrtLadderRuns);
+
+    /// <summary>Counts an approximate inverse square root computed by the precision-doubling ladder kernel.</summary>
+    internal void CountInverseSqrtLadder() => Interlocked.Increment(ref _inverseSqrtLadderRuns);
 
     /// <summary>
     /// Gets the device copies of the constants that the big-float transcendental functions share (ln 2), uploaded on
@@ -525,6 +535,14 @@ public class GpuWorkspace : IGpuResourceScope
 
     internal void RecordInverseSqrtMegaLaunchShape(uint blockDim, uint gridDim, uint sharedMemBytes) =>
         _launchRecord.RecordInverseSqrtMegaLaunchShape(blockDim, gridDim, sharedMemBytes);
+
+    internal GpuWorkspaceLaunchRecord.LadderLaunchShapes LastInverseSqrtLadderLaunchShapes =>
+        _launchRecord.LastInverseSqrtLadderLaunchShapes;
+
+    internal void RecordInverseSqrtLadderLaunchShapes(
+        BigNum.Providers.Handlers.CooperativeMegaKernelLauncher.LaunchShape singleBlock,
+        BigNum.Providers.Handlers.CooperativeMegaKernelLauncher.LaunchShape? full) =>
+        _launchRecord.RecordInverseSqrtLadderLaunchShapes(singleBlock, full);
 
     internal BigNum.Providers.Handlers.CooperativeMegaKernelLauncher.LaunchShape LastReciprocalMegaLaunchShape =>
         _launchRecord.LastReciprocalMegaLaunchShape;

@@ -12,6 +12,7 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
 internal static class CooperativeMegaKernelLauncher
 {
     private const string InverseSqrtKernelName = "GpuBigIntSqrtKernels.InverseSqrtNewtonRaphsonMegaKernel";
+    private const string InverseSqrtLadderKernelName = "GpuBigIntSqrtKernels.InverseSqrtLadderMegaKernel";
     private const string ReciprocalKernelName = "GpuBigIntDivRemKernels.ReciprocalNewtonRaphsonMegaKernel";
     internal const string ModPowKernelName = "GpuBigIntDivRemKernels.ModPowNttMegaKernel";
 
@@ -25,6 +26,243 @@ internal static class CooperativeMegaKernelLauncher
     {
         get => s_candidateBlockSizesOverride.Value?.Candidates;
         set => s_candidateBlockSizesOverride.Value = value is null ? null : new OverrideState(value);
+    }
+
+    /// <summary>
+    /// The longest transform, in points, of a level of the inverse square root ladder that the first launch runs in
+    /// one block; the levels above it run on the grid of the widest level.
+    /// </summary>
+    internal const int InverseSqrtLadderSingleBlockMaxLength = GpuBigIntNttKernels.SharedRowMaxTransformLength;
+
+    private static readonly AsyncLocal<int?> s_inverseSqrtLadderMinWordsOverride = new();
+    private static readonly AsyncLocal<int?> s_inverseSqrtLadderSingleBlockMaxLengthOverride = new();
+    private static readonly AsyncLocal<bool?> s_inverseSqrtLadderCheckOverride = new();
+    private static readonly AsyncLocal<GpuBigUInt?> s_inverseSqrtLadderTraceOverride = new();
+
+    /// <summary>
+    /// Gets or sets the fewest operand words at which the approximate inverse square root runs the precision-doubling
+    /// ladder instead of the Newton-Raphson iterations; null (the default) never runs it. An operand of one word
+    /// never does either.
+    /// </summary>
+    internal static int? InverseSqrtLadderMinWordsOverride
+    {
+        get => s_inverseSqrtLadderMinWordsOverride.Value;
+        set => s_inverseSqrtLadderMinWordsOverride.Value = value;
+    }
+
+    /// <summary>
+    /// Gets or sets the longest transform, in points, that the first launch of the ladder runs in one block, for tests
+    /// and measurements; null (the default) is <see cref="InverseSqrtLadderSingleBlockMaxLength"/>.
+    /// </summary>
+    internal static int? InverseSqrtLadderSingleBlockMaxLengthOverride
+    {
+        get => s_inverseSqrtLadderSingleBlockMaxLengthOverride.Value;
+        set => s_inverseSqrtLadderSingleBlockMaxLengthOverride.Value = value;
+    }
+
+    /// <summary>
+    /// Gets or sets whether the ladder checks the residual of every level on the device; null (the default) checks in
+    /// a Debug build only.
+    /// </summary>
+    internal static bool? InverseSqrtLadderCheckOverride
+    {
+        get => s_inverseSqrtLadderCheckOverride.Value;
+        set => s_inverseSqrtLadderCheckOverride.Value = value;
+    }
+
+    /// <summary>
+    /// Gets or sets the buffer that receives the seed (words 0 and 1) and then the <c>Y</c> of every level of the
+    /// ladder, for tests; it needs <c>2 + sum of the level words</c> words. Null (the default) records nothing.
+    /// </summary>
+    internal static GpuBigUInt? InverseSqrtLadderTraceOverride
+    {
+        get => s_inverseSqrtLadderTraceOverride.Value;
+        set => s_inverseSqrtLadderTraceOverride.Value = value;
+    }
+
+    /// <summary>
+    /// The inverse square root of <paramref name="targetOperand"/> by the precision-doubling ladder: the result of
+    /// the approximate Newton-Raphson kernel (never above <c>floor(2^B / sqrt(a))</c>, within
+    /// <see cref="GpuBigIntDivRem.ApproximateInverseSqrtMaxError"/> below it), from the two-word
+    /// <paramref name="seed"/>. The levels whose transforms fit <see cref="InverseSqrtLadderSingleBlockMaxLength"/>
+    /// points run in one launch of one block, the others in a second launch of the widest level's shape, on the same
+    /// stream with no wait between them.
+    /// </summary>
+    internal static void InverseSqrtLadderMega(
+        KernelAdvancedMathHandler handler,
+        GpuWorkspace workspace,
+        GpuBigUInt targetOperand,
+        GpuBigUInt resultBuffer,
+        BigInteger seed,
+        int marginWords)
+    {
+        var h = targetOperand.NumWords;
+        var schedule = InverseSqrtLadderSchedule.Build(h, marginWords);
+        var levelCount = schedule.LevelCount;
+        var singleBlockMaxLength = InverseSqrtLadderSingleBlockMaxLengthOverride
+            ?? InverseSqrtLadderSingleBlockMaxLength;
+        var firstFullLevel = FirstLevelAbove(schedule, singleBlockMaxLength);
+        var lastLevel = schedule.Levels[levelCount - 1];
+        var maxWords = lastLevel.P;
+        var maxProductWords = ProductWords(lastLevel);
+        var maxDw = 0;
+        var traceWords = 2;
+        foreach (var level in schedule.Levels)
+        {
+            maxDw = Math.Max(maxDw, level.Dw);
+            traceWords += level.P;
+        }
+
+        var trace = InverseSqrtLadderTraceOverride;
+        if (trace is { } traceBuffer && traceBuffer.NumWords < traceWords)
+        {
+            throw new ArgumentException(
+                $"The ladder trace needs {traceWords} words for {levelCount} levels, but the buffer has "
+                + $"{traceBuffer.NumWords}.");
+        }
+
+        // Levels below the break take one block; a ladder that ends below it has one launch only
+        var singleBlockShape = PrepareLaunchShape(
+            workspace,
+            NttWorkspaceBuffers.MegaKernelResidueCount32,
+            ProductWords(schedule.Levels[firstFullLevel - 1]),
+            static () => GpuBigIntSqrtKernels.ResolveInverseSqrtLadderMegaKernel(),
+            InverseSqrtLadderKernelName,
+            smCount: 1);
+        var fullShape = firstFullLevel < levelCount
+            ? PrepareLaunchShape(
+                workspace,
+                NttWorkspaceBuffers.MegaKernelResidueCount32,
+                maxProductWords,
+                static () => GpuBigIntSqrtKernels.ResolveInverseSqrtLadderMegaKernel(),
+                InverseSqrtLadderKernelName)
+            : (LaunchShape?)null;
+
+        // The kernel resolves carries in chunks of one launch block, so the smaller block sizes the block carries
+        var carryChunkSize = (int)(fullShape is { } full ? Math.Min(singleBlockShape.BlockDim, full.BlockDim)
+            : singleBlockShape.BlockDim);
+        using var buffers = new NttWorkspaceBuffers(
+            workspace, NttWorkspaceBuffers.MegaKernelResidueCount32, maxProductWords, maxProductWords, carryChunkSize,
+            handler);
+        using var carryBuffer = workspace.RentTemp(2);
+
+        KernelAdvancedMathHandler.ThrowIfBlockCarriesTooSmall(
+            buffers.BlockCarries.NumWords, ProductWords(schedule.Levels[firstFullLevel - 1]),
+            (int)singleBlockShape.BlockDim);
+        if (fullShape is { } fullShapeChecked)
+        {
+            KernelAdvancedMathHandler.ThrowIfBlockCarriesTooSmall(
+                buffers.BlockCarries.NumWords, maxProductWords, (int)fullShapeChecked.BlockDim);
+        }
+
+        var checksResidual = InverseSqrtLadderCheckOverride ?? IsDebugBuild;
+        using var levelTable = CreateDeviceWords(
+            workspace, InverseSqrtLadderTable.Create(schedule, buffers.TransformLength, checksResidual));
+        using var product = new GpuBigUInt(workspace, maxProductWords);
+        using var diff = new GpuBigUInt(workspace, maxProductWords);
+        using var small = new GpuBigUInt(workspace, Math.Max(2, maxDw));
+        using var yEven = new GpuBigUInt(workspace, maxWords);
+        using var yOdd = new GpuBigUInt(workspace, maxWords);
+        WriteSeed(workspace, yEven, seed);
+
+        var ctx = BuildSqrtContext(targetOperand, resultBuffer, null, h, marginWords, 32 * h, 32 * marginWords, 0,
+            buffers, small, product, diff, yEven, yOdd, carryBuffer);
+        ctx.CorrectionStatus = workspace.CorrectionStatusProxy;
+        ctx.LadderLevels = levelTable.ToProxy();
+        if (trace is { } tracePointer)
+        {
+            ctx.LadderTrace = tracePointer.ToProxy();
+        }
+
+        // The seed is words 0 and 1 of the trace, then the levels one after the other
+        ctx.Dimensions.LadderFirstLevel = 0;
+        ctx.Dimensions.LadderLevelEnd = firstFullLevel;
+        ctx.Dimensions.LadderTraceOffset = 2;
+        LaunchInverseSqrtLadderMegaKernel(workspace, in ctx, singleBlockShape);
+
+        if (fullShape is { } fullLaunch)
+        {
+            var traceOffset = 2;
+            for (var i = 0; i < firstFullLevel; i++)
+            {
+                traceOffset += schedule.Levels[i].P;
+            }
+
+            ctx.Dimensions.LadderFirstLevel = firstFullLevel;
+            ctx.Dimensions.LadderLevelEnd = levelCount;
+            ctx.Dimensions.LadderTraceOffset = traceOffset;
+            LaunchInverseSqrtLadderMegaKernel(workspace, in ctx, fullLaunch);
+        }
+
+        workspace.RecordInverseSqrtLadderLaunchShapes(singleBlockShape, fullShape);
+        workspace.CountInverseSqrtLadder();
+        workspace.CorrectionStatus?.MarkPending();
+    }
+
+    private static bool IsDebugBuild =>
+#if DEBUG
+        true;
+#else
+        false;
+#endif
+
+    // The words of the product A_k * S of a level, the widest product of the level
+    private static int ProductWords(in InverseSqrtLadderLevel level) => level.P + 1 + level.AWords;
+
+    // The index of the first level whose transform is longer than maxLength, or the level count when none is; the
+    // lengths never decrease, so the levels before it are one launch. The first level must fit.
+    private static int FirstLevelAbove(InverseSqrtLadderSchedule schedule, int maxLength)
+    {
+        var levels = schedule.Levels;
+        var first = levels.Length;
+        for (var i = 0; i < levels.Length; i++)
+        {
+            if (i > 0 && levels[i].Length < levels[i - 1].Length)
+            {
+                throw new InvalidOperationException(
+                    $"The transform length of ladder level {i} ({levels[i].Length}) is below the one before it.");
+            }
+
+            if (first == levels.Length && levels[i].Length > maxLength)
+            {
+                first = i;
+            }
+        }
+
+        if (first == 0)
+        {
+            throw new InvalidOperationException(
+                $"The first ladder level has a transform of {levels[0].Length} points, more than the {maxLength} of "
+                + "a single block.");
+        }
+
+        return first;
+    }
+
+    // Uploads the host words into a device number of the same size
+    private static GpuBigUInt CreateDeviceWords(GpuWorkspace workspace, uint[] words)
+    {
+        var device = new GpuBigUInt(workspace, words.Length);
+        try
+        {
+            // No stream synchronization: see CreateBitRunConstant
+            workspace.Provider.CopyHostToDevice(device.DevicePointer, words, words.Length, workspace.Stream);
+        }
+        catch
+        {
+            device.Dispose();
+            throw;
+        }
+
+        return device;
+    }
+
+    // Writes the 2 words of the seed into the first words of y
+    private static void WriteSeed(GpuWorkspace workspace, GpuBigUInt y, BigInteger seed)
+    {
+        var words = new uint[2];
+        seed.WriteLimbs(words);
+        workspace.Provider.CopyHostToDevice(y.DevicePointer, words, words.Length, workspace.Stream);
     }
 
     internal static void InverseSqrtMega(
@@ -437,7 +675,7 @@ internal static class CooperativeMegaKernelLauncher
     }
 
     private static GpuBigIntSqrtKernels.AotContexts.NewtonRaphson BuildSqrtContext(
-        GpuBigUInt targetOperand, GpuBigUInt resultBuffer, GpuBigUInt constant3,
+        GpuBigUInt targetOperand, GpuBigUInt resultBuffer, GpuBigUInt? constant3,
         int n, int marginWords, int actualBits, int marginBits, int iterations,
         in NttWorkspaceBuffers buffers, GpuBigUInt xSquared, GpuBigUInt axSquared,
         GpuBigUInt diff, GpuBigUInt nextXUnshifted, GpuBigUInt nextXShifted, GpuBigUInt carryBuffer)
@@ -448,7 +686,7 @@ internal static class CooperativeMegaKernelLauncher
             {
                 TargetOperand = targetOperand.ToProxy(),
                 ResultBuffer = resultBuffer.ToProxy(),
-                Constant3 = constant3.ToProxy()
+                Constant3 = constant3 is { } constant ? constant.ToProxy() : default
             },
             Dimensions = new GpuBigIntSqrtKernels.AotContexts.Dimension
             {
@@ -550,6 +788,19 @@ internal static class CooperativeMegaKernelLauncher
         GpuBigIntSqrtKernels.LaunchInverseSqrtNewtonRaphsonMegaKernelPtr(
             ctx,
             gridDimX: gridDimX, blockDimX: blockDimX, sharedMemBytes: sharedMemBytes,
+            hStream: workspace.Stream);
+    }
+
+    private static void LaunchInverseSqrtLadderMegaKernel(
+        GpuWorkspace workspace,
+        in GpuBigIntSqrtKernels.AotContexts.NewtonRaphson ctx,
+        LaunchShape shape)
+    {
+        NttWorkspaceBuffers.ThrowIfUnsupportedResidueCount(
+            ctx.Ntt.ResidueCount, NttWorkspaceBuffers.MegaKernelResidueCount32);
+        GpuBigIntSqrtKernels.LaunchInverseSqrtLadderMegaKernelPtr(
+            ctx,
+            gridDimX: shape.GridDim, blockDimX: shape.BlockDim, sharedMemBytes: shape.SharedMemBytes,
             hStream: workspace.Stream);
     }
 

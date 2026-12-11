@@ -60,9 +60,39 @@ public static partial class GpuBigIntDivRem
     {
         var operand = targetOperand.AsBorrowedBigUInt();
         var result = resultBuffer.AsBorrowedBigUInt();
+        if (TryApproximateInverseSqrtLadder(operand, result, marginWords))
+        {
+            return;
+        }
+
         PrepareInverseSqrt(operand, result, marginWords, out var actualBits, out var iterations);
         operand.Workspace.Provider.ApproximateInverseSqrtMega(
             operand.Workspace, operand, result, marginWords, actualBits, iterations);
+    }
+
+    // Runs the precision-doubling ladder when the operand has at least the words that the ladder is switched on at
+    // (never by default), is normalized (bit length 32n or 32n - 1, which the ladder needs) and has 2 words or more.
+    // An operand that does not qualify, a result buffer of the wrong size and a provider without the ladder leave
+    // everything to the Newton-Raphson iterations, which report the errors.
+    private static bool TryApproximateInverseSqrtLadder(GpuBigUInt operand, GpuBigUInt result, int marginWords)
+    {
+        var n = operand.NumWords;
+        if (CooperativeMegaKernelLauncher.InverseSqrtLadderMinWordsOverride is not { } minWords || n < minWords
+            || n < 2 || result.NumWords != n + marginWords)
+        {
+            return false;
+        }
+
+        var workspace = operand.Workspace;
+        workspace.Provider.ReadLeadingBits(workspace, operand, out var actualBits, out var leadingBits);
+        if (actualBits < 32 * n - 1)
+        {
+            return false;
+        }
+
+        // Y0 ~ 2^(16n + 62) / sqrt(a), the two-word first level of the ladder
+        var seed = InitialGuessSquareRootFromLeadingBits(actualBits, leadingBits, 16 * n + 62);
+        return workspace.Provider.TryApproximateInverseSqrtLadderMega(workspace, operand, result, marginWords, seed);
     }
 
     // Validates the inverse-square-root buffers, writes the initial guess and computes the Newton iteration count.
