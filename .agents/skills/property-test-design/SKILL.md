@@ -67,6 +67,15 @@ Branches that numeric code often misses:
 - The q̂ correction of Knuth D and its rare add-back step (build an input by hand that reaches it)
 - Parallel boundaries: lengths around warp and block sizes (31 / 32 / 33, 1023 / 1024 / 1025), lengths that the thread count does not divide
 - Both sides of an algorithm-switch threshold (schoolbook / Karatsuba / NTT, ...)
+- The sign boundary of a 32n-bit integer: 2^(32n-1), 2^(32n-1) - 1, -2^(32n-1), and a value whose top word alone is `0x80000000`
+- Zero and one as special cases: exponent 0, modulus 1, divisor 1, an array of 0 words
+- Exponents and shift counts that wrap an `int`: a negative count, a count at or above the bit width, `int.MinValue`
+- An output that is, or overlaps, one of the inputs (`BigIntRef` shifts, `DivRem` aliasing)
+- A reused pool buffer: fill it with a non-zero pattern before the call, since a zero-filled buffer hides values left from an earlier use
+- Graph capture where a host buffer lives shorter than the capture
+- A partial warp: the last grid-stride round, where only some lanes of a warp are active
+
+Recompute constants (NTT primes, Barrett factors, CRT coefficients) with `python -I -c` and write the results into the test as expected values; take expected values from `System.Numerics.BigInteger` or Python integers, never from another function of the same library.
 
 Confirm that each input runs the lines it targets with `just coverage-diff` (`scripts/human/coverage-diff.js` in [agent-scripts.md](../../rules/agent-scripts.md)). It lists the changed lines that no test executed. It cannot measure lines inside a GPU kernel; for those, build the input on the host so that it meets the branch condition, and write the reason in a comment on the test.
 
