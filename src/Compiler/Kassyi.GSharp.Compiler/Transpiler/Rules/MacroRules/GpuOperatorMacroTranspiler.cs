@@ -328,7 +328,8 @@ internal static class GpuOperatorMacroTranspiler
                     break;
                 case { Kind: MacroArgumentKind.Operand, Spills: true, Operand: { } operand }:
                     temps[(int)argument.Role] = EvaluationOrder.DeclareTemp(ref context, operand,
-                        argument.IsPassedByReference);
+                        argument.IsPassedByReference &&
+                        !CopiesSpilledOperand(operand, argument, context.Query.SemanticModel));
                     break;
             }
         }
@@ -402,6 +403,13 @@ internal static class GpuOperatorMacroTranspiler
         }
     }
 
+    // Whether a spilled operand passed by reference is copied into a value temporary rather than bound with auto&&:
+    // a C++ lvalue that is a C# value (an element of a non-variable inline array, which points into a temporary that
+    // ends with the declaration, an auto-property, a conditional or an assignment), as call arguments do
+    // (EvaluationOrder.IsPassedAsLocation)
+    private static bool CopiesSpilledOperand(ExpressionSyntax operand, in MacroArgument argument, SemanticModel model) =>
+        argument.IsPassedByReference && RefSyntaxHelper.NeedsTemporaryValueCopy(operand, model);
+
     // <operand> or &<operand> (or its temporary), after a comma unless it is the first argument; nothing when the
     // operator has no such operand
     private static void AppendOperand(ExpressionSyntax operand, int temp, in MacroArgument argument,
@@ -409,8 +417,10 @@ internal static class GpuOperatorMacroTranspiler
     {
         if (temp >= 0)
         {
+            var model = context.Query.SemanticModel;
             context.Emitter.Writer.AppendIf(
-                argument.IsPassedByReference && RefSyntaxHelper.NeedsAddressOf(operand, context.Query.SemanticModel),
+                argument.IsPassedByReference &&
+                (CopiesSpilledOperand(operand, argument, model) || RefSyntaxHelper.NeedsAddressOf(operand, model)),
                 "&");
             EvaluationOrder.AppendTempName(context.Emitter.Writer, temp);
             return;
