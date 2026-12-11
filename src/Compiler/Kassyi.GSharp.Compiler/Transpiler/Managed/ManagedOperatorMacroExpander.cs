@@ -356,10 +356,12 @@ internal static class ManagedOperatorMacroExpander
         // <type> <temp> = <operand>;                    any other value
         private ArgumentSyntax Spill(ExpressionSyntax operand, in MacroArgument argument, bool isVariable)
         {
-            var type = argument.OperandType;
+            // An operand without a type of its own (a conditional of two default literals) takes the operator's
+            // parameter type, which C# converts it to; var cannot declare it
+            var type = argument.OperandType ?? semanticModel.GetConvertedTypeSymbol(operand);
             var parameter = argument.Parameter;
             var temp = NextTemp();
-            var reference = type is null ? RefKind.None : parameter.RefKind switch
+            var reference = argument.OperandType is null ? RefKind.None : parameter.RefKind switch
             {
                 RefKind.Ref or RefKind.Out => RefKind.Ref,
                 RefKind.In or RefKind.RefReadOnlyParameter when isVariable => RefKind.RefReadOnly,
