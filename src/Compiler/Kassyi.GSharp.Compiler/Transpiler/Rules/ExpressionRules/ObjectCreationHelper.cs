@@ -12,7 +12,8 @@ internal static class ObjectCreationHelper
             context.Query.SemanticModel.Compilation);
         if (!GpuCodeConstraints.IsSupportedObjectCreation(typeSymbol))
         {
-            context.Reporter.Fail(GSharpDiagnostics.ObjectCreationNotSupported, node);
+            context.Reporter.Fail(GSharpDiagnostics.ObjectCreationNotSupported, node,
+                GpuCodeConstraints.ObjectCreation);
             context.Visitor.AppendUnsupportedPlaceholder(node);
             return;
         }
