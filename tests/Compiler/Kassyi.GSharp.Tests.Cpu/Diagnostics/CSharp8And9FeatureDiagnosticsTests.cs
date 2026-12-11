@@ -60,9 +60,7 @@ public class CSharp8And9FeatureDiagnosticsTests
         Assert.Equal(
             [(Analyzer, 147, 34, 147, 57)],
             diagnostics.Ranges(GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id, "'Range.GetOffsetAndLength(int)'"));
-        Assert.Equal(
-            [(Analyzer, 147, 34, 147, 57)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "deconstruction of a value that is not a tuple literal"));
+        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "deconstruction of a value that is not a tuple literal"));
     }
 
     // Patterns after is, C# 8 and 9: the property pattern, the positional pattern, a relational pattern, or / not patterns and a
@@ -113,18 +111,19 @@ public class CSharp8And9FeatureDiagnosticsTests
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "Switch expression arms with 'when' clauses"));
     }
 
-    // A switch expression over a tuple, C# 8: GSH0003 at the tuple expression and at the tuple pattern of the arm
+    // A switch expression over a tuple, C# 8: the tuple expression (line 250) is accepted now, and only the tuple pattern of
+    // the arm is GSH0003
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task TuplePatterns_TupleSwitchExpression_ReportsGsh0003AtTheTupleAndTheArm(string dialect)
+    public async Task TuplePatterns_TupleSwitchExpression_ReportsGsh0003AtTheArmOnly(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
-        Assert.Equal(
-            [(Analyzer, 250, 20, 250, 26)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'TupleExpression'"));
+        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id)
+            .Where(static r => r.StartLine == 250)
+            .ToList());
         Assert.Equal(
             [(Analyzer, 252, 17, 252, 23)],
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "Switch expression patterns other than constant and discard").Where(static r => r.StartLine > 249).ToList());

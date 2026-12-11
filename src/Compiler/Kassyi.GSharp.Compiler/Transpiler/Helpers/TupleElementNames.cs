@@ -8,6 +8,22 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
 internal static class TupleElementNames
 {
     /// <summary>
+    /// The member path of the element at <paramref name="index"/> (from 0) of a tuple: <c>Item3</c>, or
+    /// <c>Rest.Item2</c> for the ninth element.
+    /// </summary>
+    public static string SpellIndex(int index)
+    {
+        using var writer = new SourceWriter();
+        for (var rest = 0; rest < index / 7; rest++)
+        {
+            writer.Append("Rest.");
+        }
+
+        writer.Append($"Item{index % 7 + 1}");
+        return writer.ToString();
+    }
+
+    /// <summary>
     /// The member path of <paramref name="field"/> when it is an element of a tuple type (<c>pair.A</c> is
     /// <c>Item1</c>, <c>t.Item9</c> is <c>Rest.Item2</c>), otherwise <see langword="null"/> (the <c>Rest</c> field
     /// itself, and the fields of any other type).

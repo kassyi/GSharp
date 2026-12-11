@@ -39,8 +39,6 @@ public class UnsupportedSyntaxKindDiagnosticsTests
     [Theory]
     [InlineData("Cpu", "'IndexExpression'", 13, 26, 13, 28)]
     [InlineData("Cuda", "'IndexExpression'", 13, 26, 13, 28)]
-    [InlineData("Cpu", "'TupleExpression'", 20, 21, 20, 33)]
-    [InlineData("Cuda", "'TupleExpression'", 20, 21, 20, 33)]
     [InlineData("Cpu", "'ForEachVariableStatement'", 32, 9, 35, 10)]
     [InlineData("Cuda", "'ForEachVariableStatement'", 32, 9, 35, 10)]
     [Scenario(TestScenario.SadPath)]

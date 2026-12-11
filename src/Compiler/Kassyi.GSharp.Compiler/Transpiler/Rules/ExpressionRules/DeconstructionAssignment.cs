@@ -30,12 +30,16 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
 /// </remarks>
 internal static class DeconstructionAssignment
 {
-    /// <summary>The GSH0003 text for a deconstruction whose right side has no tuple literal to take the elements from.</summary>
+    /// <summary>The GSH0003 text for a deconstruction whose right side is neither a tuple nor a tuple literal.</summary>
     public const string ValueNotATuple =
-        "deconstruction of a value that is not a tuple literal or a conditional of tuple literals";
+        "deconstruction of a value that is not a tuple literal and has no tuple type (a user-defined Deconstruct method has no device form: read the fields into locals instead)";
 
     /// <summary>The GSH0003 text for a deconstruction assignment whose value (a tuple) is used.</summary>
     public const string ValueUsed = "deconstruction assignment whose value is used";
+
+    /// <summary>The GSH0003 text for a tuple cast whose element conversion is a user-defined operator.</summary>
+    public const string ElementUserDefinedCast =
+        "tuple conversion that converts an element with a user-defined operator (convert the elements one by one)";
 
     /// <summary>The GSH0003 text for a conditional whose element type C++ cannot declare before the branches.</summary>
     public const string UndeclarableElementType = "deconstruction of a conditional whose element type is generic";
@@ -49,6 +53,19 @@ internal static class DeconstructionAssignment
     private sealed record LeafValue(ExpressionSyntax Expression, int TargetIndex) : Value;
 
     private sealed record TupleValue(ImmutableArray<Value> Elements) : Value;
+
+    // A value of a tuple type: it is evaluated once into __gsharp_tuple_src_<Id>, and each element is read from it
+    private sealed record TupleSourceValue(ExpressionSyntax Source, int Id, Value Elements) : Value;
+
+    // The element of a tuple source, as its C++ member path (__gsharp_tuple_src_0.Rest.Item2), and the conversions C#
+    // makes of it on its way to the target
+    private sealed record PathValue(string Path, int TargetIndex, ElementConversion Conversion) : Value;
+
+    // An element of a tuple source of the type Source, converted explicitly to Cast when the source is the operand of a
+    // tuple cast (((long, long))t), and then implicitly to Target (the type of the variable it is assigned to; null for
+    // a discard or a declared variable, which has the type of the element). Origin is where a failure is reported.
+    private readonly record struct ElementConversion(ITypeSymbol Source, ITypeSymbol? Cast, ITypeSymbol? Target,
+        SyntaxNode Origin);
 
     // The types of the targets FirstTarget.. that both branches assign, from the tuple type of the conditional (default
     // when it has none)
@@ -161,9 +178,82 @@ internal static class DeconstructionAssignment
                     types.Count == end - firstTarget ? types.MoveToImmutable() : default, firstTarget);
             }
             default:
-                return null;
+                return CreateTupleSource(shape, right, targets, model, ref next);
         }
     }
+
+    // A value of a tuple type whose elements match the shape of the left side: it is read once, and each target takes
+    // an element of it; null for any other value (a Deconstruct method)
+    private static Value? CreateTupleSource(ImmutableArray<SyntaxNode> shape, ExpressionSyntax right,
+        ImmutableArray<Target>.Builder? targets, SemanticModel model, ref int next)
+    {
+        // An explicit tuple conversion, ((long, long))t, deconstructs t, each element converted as the cast says (C++
+        // cannot convert one System_ValueTuple to another)
+        INamedTypeSymbol? castType = null;
+        var source = right;
+        if (right is CastExpressionSyntax cast &&
+            model.GetSymbol(cast) is not IMethodSymbol &&
+            model.GetTypeSymbol(cast.Expression) is INamedTypeSymbol { IsTupleType: true } &&
+            model.GetTypeSymbol(cast) is INamedTypeSymbol { IsTupleType: true } convertedType)
+        {
+            castType = convertedType;
+            source = cast.Expression.UnwrapParentheses();
+        }
+
+        if (model.GetTypeSymbol(source) is not INamedTypeSymbol { IsTupleType: true } type ||
+            type.TupleElements.Length != shape.Length)
+        {
+            return null;
+        }
+
+        var id = next;
+        var path = $"{GSharpInternalNames.Lowering.TupleTempPrefix}src_{id}";
+        return CreateElements(shape, type, castType, path, right, targets, model, ref next) is { } elements
+            ? new TupleSourceValue(source, id, elements)
+            : null;
+    }
+
+    // The targets of <shape> paired with the elements of <type>, which are read from <path>
+    private static Value? CreateElements(ImmutableArray<SyntaxNode> shape, INamedTypeSymbol type,
+        INamedTypeSymbol? castType, string path, SyntaxNode origin, ImmutableArray<Target>.Builder? targets,
+        SemanticModel model, ref int next)
+    {
+        var elements = ImmutableArray.CreateBuilder<Value>(shape.Length);
+        for (var i = 0; i < shape.Length; i++)
+        {
+            var elementPath = path + "." + TupleElementNames.SpellIndex(i);
+            var nested = GetShape(shape[i]);
+            var elementCast = castType?.TupleElements[i].Type;
+            if (nested.IsDefault)
+            {
+                targets?.Add(CreateTarget(shape[i], model));
+                var conversion = new ElementConversion(type.TupleElements[i].Type, elementCast,
+                    GetTargetType(shape[i], model), origin);
+                elements.Add(new PathValue(elementPath, next++, conversion));
+                continue;
+            }
+
+            if (type.TupleElements[i].Type is not INamedTypeSymbol { IsTupleType: true } nestedType ||
+                nestedType.TupleElements.Length != nested.Length ||
+                CreateElements(nested, nestedType, elementCast as INamedTypeSymbol, elementPath, origin, targets, model,
+                    ref next) is not { } nestedValue)
+            {
+                return null;
+            }
+
+            elements.Add(nestedValue);
+        }
+
+        return new TupleValue(elements.MoveToImmutable());
+    }
+
+    // The type of the variable that a target names, which C# converts the element to; null for a discard and for a
+    // variable that the deconstruction declares (it has the type of the element)
+    private static ITypeSymbol? GetTargetType(SyntaxNode target, SemanticModel model) => target switch
+    {
+        ExpressionSyntax expression when !model.IsDiscard(expression) => model.GetTypeSymbol(expression),
+        _ => null
+    };
 
     // The elements of a nested left side, or default for a single target
     private static ImmutableArray<SyntaxNode> GetShape(SyntaxNode left)
@@ -251,6 +341,8 @@ internal static class DeconstructionAssignment
                 }
 
                 return null;
+            case TupleSourceValue source:
+                return FindUndeclarableType(source.Elements);
             case ConditionalValue conditional:
                 if (conditional.ElementTypes.IsDefault ||
                     !conditional.ElementTypes
@@ -406,6 +498,25 @@ internal static class DeconstructionAssignment
                 }
 
                 return;
+            case TupleSourceValue source:
+                writer.Append($"auto {GSharpInternalNames.Lowering.TupleTempPrefix}src_{source.Id} = ");
+                context.Visitor.Visit(source.Source);
+                writer.AppendLine(";");
+                EmitValue(source.Elements, plan, declared, ref context);
+                return;
+            case PathValue path:
+                if (plan.Targets[path.TargetIndex].Node == null)
+                {
+                    writer.AppendLine($"(void){path.Path};");
+                    return;
+                }
+
+                writer.Append(declared
+                    ? $"{GSharpInternalNames.Lowering.TupleTempPrefix}{path.TargetIndex} = "
+                    : $"auto {GSharpInternalNames.Lowering.TupleTempPrefix}{path.TargetIndex} = ");
+                AppendConvertedElement(path, ref context);
+                writer.AppendLine(";");
+                return;
             case ConditionalValue conditional:
                 if (!declared)
                 {
@@ -432,6 +543,60 @@ internal static class DeconstructionAssignment
 
                 return;
         }
+    }
+
+    // The element as C# converts it on its way to the target: an explicit conversion of a tuple cast
+    // (static_cast<long long>(<path>)), then the implicit conversion to the variable, which C++ makes by itself unless
+    // it is a user-defined one (a call of its function)
+    private static void AppendConvertedElement(PathValue element, ref TranspileContext context)
+    {
+        var conversion = element.Conversion;
+        var compilation = context.Query.SemanticModel.Compilation;
+        var current = conversion.Source;
+        ITypeSymbol? castType = null;
+        if (conversion.Cast != null && !SymbolEqualityComparer.Default.Equals(conversion.Cast, current))
+        {
+            if (compilation.ClassifyConversion(current, conversion.Cast).IsUserDefined)
+            {
+                Fail(conversion.Origin, ElementUserDefinedCast, ref context);
+                return;
+            }
+
+            castType = conversion.Cast;
+            current = conversion.Cast;
+        }
+
+        var path = element.Path;
+        UserDefinedConversionHelper.WriteOperand writePath = (ref TranspileContext ctx) =>
+        {
+            if (castType == null)
+            {
+                ctx.Emitter.Writer.Append(path);
+                return;
+            }
+
+            ctx.Emitter.Writer.Append("static_cast<");
+            ctx.Emitter.Dialect.AppendType(ref ctx, castType);
+            ctx.Emitter.Writer.Append(">");
+            using (ctx.Emitter.Writer.Parentheses())
+            {
+                ctx.Emitter.Writer.Append(path);
+            }
+        };
+
+        if (conversion.Target != null && !SymbolEqualityComparer.Default.Equals(conversion.Target, current) &&
+            compilation.ClassifyConversion(current, conversion.Target) is
+            {
+                IsUserDefined: true,
+                MethodSymbol: { } method
+            })
+        {
+            UserDefinedConversionHelper.AppendConversionCall(method, current, writePath, conversion.Target,
+                ref context);
+            return;
+        }
+
+        writePath(ref context);
     }
 
     // <T> __gsharp_tuple_<i>{}; for each target that the conditional assigns
@@ -464,6 +629,9 @@ internal static class DeconstructionAssignment
                     AddValueEffects(element, model, effects);
                 }
 
+                return;
+            case TupleSourceValue source:
+                effects.Add(ExpressionEffects.Of(source.Source, model));
                 return;
             case ConditionalValue conditional:
                 effects.Add(ExpressionEffects.Of(conditional.Condition, model));
@@ -514,7 +682,7 @@ internal static class DeconstructionAssignment
         return false;
     }
 
-    private static void Fail(SyntaxNode node, string message, ref TranspileContext context)
+    internal static void Fail(SyntaxNode node, string message, ref TranspileContext context)
     {
         context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, message);
         context.Visitor.AppendUnsupportedPlaceholder(node);

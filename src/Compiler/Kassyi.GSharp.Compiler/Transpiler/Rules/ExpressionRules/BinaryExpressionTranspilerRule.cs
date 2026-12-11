@@ -52,6 +52,13 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             return;
         }
 
+        // (a, b) == (c, d) compares the elements pairwise after evaluating all of them, left to right (C# spec 12.12.9)
+        if (context.Query.SemanticModel.GetSafeOperation(node) is ITupleBinaryOperation tupleComparison)
+        {
+            TupleEqualityEmitter.Append(node, tupleComparison, ref context);
+            return;
+        }
+
         // A user-defined operator has no C++ operator unless it is a macro, which its own rule expands (GSH0060)
         if (CallTargetEmitter.TryFailOperator(node, ref context))
         {
