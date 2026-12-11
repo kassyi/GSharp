@@ -73,8 +73,8 @@ written, each for one more position. Check every new form against this list:
 - No templates in local scope (4bb968f88).
 - `grid[1, 0]` is the comma operator in C++ (#613, multidimensional element access).
 - `??=` used as a value (#1101, Nullable<T> type in the generated C++).
-- Type spelling: const placement and one `*` per declarator (2053ae233), every `[&](auto)` closure has its own
-  type (5514b5594), a `Func` alias puts the result first (2600d6245; hidden when the test used `Func<int,int>`).
+- Type spelling: const placement and one `*` per declarator (2053ae233), every generic lambda (an `auto` parameter) has its own
+  closure type (5514b5594), a `Func` alias puts the result first (2600d6245; hidden when the test used `Func<int,int>`).
 - Generated identifiers: escape C# keywords, never let a user type named `var` capture a generated local,
   keep escaping injective (`My.Lib` and `My_Lib` produced one artifact, 4dcc40d49), keep the output ASCII.
 
@@ -95,7 +95,7 @@ written, each for one more position. Check every new form against this list:
 ## 7. Toolchain and API assumptions
 
 - MSVC accepts what g++/nvcc reject and the reverse (`long long{}` d78f8e3a4, an MSVC ambiguity b52270f9f,
-  g++ declaration order 6d61f13fa, `__int128` 79279315f). Compile each output with its compilers before claiming done.
+  g++ declaration order 6d61f13fa, the 128-bit integer type 79279315f). Compile each output with its compilers before claiming done.
 - nvcc 13.4 at -O3 miscompiles `c ? T{} : v` when T has a user constructor member; write `T()` (#2022-era fix).
 - nvcc keeps `__align__` of float2/float4 under `#pragma pack` (#962-era fix).
 - gcc strict aliasing breaks type punning through pointers (a8ef905d7, #1858).

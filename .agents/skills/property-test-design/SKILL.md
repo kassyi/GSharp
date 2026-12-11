@@ -70,7 +70,7 @@ Branches that numeric code often misses:
 - The sign boundary of a 32n-bit integer: 2^(32n-1), 2^(32n-1) - 1, -2^(32n-1), and a value whose top word alone is `0x80000000`
 - Zero and one as special cases: exponent 0, modulus 1, divisor 1, an array of 0 words
 - Exponents and shift counts that wrap an `int`: a negative count, a count at or above the bit width, `int.MinValue`
-- An output that is, or overlaps, one of the inputs (`BigIntRef` shifts, `DivRem` aliasing)
+- An output that is, or overlaps, one of the inputs (`GpuBigIntRef` shifts, `DivRem` aliasing)
 - A reused pool buffer: fill it with a non-zero pattern before the call, since a zero-filled buffer hides values left from an earlier use
 - Graph capture where a host buffer lives shorter than the capture
 - A partial warp: the last grid-stride round, where only some lanes of a warp are active

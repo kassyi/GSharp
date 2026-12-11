@@ -17,7 +17,7 @@ list of cases was read as the definition".
    later arguments?", "Can this call reach C++ without a mapping?").
 2. Pick the closed set the question ranges over and write it down as a table:
    - Expressions: `IOperation` kinds (`OperationKind`), not syntax node types. Syntax has many spellings of one
-     operation (`using static` calls are a `SimpleName` invocation, #829-era fix 65b2ea926).
+     operation (`using static` calls are a `SimpleNameSyntax` invocation, #829-era fix 65b2ea926).
    - Members: every `MethodKind` / symbol kind (constructor, accessor, operator, conversion, local function,
      lambda, extension block member, primary constructor, field initializer).
    - Statements a walker must enter: block, if/else (also a non-block else), switch section, labeled
@@ -65,7 +65,7 @@ A classifier over an open set (calls, operators, properties, shell commands, fil
   calls (`GenericDefinitions.IsLeftOut`, then `AsyncDefinitions.IsLeftOut` in 670aec4e4 for #2573). When
   GSH0040 became analyzer-only, the managed run looped forever (f4eca0c45, then 7ff792b1f).
 - Two predicates that answer the same question must say in a comment why they differ, or be merged
-  (on the #2665 branch, `ReachesRecursion` and the new `RecursionCycles` answer differently for imported
+  (on the #2665 branch, `ReachesRecursion` and a new cycle check answer differently for imported
   functions).
 - Read a trait's definition, not its name: `ReachesBlockBarrier` is also true for a function that reaches only
   a grid sync, and the export record had no trait to tell them apart (#2421 follow-up a41f99a3d).
