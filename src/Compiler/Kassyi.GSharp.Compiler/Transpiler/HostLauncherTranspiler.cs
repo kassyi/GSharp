@@ -184,7 +184,9 @@ internal static class HostLauncherTranspiler
         }
     }
 
-    // for (<block>) { try { <coordinates> <arena> <block state> [<frames of the block> <rounds> | <threads>] } <catches> }
+    // for (<block>) {
+    //     try { <coordinates> <arena> <block state> [<frames of the block> <rounds> | <threads>] } <catches>
+    // }
     private static void WriteBlockIterations(in KernelStep step, ref TranspileContext context)
     {
         context.Emitter.Writer.AppendLine(

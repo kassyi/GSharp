@@ -1,5 +1,5 @@
-// A block that aborts after a barrier (a GPU thread throws std::bad_alloc) leaves started, unfinished stacks. They must not
-// be kept: a later launch on the same OpenMP threads would resume the old kernel body on them.
+// A block that aborts after a barrier (a GPU thread throws std::bad_alloc) leaves started, unfinished stacks. They
+// must not be kept: a later launch on the same OpenMP threads would resume the old kernel body on them.
 #include <cstdio>
 
 static void RunAbortBlock(__gsharp_stack_block& block, uint32_t tpb, uint32_t bx, uint32_t blocks) {
@@ -27,8 +27,8 @@ static void RunAbortBlock(__gsharp_stack_block& block, uint32_t tpb, uint32_t bx
     }
 }
 
-// mode 0: every thread writes out[gid] = f(gid, salt). mode 1: thread 0 of block `abortBlock` throws std::bad_alloc after
-// the second barrier, so the other threads of that block stay started and unfinished when the block ends.
+// mode 0: every thread writes out[gid] = f(gid, salt). mode 1: thread 0 of block `abortBlock` throws std::bad_alloc
+// after the second barrier, so the other threads of that block stay started and unfinished when the block ends.
 // Returns the number of aborted blocks; *created gets the stacks created by all OpenMP threads in this launch.
 extern "C" __declspec(dllexport) int ProbeAbortLaunch(int mode, int threads, uint32_t blocks, uint32_t tpb, int salt,
                                                       int abortBlock, int* out, uint64_t* created, int* endsOut) {

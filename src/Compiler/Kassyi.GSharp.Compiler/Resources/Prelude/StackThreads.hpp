@@ -88,7 +88,8 @@ struct __gsharp_stack_thread {
     __gsharp_stack_block_base* block = nullptr;
     void* stack = nullptr;                           // Windows: the fiber. Linux: the base of the mapping
     size_t reserve = 0;                              // reserved bytes of this stack
-    size_t committed = 0;                            // Windows x64: the bytes this stack has committed (0 where not known)
+    // Windows x64: the bytes this stack has committed (0 where not known)
+    size_t committed = 0;
     void* sp = nullptr;                              // Linux: the stack pointer saved while the thread does not run
 };
 
@@ -177,7 +178,8 @@ struct __gsharp_stack_pool {
     }
     __gsharp_stack_pool(const __gsharp_stack_pool&) = delete;
     __gsharp_stack_pool& operator=(const __gsharp_stack_pool&) = delete;
-    __gsharp_stack_free_entry acquire(size_t reserveBytes);         // a kept stack of that size or a new one; throws std::bad_alloc
+    // a kept stack of that size or a new one; throws std::bad_alloc
+    __gsharp_stack_free_entry acquire(size_t reserveBytes);
     void release(const __gsharp_stack_free_entry& entry) noexcept;  // into the thread's free stacks, else destroy
     static void destroy(void* stack, size_t reserveBytes) noexcept; // DeleteFiber / munmap
     ~__gsharp_stack_pool() noexcept;     // __gsharp_stack_trim_kept(); Windows: ConvertFiberToThread() when converted
@@ -625,7 +627,8 @@ inline __gsharp_stack_free_entry __gsharp_stack_pool::acquire(size_t reserveByte
     // without kept stacks would have room
     void* base = MAP_FAILED;
     for (int attempt = 0; attempt < 2; ++attempt) {
-        base = ::mmap(nullptr, reserveBytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+        base = ::mmap(
+            nullptr, reserveBytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
         if (base != MAP_FAILED) {
             if (::mprotect(base, __gsharp_stack_guard_bytes, PROT_NONE) == 0) {
                 break;

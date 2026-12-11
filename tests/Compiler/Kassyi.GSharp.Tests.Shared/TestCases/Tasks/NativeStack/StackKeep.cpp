@@ -50,7 +50,8 @@ extern "C" __declspec(dllexport) void ProbeKeepLaunch(uint32_t threads, uint64_t
 }
 
 // A stack of twice the module's size is released and then a stack of the module's size: neither the pool reuses the
-// first for the second, nor the thread keeps the first after the pool ends. createdNext: a new pool asks for the big one
+// first for the second, nor the thread keeps the first after the pool ends. createdNext: a new pool asks for the big
+// one
 extern "C" __declspec(dllexport) void ProbeKeepOtherSize(
     uint64_t* createdInPool, uint64_t* keptAfter, uint64_t* createdNext) {
     ResetKeptStacks();
