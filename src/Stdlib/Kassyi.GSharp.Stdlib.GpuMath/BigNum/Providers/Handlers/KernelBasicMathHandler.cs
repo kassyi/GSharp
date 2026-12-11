@@ -77,6 +77,7 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
             leftOperand.ToProxy(), rightOperand, resultBuffer.ToProxy(), leftOperand.NumWords,
             resultBuffer.NumWords, workspace.CorrectionStatusProxy,
             gridDimX: 1, blockDimX: ScalarResultWidth.BlockSize(leftOperand), hStream: workspace.Stream);
+        workspace.ScalarSubtractLaunches.CountSingleBlock();
         workspace.CorrectionStatus?.MarkPending();
     }
 

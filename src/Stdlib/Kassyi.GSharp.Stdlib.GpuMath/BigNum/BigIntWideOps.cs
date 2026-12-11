@@ -65,6 +65,7 @@ internal static class BigIntWideOps
             a.ToProxy(), a.NumWords, b.ToProxy(), b.NumWords, result.ToProxy(), result.NumWords,
             (subtract ? 1 : 0) + (modulo ? GpuBigIntWideKernels.ModuloMode : 0), workspace.CorrectionStatusProxy,
             gridDimX: 1, blockDimX: SingleBlockSize(words), hStream: workspace.Stream);
+        workspace.AddSubtractLaunches.CountSingleBlock();
         workspace.CorrectionStatus?.MarkPending();
     }
 

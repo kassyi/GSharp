@@ -535,6 +535,10 @@ public class GpuWorkspace : IGpuResourceScope
     internal long ModPowGraphLaunches => _launchRecord.ModPowGraphLaunches;
 
     internal void CountModPowGraphLaunch() => _launchRecord.CountModPowGraphLaunch();
+
+    internal GridWideLaunchCounts AddSubtractLaunches => _launchRecord.AddSubtract;
+
+    internal GridWideLaunchCounts ScalarSubtractLaunches => _launchRecord.ScalarSubtract;
 }
 
 
