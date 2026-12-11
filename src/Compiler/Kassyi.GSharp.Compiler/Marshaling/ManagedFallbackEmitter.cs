@@ -44,6 +44,9 @@ internal static class ManagedFallbackEmitter
             $"{CpuHostLaunchEmitter.ModulePathExpression}))");
         using (writer.Scope())
         {
+            // [WHY] The managed kernel assigns the caller's variable itself, as in C#: an out array that it never
+            // assigns keeps the value it had
+            ArrayReferenceWriteBack.WriteOutArraysRestored(writer, kernel);
             switch (kernel.ManagedMode)
             {
                 case ManagedKernelMode.UserMethod:

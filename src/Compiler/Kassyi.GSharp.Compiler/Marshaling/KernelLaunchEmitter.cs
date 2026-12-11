@@ -128,8 +128,9 @@ internal static class KernelLaunchEmitter
         }
 
         AutoResultEmitter.WriteCudaCopyBack(writer, kernel.Host);
-        // [WHY] The slots are read after the elements went back, and resolved after the launch's error is thrown: a
-        // kernel that failed reports its own error, not an array it did not finish assigning
+        // [WHY] The slots are read after the elements went back, and resolved after the launch's error is taken: a
+        // kernel that failed reports its own error, not an array it did not finish assigning, and what it assigned
+        // before is what the caller's variable holds when that error is thrown (a ref parameter is an alias in C#)
         ArrayReferenceWriteBack.WriteCudaReadBack(writer, kernel.Host);
         WritePostLaunchRead(writer, DecidePostLaunchRead(isDevicePtr, isCheckedBuild, kernel.Host), kernel.Host);
         ArrayReferenceWriteBack.WriteCudaAssignments(writer, kernel.Host, isDevicePtr);
@@ -165,16 +166,18 @@ internal static class KernelLaunchEmitter
         : PostLaunchRead.SynchronizeAndReadRecord;
 
     // Whether the launcher also reads the abort word of a launch that recorded into the shared record
-    // (LaunchErrorRecords.ThrowIfLaunchError with the function): a launcher that hands back the array a kernel assigned
+    // (LaunchErrorRecords.TakeLaunchError with the function): a launcher that hands back the array a kernel assigned
     // must not hand back the assignment of a failed launch whose record another synchronization took
     private static bool UsesAbortWord(in KernelHostModel kernel) => ArrayReferenceWriteBack.HasSlots(kernel);
 
+    // A launcher with slots takes the error without throwing it (ArrayReferenceWriteBack.WriteCudaFailure): it throws
+    // it after it has given the caller what the kernel assigned
     private static void WritePostLaunchRead(SourceWriter writer, PostLaunchRead read, in KernelHostModel kernel)
     {
         const string SynchronizeLine =
             $"{CudaExceptionType}.ThrowIfError({CudaDriverApiType}.cuStreamSynchronize(hStream));";
-        const string ReadRecord = $"{LaunchErrorRecordsType}.ThrowIfLaunchError({LaunchEpoch}";
-        const string Checked = $"{LaunchErrorRecordsType}.SynchronizeAndThrowIfLaunchError(hStream, {LaunchEpoch}";
+        const string ReadRecord = "ThrowIfLaunchError";
+        const string Checked = "SynchronizeAndThrowIfLaunchError";
         switch (read)
         {
             case PostLaunchRead.None:
@@ -194,19 +197,24 @@ internal static class KernelLaunchEmitter
         }
     }
 
-    // <call>);   or, for a launcher that reads the abort word, <call>[, hStream], __gsharp_hfunc, "<kernel>");
-    // (the checked build's call already passes the stream first)
-    private static void WriteRecordRead(SourceWriter writer, string call, bool passesStream,
+    // LaunchErrorRecords.<method>(<epoch>);   or, for a launcher that reads the abort word, the call that takes the error:
+    // Exception? __gsharp_launch_failure = LaunchErrorRecords.<Take method>(<epoch>[, hStream], __gsharp_hfunc, "<kernel>");
+    // (the checked build's call passes the stream first: SynchronizeAndTakeLaunchError(hStream, <epoch>, ...))
+    private static void WriteRecordRead(SourceWriter writer, string throwMethod, bool passesStream,
         in KernelHostModel kernel)
     {
-        writer.Append(call);
-        if (UsesAbortWord(kernel))
+        if (!UsesAbortWord(kernel))
         {
-            writer.AppendIf(passesStream, ", hStream");
-            writer.Append($", {FunctionHandle}, {SymbolDisplay.FormatLiteral(kernel.MessageName, quote: true)}");
+            var arguments = passesStream ? LaunchEpoch : $"hStream, {LaunchEpoch}";
+            writer.AppendLine($"{LaunchErrorRecordsType}.{throwMethod}({arguments});");
+            return;
         }
 
-        writer.AppendLine(");");
+        var function = $"{FunctionHandle}, {SymbolDisplay.FormatLiteral(kernel.MessageName, quote: true)}";
+        var takeCall = passesStream
+            ? $"{LaunchErrorRecordsType}.TakeLaunchError({LaunchEpoch}, hStream, {function})"
+            : $"{LaunchErrorRecordsType}.SynchronizeAndTakeLaunchError(hStream, {LaunchEpoch}, {function})";
+        ArrayReferenceWriteBack.WriteCudaFailure(writer, takeCall);
     }
 
     // Whether the copy-back of the managed-array launcher synchronizes the stream in every launch: a ref / out scalar,
@@ -449,7 +457,7 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"int {size} = checked({lenExpr} * sizeof({element}));");
 
         WriteProxyDeclaration(writer, shape);
-        WriteArrayReference(writer, shape, proxy);
+        WriteArrayReference(writer, plan.Parameters, shape, proxy);
         writer.AppendLine($"((int*)({proxy} + 1))[0] = {lenExpr};");
         WriteReservedWord(writer, proxy);
 
@@ -464,6 +472,7 @@ internal static class KernelLaunchEmitter
             writer.AppendLine($"{proxy}[0] = {device};");
         }
 
+        WriteEmptyArrayFolding(writer, plan.Parameters, shape, proxy);
         WriteArgumentPointer(writer, shape, paramIndex);
     }
 
@@ -540,13 +549,70 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"{KernelParams}[{paramIndex}] = {GetArgumentPointer(shape)};");
     }
 
-    // __gsharp_proxy_<ord>[0] = <null test> ? IntPtr.Zero : (IntPtr)GSharpArrayProxy.EmptyArrayData;
+    // __gsharp_proxy_<ord>[0] = <null test> ? IntPtr.Zero : (IntPtr)GSharpArrayProxy.EmptyArrayData[ + <stride> * (<ord> + 1)];
+    // [if (<not the variable of a ref array>)] __gsharp_proxy_<ord>[0] = (IntPtr)GSharpArrayProxy.UnassignedArrayData;   (an out array)
     // [WHY] A null array (or a span-like value over none) is a null pointer, and an empty array a non-null one that is
-    // never dereferenced, so that the device tells them apart as C# does; a copied array replaces it with its region
-    private static void WriteArrayReference(SourceWriter writer, in KernelParameterShape shape, string proxy)
+    // never dereferenced, so that the device tells them apart as C# does; a copied array replaces it with its region.
+    // With a ref / out array in the launch, each empty argument has an address of its own: the launcher finds the array
+    // that the kernel assigned by its address, and one address for every empty array would give the first of them
+    // (ArrayReferenceMatch). The plain EmptyArrayData is left out of the offsets (the first parameter has one stride on
+    // it): an empty array that a struct argument holds has it, and no argument that is another array may share it. The
+    // offset is a constant: a non-empty array costs nothing.
+    // An out array has no value for the kernel to read: its slot starts as the unassigned marker, which tells a kernel
+    // that stopped before it assigned the parameter from one that assigned null.
+    private static void WriteArrayReference(SourceWriter writer, EquatableArray<KernelParameterShape> parameters,
+        in KernelParameterShape shape, string proxy)
     {
         writer.Append($"{proxy}[0] = {shape.NullTestExpression} ? ");
-        writer.AppendLine($"{IntPtrType}.Zero : ({IntPtrType}){ArrayProxyType}.EmptyArrayData;");
+        writer.Append($"{IntPtrType}.Zero : ({IntPtrType}){ArrayProxyType}.EmptyArrayData");
+        writer.AppendIf(ArrayReferenceWriteBack.HasSlots(parameters),
+            $" + {ArrayProxyType}.EmptyArrayDataStride * {(shape.Ordinal + 1).ToString(CultureInfo.InvariantCulture)}");
+        writer.AppendLine(";");
+        ArrayReferenceWriteBack.WriteCudaUnassignedProxy(writer, parameters, shape, proxy);
+    }
+
+    // else if (<name> is not null && ReferenceEquals(<name>, <struct argument><access to the array field>)) __gsharp_proxy_<ord>[0] = (IntPtr)EmptyArrayData;   for each public array field of a struct argument
+    // else if (<name> is not null && ReferenceEquals(<name>, <earlier array>)) __gsharp_proxy_<ord>[0] = (IntPtr)EmptyArrayData + <stride> * (<earlier ord> + 1);
+    // [WHY] The empty arguments of a launch with a ref / out array have an address of each parameter (WriteArrayReference),
+    // but one array object passed for two parameters is one array on the device as well, as it is for a non-empty array
+    // (WriteRegion): it takes the address of the first parameter that holds it. The comparison runs only for an array that
+    // is not copied (null or empty), so a non-empty array costs nothing; a null array keeps the null address.
+    // An empty array that a struct argument holds has the plain address EmptyArrayData (the struct is marshaled by its
+    // own Marshal_ method, which knows no parameter, and no argument has that address otherwise): the array that the
+    // struct holds takes that address too, tested first, so that it is the same address for every holder. The struct is
+    // read as the caller passed it. This is the case for the first parameter as well.
+    private static void WriteEmptyArrayFolding(SourceWriter writer, EquatableArray<KernelParameterShape> parameters,
+        in KernelParameterShape shape, string proxy)
+    {
+        if (shape.Container != ArrayContainerKind.Array || !ArrayReferenceWriteBack.HasSlots(parameters))
+        {
+            return;
+        }
+
+        for (var k = 0; k < parameters.Length; k++)
+        {
+            if (parameters[k] is not { IsCustomStruct: true, IsArray: false, IsNullableValue: false, RefKind: not RefKind.Out })
+            {
+                continue;
+            }
+
+            foreach (var path in parameters[k].HeldArrayPaths)
+            {
+                writer.Append($"else if ({shape.Identifier} is not null && {ReferenceEqualsMethod}({shape.Identifier}, {parameters[k].Identifier}{path})) ");
+                writer.AppendLine($"{proxy}[0] = ({IntPtrType}){ArrayProxyType}.EmptyArrayData;");
+            }
+        }
+
+        for (var k = 0; k < shape.Ordinal; k++)
+        {
+            if (parameters[k].IsArray && parameters[k].Container == ArrayContainerKind.Array)
+            {
+                writer.Append($"else if ({shape.Identifier} is not null && {ReferenceEqualsMethod}({shape.Identifier}, {parameters[k].Identifier})) ");
+                writer.Append($"{proxy}[0] = ({IntPtrType}){ArrayProxyType}.EmptyArrayData");
+                writer.Append($" + {ArrayProxyType}.EmptyArrayDataStride * {(k + 1).ToString(CultureInfo.InvariantCulture)}");
+                writer.AppendLine(";");
+            }
+        }
     }
 
     // ((int*)(__gsharp_proxy_<ord> + 1))[1] = 0;
@@ -690,7 +756,7 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"int {size} = checked({lenExpr} * sizeof({ConvertedArrayEmitter.GetElementShadowPath(shape, shape.Cuda)}));");
 
         WriteProxyDeclaration(writer, shape);
-        WriteArrayReference(writer, shape, proxy);
+        WriteArrayReference(writer, plan.Parameters, shape, proxy);
         writer.AppendLine($"((int*)({proxy} + 1))[0] = {lenExpr};");
         WriteReservedWord(writer, proxy);
 
@@ -707,6 +773,7 @@ internal static class KernelLaunchEmitter
             writer.AppendLine($"{proxy}[0] = {device};");
         }
 
+        WriteEmptyArrayFolding(writer, plan.Parameters, shape, proxy);
         WriteArgumentPointer(writer, shape, paramIndex);
     }
 

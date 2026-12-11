@@ -59,9 +59,13 @@ Such a parameter goes through a slot. The launcher reads the slot back after the
 
 The device cannot allocate arrays, so the assigned value must be `null`, the parameter's own value, or a launch array-like argument of the same element type (or a slice of one). Assigning anything else, including an array stored inside a struct argument, throws `InvalidOperationException` naming the kernel and parameter. Assigning a stack-allocated array to a `ref`/`out` array parameter is compile error [GSH0091](../diagnostics/GSH0091.md).
 
+In C# a parameter is an alias of the caller's variable, so a kernel that fails with a run-time error has already made its assignments. When the exception arrives, the caller's variable holds what the kernel assigned, on every path, and the exception is the kernel's own. An assigned array that is none of the arguments leaves the variable unchanged instead of throwing the exception above. This holds when one thread assigns the parameter or every thread assigns the same array; threads that assign different arrays race, and the result is not defined.
+
+A failure that the driver reports, or one whose error record another synchronization took, is thrown before the assignments: a `ref` variable keeps the caller's array and an `out` variable keeps its prior value. An `out` parameter that the kernel never assigns keeps the value the variable had before the call. Several empty arrays among the arguments stay apart: the caller gets the empty array the kernel assigned.
+
 Reading the slot back requires synchronization. So a launch on a stream that is being captured into a CUDA Graph throws `InvalidOperationException` before launch. No node is added, and caller variables (including `out`) remain unchanged.
 
-The `Launch{Kernel}Ptr` overload accepts the parameter as `ref GSharpArrayProxy` and returns the proxy left by the kernel. Passing one proxy variable for two parameters of different types (`int[]` and `Span<int>`, or `int[]` and `float[]`) throws `ArgumentException` before launch.
+The `Launch{Kernel}Ptr` overload accepts the parameter as `ref GSharpArrayProxy` and returns the proxy left by the kernel, also when the kernel failed. Passing one proxy variable for two parameters of different types (`int[]` and `Span<int>`, or `int[]` and `float[]`) throws `ArgumentException` before launch.
 
 Launchers take `in` and `ref readonly` arrays by value. The kernel gets the array that the caller's variable held at the call.
 

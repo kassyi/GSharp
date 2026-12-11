@@ -165,6 +165,31 @@ public sealed class ArrayReferenceLaunchTests
         Assert.Same(original, dst);
     }
 
+    // [WHY] A launch whose record another synchronization took is thrown before the assignments (the launcher cannot
+    // know what failed), and the restore of an out variable that the launcher cleared gives it back its value: the
+    // two rules together leave the caller's variable as it was
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void AssignOutThenFail_SharedRecordConsumedElsewhere_ThrowsAndKeepsThePriorValue()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        int[] src = [1, 2, 3, 4];
+        int[] dst = [5, 6];
+        var original = dst;
+
+        var (thrown, consumed, epoch) = LaunchWhileRecordIsTaken(() =>
+            ArrayReferenceLaunchKernels.LaunchAssignOutThenFailKernel(FailingKeys(), src, out dst,
+                new int[BlockSize], blockDimX: BlockSize));
+
+        Assert.True(consumed.HasValue, $"nothing consumed the record of the launch; the launcher threw {thrown}");
+        Assert.Equal(consumed.Value.Epoch, epoch);
+        var error = Assert.IsType<InvalidOperationException>(thrown);
+        Assert.Equal(
+            LaunchErrorRecords.FailedLaunchRecordTakenMessage("ArrayReferenceLaunchKernels.AssignOutThenFailKernel"),
+            error.Message);
+        Assert.Same(original, dst);
+    }
+
     // [WHY] The launcher finds the launch's abort word at the epoch modulo the number of words, which it takes from the
     // size of the module's global as the device does: the epoch 0x80000000 | 0x7FFFF805 gives index 2053 of 4096, but
     // 5 for a count of 2048 and 14341 for 16384, where the launch wrote nothing
@@ -202,15 +227,17 @@ public sealed class ArrayReferenceLaunchTests
         var epochs = new List<uint>();
         using var read = LaunchErrorRecords.BeforeSharedRecordReadForTest(epochs.Add);
         int[] dst = [5, 6];
-        var original = dst;
+        int[] assigned = [1, 2, 3, 4];
         // The counter passes 2^31 - 1, as when it wraps around: both launches take the epoch 0x80000000
         using (LaunchErrorRecords.SharedEpochsAfterForTest(int.MaxValue))
         {
             Assert.Throws<SwitchExpressionException>(() => ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(
-                FailingKeys(), [1, 2, 3, 4], ref dst, new int[BlockSize], blockDimX: BlockSize));
+                FailingKeys(), assigned, ref dst, new int[BlockSize], blockDimX: BlockSize));
         }
 
-        Assert.Same(original, dst);
+        // [WHY] The kernel's own error (its record was read by the launcher) leaves the caller's variable with what the
+        // kernel assigned before it failed, as C# does through the alias
+        Assert.Same(assigned, dst);
         int[] src = [7, 8, 9];
         using (LaunchErrorRecords.SharedEpochsAfterForTest(int.MaxValue))
         {

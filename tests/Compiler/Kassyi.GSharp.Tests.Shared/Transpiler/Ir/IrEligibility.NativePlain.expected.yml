@@ -2457,6 +2457,39 @@
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.SuppressedAssignKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.TwoSpansKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.WriteThroughRefKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.AssignFirstThenThrowKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.AssignHeldThenThrowKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.AssignNullThenThrowKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.ChooseMemoryKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.ChooseNullableKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.ChooseOfFourKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.ChooseOfNullableMemoriesKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.ChooseOfThreeKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.ChooseSegmentKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.ChooseSpanKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.ClearNullable", kind: "DeviceFunction", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.ClearNullable", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.ClearNullable", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.EveryThreadAssignsOneThreadStopsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.NullableThenThrowKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.OutBesideRefStopKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.OutHeldThenThrowKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.OutNullableFormsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.OutNullableStopBeforeAssignKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.OutNullableThroughFunctionKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.OutStopBeforeAssignKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.OutThenThrowKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.SameArrayKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.SameDeepKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.SameHeldKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.SameHeldNullableKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.SameNullableHolderKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.SameOfThreeKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.SegmentTailKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.SliceTailKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.SliceThenThrowKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.TwoOutKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.WriteAssignThenThrowKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SameNameLabelDifferentialKernels.cu.cs", method: "SameNameLabelDifferentialKernels.SiblingLabelsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.Bump", kind: "DeviceFunction", count: 1}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.Bump", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
@@ -12431,6 +12464,15 @@
 - {file: "TestCases/Transpiler/Emission/RecursiveIteratorKernels.cu.cs", method: "RecursiveIteratorKernels.Rec", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Transpiler/Emission/RecursiveIteratorKernels.cu.cs", method: "RecursiveIteratorKernels.Rec", reason: "OpaqueNode", detail: "UnsupportedOperation/ForEachStatement", count: 1}
 - {file: "TestCases/Transpiler/Emission/RecursiveIteratorKernels.cu.cs", method: "RecursiveIteratorKernels.SelfRecursiveKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/RefArrayLaunchShapeKernels.cu.cs", method: "RefArrayLaunchShapeKernels.HeldDeepKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/RefArrayLaunchShapeKernels.cu.cs", method: "RefArrayLaunchShapeKernels.HeldKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/RefArrayLaunchShapeKernels.cu.cs", method: "RefArrayLaunchShapeKernels.HeldNullableArgumentKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/RefArrayLaunchShapeKernels.cu.cs", method: "RefArrayLaunchShapeKernels.HeldNullableFieldKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/RefArrayLaunchShapeKernels.cu.cs", method: "RefArrayLaunchShapeKernels.HeldTwinKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/RefArrayLaunchShapeKernels.cu.cs", method: "RefArrayLaunchShapeKernels.NoSlotKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/RefArrayLaunchShapeKernels.cu.cs", method: "RefArrayLaunchShapeKernels.NullableOutKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/RefArrayLaunchShapeKernels.cu.cs", method: "RefArrayLaunchShapeKernels.OutBesideRefKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/RefArrayLaunchShapeKernels.cu.cs", method: "RefArrayLaunchShapeKernels.SlotKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/SharedMemoryStorageShapeKernels.cu.cs", method: "SharedMemoryStorageShapeKernels.PickShared", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Transpiler/Emission/SharedMemoryStorageShapeKernels.cu.cs", method: "SharedMemoryStorageShapeKernels.PickShared", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/SharedMemoryStorageShapeKernels.cu.cs", method: "SharedMemoryStorageShapeKernels.PickShared", unsupported: "NativePlain:IrAssignment/-", count: 1}

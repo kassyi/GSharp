@@ -59,23 +59,32 @@ internal static class CpuHostLaunchEmitter
             LaunchLimitEmitter.WriteCpuCheck(writer, kernel.Host, targetLimits);
             AutoResultEmitter.WriteAllocation(writer, kernel.Host);
             CSharpExecutionEmitter.WriteBranch(writer, CSharpExecutionPlan.Create(kernel.Host, isDevicePtr: false));
-            AliasGroupEmitter.WriteCpuInReferenceDeclarations(writer, sharing);
-            using (AliasGroupEmitter.WriteCpuHeldTry(writer, sharing.Aliases))
+            // After the C# execution, which assigns the caller's out variables itself
+            WrapperEmitter.WriteOutArraysCleared(writer, kernel.Host);
+            // A failure before the kernel ran (a copy, the load of the module) gives the cleared out variables their
+            // value back; the managed run and the write-back of the native call end the guard
+            using (ArrayReferenceWriteBack.WriteOutPendingTry(writer, kernel.Host))
             {
-                using (AliasGroupEmitter.WriteCpuGroups(writer, sharing))
+                AliasGroupEmitter.WriteCpuInReferenceDeclarations(writer, sharing);
+                using (AliasGroupEmitter.WriteCpuHeldTry(writer, sharing.Aliases))
                 {
-                    CpuArrayCopyEmitter.WriteKernelCopies(writer, sharing);
+                    using (AliasGroupEmitter.WriteCpuGroups(writer, sharing))
+                    {
+                        CpuArrayCopyEmitter.WriteKernelCopies(writer, sharing);
+                    }
                 }
+
+                AliasGroupEmitter.WriteCpuHeldRelease(writer, sharing.Aliases);
+
+                ManagedFallbackEmitter.WriteManagedExecutionFallback(writer, kernel.Host, sharing, useStack);
+
+                // [WHY] Only the native launcher reads the host bytes as the C++ layout; the managed fallback uses the values
+                WrapperEmitter.WriteLayoutGuards(writer, kernel.Host.CpuLayoutGuards, kernel.MemberKey);
+                WriteCpuDelegateGetOrCompile(writer, kernel);
+                WriteCpuFixedBlocksAndInvoke(writer, kernel.Host, sharing, arguments.WithAliases(sharing.Aliases));
             }
 
-            AliasGroupEmitter.WriteCpuHeldRelease(writer, sharing.Aliases);
-
-            ManagedFallbackEmitter.WriteManagedExecutionFallback(writer, kernel.Host, sharing, useStack);
-
-            // [WHY] Only the native launcher reads the host bytes as the C++ layout; the managed fallback uses the values
-            WrapperEmitter.WriteLayoutGuards(writer, kernel.Host.CpuLayoutGuards, kernel.MemberKey);
-            WriteCpuDelegateGetOrCompile(writer, kernel);
-            WriteCpuFixedBlocksAndInvoke(writer, kernel.Host, sharing, arguments.WithAliases(sharing.Aliases));
+            ArrayReferenceWriteBack.WriteOutPendingCatch(writer, kernel.Host);
         }
     }
 
@@ -461,14 +470,21 @@ internal static class CpuHostLaunchEmitter
             {
                 CpuNativeCallEmitter.WriteNullableProxies(writer, kernel, arguments, copyCallerProxy: false);
                 ArrayReferenceWriteBack.WriteCpuSlots(writer, kernel, arguments, copyCallerProxy: false);
-                CpuNativeCallEmitter.WriteCall(writer, kernel, arguments);
+                CpuNativeCallEmitter.WriteCall(writer, kernel, arguments, ArrayReferenceWriteBack.HasSlots(kernel));
                 // Inside the fixed statements: the write-back compares the pinned addresses the call passed
                 ArrayReferenceWriteBack.WriteCpuAssignments(writer, kernel, arguments, isPointerLauncher: false);
             }
         }
         else
         {
-            CpuNativeCallEmitter.WriteCall(writer, kernel, arguments);
+            // [WHY] A slot is passed by address from the fixed block, which every launcher of such a kernel has: its
+            // ref / out array is pinned. Without the block nothing would throw the error that the call takes.
+            if (ArrayReferenceWriteBack.HasSlots(kernel))
+            {
+                throw new InvalidOperationException("A launcher with a ref / out array slot has no fixed block.");
+            }
+
+            CpuNativeCallEmitter.WriteCall(writer, kernel, arguments, takesError: false);
         }
     }
 }

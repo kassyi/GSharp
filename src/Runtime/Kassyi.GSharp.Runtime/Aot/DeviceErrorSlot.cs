@@ -155,11 +155,21 @@ public static unsafe class DeviceErrorSlot
     /// </remarks>
     public static void ThrowIfDeviceError(Exception? innerException = null)
     {
-        if (TryConsumeSlot(out var slot))
+        if (TakeDeviceError(innerException) is { } error)
         {
-            throw GSharpErrorMapper.CreateExceptionFromSlot(in slot, innerException);
+            throw error;
         }
     }
+
+    /// <summary>
+    /// Consumes a recorded device error like <see cref="ThrowIfDeviceError"/> and returns the exception instead of
+    /// throwing it, so that a launcher can finish what C# has already done before the error (assign the caller's
+    /// <c>ref</c> / <c>out</c> variables) and then throw it.
+    /// </summary>
+    /// <param name="innerException">Optional inner <see cref="CudaException"/> from the CUDA driver.</param>
+    /// <returns>The exception of the recorded error, or <see langword="null"/> when there is none.</returns>
+    public static Exception? TakeDeviceError(Exception? innerException = null) =>
+        TryConsumeSlot(out var slot) ? GSharpErrorMapper.CreateExceptionFromSlot(in slot, innerException) : null;
 
     /// <summary>
     /// Creates a managed exception for a non-success <see cref="CUresult"/>, translating any recorded device error into

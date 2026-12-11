@@ -13,6 +13,7 @@ internal static class HostTypeNames
     public const string LaunchErrorRecords = "global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords";
     public const string IntPtr = "global::System.IntPtr";
     public const string ArgumentNullException = "global::System.ArgumentNullException";
+    public const string Exception = "global::System.Exception";
     public const string CpuKernelLoader = "global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader";
     public const string ArrayProxy = "global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy";
     public const string ArrayPinning = "global::Kassyi.GSharp.Runtime.Interop.ArrayPinning";

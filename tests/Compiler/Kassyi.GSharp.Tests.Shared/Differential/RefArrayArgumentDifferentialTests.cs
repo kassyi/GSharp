@@ -239,12 +239,13 @@ public sealed class RefArrayArgumentDifferentialTests
         }
     }
 
-    // A launch that fails gives the pointer launcher's caller nothing of what the kernel assigned before it stopped
+    // The proxy is an alias of the caller's variable, as a C# ref is: a launch that fails gives the pointer launcher's
+    // caller what the kernel assigned before it stopped
     [SkippableTheory]
     [Scenario(TestScenario.SadPath)]
     [InlineData(0)]
     [InlineData(1)]
-    public unsafe void AssignThenStopPtr_LaunchFails_CallerKeepsItsProxy(int fail)
+    public unsafe void AssignThenStopPtr_LaunchFails_CallerGetsTheAssignedProxy(int fail)
     {
         foreach (var path in NativePaths())
         {
@@ -291,8 +292,9 @@ public sealed class RefArrayArgumentDifferentialTests
 
         Assert.True(thrown is not null, $"{path.Name}: the failed launch did not throw");
         Assert.Contains("assigned, then stopped", thrown.Message, StringComparison.Ordinal);
-        Assert.Equal(original.Data, result.Data);
-        Assert.Equal(original.Length, result.Length);
+        Assert.NotEqual(original.Data, result.Data);
+        Assert.Equal(other.Data, result.Data);
+        Assert.Equal(other.Length, result.Length);
     }
 
     // The arrays that struct arguments hold are not write-back candidates yet: the native and CUDA launchers throw where

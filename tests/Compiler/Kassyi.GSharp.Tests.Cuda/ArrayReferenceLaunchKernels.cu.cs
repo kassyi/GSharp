@@ -42,4 +42,17 @@ public static partial class ArrayReferenceLaunchKernels
         dst = src;
         return 1;
     }
+
+#pragma warning disable CS8509 // The switch expression below leaves FailKey unmatched on purpose
+    // Every thread assigns src to the out parameter dst; then a thread whose key is FailKey fails, and every other thread
+    // writes its value
+    [GpuKernel]
+    public static void AssignOutThenFailKernel(int[] keys, int[] src, out int[] dst, int[] result)
+    {
+        dst = src;
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        int value = keys[tid] switch { 0 => tid, 1 => -tid };
+        result[tid] = value;
+    }
+#pragma warning restore CS8509
 }

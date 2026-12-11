@@ -135,4 +135,10 @@ internal enum LauncherLocal
     /// <c>__gsharp_assigned_{ordinal}</c>.
     /// </summary>
     ReferenceValue,
+
+    /// <summary>
+    /// The value that an <c>out</c> array parameter had when the launcher was called, which the launcher gives back when
+    /// the kernel failed before it assigned the parameter, <c>__gsharp_prior_{ordinal}</c>.
+    /// </summary>
+    ReferencePrior,
 }

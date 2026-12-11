@@ -105,48 +105,65 @@ internal static class CudaHostLaunchEmitter
             CSharpExecutionEmitter.WriteBranch(writer,
                 CSharpExecutionPlan.CreateForCuda(kernel.Host, isDevicePtr, targetLimits),
                 allocatesResult: resultAfterCaptureCheck);
-
-            writer.AppendLine(
-                $"using ({HostTypeNames.CudaContextScope} {GSharpInternalNames.Launcher.CudaContextScope} = new())");
-            using (writer.Scope())
+            if (!isDevicePtr)
             {
-                // [WHY] First in the context: a rejected launch leaves the capture and the caller's variables as they
-                // were, so the check comes before the epoch (whose abort word a kernel node of the capture would clear),
-                // before any allocation or copy, and before the out parameters are cleared
-                ArrayReferenceWriteBack.WriteCudaCaptureCheck(writer, kernel.Host);
-                if (resultAfterCaptureCheck)
-                {
-                    AutoResultEmitter.WriteAllocation(writer, kernel.Host);
-                }
+                // After the C# execution, which assigns the caller's out variables itself. A launch that the capture
+                // check rejects below gives them their value back (WriteOutPendingTry), so the caller sees them as they
+                // were
+                WrapperEmitter.WriteOutArraysCleared(writer, kernel.Host);
+            }
 
-                if (!isDevicePtr && hasSlots)
-                {
-                    WrapperEmitter.WriteOutParametersCleared(writer, kernel.Host, aliases);
-                }
-
-                WriteCudaKernelCompilationCall(writer, kernel);
-                var sharing = ArraySharingPlan.ForCuda(kernel.Host, isDevicePtr);
-                var readsOwnRecord = KernelLaunchEmitter.ReadsOwnRecord(isDevicePtr, isCheckedBuild, kernel.Host);
-                KernelLaunchEmitter.WriteVariablesInitialization(writer, kernel.Host, sharing, isDevicePtr,
-                    readsOwnRecord);
-
-                writer.AppendLine("try");
+            // A failure before the kernel ran gives the cleared out variables their value back
+            // (a Ptr launcher clears nothing)
+            using (isDevicePtr ? writer.Scope("", "") : ArrayReferenceWriteBack.WriteOutPendingTry(writer, kernel.Host))
+            {
+                writer.AppendLine(
+                    $"using ({HostTypeNames.CudaContextScope} {GSharpInternalNames.Launcher.CudaContextScope} = new())");
                 using (writer.Scope())
                 {
-                    KernelLaunchEmitter.WriteMarshalAndLaunchKernel(
-                        writer, kernel, sharing, isDevicePtr, isCheckedBuild);
-                }
+                    // [WHY] First in the context: a rejected launch leaves the capture and the caller's variables as
+                    // they were, so the check comes before the epoch (whose abort word a kernel node of the capture
+                    // would clear), before any allocation or copy, and before the other out parameters are cleared
+                    ArrayReferenceWriteBack.WriteCudaCaptureCheck(writer, kernel.Host);
+                    if (resultAfterCaptureCheck)
+                    {
+                        AutoResultEmitter.WriteAllocation(writer, kernel.Host);
+                    }
 
-                writer.AppendLine("finally");
-                using (writer.Scope())
-                {
-                    KernelLaunchEmitter.WriteCleanup(writer, kernel.Host, sharing, isDevicePtr, readsOwnRecord);
-                }
+                    if (!isDevicePtr && hasSlots)
+                    {
+                        WrapperEmitter.WriteOutParametersCleared(writer, kernel.Host, aliases);
+                    }
 
-                if (resultAfterCaptureCheck)
-                {
-                    AutoResultEmitter.WriteReturn(writer, kernel.Host);
+                    WriteCudaKernelCompilationCall(writer, kernel);
+                    var sharing = ArraySharingPlan.ForCuda(kernel.Host, isDevicePtr);
+                    var readsOwnRecord = KernelLaunchEmitter.ReadsOwnRecord(isDevicePtr, isCheckedBuild, kernel.Host);
+                    KernelLaunchEmitter.WriteVariablesInitialization(writer, kernel.Host, sharing, isDevicePtr,
+                        readsOwnRecord);
+
+                    writer.AppendLine("try");
+                    using (writer.Scope())
+                    {
+                        KernelLaunchEmitter.WriteMarshalAndLaunchKernel(
+                            writer, kernel, sharing, isDevicePtr, isCheckedBuild);
+                    }
+
+                    writer.AppendLine("finally");
+                    using (writer.Scope())
+                    {
+                        KernelLaunchEmitter.WriteCleanup(writer, kernel.Host, sharing, isDevicePtr, readsOwnRecord);
+                    }
+
+                    if (resultAfterCaptureCheck)
+                    {
+                        AutoResultEmitter.WriteReturn(writer, kernel.Host);
+                    }
                 }
+            }
+
+            if (!isDevicePtr)
+            {
+                ArrayReferenceWriteBack.WriteOutPendingCatch(writer, kernel.Host);
             }
 
             if (!resultAfterCaptureCheck)

@@ -368,14 +368,32 @@ public static unsafe class LaunchErrorRecords
     /// </param>
     public static void ThrowIfLaunchError(uint launchEpoch)
     {
+        if (TakeLaunchError(launchEpoch) is { } error)
+        {
+            throw error;
+        }
+    }
+
+    /// <summary>
+    /// Takes the device error that the launch with <paramref name="launchEpoch"/> recorded like
+    /// <see cref="ThrowIfLaunchError(uint)"/>, and returns its exception instead of throwing it. A launcher of a
+    /// kernel with a <c>ref</c> or <c>out</c> array parameter uses the overload with the function, which also reads the
+    /// abort word, to give the caller what the kernel assigned before it failed (C# assigns through the alias at
+    /// once), and throws the exception afterwards.
+    /// </summary>
+    /// <param name="launchEpoch">
+    /// The epoch that <see cref="NextLaunchEpoch(IntPtr, bool, IntPtr)"/> returned for the launch.
+    /// </param>
+    /// <returns>The exception of the recorded error, or <see langword="null"/> when the launch recorded none.</returns>
+    public static Exception? TakeLaunchError(uint launchEpoch)
+    {
         var ring = (GSharpDeviceErrorSlot*)Volatile.Read(ref s_host);
         // [WHY] Such a launch records into the shared record, where the error of another launch may already be: the
         // device keeps the first error (Prelude.cu, __gsharp_record_error), and the launcher throws it rather than
         // return partial results with no exception
         if (ring == null || !IsOwned(launchEpoch))
         {
-            DeviceErrorSlot.ThrowIfDeviceError();
-            return;
+            return DeviceErrorSlot.TakeDeviceError();
         }
 
         try
@@ -386,8 +404,10 @@ public static unsafe class LaunchErrorRecords
             if (DeviceErrorSlot.TryConsumeRecord(ring + launchEpoch % Records, filter, out var slot) ||
                 DeviceErrorSlot.TryConsumeRecord(DeviceErrorSlot.SharedRecord, filter, out slot))
             {
-                throw GSharpErrorMapper.CreateExceptionFromSlot(in slot, innerException: null);
+                return GSharpErrorMapper.CreateExceptionFromSlot(in slot, innerException: null);
             }
+
+            return null;
         }
         finally
         {
@@ -416,28 +436,53 @@ public static unsafe class LaunchErrorRecords
     /// </exception>
     public static void ThrowIfLaunchError(uint launchEpoch, IntPtr stream, IntPtr function, string kernel)
     {
+        if (TakeLaunchError(launchEpoch, stream, function, kernel) is { } error)
+        {
+            throw error;
+        }
+    }
+
+    /// <summary>
+    /// Takes the device error of the launch with <paramref name="launchEpoch"/> like
+    /// <see cref="ThrowIfLaunchError(uint, IntPtr, IntPtr, string)"/>, and returns its exception instead of throwing
+    /// it, for the launcher of a <c>ref</c> or <c>out</c> array parameter that gives the caller what the kernel
+    /// assigned before it throws the kernel's own error. When another synchronization took the record of a launch that
+    /// the abort word says failed, it throws instead (<see cref="InvalidOperationException"/>): the error of the
+    /// kernel is not known, and the launcher hands back nothing the launch assigned.
+    /// </summary>
+    /// <param name="launchEpoch">
+    /// The epoch that <see cref="NextLaunchEpoch(IntPtr, bool, IntPtr)"/> returned for the launch, which was given
+    /// <paramref name="function"/>.
+    /// </param>
+    /// <param name="stream">The stream of the launch, which has completed.</param>
+    /// <param name="function">The function of the kernel, or <see cref="IntPtr.Zero"/> to read only the record.</param>
+    /// <param name="kernel">The kernel as the user wrote it, for the message.</param>
+    /// <returns>The exception of the recorded error, or <see langword="null"/> when the launch recorded none.</returns>
+    public static Exception? TakeLaunchError(uint launchEpoch, IntPtr stream, IntPtr function, string kernel)
+    {
         if ((launchEpoch & CaptureEpochBit) == 0u || function == IntPtr.Zero)
         {
-            ThrowIfLaunchError(launchEpoch);
-            return;
+            return TakeLaunchError(launchEpoch);
         }
 
         t_beforeSharedRecordReadForTest?.Invoke(launchEpoch);
 
         // [WHY] Only the record of this epoch: the abort word below tells whether this launch failed, so the error of
-        // another launch of the shared range stays for its own launcher or synchronization. ThrowIfLaunchError(uint)
-        // throws any record instead, because without the word it is the only sign that the launch failed when the
+        // another launch of the shared range stays for its own launcher or synchronization. TakeLaunchError(uint)
+        // takes any record instead, because without the word it is the only sign that the launch failed when the
         // device kept another launch's error there (Prelude.cu, __gsharp_record_error)
         if (DeviceErrorSlot.TryConsumeRecord(DeviceErrorSlot.SharedRecord, DeviceErrorSlot.RecordFilter.Of(launchEpoch),
                 out var slot))
         {
-            throw GSharpErrorMapper.CreateExceptionFromSlot(in slot, innerException: null);
+            return GSharpErrorMapper.CreateExceptionFromSlot(in slot, innerException: null);
         }
 
         if (ReadAbortWord(launchEpoch, stream, function) == launchEpoch)
         {
             throw new InvalidOperationException(FailedLaunchRecordTakenMessage(kernel));
         }
+
+        return null;
     }
 
     // [WHY] An epoch with bit 31 records into the shared record, which the synchronization of any launch consumes
@@ -484,21 +529,9 @@ public static unsafe class LaunchErrorRecords
     public static void SynchronizeAndThrowIfLaunchError(IntPtr stream, uint launchEpoch, IntPtr function,
         string kernel)
     {
-        // [WHY] An owned epoch was taken while the stream was not capturing (NextLaunchEpoch), so only an epoch the
-        // launcher does not own needs the query: a captured launch, or one that found no free record
-        if (!IsOwned(launchEpoch) && IsCapturing(stream))
+        if (SynchronizeAndTakeLaunchError(stream, launchEpoch, function, kernel) is { } error)
         {
-            return;
-        }
-
-        // [WHY] The calling thread may be capturing another stream in global or thread-local mode (or another thread
-        // may capture in global mode), where the driver refuses this synchronization as a potentially unsafe call and
-        // invalidates that capture; the release launcher, which does not synchronize, leaves the capture alone. The
-        // synchronization and the read touch only this stream, which is not being captured, so they run in relaxed mode
-        using (RelaxedCaptureMode.Enter())
-        {
-            CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
-            ThrowIfLaunchError(launchEpoch, stream, function, kernel);
+            throw error;
         }
     }
 
@@ -520,6 +553,41 @@ public static unsafe class LaunchErrorRecords
     /// </param>
     public static void SynchronizeAndThrowIfLaunchError(IntPtr stream, uint launchEpoch) =>
         SynchronizeAndThrowIfLaunchError(stream, launchEpoch, IntPtr.Zero, "");
+
+    /// <summary>
+    /// Waits for the launch like <see cref="SynchronizeAndThrowIfLaunchError(IntPtr, uint, IntPtr, string)"/> and
+    /// returns the device error it recorded instead of throwing it (see
+    /// <see cref="TakeLaunchError(uint, IntPtr, IntPtr, string)"/>). On a stream that is being captured it returns
+    /// <see langword="null"/>.
+    /// </summary>
+    /// <param name="stream">The stream of the launch.</param>
+    /// <param name="launchEpoch">
+    /// The epoch that <see cref="NextLaunchEpoch(IntPtr, bool, IntPtr)"/> returned for the launch, which was given
+    /// <paramref name="function"/>.
+    /// </param>
+    /// <param name="function">The function of the kernel, or <see cref="IntPtr.Zero"/> to read only the record.</param>
+    /// <param name="kernel">The kernel as the user wrote it, for the message.</param>
+    /// <returns>The exception of the recorded error, or <see langword="null"/>.</returns>
+    public static Exception? SynchronizeAndTakeLaunchError(IntPtr stream, uint launchEpoch, IntPtr function,
+        string kernel)
+    {
+        // [WHY] An owned epoch was taken while the stream was not capturing (NextLaunchEpoch), so only an epoch the
+        // launcher does not own needs the query: a captured launch, or one that found no free record
+        if (!IsOwned(launchEpoch) && IsCapturing(stream))
+        {
+            return null;
+        }
+
+        // [WHY] The calling thread may be capturing another stream in global or thread-local mode (or another thread
+        // may capture in global mode), where the driver refuses this synchronization as a potentially unsafe call and
+        // invalidates that capture; the release launcher, which does not synchronize, leaves the capture alone. The
+        // synchronization and the read touch only this stream, which is not being captured, so they run in relaxed mode
+        using (RelaxedCaptureMode.Enter())
+        {
+            CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
+            return TakeLaunchError(launchEpoch, stream, function, kernel);
+        }
+    }
 
     /// <summary>
     /// Ends the launcher's ownership of <paramref name="launchEpoch"/> without reading its record, when the launch ends
