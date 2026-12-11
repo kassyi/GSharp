@@ -362,33 +362,36 @@ function hookTargets(command, kind, cwd) {
     }
     const r = shellReader.createReader(kind);
     const targets = [];
-    // Each queued command keeps the directory it starts in: a `cd` inside it (or after it in the outer command) does
-    // not move another one.
+    // The directory is scoped: a queued command (a substitution, a shell wrapper's string) and a bash `( ... )` group
+    // start from the directory they begin in, and a `cd` inside them is dropped when they end.
     const pending = [{ text: command, dir: cwd }];
     while (pending.length > 0) {
         const item = pending.shift();
-        // The directory a later segment runs in after `cd <dir> &&`
+        // The directory a later segment runs in after `cd <dir> &&`, and the directories to restore at each `)`
         let dir = item.dir;
+        const groups = [];
         for (const segment of r.splitSegments(item.text)) {
-            pending.push(...r.substitutions(segment).map((text) => ({ text, dir })));
-            const list = r.dropPrefixes(r.words(segment));
-            if (list.length === 0) {
-                continue;
+            const edges = r.subshellEdges(segment);
+            for (let k = 0; k < edges.opens; k++) {
+                groups.push(dir);
             }
-            const name = r.programName(list[0]);
-            const shellIndex = r.shellCommandIndex(name, list);
+            pending.push(...r.substitutions(segment).map((text) => ({ text, dir })));
+            const list = r.dropPrefixes(r.words(edges.command));
+            const name = list.length === 0 ? '' : r.programName(list[0]);
+            const shellIndex = list.length === 0 ? -1 : r.shellCommandIndex(name, list);
             if (shellIndex > 0 && shellIndex < list.length) {
                 pending.push({ text: r.argumentText(list[shellIndex]), dir });
-                continue;
-            }
-            if (name === 'cd' && list.length === 2) {
+            } else if (name === 'cd' && list.length === 2) {
                 dir = path.resolve(dir, r.argumentText(list[1]));
-                continue;
+            } else if (list.length > 0) {
+                const target =
+                    name === 'git' ? gitCommitTarget(list, dir, r) : name === 'gh' ? ghPrTitle(list, r) : null;
+                if (target !== null) {
+                    targets.push(target);
+                }
             }
-            const target =
-                name === 'git' ? gitCommitTarget(list, dir, r) : name === 'gh' ? ghPrTitle(list, r) : null;
-            if (target !== null) {
-                targets.push(target);
+            for (let k = 0; k < edges.closes && groups.length > 0; k++) {
+                dir = groups.pop();
             }
         }
     }
@@ -716,6 +719,9 @@ function selfTest() {
     }
 
     // Hook tests (Claude Code and Antigravity payloads)
+    // A message file for the -F cases; the payload's cwd points at it
+    const messageDir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'check-commit-messages-'));
+    fs.writeFileSync(path.join(messageDir, 'wip.txt'), 'wip\n');
     const hookCases = [
         [
             { tool_input: { command: 'git commit -m "test: keep the line of the in overload case"' } },
@@ -747,6 +753,9 @@ function selfTest() {
         [{ tool_input: { command: 'git commit -am"wip"' } }, true],
         [{ tool_input: { command: 'git -c user.name=x commit -m "wip"' } }, true],
         [{ tool_input: { command: 'cd x && git -C "a b" commit --message="wip"' } }, true],
+        [{ tool_input: { command: '(git commit -m "wip")' } }, true],
+        // the ) that closes the group is not part of the file name
+        [{ tool_input: { command: '(git commit -F wip.txt)' }, cwd: messageDir }, true],
         [{ tool_input: { command: 'bash -c "git commit -m wip"' } }, true],
         // Text that only names a command is data
         [{ tool_input: { command: 'echo "git commit -m wip"' } }, false],
@@ -809,6 +818,7 @@ function selfTest() {
             failed++;
         }
     }
+    fs.rmSync(messageDir, { recursive: true, force: true });
 
     // Content checks, with git answers given per command: staged snapshot output, and the first fix commit of a
     // branch for an issue that already has two fix pull requests merged
@@ -904,6 +914,18 @@ function selfTest() {
             { tool_input: { command: "bash -c 'cd ../other'; git commit --amend --no-edit" } },
             { staged: 'T.M.received.cs\n', stagedIn: 'other' },
             false,
+        ],
+        [
+            'a cd inside a bash ( ) group does not move the commit after it',
+            { tool_input: { command: '(cd ../other && git status); git commit --amend --no-edit' } },
+            { staged: 'T.M.received.cs\n', stagedIn: 'other' },
+            false,
+        ],
+        [
+            'a commit inside a bash ( ) group runs in the directory of its cd',
+            { tool_input: { command: '(cd ../other && git commit --amend --no-edit) && echo done' } },
+            { staged: 'T.M.received.cs\n', stagedIn: 'other' },
+            true,
         ],
         [
             'a commit whose message comes from an editor still has its staged files checked',
@@ -1074,11 +1096,12 @@ function checkCommits(base, head, github) {
     const commits = findInvalidCommits(entries, (sha) => descendsFromCutoff(sha, root));
 
     // The snapshot test output any commit of the range adds or changes: a merge keeps every commit, so a file added
-    // by one commit and deleted by the next stays in the history. The hook stops it at commit time; this catches the
-    // commits made without the hook.
+    // by one commit and deleted by the next stays in the history. -m compares a merge with each parent, so a file
+    // added only while resolving a merge is listed too. The hook stops it at commit time; this catches the commits
+    // made without the hook.
     const snapshots = [
         ...new Set(
-            execFileSync('git', ['log', '--no-merges', '--diff-filter=ACMR', '--name-only', '--format=', `${base}..${head}`], {
+            execFileSync('git', ['log', '-m', '--diff-filter=ACMR', '--name-only', '--format=', `${base}..${head}`], {
                 cwd: root,
                 encoding: 'utf8',
             })

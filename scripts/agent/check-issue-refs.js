@@ -262,23 +262,18 @@ function wrapperDialect(name) {
 // The first problem `check` finds in a `gh issue create` of a command, else null. The command is read by the shell
 // reader of check-queued-command (continued lines, heredoc bodies and redirections) in the dialect of its tool; command
 // substitutions (url=$(gh issue create ...)) and the command string of a shell wrapper (bash -c "...") are read too.
-// `check` gets the directory the command runs in (after `cd <dir> &&`); a cd inside a substitution or a wrapper
-// stays inside it.
+// `check` gets the directory the command runs in (after `cd <dir> &&`). The directory is scoped: a substitution, a
+// wrapper's command and a bash `( ... )` group start from the directory they begin in, and a cd inside them is
+// dropped when they end. The substitutions of a segment run before it, so a `cd "$(gh issue create ...)"` is read too.
 function firstIssueCreateProblem(command, dialect, check, cwd = '.') {
     const reader = shellReader.createReader(dialect);
     let dir = cwd;
+    const groups = [];
     for (const segment of reader.splitSegments(command)) {
-        const raw = reader.dropPrefixes(reader.words(segment));
+        const edges = reader.subshellEdges(segment);
+        for (let k = 0; k < edges.opens; k++) groups.push(dir);
+        const raw = reader.dropPrefixes(reader.words(edges.command));
         const name = raw.length > 0 ? reader.programName(raw[0]) : '';
-        if (name === 'cd' && raw.length === 2) {
-            dir = path.resolve(dir, reader.argumentText(raw[1]));
-            continue;
-        }
-        const parts = createArguments(raw.map(word => reader.argumentText(word)));
-        if (parts !== null) {
-            const problem = check(parts, dir);
-            if (problem !== null) return problem;
-        }
         const inner = reader.substitutions(segment).map(body => ({ body, dialect }));
         if (dialect === 'bash') inner.push(...backtickBodies(segment).map(body => ({ body, dialect })));
         const at = wrapperCommandIndex(reader, name, raw);
@@ -294,6 +289,14 @@ function firstIssueCreateProblem(command, dialect, check, cwd = '.') {
             const problem = firstIssueCreateProblem(item.body, item.dialect, check, dir);
             if (problem !== null) return problem;
         }
+        if (name === 'cd' && raw.length === 2) {
+            dir = path.resolve(dir, reader.argumentText(raw[1]));
+        } else {
+            const parts = createArguments(raw.map(word => reader.argumentText(word)));
+            const problem = parts === null ? null : check(parts, dir);
+            if (problem !== null) return problem;
+        }
+        for (let k = 0; k < edges.closes && groups.length > 0; k++) dir = groups.pop();
     }
     return null;
 }
@@ -543,6 +546,14 @@ function selfTest() {
             assert.strictEqual(hook(`cd tmp && ${feature} --body-file claim-shown.md`), null);
             assert.ok(claimDenied(`cd tmp && ${feature} --body-file claim.md`));
             assert.ok(claimDenied(`bash -c 'cd tmp'; ${feature} --body-file claim.md; cd tmp`) === false);
+        });
+        test('diagnostic claim: a cd inside a bash ( ) group stays inside it', () => {
+            assert.ok(claimDenied(`(cd tmp && pwd); ${feature} --body-file tmp/claim.md`));
+            assert.strictEqual(hook(`(cd tmp && ${feature} --body-file claim-shown.md)`), null);
+            assert.ok(claimDenied(`(cd tmp && ${feature} --body-file claim.md)`));
+        });
+        test('found-by: an issue created in the substitution of a cd is read', () => {
+            assert.ok(denied(`cd "$(${issueCreate} --title x --label bug)"`));
         });
         test('diagnostic claim: a body read from stdin is not judged', () => {
             assert.ok(!claimDenied(`echo "no diagnostic" | ${feature} --body-file -`));

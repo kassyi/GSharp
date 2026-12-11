@@ -374,6 +374,47 @@ function substitutions(dialect, segment) {
  * Creates a shell reader bound to `dialect` ('bash', 'pwsh' or 'cmd'); each call uses its own dialect with no shared
  * mutable state.
  */
+/**
+ * The bash subshell groups a segment opens and closes: the `(` before its command, and the `)` left over once the
+ * parentheses inside it are matched. splitSegments cuts `(cd tmp && pwd)` into `(cd tmp ` (one opener) and ` pwd)`
+ * (one closer). A subshell keeps its directory changes to itself; braces and PowerShell parentheses do not, so they
+ * count as none. `command` is the segment without those parentheses, so that `pwd)` reads as `pwd`.
+ */
+function subshellEdges(dialect, segment) {
+  if (dialect !== 'bash') {
+    return { opens: 0, closes: 0, command: segment };
+  }
+  const lead = /^\s*(?:\(\s*)*/.exec(segment)[0];
+  const opens = (lead.match(/\(/g) || []).length;
+  let depth = 0;
+  let closes = 0;
+  let quote = '';
+  let command = '';
+  for (let i = lead.length; i < segment.length; i++) {
+    const ch = segment[i];
+    if (quote === '' && ch === ')' && depth === 0) {
+      closes++;
+      continue;
+    }
+    command += ch;
+    if (quote === "'") {
+      if (ch === "'") quote = '';
+    } else if (ch === '\\') {
+      i++;
+      if (i < segment.length) command += segment[i];
+    } else if (quote === '"') {
+      if (ch === '"') quote = '';
+    } else if (ch === "'" || ch === '"') {
+      quote = ch;
+    } else if (ch === '(') {
+      depth++;
+    } else if (ch === ')') {
+      depth--;
+    }
+  }
+  return { opens, closes, command };
+}
+
 function createReader(dialect = 'bash') {
   return {
     dialect,
@@ -381,6 +422,7 @@ function createReader(dialect = 'bash') {
     words: (segment) => words(dialect, segment),
     argumentText: (word) => argumentText(dialect, word),
     substitutions: (segment) => substitutions(dialect, segment),
+    subshellEdges: (segment) => subshellEdges(dialect, segment),
     dropPrefixes,
     startProcessCommand,
     shellCommandIndex,
