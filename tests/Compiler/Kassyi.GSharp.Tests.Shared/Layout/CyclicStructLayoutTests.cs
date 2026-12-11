@@ -149,20 +149,18 @@ public class CyclicStructLayoutTests
             [("CS0523", 16, 27, 16, 32)]);
 
     // Outer<Outer<int>> holds Outer<int>; the by-value search of Outer meets G<T>, G<G<T>>, ... and stops where G
-    // grows, so the layout ends without counting constructions. The two constructions of G and of Outer get the name
-    // collision any two constructions get (GSH0058)
+    // grows, so the layout ends without counting constructions. The two constructions of G and of Outer have names of
+    // their own, so nothing but the cycle is reported
     [Theory(Timeout = 120_000)]
     [Scenario(TestScenario.SadPath)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    public async Task Run_CycleBelowAnotherGenericInsideItsOwnConstruction_ReportsOnlyTheNameCollisions(string dialect)
+    public async Task Run_CycleBelowAnotherGenericInsideItsOwnConstruction_ReportsOnlyTheCycle(string dialect)
     {
         var (errors, reported) = await RunAsync(CyclicStructs + "GrowingCycleBelowOuter.cu.cs", dialect);
 
         Assert.Equal([("CS0523", 12, 24, 12, 29)], errors);
-        Assert.Equal(
-            [(Analyzer, "GSH0058", 10, 19, 10, 20), (Analyzer, "GSH0058", 16, 19, 16, 24)],
-            reported.Select(static d => (d.Origin, d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn)));
+        Assert.Empty(reported);
     }
 
     // A<T, U> holds A<U, Wrap<T>>: below A<int, long> the walk meets A<long, Wrap<int>>, another construction, so the
@@ -178,12 +176,12 @@ public class CyclicStructLayoutTests
 
         Assert.Equal([("CS0523", 16, 30, 16, 31)], errors);
         Assert.Equal(
-            [(Analyzer, "GSH0058", 14, 19, 14, 20), (Analyzer, "GSH0080", 21, 55, 21, 69)],
+            [(Analyzer, "GSH0080", 21, 55, 21, 69)],
             reported.Select(static d => (d.Origin, d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn)));
         Assert.EndsWith(
             "(field 'F' of type '" + Swap + ".A<long, " + Swap + ".Wrap<int>>': '" + Swap +
             ".A<T, U>' holds itself by value (CS0523)).",
-            reported[1].Message,
+            reported[0].Message,
             StringComparison.Ordinal);
     }
 
@@ -219,30 +217,20 @@ public class CyclicStructLayoutTests
         }
     }
 
-    // The shadows of Nullable<A<long, Wrap<int>>> and of the next Nullable construction share one AotContexts name;
-    // GSH0058 points at the declaration of A, since Nullable<T> has none in the user's source
+    // The shadows of Nullable<A<long, Wrap<int>>> and of the next Nullable construction have names of their own, so
+    // only the cycle is reported
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    public async Task Run_CycleThroughASwappedNullable_ReportsTheNameCollisionAtTheValueDeclaration(string dialect)
+    public async Task Run_CycleThroughASwappedNullable_ReportsOnlyTheCycle(string dialect)
     {
         var (errors, reported) = await RunAsync(CyclicStructs + "NullableSwapCycle.cu.cs", dialect);
 
         Assert.Equal([("CS0523", 16, 31, 16, 32)], errors);
         Assert.Equal(
-            [
-                (Analyzer, "GSH0058", 14, 19, 14, 20),
-                (Analyzer, "GSH0058", 14, 19, 14, 20),
-                (Analyzer, "GSH0080", 21, 55, 21, 69)
-            ],
+            [(Analyzer, "GSH0080", 21, 55, 21, 69)],
             reported.Select(static d => (d.Origin, d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn)));
-        Assert.Contains(
-            reported,
-            static d => d.Message.Contains(
-                "'AotContexts.__gsharp_nullable_of_NullableSwapCycle_A'",
-                StringComparison.Ordinal));
-        Assert.Contains(reported, static d => d.Message.Contains("'AotContexts.A'", StringComparison.Ordinal));
     }
 
     // A<T> holds A<A<T>>?: the construction grows through Nullable<T>
@@ -306,7 +294,7 @@ public class CyclicStructLayoutTests
     }
 
     // Valid C#: another construction of a generic struct that does not grow (G<M> after G<int>) is searched like any
-    // struct, so what it holds is reported as on main, with the name collision of the two constructions (GSH0058)
+    // struct, so what it holds is reported as on main
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("SecondConstructionMultidimensional.cu.cs", "GSH0003", 21, 49, 21, 55, "Cpu")]
@@ -319,14 +307,10 @@ public class CyclicStructLayoutTests
         int startLine, int startColumn, int endLine, int endColumn, string dialect)
     {
         var (errors, reported) = await RunAsync(CyclicStructs + testCase, dialect);
-        var structLine = testCase == "SecondConstructionInaccessible.cu.cs" ? 10 : 14;
 
         Assert.Empty(errors);
         Assert.Equal(
-            [
-                (Analyzer, "GSH0058", structLine, 19, structLine, 20),
-                (Analyzer, id, startLine, startColumn, endLine, endColumn)
-            ],
+            [(Analyzer, id, startLine, startColumn, endLine, endColumn)],
             reported.Select(static d => (d.Origin, d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn)));
     }
 

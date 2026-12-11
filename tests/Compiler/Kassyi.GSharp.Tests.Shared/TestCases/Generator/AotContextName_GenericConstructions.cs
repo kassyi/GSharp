@@ -4,7 +4,7 @@ namespace AotNameTest
 {
     public struct Box<T> where T : unmanaged { public T Value; }
 
-    // The native declaration is not generic, so Box<int> and Box<long> both need AotContexts.Box with their own layout.
+    // The native declaration is not generic: Box<int> and Box<long> are AotContexts.Box_Int32 and Box_Int64.
     public static partial class K
     {
         [GpuKernel]

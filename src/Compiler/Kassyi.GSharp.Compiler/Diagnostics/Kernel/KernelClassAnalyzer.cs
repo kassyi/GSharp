@@ -71,7 +71,7 @@ public class KernelClassAnalyzer : DiagnosticAnalyzer
             }
         }
 
-        // [WHY] AotContexts drops a trailing "Context", namespaces and type arguments, so different structs can share one name
+        // [WHY] AotContexts drops a trailing "Context" and namespaces, so different structs can share one name
         var duplicates = ImmutableArray.CreateBuilder<(INamedTypeSymbol Kept, INamedTypeSymbol Duplicate, string Name)>();
         StructMarshalingEmitter.CollectUniqueStructs(kernels, duplicates);
         foreach (var (kept, duplicate, name) in duplicates)
