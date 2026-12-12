@@ -80,12 +80,12 @@ A classifier over an open set (calls, operators, properties, shell commands, fil
 ## 4. The second follow-up fix is a stop sign
 
 Before committing a fix, count the fix pull requests already merged for the same issue, squash merges included:
-`gh pr list --state merged --limit 2000 --json headRefName --jq '[.[] | select(.headRefName | test("(^|/)fix/issue-<n>(-|$)"))] | length'`.
+`gh pr list --state merged --limit 2000 --json number,title,headRefName --jq '.[] | select(.headRefName | test("(^|/)fix/issue-<n>(-|$)")) | "#\(.number) \(.title)"'`.
 Do not count merge commits in `git log`: a branch merged into other branches before its pull request shows up
 several times (#1307 (CUDA caches ignore the context): three merges, one pull request), and an older squash merge
 shows up as none (#397 (stream watchdog makes a destroyed context current)).
-Count fixes of one root cause: a feature or tracking issue also collects review findings that are separate
-causes, and those do not make a chain. If this one would be the third, stop patching. Write the invariant as a closed rule (section 1), then implement
+Read the listed pull requests and count those that fix one root cause: a feature or tracking issue also
+collects review findings that are separate causes, and those do not make a chain. If this one would be the third, stop patching. Write the invariant as a closed rule (section 1), then implement
 it once. The commit hook (`scripts/human/check-commit-messages.js`) asks for this: the first fix commit of an
 `issue-<n>` branch, when two fix pull requests for the issue are already merged, needs a line
 `  - Invariant: <one sentence>` under "- Technical background:". Chains that ended only this way:

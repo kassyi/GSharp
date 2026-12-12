@@ -54,8 +54,8 @@ Before editing, find which rows your change touches and open every cell of those
    other planner accepts), #1673, #1833, #1889. Call or share that code instead of writing a third version,
    and say in the commit that the cause is an asymmetry.
 8. **Before merging two copies, turn every difference into a test row.** Diff the copies (or the analyzer's
-   and the generator's case lists), write a boundary test that tells them apart, and keep the copy a probe
-   shows right, never the loosest one or the union. #2460 (the merged span-type helper first kept the loosest
+   and the generator's case lists), write a boundary test that tells them apart, and keep, row by row, the behavior a probe
+   shows right. Never keep a whole copy because it is the loosest, and never take the union without a test row. #2460 (the merged span-type helper first kept the loosest
    copy, f257bd8c5), #2121 (a deduplication lost GSH0121 for a generic case the generator did not cover).
 
 ## 3. Checklist
@@ -65,8 +65,8 @@ Before editing, find which rows your change touches and open every cell of those
 - [ ] Kernel-semantics changes are asserted on CUDA, native and managed
 - [ ] Diagnostic changes are tested with analyzers on and in a generator snapshot
 - [ ] Mirror methods share one test table
-- [ ] A new check stops the thread the same way on every path and leaves no per-thread state set (Failure stop row)
-- [ ] Merged copies kept the behavior a boundary test proves right, not the loosest copy
+- [ ] A new check stops the thread the same way on every path and leaves no state set that a later check or another thread reads (Failure stop row)
+- [ ] Merged copies kept, per test row, the behavior a boundary test proves right, not the loosest copy
 - [ ] Every new helper has all old callers rerouted (grep shows no direct call left)
 
 Related: [form-coverage-matrix](../form-coverage-matrix/SKILL.md), [semantics-charter.md](../../rules/semantics-charter.md),

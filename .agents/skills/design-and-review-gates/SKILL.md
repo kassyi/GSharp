@@ -29,9 +29,10 @@ design stages: writing the design and reviewing the result. The implementer stag
 5. **Design the generator backstop with the analyzer.** An Error that only the analyzer reports can be
    suppressed, and then the generator emits the broken body. Name the shared predicate in the design
    (`AsyncDefinitions.IsLeftOut`, 670aec4e4). csc also drops analyzer diagnostics when the build has compile
-   errors, so a diagnostic that stands in for a compile error comes from the generator, which then emits no
-   body; prove it with a real `dotnet build` of a consumer project (#808, e256198d5: the real build showed only
-   CS0122; #1119, 4f9a37229).
+   errors, so for a form the analyzer rejects the generator emits code that still compiles (a launcher that
+   throws keeps callers binding, where leaving it out gives CS0117), and the analyzer's diagnostic is what the
+   build shows. Prove it with a real `dotnet build` of a consumer project (#808, e256198d5: the real build showed
+   only CS0122 until the generator stopped naming the type; #1119, 4f9a37229).
 6. **One owner per fact.** If two walkers would compute the same fact (callees, recursion, barrier reach),
    the design names the one that owns it and the others call it (82ade2d6f, c9ed19e29).
 7. **Put OS and toolchain limits in the design**: stack size, `vm.max_map_count`, mmap and mprotect failure,

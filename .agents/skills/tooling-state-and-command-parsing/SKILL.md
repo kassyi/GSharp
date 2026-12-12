@@ -30,7 +30,8 @@ queue hook), the accepted-form refusal (7 commits over three review rounds), the
   54aa81f22, e69da18b2; the first fix still allowed a command when a plugin failed).
 - `process.exit` belongs in `finally`, not after the call that may throw.
 - Not only hooks: for every new error or cleanup path, make the first step fail in a test and assert that
-  the first error reaches the user unchanged and that cleanup ran; the handler must not use the data that
+  the first error reaches the user unchanged (a cleanup error may stand beside it, as in an `AggregateException`
+  of both, but never replaces it) and that cleanup ran; the handler must not use the data that
   failed. #2140 (a failed process-table read left a stop pending forever under `Promise.all`), #2212
   (`process.exit` skipped `finally`; `rmSync` in an exit listener threw EBUSY), #2346 (cleanup replaced the
   original `CudaException` with an `AggregateException`), #2538 (an error handler threw again).
@@ -48,7 +49,8 @@ queue hook), the accepted-form refusal (7 commits over three review rounds), the
 - A TCP client can connect to itself on a local port (#1974, self-connect).
 - A sample read before a grant must not count after it (memory sampler ordering, #2661 family).
   Tag every sample with where it came from (measured, cached, failed, partial) and the grant it belongs to;
-  estimates, breach messages and "measured" records take only measured samples of the current grant (#2661:
+  breach messages and "measured" records of a grant take only measured samples of that grant, and learned
+  estimates take measured samples of earlier runs, never failed or cached ones (#2661:
   failed runs lowered the learned memory, cached-only records counted as measured; #2550: a failed read was
   reported with the old value as if measured).
 - An up-to-date check or object cache keys on the tool itself (generator DLL, compiler binary and version),
@@ -87,7 +89,7 @@ queue hook), the accepted-form refusal (7 commits over three review rounds), the
 - [ ] The change has a scripted interleaving test (reconnect, restart, duplicate grant) and no fixed sleep
 - [ ] A replay of recent real commands still passes
 - [ ] A new record field has a transition table; samples carry their source; cache keys list the tool, its arguments and its environment
-- [ ] A failure injected into the first step surfaces its own error unchanged
+- [ ] A failure injected into the first step surfaces its own error unchanged, with any cleanup error beside it
 
 Related: [agent-scripts.md](../../rules/agent-scripts.md), [job-queue-reference.md](../../rules/job-queue-reference.md).
 
