@@ -42,6 +42,7 @@ P:System.Type.Assembly;Reflection via Type.Assembly is strictly prohibited in th
 M:System.Type.GetType(System.String);Dynamic type resolution via string is strictly prohibited. Use Compilation.GetTypeByMetadataName instead.
 
 # 3. Non-deterministic APIs (incremental cache, deterministic output)
+T:System.Diagnostics.Debug;Release builds remove every Debug call, so a check written with one guards nothing in the shipped compiler. Report a diagnostic for a form the user wrote, or throw InvalidOperationException for a state the compiler itself must never reach.
 P:System.DateTime.Now;Values that change between runs break the incremental cache and deterministic output. Derive the value from the input (a hash of the source).
 P:System.DateTime.UtcNow;Values that change between runs break the incremental cache and deterministic output. Derive the value from the input (a hash of the source).
 M:System.Guid.NewGuid;Values that change between runs break the incremental cache and deterministic output. Derive the value from the input (a hash of the source).

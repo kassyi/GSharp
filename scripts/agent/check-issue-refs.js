@@ -189,28 +189,42 @@ const valueFlags = new Set([
     '-T', '--template', '-R', '--repo',
 ]);
 
-// The labels given to the `gh issue create` (or `gh issue new`) that starts a word list, or null when the list is
-// another command. `gh -R owner/repo issue create` is read too.
-function createLabels(list) {
+// The labels, title, body and body file given to the `gh issue create` (or `gh issue new`) that starts a word list,
+// or null when the list is another command. `gh -R owner/repo issue create` is read too. A repeated title, body or
+// body file keeps its last value, as gh does; a short flag may carry its value in the same word (-bText, -b=Text).
+function createArguments(list) {
     let i = 1;
     if (list.length === 0 || shellReader.programName(list[0]) !== 'gh') return null;
     // -R v, --repo v (two words), --repo=v and -Rv (one word)
     while (i < list.length && /^(-R|--repo)(=.*|.+)?$/.test(list[i])) i += /^(-R|--repo)$/.test(list[i]) ? 2 : 1;
     if (list[i] !== 'issue' || !['create', 'new'].includes(list[i + 1])) return null;
-    const labels = [];
+    const parts = { labels: [], title: null, body: null, bodyFile: null };
+    const valueOf = (w, long, short) => {
+        if (w === long || w === short) return i + 1 < list.length ? list[++i] : null;
+        if (w.startsWith(`${long}=`)) return w.slice(long.length + 1);
+        if (w.length > 2 && w.startsWith(short)) return w.slice(2).replace(/^=/, '');
+        return undefined;
+    };
     for (i += 2; i < list.length; i++) {
         const w = list[i];
+        let value;
         if (w === '--label' || w === '-l') {
-            if (i + 1 < list.length) labels.push(list[++i]);
+            if (i + 1 < list.length) parts.labels.push(list[++i]);
         } else if (w.startsWith('--label=')) {
-            labels.push(w.slice('--label='.length));
+            parts.labels.push(w.slice('--label='.length));
         } else if (/^-l[^-]/.test(w)) {
-            labels.push(w.slice(2).replace(/^=/, ''));
+            parts.labels.push(w.slice(2).replace(/^=/, ''));
+        } else if ((value = valueOf(w, '--title', '-t')) !== undefined) {
+            parts.title = value;
+        } else if ((value = valueOf(w, '--body', '-b')) !== undefined) {
+            parts.body = value;
+        } else if ((value = valueOf(w, '--body-file', '-F')) !== undefined) {
+            parts.bodyFile = value;
         } else if (valueFlags.has(w)) {
             i++;
         }
     }
-    return labels;
+    return parts;
 }
 
 // The bodies of the backtick substitutions of a bash segment (outside single quotes, also inside double quotes).
@@ -245,27 +259,23 @@ function wrapperDialect(name) {
     return /^(bash|sh|zsh)$/.test(name) ? 'bash' : 'pwsh';
 }
 
-// The denial text when a command contains a `gh issue create` with the `bug` label (any milestone, or none) and no
-// `found-by:` label, else null. A `tracking` issue (a table of sub-issues) is exempt. The command is read by the shell
+// The first problem `check` finds in a `gh issue create` of a command, else null. The command is read by the shell
 // reader of check-queued-command (continued lines, heredoc bodies and redirections) in the dialect of its tool; command
 // substitutions (url=$(gh issue create ...)) and the command string of a shell wrapper (bash -c "...") are read too.
-function foundByProblem(command, dialect) {
+// `check` gets the directory the command runs in (after `cd <dir> &&`). The directory is scoped: a substitution, a
+// wrapper's command and a bash `( ... )` group start from the directory they begin in, and a cd inside them is
+// dropped when they end. The substitutions of a segment run before it, so a `cd "$(gh issue create ...)"` is read too.
+function firstIssueCreateProblem(command, dialect, check, cwd = '.') {
     const reader = shellReader.createReader(dialect);
-    for (const segment of reader.splitSegments(command)) {
-        const raw = reader.dropPrefixes(reader.words(segment));
-        const labels = createLabels(raw.map(word => reader.argumentText(word)));
-        if (labels !== null) {
-            const names = labels.flatMap(l => l.split(',')).map(l => l.trim().toLowerCase());
-            const exempt = !names.includes('bug') || names.includes('tracking');
-            if (!exempt && !names.some(l => foundByLabels.includes(l))) {
-                return 'A bug issue needs a found-by label: '
-                    + `${foundByLabels.join(', ')}. Add the label of how the bug was found; `
-                    + 'in M1 or M2, also add the issue to its tracking table.';
-            }
-        }
+    let dir = cwd;
+    const groups = [];
+    for (const edges of reader.scopedSegments(command)) {
+        const segment = edges.segment;
+        for (let k = 0; k < edges.opens; k++) groups.push(dir);
+        const raw = reader.dropPrefixes(reader.words(edges.command));
+        const name = raw.length > 0 ? reader.programName(raw[0]) : '';
         const inner = reader.substitutions(segment).map(body => ({ body, dialect }));
         if (dialect === 'bash') inner.push(...backtickBodies(segment).map(body => ({ body, dialect })));
-        const name = raw.length > 0 ? reader.programName(raw[0]) : '';
         const at = wrapperCommandIndex(reader, name, raw);
         if (at >= 0 && at < raw.length) {
             // cmd and PowerShell take the rest of the words as the command (cmd /c gh issue create ..., a script
@@ -276,11 +286,64 @@ function foundByProblem(command, dialect) {
             inner.push({ body: joined, dialect: wrapper });
         }
         for (const item of inner) {
-            const problem = foundByProblem(item.body, item.dialect);
+            const problem = firstIssueCreateProblem(item.body, item.dialect, check, dir);
             if (problem !== null) return problem;
         }
+        if (name === 'cd' && raw.length === 2) {
+            dir = path.resolve(dir, reader.argumentText(raw[1]));
+        } else {
+            const parts = createArguments(raw.map(word => reader.argumentText(word)));
+            const problem = parts === null ? null : check(parts, dir);
+            if (problem !== null) return problem;
+        }
+        for (let k = 0; k < edges.closes && groups.length > 0; k++) dir = groups.pop();
     }
     return null;
+}
+
+// The denial text when a command contains a `gh issue create` with the `bug` label (any milestone, or none) and no
+// `found-by:` label, else null. A `tracking` issue (a table of sub-issues) is exempt.
+function foundByProblem(command, dialect) {
+    return firstIssueCreateProblem(command, dialect, ({ labels }) => {
+        const names = labels.flatMap(l => l.split(',')).map(l => l.trim().toLowerCase());
+        const exempt = !names.includes('bug') || names.includes('tracking');
+        return exempt || names.some(l => foundByLabels.includes(l))
+            ? null
+            : 'A bug issue needs a found-by label: '
+                + `${foundByLabels.join(', ')}. Add the label of how the bug was found; `
+                + 'in M1 or M2, also add the issue to its tracking table.';
+    });
+}
+
+// The denial text when a bug `gh issue create` says in its title or body that a form gets no diagnostic or works on
+// CUDA or the GPU, but shows no analyzer result there, else null. Other issues (a feature, a refactoring) use these
+// words without claiming a missing diagnostic. Analyzers are off under tests/ (.editorconfig
+// [tests/**]), so a repro built in a test project reports no diagnostic for forms a user project rejects; the issue
+// has to show the result with them on. Each issue is judged by its own title, body and body file (read from the
+// directory that command runs in); a body read from stdin (--body-file -) is not known here and counts as empty.
+const diagnosticClaim = /\b(?:no|without(?: a| any)?)(?: G#)? diagnostics?\b|\bworks on (?:the )?(?:CUDA|GPU)\b/i;
+const analyzerEvidence = /\bGSH\d{4}\b|\banalyzers? on\b/i;
+function diagnosticClaimProblem(command, dialect, cwd) {
+    return firstIssueCreateProblem(command, dialect, ({ labels, title, body, bodyFile }, dir) => {
+        if (!labels.flatMap(l => l.split(',')).some(l => l.trim().toLowerCase() === 'bug')) return null;
+        const file = bodyFile === null || bodyFile === '-' ? '' : readBodyFile(path.resolve(dir, bodyFile));
+        const text = [title || '', body || '', file].join('\n');
+        return !diagnosticClaim.test(text) || analyzerEvidence.test(text)
+            ? null
+            : 'The issue says a form gets no diagnostic or works on CUDA or the GPU, but shows no analyzer result. '
+                + 'Analyzers are off under tests/ (.editorconfig [tests/**]), so build the repro outside tests/ with '
+                + 'analyzers on, and quote the GSH diagnostics it reports, or write "Analyzers on: no diagnostic" '
+                + 'in the body.';
+    }, cwd);
+}
+
+// A body file's text, or '' when it cannot be read (the same command may write it; the reference check reports it).
+function readBodyFile(full) {
+    try {
+        return fs.readFileSync(full, 'utf8');
+    } catch {
+        return '';
+    }
 }
 
 // Files a command reads its message or body from: --body-file <f>, -F <f>, --file <f>, -F<f> is not used by gh/git.
@@ -331,6 +394,8 @@ function hookAnswer(input, env) {
     const repo = env.repo || defaultRepo(cwd);
     const { lines, problems } = check(text, repo, env.lookUp);
     if (foundBy !== null) problems.unshift(foundBy);
+    const claim = diagnosticClaimProblem(command, dialect, cwd);
+    if (claim !== null) problems.unshift(claim);
     if (lines.length === 0 && problems.length === 0) return null;
     const table = lines.length > 0 ? `\nIssue / PR numbers in this command:\n${lines.join('\n')}` : '';
     const reason = `${problems.join('\n')}${table}\nFix the problem and run the command again.`;
@@ -433,6 +498,71 @@ function selfTest() {
         const issueCreate = ['gh', 'issue', 'create'].join(' ');
         const m1 = '"M1 Wrong Results"';
         const m2 = '"M2 Build Failures & Missing Diagnostics"';
+        const claimDenied = (command) => {
+            const answer = hook(command);
+            return answer !== null && answer.hookSpecificOutput.permissionDecision === 'deny'
+                && answer.hookSpecificOutput.permissionDecisionReason.includes('Analyzers are off under tests/');
+        };
+        const feature = `${issueCreate} --label bug --label found-by:review --title x`;
+        fs.writeFileSync(path.join(root, 'tmp', 'claim.md'), 'The native build fails without a G# diagnostic.\n');
+        fs.writeFileSync(path.join(root, 'tmp', 'claim-shown.md'),
+            'The native build fails without a G# diagnostic.\n\nAnalyzers on: no diagnostic.\n');
+        test('diagnostic claim: "no diagnostic" without an analyzer result is denied, inline and in a file', () => {
+            assert.ok(claimDenied(`${feature} --body "It builds with no diagnostic"`));
+            assert.ok(claimDenied(`${feature} --body-file tmp/claim.md`));
+            assert.ok(claimDenied(`${feature} --body "The kernel works on CUDA and fails on the CPU"`));
+        });
+        test('diagnostic claim: a GSH id or "Analyzers on" in the body is allowed', () => {
+            assert.strictEqual(hook(`${feature} --body "No diagnostic; GSH0003 is reported for the other form"`), null);
+            assert.strictEqual(hook(`${feature} --body-file tmp/claim-shown.md`), null);
+        });
+        test('diagnostic claim: the M2 milestone name and other commands are not a claim', () => {
+            assert.strictEqual(hook(`${feature} --milestone ${'"M2 Build Failures & Missing Diagnostics"'} --body y`), null);
+            assert.ok(!claimDenied(`gh issue comment 1 --body "It builds with no diagnostic"`));
+            assert.ok(!claimDenied(`${create} --title x --body "The hook checks gh issue create claims with no diagnostic"`));
+        });
+        test('diagnostic claim: evidence counts only in the issue that makes the claim', () => {
+            assert.ok(claimDenied(`${feature} --body "No diagnostic"; echo "GSH0003"`));
+            assert.ok(claimDenied(`${feature} --body "No diagnostic" && ${feature} --body "GSH0003 is reported"`));
+            assert.ok(claimDenied(`bash -c '${feature} --body "works on the GPU"'`));
+            assert.strictEqual(hook(`${feature} --title "No diagnostic for x" --body "Analyzers on: none"`), null);
+        });
+        test('diagnostic claim: only a bug issue is judged; "works on GPU" without "the" counts', () => {
+            assert.strictEqual(hook(`${issueCreate} --label feature --title x --body "Pure refactor; no diagnostic changes"`), null);
+            assert.ok(claimDenied(`${feature} --body "It works on GPU and fails on the CPU"`));
+            assert.ok(claimDenied(`${feature} --body-file=tmp/claim.md`));
+        });
+        test('diagnostic claim: a short flag with its value in the same word is read', () => {
+            assert.ok(claimDenied(`${feature} -b"No diagnostic"`));
+            assert.ok(claimDenied(`${feature} -b="No diagnostic"`));
+            assert.ok(claimDenied(`${feature} -Ftmp/claim.md`));
+            assert.strictEqual(hook(`${feature} -Ftmp/claim-shown.md`), null);
+        });
+        test('diagnostic claim: a repeated body keeps its last value, as gh does', () => {
+            assert.ok(claimDenied(`${feature} --body "GSH0003" --body "No diagnostic"`));
+            assert.strictEqual(hook(`${feature} --body "No diagnostic" --body "Analyzers on: none"`), null);
+        });
+        test('diagnostic claim: a body file is read from the directory after cd', () => {
+            assert.strictEqual(hook(`cd tmp && ${feature} --body-file claim-shown.md`), null);
+            assert.ok(claimDenied(`cd tmp && ${feature} --body-file claim.md`));
+            assert.ok(claimDenied(`bash -c 'cd tmp'; ${feature} --body-file claim.md; cd tmp`) === false);
+        });
+        test('diagnostic claim: a cd inside a bash ( ) group stays inside it', () => {
+            assert.ok(claimDenied(`(cd tmp && pwd); ${feature} --body-file tmp/claim.md`));
+            assert.strictEqual(hook(`(cd tmp && ${feature} --body-file claim-shown.md)`), null);
+            assert.ok(claimDenied(`(cd tmp && ${feature} --body-file claim.md)`));
+        });
+        test('diagnostic claim: a ) of a substitution cut at ; or of a case pattern closes no group', () => {
+            assert.strictEqual(hook(`(cd tmp && v=$(printf x; printf y); ${feature} -t "No diagnostic" --body-file claim-shown.md; :)`), null);
+            assert.strictEqual(hook(`(cd tmp && case x in x) : ;; esac; ${feature} -t "No diagnostic" --body-file claim-shown.md; :)`), null);
+            assert.ok(claimDenied(`(cd tmp && case x in (x) : ;; esac); ${feature} --body-file tmp/claim.md`));
+        });
+        test('found-by: an issue created in the substitution of a cd is read', () => {
+            assert.ok(denied(`cd "$(${issueCreate} --title x --label bug)"`));
+        });
+        test('diagnostic claim: a body read from stdin is not judged', () => {
+            assert.ok(!claimDenied(`echo "no diagnostic" | ${feature} --body-file -`));
+        });
         test('found-by: M1 bug with a found-by label is allowed', () => {
             assert.strictEqual(
                 hook(`${issueCreate} --title x --milestone ${m1} --label bug --label found-by:audit`), null);

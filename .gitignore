@@ -119,10 +119,14 @@ dist-ssr/
 /.claude/skills/code-review/
 /.claude/skills/commit.en/
 /.claude/skills/commit.ja/
+/.claude/skills/cross-path-parity/
+/.claude/skills/csharp-cpp-divergence/
+/.claude/skills/design-and-review-gates/
 /.claude/skills/design-pattern-cva/
 /.claude/skills/design-pattern-plan/
 /.claude/skills/design-pattern-refactor/
 /.claude/skills/file-enumerator/
+/.claude/skills/form-coverage-matrix/
 /.claude/skills/gpu-code-review/
 /.claude/skills/grill-you.ja/
 /.claude/skills/gsharp-transpiler-guidelines/
@@ -137,9 +141,13 @@ dist-ssr/
 /.claude/skills/qodo.ja/
 /.claude/skills/qodo/
 /.claude/skills/review-probing/
+/.claude/skills/tooling-state-and-command-parsing/
 /.claude/skills/write-csharp-xml-comment.en/
 /.claude/skills/write-csharp-xml-comment.ja/
 # --- END Antigravity global AGENTS MANAGED FILES ---
+
+# Verify writes a failed snapshot next to it as *.received.*; it is test output, never committed
+*.received.*
 
 # DocTest runtime files
 /tests/Compiler/Kassyi.GSharp.DocTest/Program.cs

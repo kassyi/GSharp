@@ -374,6 +374,66 @@ function substitutions(dialect, segment) {
  * Creates a shell reader bound to `dialect` ('bash', 'pwsh' or 'cmd'); each call uses its own dialect with no shared
  * mutable state.
  */
+/**
+ * The segments of a command with the bash subshell groups each one opens and closes: the `(` before its command, and
+ * each `)` that ends such a group. splitSegments cuts `(cd tmp && pwd)` into `(cd tmp ` (one opener) and ` pwd)`
+ * (one closer). The command is read once from left to right, so a parenthesis opened in one segment and closed in a
+ * later one (`$(a; b)`, which splitSegments cuts at the `;`) is matched, and the `)` that ends a pattern of
+ * `case ... esac` closes nothing. `command` is the segment without the group parentheses, so `pwd)` reads as `pwd`.
+ * A subshell keeps its directory changes to itself; braces and PowerShell parentheses do not, so outside bash every
+ * segment opens and closes none.
+ */
+function scopedSegments(dialect, text) {
+  const segments = splitSegments(dialect, text);
+  if (dialect !== 'bash') {
+    return segments.map((segment) => ({ segment, opens: 0, closes: 0, command: segment }));
+  }
+  // 'group' for a subshell, 'paren' for any other parenthesis (, $(( )), a case pattern's optional opener)
+  const open = [];
+  // The case statements open around this point, each with the depth of open at its start
+  const cases = [];
+  return segments.map((segment) => {
+    const lead = /^\s*(?:\(\s*)*/.exec(segment)[0];
+    const opens = (lead.match(/\(/g) || []).length;
+    for (let k = 0; k < opens; k++) open.push('group');
+    const first = /^[^\s;)]*/.exec(segment.slice(lead.length))[0];
+    if (first === 'case') cases.push(open.length);
+    else if (first === 'esac' && cases.length > 0) cases.pop();
+    let closes = 0;
+    let quote = '';
+    let command = '';
+    for (let i = lead.length; i < segment.length; i++) {
+      const ch = segment[i];
+      if (quote === '' && ch === ')') {
+        const inPattern = cases.length > 0 && cases[cases.length - 1] === open.length;
+        if (open.length > 0 && open[open.length - 1] === 'paren') {
+          open.pop();
+        } else if (!inPattern && open.length > 0) {
+          open.pop();
+          closes++;
+          continue;
+        }
+        command += ch;
+        continue;
+      }
+      command += ch;
+      if (quote === "'") {
+        if (ch === "'") quote = '';
+      } else if (ch === '\\') {
+        i++;
+        if (i < segment.length) command += segment[i];
+      } else if (quote === '"') {
+        if (ch === '"') quote = '';
+      } else if (ch === "'" || ch === '"') {
+        quote = ch;
+      } else if (ch === '(') {
+        open.push('paren');
+      }
+    }
+    return { segment, opens, closes, command };
+  });
+}
+
 function createReader(dialect = 'bash') {
   return {
     dialect,
@@ -381,6 +441,7 @@ function createReader(dialect = 'bash') {
     words: (segment) => words(dialect, segment),
     argumentText: (word) => argumentText(dialect, word),
     substitutions: (segment) => substitutions(dialect, segment),
+    scopedSegments: (text) => scopedSegments(dialect, text),
     dropPrefixes,
     startProcessCommand,
     shellCommandIndex,
