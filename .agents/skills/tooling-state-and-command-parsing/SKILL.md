@@ -29,6 +29,11 @@ queue hook), the accepted-form refusal (7 commits over three review rounds), the
   an unparsable stdin, a plugin that fails and a timeout each take the decided path (47f043fcb, 6f92e13b8,
   54aa81f22, e69da18b2; the first fix still allowed a command when a plugin failed).
 - `process.exit` belongs in `finally`, not after the call that may throw.
+- Not only hooks: for every new error or cleanup path, make the first step fail in a test and assert that
+  the first error reaches the user unchanged and that cleanup ran; the handler must not use the data that
+  failed. #2140 (a failed process-table read left a stop pending forever under `Promise.all`), #2212
+  (`process.exit` skipped `finally`; `rmSync` in an exit listener threw EBUSY), #2346 (cleanup replaced the
+  original `CudaException` with an `AggregateException`), #2538 (an error handler threw again).
 
 ## 3. Process identity and lifecycle
 
@@ -42,6 +47,19 @@ queue hook), the accepted-form refusal (7 commits over three review rounds), the
 - Check-then-use on files is a race (TOCTOU, 7f2bf340c). Take the lock or use an atomic rename.
 - A TCP client can connect to itself on a local port (#1974, self-connect).
 - A sample read before a grant must not count after it (memory sampler ordering, #2661 family).
+  Tag every sample with where it came from (measured, cached, failed, partial) and the grant it belongs to;
+  estimates, breach messages and "measured" records take only measured samples of the current grant (#2661:
+  failed runs lowered the learned memory, cached-only records counted as measured; #2550: a failed read was
+  reported with the old value as if measured).
+- An up-to-date check or object cache keys on the tool itself (generator DLL, compiler binary and version),
+  its arguments, its included files and the environment variables it reads (`CL`, `_CL_`, `INCLUDE`, `CPATH`,
+  `GCC_EXEC_PREFIX`, `CCC_OVERRIDE_OPTIONS`), as the child process sees them. Deleting an output must make its
+  producer run again. #1894 (generator DLL missing from `Inputs`), #2008 (compiler variables missing twice, and
+  the MSVC record read only the vcvars environment), #524 (freshness by timestamps only), #598 (deleted `obj`
+  artifacts were never regenerated).
+- Windows launchers are not the process: killing `git.exe`, msys bash or `wsl.exe` can leave the real child
+  running, and environment variable names are case-insensitive (`PATH` and `Path`), so normalise them before
+  hashing (#2140, #2212: 4f5749020, 5f50b06d6).
 - Read redirected stdout and stderr asynchronously; synchronous reads deadlock (e1689348a, 8a39e7115).
 
 ## 4. Test with simulated interleavings, not sleeps
@@ -49,6 +67,12 @@ queue hook), the accepted-form refusal (7 commits over three review rounds), the
 - Model the scheduler's state machine as a pure function of events and drive it with scripted interleavings:
   reconnect during a grant, restart mid-job, a grant delivered twice (8d0e817d0), a client that dies holding
   the GPU (#1889, gpu cancel holder).
+- A new per-record field gets a transition table. Grep every reader and writer of its sibling fields and
+  write events (grant, early grant branches such as paused or start-now, reconnect or rebind, downgrade,
+  reset, cancel, client lost) by action (set, clear, keep); drive each row in the interleaving test, and let a
+  new grant branch reuse the main grant's bookkeeping. #2743 (the started-turn mark was honoured in the grant
+  only, not in order, reset or downgrade; the paused branch never cleared its wait mark), #2258 (a downgrade
+  flag cleared only by a queued answer), #2212 (the wait reason looked only at the first waiting job).
 - Fixed sleeps in self-tests were replaced three times (#2209, self-test waits). Wait on a condition with a
   deadline instead.
 - Thresholds (memory budgets, watchdogs) are tuned against recorded samples, not by editing a number and
@@ -62,6 +86,8 @@ queue hook), the accepted-form refusal (7 commits over three review rounds), the
 - [ ] File checks and uses are atomic or locked
 - [ ] The change has a scripted interleaving test (reconnect, restart, duplicate grant) and no fixed sleep
 - [ ] A replay of recent real commands still passes
+- [ ] A new record field has a transition table; samples carry their source; cache keys list the tool, its arguments and its environment
+- [ ] A failure injected into the first step surfaces its own error unchanged
 
 Related: [agent-scripts.md](../../rules/agent-scripts.md), [job-queue-reference.md](../../rules/job-queue-reference.md).
 
@@ -71,12 +97,22 @@ Titles of the issues and pull requests cited above, as GitHub shows them. A "-er
 reference points at a fix made around that issue, not at its subject.
 
 - #317: [Feature]: Implement asynchronous execution (ExecuteAsync) for CUDA Graph runtime
+- #524: [Bug]: The fatbin embeds only sm_86 SASS and no PTX, so kernels cannot launch on other GPUs
+- #598: [Feature]: Spike mutation testing with Stryker.NET
 - #1717: [Feature]: Local build/test queue to stop oversubscribing the machine
 - #1889: [Bug]: Job queue: cancelling a running --gpu job can leave its GPU holder running and block the GPU
+- #1894: [Bug]: GenerateYamlDialects does not rerun when the generator changes, so stale dialect sources break the build after a branch switch
 - #1896: [Feature]: Job queue: hold the GPU only while it is used (build outside the turn, measure the hold, then concurrency)
 - #1974: [Bug]: Job queue client on Linux can connect to itself while no scheduler listens
+- #2008: [Perf]: Split the native module into several translation units and compile them in parallel
+- #2140: [Bug]: job-queue cancel leaves grandchildren running: msys children on Windows (taskkill /T loses them) and SIGHUP-immune processes under WSL
 - #2209: [Bug]: The job queue self-test fails at random on a busy machine: fixed waits of 1.5 s, 15 s and a 5 s git limit
+- #2212: [Feature]: Job queue: show why and how long a job waits, warn when the worktree changed before it started, and log cwd and environment per job
 - #2258: [Feature]: Job queue: share a GPU turn whose test filter only names tests outside Stress, Benchmark and GpuTrap
+- #2346: [Perf]: ModPow above 1024 bits is bound by kernel launches: about 118 CUDA API calls per ladder step
 - #2361: fix(jobqueue): allow env prefixes in name-filter share
 - #2373: fix(jobqueue): replace shell parsing with allow-listed GPU share command language
+- #2538: [Bug]: A device function in an extension block makes the generator throw and drop every kernel
+- #2550: [Bug]: Tests.Cpu breaks its memory budget in some runs: the budget counts uncollected garbage and the breach message reports the peak after the gcdump
 - #2661: [Perf]: Job queue: count the compiler server's memory in the memory budget, learned per project
+- #2743: [Bug]: Job queue: start cannot run a waiting GPU turn while the queue is paused

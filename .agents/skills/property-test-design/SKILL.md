@@ -74,6 +74,9 @@ Branches that numeric code often misses:
 - A reused pool buffer: fill it with a non-zero pattern before the call, since a zero-filled buffer hides values left from an earlier use
 - Graph capture where a host buffer lives shorter than the capture
 - A partial warp: the last grid-stride round, where only some lanes of a warp are active
+- Each hard-coded cap (term or iteration count, `Math.Clamp` / `Math.Min` bound, chunk or block size, a `diff == 0` stop): derive it from the precision or size, add an input just past it, and make reaching it fail loudly instead of returning the current value (#628: Exp's integer part fixed at 14 words; #602: correction loops capped at 1000 steps returned silently, dd732c139; #192: Heron's `diff == 0` never converged at huge widths)
+- Buffer ownership as a state table: record for each buffer API whether it owns, views, rents or is handed a target; test `Dispose`, a struct copy's second `Dispose`, a larger re-evaluation and a capture, then allocate the same size and assert a non-overlapping pointer and unchanged owner values (#630: element views freed the owner's memory; #635; #631)
+- Graph capture covers every host read, not only lifetimes: each node that reads a result back to the host (`CompareTo`, counts, signs) moves to the device or makes `CompileToGraph` throw; test capture, change the inputs so the warm-up branch is wrong, then replay (#1185: `CompareTo` read back during capture; #633: host loops lacked the capture check `Materialize` had)
 
 Recompute constants (NTT primes, Barrett factors, CRT coefficients) with `python -I -c` and write the results into the test as expected values; take expected values from `System.Numerics.BigInteger` or Python integers, never from another function of the same library.
 
@@ -110,6 +113,7 @@ No tool runs this procedure automatically yet; it is manual. Whether to add a mu
 
 A normal test finishes in seconds. Bound every loop and size that comes from the input. Move large inputs (thousands of words or more, long random iterations) to `[Category(TestCategory.Stress)]` ([test-execution.md](../../rules/test-execution.md)).
 Do not shrink a size that the property needs, for example the size that crosses the threshold into NTT.
+A deep chain of one-word values is small and stays in the normal suite: when a fix changes the shape of an expression tree (balanced to left-deep, one capture or wrapper per level), build a chain of depth 10,000 on a thread with a 1 MB stack, require it to finish, and require time at 2N within 2.5 times the time at N. Check every type that has its own `Evaluate`, `Dispose` or visitor recursion (#1329: the left fold made chains as deep as the sequence and `NumWords` reread both children per level; #1608: the vector expressions are a separate tree from the scalar ones fixed earlier; #1559: capture chains re-walked per splice).
 
 ## 8. Review checklist
 
