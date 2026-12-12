@@ -80,11 +80,12 @@ A classifier over an open set (calls, operators, properties, shell commands, fil
 ## 4. The second follow-up fix is a stop sign
 
 Before committing a fix, count the fix pull requests already merged for the same issue, squash merges included:
-`gh pr list --state merged --limit 2000 --json headRefName --jq '[.[] | select(.headRefName | test("(^|/)fix/issue-<n>(-|$)"))] | length'`.
+`gh pr list --state merged --limit 2000 --json number,title,headRefName --jq '.[] | select(.headRefName | test("(^|/)fix/issue-<n>(-|$)")) | "#\(.number) \(.title)"'`.
 Do not count merge commits in `git log`: a branch merged into other branches before its pull request shows up
 several times (#1307 (CUDA caches ignore the context): three merges, one pull request), and an older squash merge
 shows up as none (#397 (stream watchdog makes a destroyed context current)).
-If this one would be the third, stop patching. Write the invariant as a closed rule (section 1), then implement
+Read the listed pull requests and count those that fix one root cause: a feature or tracking issue also
+collects review findings that are separate causes, and those do not make a chain. If this one would be the third, stop patching. Write the invariant as a closed rule (section 1), then implement
 it once. The commit hook (`scripts/human/check-commit-messages.js`) asks for this: the first fix commit of an
 `issue-<n>` branch, when two fix pull requests for the issue are already merged, needs a line
 `  - Invariant: <one sentence>` under "- Technical background:". Chains that ended only this way:
@@ -104,13 +105,56 @@ If a fix reverses an earlier fix (7c22c6382 made a receiver walk look through ca
 reverted it because those produce a copy), go back to section 1: the table was missing the column that
 decides the case (here: "is the result a variable or a value?").
 
-## 6. Checklist
+## 6. Forms the issue threads added
+
+Read against the issue discussions (2026-12-12), the long chains kept adding rows from the same few families.
+Put these rows in the table before the first fix.
+
+- **Members invoked without call syntax.** A rule about calls, effects or accessors has one row per construct
+  that runs user code with no invocation: a getter used as a receiver or reached through implicit `this`,
+  compound assignment and `++`, object-initializer and `with` setters, `field`-keyword accessors, `foreach`
+  members, `Deconstruct`, `Dispose`, `GetPinnableReference`, user conversions, indexers, method groups and
+  delegate `+=`. #1606 (a mutating getter was never counted as a write, as a receiver or through implicit
+  `this`; the third fix added initializer and `with` setters), #1726 (three forms bind to a helper the
+  transpiler does not see), #1354 (`field`-keyword accessors were emitted as an auto-property).
+- **Split points.** "Does this split or suspend" takes its kinds from the split-point classification, never
+  from a method name, with one test kernel per kind: `SyncThreads`, `SyncGrid()`, a gap of `SyncGrid(body)`,
+  a warp collective, a suspending call, an operator-macro target that reaches a barrier. #668
+  (`IsSyncThreadsInvocation` matches `SyncThreads` only), #1119 (warp intrinsics and the grid barrier came in
+  later rounds), #788 (arguments spilled only when `IsSuspendingCall` was true).
+- **Code moved across a new boundary.** When a pass splits states, turns a call into a suspension point or
+  inlines a body, test (a) a local that crosses the boundary per kind (value, `Span`, `stackalloc`,
+  `SharedMemory`, compiler temporary), (b) a side-effecting operand evaluated exactly once across a resume,
+  (c) the call inside `&&`, `||`, `?:` and `??`, (d) `return`, `break` and `goto` in the moved body.
+  #414 (a call hoisted out of `&&` ran unconditionally; `data[cursor++]` ran again on every resume),
+  #626 (`return` in an inlined lambda returned from the kernel), #622 (span locals hoisted as null).
+- **Consumers of a changed output.** When what a construct emits changes (a C++ array instead of
+  `GSharpArray`, a factory call instead of braces, a kept initializer, one file split into stages), list the
+  readers of the old output, not only the callers of the old helper: member access, span conversion,
+  argument position, jumps over the declaration, hoisting, AOT records, symbol files. #623 (C++ stack arrays
+  have no members, so span, `Fill` and `AsSpan` broke), #622 (a kept initializer let a `goto` jump past it),
+  #1528 (the AOT record kept only the definition stage).
+- **What a widened Error must not report.** Before widening an Error diagnostic, add negative tests for the
+  same shape in host-only code, the nearest supported neighbour, and forms another diagnostic already reports.
+  #2199 (the walk entered host-only owner methods, then the fix filtered only start methods), #2595 (a check
+  rejected struct arrays that `[In]` passes through a copy plan), #2251 (a field store got GSH0003 beside
+  GSH0065). This is the mirror of the narrowing rule in §3.
+- **Stop rules and cache keys of recursive walks.** A generic-construction or interprocedural walk is tested
+  on a fixed hostile set: a struct that holds itself (CS0523), several own-type fields, `G<G<T>>`, a constant
+  type argument, more than 64 distinct constructions, 30 chained forwarders, a recursive pair entered from
+  both ends; assert the results and a time budget. Cache every node, key the cache on every input that changes
+  the result (parameter mask, barrier scope), and never cache a result computed inside an unfinished cycle.
+  #1039 and #1150 (stop rules too eager, then too slow: 30 s and 2.6 GB), #1062 (caching only the root was
+  exponential), #447 (a summary cached inside a cycle depended on entry order, 6daa44b05).
+
+## 7. Checklist
 
 - [ ] The question is one sentence and the closed set is named (OperationKind / MethodKind / statement kinds / location kinds)
 - [ ] Every row of the table has a behavior and a test, or a reason it cannot occur
 - [ ] The default branch reports or refuses
 - [ ] The analyzer and the generator call the same helper; every old caller is rerouted
 - [ ] This is not the third fix for the issue, or the invariant was rewritten first
+- [ ] The rows of §6 that apply (implicit invocations, split points, moved code, consumers, must-not-report, walk stop rules) are in the table
 - [ ] Each new test fails on a one-line mutant of the fix (see `review-probing` / `property-test-design` §5)
 
 Related: [generator-invariants.md](../../rules/generator-invariants.md) §2 (no silent failures),
@@ -122,24 +166,40 @@ Titles of the issues and pull requests cited above, as GitHub shows them. A "-er
 reference points at a fix made around that issue, not at its subject.
 
 - #397: [Bug]: Stream completion watchdog can make a destroyed CUDA context current (access violation)
+- #414: [Bug]: SyncThreads inside a device function is a silent no-op on the CPU dialect
+- #447: [Bug]: GSH0037 rejects a barrier whose condition was reassigned a uniform value
 - #461: [Bug]: GSH0065 is reported twice at the same location (analyzer and transpiler both report it)
 - #512: [Bug]: GSH0060 lets operators of System types without a mapping reach C++
 - #570: [Bug]: ProhibitedApiRule rejects BitOperations and Interlocked members that the transpiler maps
+- #622: [Bug]: [SkipLocalsInit] drops new(args) and object initializers
+- #623: [Bug]: Arrays that C# zero-fills (stackalloc, new T[N]) are left uninitialized
+- #626: [Bug]: Gpu.SyncGrid(body) drops the body on the CPU and syncs inside nested blocks on CUDA
+- #668: [Bug]: A ref struct local that crosses a Gpu.SyncGrid gap is not diagnosed
+- #788: [Bug]: CPU state-machine lowering evaluates the var argument of a warp shuffle twice and reorders named arguments
 - #829: [Bug]: Unmapped static BCL methods are emitted as their bare name and the C++ build fails without a G# diagnostic
 - #899: [Bug]: GSH0003 rejects System.Math members that the dialects map
 - #991: [Bug]: Suspending call arguments still misordered on CPU
+- #1039: [Bug]: GpuKernelAnalyzer and the generator overflow the stack on a cyclic struct (TypeLayoutCalculator recursion)
+- #1062: [Bug]: Generic device functions emit no C++ template and crash the CPU state machine when they reach a barrier
 - #1119: [Bug]: A struct constructor that calls a device function reaching a barrier fails the native build without a diagnostic
+- #1150: [Bug]: The GS0001 spill suppression reaches kernels and functions without the pragma
 - #1272: [Bug]: Writing a field of an array, span or shared-memory element is not recorded as a memory write, so GSH0083 is missed
 - #1281: [Bug]: default(T) and the default literal in an expression are emitted as {} and do not compile
 - #1307: [Bug]: The CUDA module and function caches ignore the context, so a launch after an isolated GpuWorkspace crashes in cuLaunchKernel
+- #1354: [Bug]: A property that uses the field keyword in its accessors is emitted as an auto-property, dropping the accessor logic
+- #1528: [Bug]: Two structs whose getters or constructors create each other fail the native build (C3646 / C3861, no diagnostic)
 - #1537: fix(compiler): report a call of a method without [GpuDeviceFunction] from GPU code (GSH0107)
 - #1541: [Bug]: nameof in GPU code is written into the device code and fails the native build with no diagnostic
+- #1606: [Bug]: A computed struct property read as a receiver or through the implicit this is not seen by the order of evaluation, so the native CPU build evaluates its getter in the wrong order
 - #1721: [Bug]: GSH0031 sees only invocation syntax, so a [GpuKernel] reached through a method group, a function pointer or a pattern-based call runs on the host as plain C#
+- #1726: [Bug]: An expression tree lambda, a [CollectionBuilder] collection expression and fixed over an extension GetPinnableReference in GPU code fail the native build without a diagnostic
 - #1731: [Bug]: GSH0018 misses GPU intrinsic properties such as ThreadIndex.X read in host code
 - #1792: [Bug]: The null-conditional operator ?. in a kernel has no G# diagnostic; the C++ build stops at #error GSH0003 (C1189)
 - #1986: [Bug]: An object parameter of a device function is not diagnosed and is written as System_Object in C++
 - #2000: [Bug]: out SharedMemory<T> declares the CPU-only wrapper type in the CUDA output
+- #2199: [Bug]: A generic struct constructor that constructs its own struct with a deeper type argument overflows the stack of the compiler
 - #2234: [Bug]: A goto loop whose last backward goto is inside a block, an if or a loop does not reconverge where CUDA does on the CPU paths
+- #2251: [Bug]: A delegate as a device function parameter, an array of delegates or a reassigned delegate local stops the CUDA build (nvcc errors on `auto`) with no G# diagnostic
 - #2263: [Bug]: Lanes that come back to a goto loop's label by different backward gotos do not meet there on the CPU paths
 - #2273: [Bug]: An operator macro whose target reaches a warp collective, used in a kernel that reaches a barrier, fails the native build (MSVC C2672) without a diagnostic
 - #2339: [Bug]: GSH0005 rejects every GpuBigIntExpr local, including ones that are evaluated, compiled to a graph or disposed, as the API documentation writes them
@@ -147,4 +207,5 @@ reference points at a fix made around that issue, not at its subject.
 - #2421: [Bug]: A block barrier reached by only some threads is released while the rest wait at a grid sync on the managed stack model
 - #2449: [Bug]: Warp.ActiveMask() in a loop written inside a local function or lambda returns lanes of other iterations on CUDA
 - #2573: [Bug]: The stack-model form of an async device function with [AsyncMethodBuilder] does not compile (CS0161), without a diagnostic
+- #2595: [Bug]: A jagged array kernel parameter (int[][]) gets no diagnostic, and the native and CUDA launchers pass the outer array of references as array views
 - #2665: [Bug]: Deep recursion in a device function overflows the CUDA thread stack and fails with CudaErrorIllegalAddress and no G# diagnostic or location, while the native CPU path crashes the process

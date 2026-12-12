@@ -28,7 +28,11 @@ design stages: writing the design and reviewing the result. The implementer stag
    (efe9a4376).
 5. **Design the generator backstop with the analyzer.** An Error that only the analyzer reports can be
    suppressed, and then the generator emits the broken body. Name the shared predicate in the design
-   (`AsyncDefinitions.IsLeftOut`, 670aec4e4).
+   (`AsyncDefinitions.IsLeftOut`, 670aec4e4). csc also drops analyzer diagnostics when the build has compile
+   errors, so for a form the analyzer rejects the generator emits code that still compiles (a launcher that
+   throws keeps callers binding, where leaving it out gives CS0117), and the analyzer's diagnostic is what the
+   build shows. Prove it with a real `dotnet build` of a consumer project (#808, e256198d5: the real build showed
+   only CS0122 until the generator stopped naming the type; #1119, 4f9a37229).
 6. **One owner per fact.** If two walkers would compute the same fact (callees, recursion, barrier reach),
    the design names the one that owns it and the others call it (82ade2d6f, c9ed19e29).
 7. **Put OS and toolchain limits in the design**: stack size, `vm.max_map_count`, mmap and mprotect failure,
@@ -68,10 +72,15 @@ design stages: writing the design and reviewing the result. The implementer stag
    into a probe (whether 86c88f7e4 could drop the early-clobber `=&r` from inline PTX was read as a risk; a
    20-line nvcc probe settled it as safe).
 
+9. **Close the issue's open lines in the fix PR.** Copy every "Not checked" or "read, not run" sentence of
+   the issue into the PR checklist, and run it or file it before merging. #2421 ("Not checked: what the state
+   machine does for this kernel"; a second fix followed), #2550 ("The effect on Linux was read, not run").
+
 ## Evidence
 
 Numbers come from 1616 `fix:` commits up to 2026-12-11, classified by reading each message and checking 149
-against their diffs. "Would have been stopped at design" means the miss was an unenumerated form, an assumed
+against their diffs. On 2026-12-12 the 528 issues linked to 1045 of those commits were read: the issue text
+agreed with the classification for 396, partly for 109 and disagreed for 23. "Would have been stopped at design" means the miss was an unenumerated form, an assumed
 semantic, an unmodelled state or an approximate analysis.
 
 ## Referenced issues
@@ -79,6 +88,8 @@ semantic, an unmodelled state or an approximate analysis.
 Titles of the issues and pull requests cited above, as GitHub shows them. A "-era fix" or "family"
 reference points at a fix made around that issue, not at its subject.
 
+- #808: [Bug]: Private fields of a converted struct give CS0122 in generated code with no G# diagnostic
+- #1119: [Bug]: A struct constructor that calls a device function reaching a barrier fails the native build without a diagnostic
 - #2010: [Bug]: A frame view of a stack array declared after a barrier reads storage whose lifetime ended on the native CPU path
 - #2272: [Bug]: A device function without a managed stack form, passed as a method group, keeps its caller on the stack model and the generated C# fails with CS0117
 - #2279: [Bug]: Warp.ActiveMask() inside a local function called in a branch returns the wrong mask on the CPU paths
@@ -90,5 +101,6 @@ reference points at a fix made around that issue, not at its subject.
 - #2339: [Bug]: GSH0005 rejects every GpuBigIntExpr local, including ones that are evaluated, compiled to a graph or disposed, as the API documentation writes them
 - #2421: [Bug]: A block barrier reached by only some threads is released while the rest wait at a grid sync on the managed stack model
 - #2429: [Bug]: Warp.ActiveMask() reached through a device function inside a loop returns lanes of other iterations on CUDA
+- #2550: [Bug]: Tests.Cpu breaks its memory budget in some runs: the budget counts uncollected garbage and the breach message reports the peak after the gcdump
 - #2573: [Bug]: The stack-model form of an async device function with [AsyncMethodBuilder] does not compile (CS0161), without a diagnostic
 - #2665: [Bug]: Deep recursion in a device function overflows the CUDA thread stack and fails with CudaErrorIllegalAddress and no G# diagnostic or location, while the native CPU path crashes the process
