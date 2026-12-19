@@ -170,8 +170,25 @@ async function checkStateFileFormats(fixture: QueueFixture, port: number): Promi
   const plain = await rawClient(port + 1);
   plain.send(registration("F-plain", 1, process.pid));
   assert.ok((await plain.until("granted")) !== null, "granted at once");
+  plain.send({ type: "done", completed: true, exitCode: 0 });
+  assert.ok((await plain.until("done-ok")) !== null);
   [refused, plain].forEach((c) => c.close());
+  await Promise.all([refused.closed, plain.closed]);
+  await delay(300); // the scheduler writes the file when it sees a client leave, too
+  // A stop writes the file once more: the memory samples since the last event are in none
+  const file = path.join(fixture.dir, `jobs-${port + 1}.json`);
+  fs.rmSync(file);
+  await stopAndWait(port + 1);
+  assert.ok(fs.existsSync(file), "the state file is written at the stop");
+
+  // Not in the startup grace: the next scheduler would take a file without the running jobs for complete and grant
+  fs.rmSync(file);
+  const startedAt = Date.now();
+  await fixture.startScheduler(port + 1, 2);
   await request(port + 1, { type: "stop" });
+  if (Date.now() - startedAt < StartupGraceMs) {
+    assert.ok(!fs.existsSync(file), "a stop in the startup grace writes no state file");
+  }
 }
 
 export async function checkRestarts(fixture: QueueFixture, port: number): Promise<void> {

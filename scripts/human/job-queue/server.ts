@@ -143,7 +143,7 @@ export class JobServer {
   readonly environments = new Map<string, { id: number; keys: Record<string, string> }>();
   /** Measures what a second shared turn needs (server-probe.ts); stopped with the scheduler. */
   readonly probes = new ProbeRunner();
-  /** Watches the memory of the build servers (memory-watch.ts): observation only, started and stopped with the scheduler. */
+  /** Watches the build servers and test hosts (memory-watch.ts) for the headroom; runs as long as the scheduler. */
   readonly memory: MemoryWatch;
 
   constructor(options: ServeOptions) {
@@ -413,7 +413,9 @@ export class JobServer {
         }
         // The growth of one physical server is credited to one job of its worktree, not to each of them
         const growth = this.memory.tracker.creditedGrowthMb(job.id) ?? 0;
-        return (job.memoryMb ?? 0) + Math.max(0, this.compileChargeMb(job) - growth);
+        // What its test hosts hold is gone from the free memory already
+        const test = Math.max(0, (job.memoryMb ?? 0) - this.memory.tracker.budgetTakenMb(job.id));
+        return test + Math.max(0, this.compileChargeMb(job) - growth);
       },
       reserveMb: compilerMemory?.reserveMb ?? DefaultCompilerReserveMb,
     };

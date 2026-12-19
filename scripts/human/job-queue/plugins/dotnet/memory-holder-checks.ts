@@ -5,6 +5,7 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import { sampledNames, validateHolder } from "../../memory-watch.ts";
 import type { AssertModule } from "../../plugin-api.ts";
 import { worktreeKey } from "../../system.ts";
 import holder, { dotnetBuildRoot } from "./memory-holder.ts";
@@ -20,6 +21,12 @@ const DefinesKey =
 /** One that only imports the parent's, so that its folder is not the server's. */
 const ImportsParent =
   "<Project><Import Project=\"$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)../'))\" /></Project>";
+
+/** The scheduler reads the compiler servers and the test hosts: without the latter a test budget is counted twice. */
+export function checkDotnetSampledNames(assert: AssertModule): void {
+  assert.strictEqual(validateHolder(holder), holder);
+  assert.deepStrictEqual(sampledNames([holder]), ["VBCSCompiler", "testhost"]);
+}
 
 /** The worktree a command builds for: the folder of the Directory.Build.targets above its projects, or undefined. */
 export function checkDotnetBuildRoot(assert: AssertModule): void {

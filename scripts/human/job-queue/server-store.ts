@@ -72,6 +72,8 @@ export class JobStore {
           ...(server.quarantines.size > 0 ? { quarantines: [...server.quarantines] } : {}),
           // An older scheduler ignores it (and would start the waiting jobs)
           ...(server.scheduler.paused ? { paused: true, pausedAt: server.scheduler.pausedAt } : {}),
+          // What the memory headroom knows of the compiler servers; an older scheduler ignores it
+          memory: server.memory.tracker.snapshot(),
           // Only for an older scheduler, which waits for these ids as predecessors (--after) until they come back
           pending: records.map((job) => job.id),
         }),
@@ -165,6 +167,7 @@ export class JobStore {
       }
     };
     list("jobs").forEach(restore("running"));
+    server.memory.tracker.restore(saved.memory, server.scheduler.running);
     if (saved.format === StoreFormat) {
       list("waiting").forEach(restore("waiting"));
       list("provisional").forEach(restore("ended"));

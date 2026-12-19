@@ -690,6 +690,18 @@ export async function checkHeadroomCharges(assert: AssertModule): Promise<void> 
     growth = 900;
     assert.strictEqual(headroom.outstandingMb(running), 100, "more growth than learned: the budget remains");
 
+    // The test hosts of the job: what they hold is gone from the free memory, and no more than the budget is taken off
+    let taken = 60;
+    Object.assign(tracker, { budgetTakenMb: (id: number) => (id === running.id ? taken : 0) });
+    assert.strictEqual(headroom.outstandingMb(running), 40, "60 of the budget of 100 is taken");
+    growth = 300;
+    assert.strictEqual(headroom.outstandingMb(running), 40 + 400, "beside what the compile still takes");
+    taken = 500;
+    assert.strictEqual(headroom.outstandingMb(running), 400, "hosts over their budget take nothing off the compile");
+    assert.strictEqual(headroom.chargeMb(running), 100 + 700, "what a grant takes is the whole of both");
+    Object.assign(tracker, { budgetTakenMb: () => 0 });
+    growth = 900;
+
     // A GPU turn is charged when its command compiles (`just test --gpu` is not split), and for nothing else
     const turnOf = (extra: Record<string, unknown>): ServerJob =>
       made(learnedCommand, { gpuTurn: true, memoryMb: 0, ...extra });

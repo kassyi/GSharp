@@ -225,6 +225,7 @@ export function dotnetBuildRoot(command: string, cwd: string): string | undefine
 const holder = {
   name: "compiler-server",
   processNames: ["VBCSCompiler"],
+  budgetedProcessNames: ["testhost"],
   identify: compilerServerIdentity,
   buildRoot: dotnetBuildRoot,
 } satisfies ExternalMemoryHolder;

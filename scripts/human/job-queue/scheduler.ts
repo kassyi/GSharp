@@ -152,7 +152,7 @@ export interface MemoryHeadroom<J extends SchedulerJob = SchedulerJob> {
   availableMb(): number;
   /** What granting the job will take from it: its test budget plus the compile memory when it compiles. */
   chargeMb(job: J): number;
-  /** What a running job is still to take: its test budget plus the compile memory it has not grown into yet. */
+  /** What a running job is still to take: the parts of its test budget and its compile memory not in use yet. */
   outstandingMb(job: J): number;
   /** Free memory never handed out, in MB. */
   reserveMb: number;

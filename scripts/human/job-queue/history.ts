@@ -25,7 +25,7 @@ export interface CompileMemory {
 }
 
 /** The most compile memory one entry may carry (a damaged file's value beyond it is dropped), in MB. */
-const LargestCompileMb = 1_000_000;
+export const LargestCompileMb = 1_000_000;
 
 /**
  * The learned compile memory after a run that measured `sampleMb`: a larger sample is taken at once, a smaller one moves

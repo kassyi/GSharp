@@ -308,6 +308,12 @@ export interface ExternalMemoryHolder {
   readonly name: string;
   /** Process names to sample (Windows names without ".exe", letters, digits, `_`, `.` and `-` only). */
   readonly processNames: readonly string[];
+  /**
+   * Process names (as `processNames`, none of them in it) whose memory the test budget of their job counts already: the
+   * test hosts. What they hold is gone from the machine's free memory, so the scheduler takes it from what the running
+   * job is still expected to take. A process belongs to the job whose client or command is its nearest ancestor.
+   */
+  readonly budgetedProcessNames?: readonly string[];
   /** What the command line of a sampled process says about its holder; undefined when it is not one of this plugin's. */
   identify(commandLine: string): ExternalMemoryIdentity | undefined;
   /**

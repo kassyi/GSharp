@@ -222,6 +222,11 @@ function stop(connection: Connection): void {
   const { server, socket } = connection;
   const scheduler = server.scheduler;
   server.log("stop requested");
+  // The samples since the last event are in no file yet. Not in the startup grace: a file without the jobs that still
+  // have to come back would take the grace from the next scheduler
+  if (Date.now() >= scheduler.holdUntil) {
+    server.store.persist();
+  }
   server.stopping = true;
   server.probes.stopAll();
   server.memory.stop();

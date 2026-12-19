@@ -11,7 +11,12 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { parseArgs } from "./cli.ts";
 import { SchedulerLauncher } from "./client-connect.ts";
-import { MemoryHeadroomVariable, MemoryWatchVariable, StateDirectoryVariable } from "./constants.ts";
+import {
+  BudgetedSampleMaxAgeMs,
+  MemoryHeadroomVariable,
+  MemoryWatchVariable,
+  StateDirectoryVariable,
+} from "./constants.ts";
 import type { KeyContext } from "./estimate-key.ts";
 import { learnCompileMb, RunHistory } from "./history.ts";
 import { MemorySampler, parseSampleLine, samplerScript, spawnPowerShell, type SpawnSampler } from "./memory-sampler.ts";
@@ -27,6 +32,7 @@ import { validateHolder } from "./memory-watch.ts";
 import type { ExternalMemoryHolder } from "./plugin-api.ts";
 import { until } from "./self-test-client.ts";
 import { connectRaw, registration, removeDirectory, type RawClient } from "./self-test-support.ts";
+import type { ServerJob } from "./server-job.ts";
 import { JobServer } from "./server.ts";
 
 type AssertModule = typeof Assert;
@@ -727,8 +733,230 @@ export function checkMemoryWorktreeMapping(assert: AssertModule): void {
   }
 }
 
+/**
+ * What the processes that a test budget counts hold now, per job: it follows them down, and an old sample tells
+ * nothing.
+ */
+export function checkBudgetTaken(assert: AssertModule): void {
+  const host = (pid: number, privateMb: number, workingSetMb: number, startMs = 5000): SampledProcess => ({
+    ...proc(pid, startMs, privateMb, "Host"),
+    workingSetMb,
+  });
+  const gone = new Set<number>();
+  const made = (): MemoryTracker => {
+    const t = new MemoryTracker(
+      () => {},
+      (pid) => gone.has(pid),
+    );
+    t.setHolders([{ ...Stand, budgetedProcessNames: ["hOST"] }]);
+    return t;
+  };
+  const jobs = [job(), job({ id: 2, pid: 110, commandPid: 210 })];
+  const at = 10000;
+  {
+    const t = made();
+    assert.strictEqual(t.budgetTakenMb(1, at), 0, "no sample yet");
+    t.ingest(reading([host(500, 900, 700)], {}, undefined, at), jobs);
+    assert.strictEqual(t.budgetTakenMb(1, at), 0, "no process table yet: nobody's");
+    t.ingest(reading([host(500, 900, 700)], {}, chain(), at), jobs);
+    assert.strictEqual(t.budgetTakenMb(1, at), 700, "found in a later sample; the smaller of private and resident");
+    assert.strictEqual(t.budgetTakenMb(2, at), 0, "the other job has none");
+    assert.strictEqual(t.growthMb(1), null, "and it is no growth of a build server");
+    t.ingest(reading([host(500, 300, 700)], {}, undefined, at), jobs);
+    assert.strictEqual(t.budgetTakenMb(1, at), 300, "what it gave back it may take again: not the peak");
+    assert.strictEqual(t.budgetTakenMb(1, at + BudgetedSampleMaxAgeMs), 300, "recent enough");
+    assert.strictEqual(t.budgetTakenMb(1, at + BudgetedSampleMaxAgeMs + 1), 0, "too old: the sampler has stopped");
+    assert.strictEqual(t.budgetTakenMb(1, at + 60000), 0, "a minute is too old whatever the limit is");
+    gone.add(500);
+    assert.strictEqual(t.budgetTakenMb(1, at), 0, "ended since the sample: its memory is free again");
+    gone.clear();
+    assert.strictEqual(t.budgetTakenMb(1, at), 300);
+    t.ingest(reading([], {}, undefined, at), jobs);
+    assert.strictEqual(t.budgetTakenMb(1, at), 0, "the process is gone");
+  }
+  {
+    // Two hosts of one job add up; one that no job started, and a reused pid, are credited to nobody
+    const t = made();
+    const table = chain();
+    table.set(501, { ppid: 400, created: 5000 });
+    table.set(502, { ppid: 1, created: 5000 });
+    t.ingest(reading([host(500, 100, 100), host(501, 200, 200), host(502, 400, 400)], {}, table, at), jobs);
+    assert.strictEqual(t.budgetTakenMb(1, at), 300);
+    t.ingest(reading([host(500, 1000, 1000, 9000)], {}, undefined, at), jobs);
+    assert.strictEqual(t.budgetTakenMb(1, at), 0, "the same pid made later is another process");
+  }
+  {
+    // A host that a test of host 500 started, through a runner: the budget is the peak of one host
+    const t = made();
+    const table = chain();
+    table.set(600, { ppid: 500, created: 6000 });
+    table.set(601, { ppid: 600, created: 6100 });
+    t.ingest(reading([host(500, 1500, 1500), host(601, 350, 350, 6100)], {}, table, at), jobs);
+    assert.strictEqual(t.budgetTakenMb(1, at), 1500, "only the outer host");
+  }
+  {
+    // The client's next job does not take over a host of the one before, and an unknown start names no process
+    const t = made();
+    t.ingest(reading([host(500, 100, 100)], {}, chain(), at), [job({ id: 3, grantedAt: 5001 })]);
+    assert.strictEqual(t.budgetTakenMb(3, at), 0, "made before the grant");
+    const same = made();
+    same.ingest(reading([host(500, 100, 100)], {}, chain(), at), [job({ id: 3, grantedAt: 5000 })]);
+    assert.strictEqual(same.budgetTakenMb(3, at), 100, "made at the grant");
+    t.ingest(reading([host(500, 100, 100, -1)], {}, chain(), at), jobs);
+    assert.strictEqual(t.budgetTakenMb(1, at), 0, "no known start");
+  }
+}
+
+/**
+ * A restart of the scheduler: the next one reads from the state file which worktree a running server belongs to and how
+ * far it grew during each running job. The server's parent is gone by then, so that no walk could tell it again.
+ */
+export function checkMemoryRestore(assert: AssertModule): void {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-memory-restore-"));
+  const made = (): JobServer =>
+    new JobServer({
+      slots: 4,
+      memoryMb: 1e9,
+      policy: "fifo",
+      port: 0,
+      stateDir: directory,
+      availableMb: () => 100000,
+      log: () => {},
+    });
+  const add = (server: JobServer, id: number, worktree: string, pid: number): void => {
+    const saved = { command: "node a.js", cwd: worktree, worktree, pid, compiles: true, grantedAt: 1000 * id };
+    const record = server.createJob(saved, id, "running");
+    server.records.set(id, record);
+    server.scheduler.adopt(record);
+  };
+  const growths = (server: JobServer): (number | null)[] => [1, 2].map((id) => server.memory.tracker.growthMb(id));
+  try {
+    const server = made();
+    server.memory.tracker.setHolders([Stand]);
+    add(server, 1, "wa", 110);
+    add(server, 2, "wb", 210);
+    const table = new Map<number, ProcessRow>([
+      [110, { ppid: 1, created: 500 }],
+      [210, { ppid: 1, created: 500 }],
+      [500, { ppid: 110, created: 5000 }],
+      [600, { ppid: 210, created: 5000 }],
+      [700, { ppid: 110, created: 5000 }],
+      [701, { ppid: 210, created: 5000 }],
+    ]);
+    const servers = (a: number, b: number): SampledProcess[] => [
+      proc(500, 5000, a),
+      proc(600, 5000, b),
+      proc(700, 5000, 50),
+      proc(701, 5000, 50),
+    ];
+    const commands = { 500: "srv:ka", 600: "srv:kb", 700: "srv:both", 701: "srv:both" };
+    server.memory.tracker.ingest(reading(servers(100, 200), commands, table), server.scheduler.running);
+    server.memory.tracker.ingest(reading(servers(400, 250)), server.scheduler.running);
+    assert.deepStrictEqual(growths(server), [300, 50]);
+    server.store.persist();
+    server.stopping = true;
+
+    // One that is stopped again before its first sample hands on all it read, also for a server of no running job
+    const between = made();
+    assert.strictEqual(between.store.restore(), "current");
+    [1, 2].forEach((id) => between.finish(between.find(id) as ServerJob, "succeeded", "done"));
+    assert.deepStrictEqual(between.memory.tracker.snapshot().worktrees, server.memory.tracker.snapshot().worktrees);
+    between.stopping = true;
+
+    const next = made();
+    assert.strictEqual(next.store.restore(), "current");
+    next.memory.tracker.setHolders([Stand]);
+    assert.deepStrictEqual(growths(next), [300, 50], "known before the first sample");
+    // The parents of the servers are gone: a walk reaches no job
+    const orphans = new Map<number, ProcessRow>([500, 600, 700, 701].map((pid) => [pid, { ppid: 1, created: 5000 }]));
+    next.memory.tracker.ingest(reading(servers(350, 900), commands, orphans), next.scheduler.running);
+    assert.deepStrictEqual(growths(next), [300, 700], "the peak stays, and more growth counts from the first start");
+    assert.strictEqual(
+      next.memory.tracker.heldMbFor(next.find(1) as ServerJob),
+      350,
+      "the server is still its worktree's",
+    );
+    // A job granted after the restart is credited with what the old server grows for it
+    add(next, 3, "wc", 310);
+    next.finish(next.find(1) as ServerJob, "succeeded", "done");
+    add(next, 4, "wa", 410);
+    next.memory.tracker.ingest(reading(servers(350, 900)), next.scheduler.running);
+    next.memory.tracker.ingest(reading(servers(850, 900)), next.scheduler.running);
+    assert.strictEqual(next.memory.tracker.growthMb(4), 500);
+    assert.strictEqual(next.memory.tracker.growthMb(3), null);
+    // Servers that are gone leave the file, so that it does not grow with every worktree there ever was
+    next.finish(next.find(2) as ServerJob, "succeeded", "done");
+    next.finish(next.find(4) as ServerJob, "succeeded", "done");
+    const keys = (): string[] => next.memory.tracker.snapshot().worktrees.map(([key]) => key);
+    assert.deepStrictEqual(keys(), ["srv:ka", "srv:kb", "srv:both"], "a server alive between two jobs is kept");
+    next.memory.tracker.ingest(reading([]), next.scheduler.running);
+    assert.deepStrictEqual(keys(), []);
+    next.stopping = true;
+
+    // Jobs that build another worktree than their own: the saved worktree counts, a build root still outranks a job's
+    // claim, and the growth of a server that ended during the job is kept
+    const elsewhere = { ...Stand, buildRoot: (text: string) => (text === "node a.js" ? "built" : undefined) };
+    const first = made();
+    first.memory.tracker.setHolders([elsewhere]);
+    add(first, 1, "wa", 110);
+    first.memory.tracker.ingest(reading([proc(500, 5000, 100)], { 500: "srv:ka" }, table), first.scheduler.running);
+    first.memory.tracker.ingest(reading([proc(500, 5000, 400)]), first.scheduler.running);
+    first.memory.tracker.ingest(reading([]), first.scheduler.running);
+    first.store.persist();
+    first.stopping = true;
+    const second = made();
+    assert.strictEqual(second.store.restore(), "current");
+    assert.strictEqual(second.memory.tracker.growthMb(1), 300, "the server ended, the job runs on");
+    second.memory.tracker.setHolders([Stand]);
+    add(second, 2, "wb", 210);
+    second.memory.tracker.ingest(reading([proc(600, 6000, 10)], { 600: "srv:ka" }, table), second.scheduler.running);
+    assert.deepStrictEqual(
+      second.memory.tracker.snapshot().worktrees,
+      [["srv:ka", "built", "build-root", false]],
+      "a job's claim does not move it",
+    );
+    second.stopping = true;
+
+    // A damaged part is left out, and the rest of the file still counts
+    const saved = JSON.parse(fs.readFileSync(server.store.path, "utf8")) as Record<string, unknown>;
+    const good = { worktree: "wa", shared: false, holders: [["1:1", { key: "srv:x", start: 1, peak: 2, samples: 2 }]] };
+    for (const memory of [
+      7,
+      { worktrees: "x", jobs: {} },
+      { worktrees: [null, ["k"], ["k", "w", "other", false], [1, "w", "job", false]], jobs: [null, 5, { id: 1 }] },
+      {
+        worktrees: [["srv:x", "wa", "job", false]],
+        jobs: [{ ...good, id: 1, holders: [["1:1", { key: "srv:x", samples: 2 }], 3] }],
+      },
+      { worktrees: [["srv:x", "wa", "job", false]], jobs: [{ ...good, id: 99 }] },
+      ...[
+        { start: -5, peak: 2, samples: 2 },
+        { start: 3, peak: 2, samples: 2 },
+        { start: 1, peak: 1e12, samples: 2 },
+        { start: 1, peak: 2, samples: 2.5 },
+        { start: "1", peak: 2, samples: 2 },
+      ].map((growth) => ({
+        worktrees: [["srv:x", "wa", "job", false]],
+        jobs: [{ id: 1, worktree: "wa", shared: false, holders: [["1:1", { key: "srv:x", ...growth }]] }],
+      })),
+    ]) {
+      fs.writeFileSync(server.store.path, JSON.stringify({ ...saved, memory }));
+      const damaged = made();
+      assert.strictEqual(damaged.store.restore(), "current");
+      assert.deepStrictEqual(growths(damaged), [null, null], JSON.stringify(memory));
+      damaged.stopping = true;
+    }
+  } finally {
+    removeDirectory(directory);
+  }
+}
+
 /** What a plugin must give to be a holder. */
 export function checkHolderValidation(assert: AssertModule): void {
+  assert.strictEqual(typeof validateHolder({ ...Stand, budgetedProcessNames: "Host" }), "string", "a list");
+  assert.strictEqual(typeof validateHolder({ ...Stand, budgetedProcessNames: ["a'b"] }), "string", "plain names");
+  assert.strictEqual(typeof validateHolder({ ...Stand, budgetedProcessNames: ["srv"] }), "string", "not a holder's");
+  assert.notStrictEqual(typeof validateHolder({ ...Stand, budgetedProcessNames: ["Host"] }), "string");
   assert.strictEqual(typeof validateHolder(null), "string");
   assert.strictEqual(typeof validateHolder({ ...Stand, name: "" }), "string");
   assert.strictEqual(typeof validateHolder({ ...Stand, name: "a b" }), "string");
@@ -1230,6 +1458,8 @@ export const MemoryChecks: Record<string, (assert: AssertModule) => void | Promi
   checkOwnerWalk,
   checkMemoryTracker,
   checkMemoryWorktreeMapping,
+  checkBudgetTaken,
+  checkMemoryRestore,
   checkHolderValidation,
   checkSampleLines,
   checkMemorySamplerChild,
