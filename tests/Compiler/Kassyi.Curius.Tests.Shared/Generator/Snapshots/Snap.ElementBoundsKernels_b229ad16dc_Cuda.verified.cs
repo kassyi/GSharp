@@ -4863,11 +4863,7 @@ __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
 int __curius_id_2_s[3]{};
-([&]() {
-auto&& __curius_seq_0 = __curius_id_2_s[__curius_element_index(__curius_id_0_index, 3, 817800185u)];
-int __curius_seq_1 = __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ElementBoundsKernels__Bump(__curius_array_ref(__curius_id_1_side, 347894937u));
-return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ElementBoundsKernels__AddTo(&__curius_seq_0,__curius_seq_1);
-}());
+(__curius_args{&__curius_id_2_s[__curius_element_index(__curius_id_0_index, 3, 817800185u)], static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ElementBoundsKernels__Bump(__curius_array_ref(__curius_id_1_side, 347894937u)))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ElementBoundsKernels__AddTo(__curius_seq_0,__curius_seq_1); }));
 }
 }
 ";

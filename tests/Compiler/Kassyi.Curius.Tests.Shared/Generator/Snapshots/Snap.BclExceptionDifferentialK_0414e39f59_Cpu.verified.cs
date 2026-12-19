@@ -4908,11 +4908,7 @@ if(__curius_id_4_t>=__curius_id_3_rows)
 __curius_state = -1;return;
 }
 CuriusArray<int> __curius_id_5_slice = __curius_id_0_backing.AsSpan().Slice(__curius_mul_i32(__curius_id_4_t,4),4, ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(359,27)"");
-__curius_array_at(__curius_id_2_dst, __curius_id_4_t, 147050589u)=([&]() {
-auto __curius_seq_0 = Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_5_slice);
-int __curius_seq_1 = __curius_array_at(__curius_id_1_indices, __curius_id_4_t, 227688605u);
-return Kassyi::ZeroAlloc::Linq::StackLinq::ElementAt(__curius_seq_0,__curius_seq_1,598698356u);
-}());
+__curius_array_at(__curius_id_2_dst, __curius_id_4_t, 147050589u)=(__curius_args{Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_5_slice), static_cast<int>(__curius_array_at(__curius_id_1_indices, __curius_id_4_t, 227688605u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return Kassyi::ZeroAlloc::Linq::StackLinq::ElementAt(__curius_seq_0,__curius_seq_1,598698356u); }));
 __curius_state=-1;
 return;
 }

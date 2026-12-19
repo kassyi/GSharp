@@ -131,7 +131,8 @@ public sealed class MemoryExtensionsTranspilerRule : IInvocationTranspilerRule
             ? symbol.FindParameter(arguments, arguments.Count - 1)
             : null;
         var receiverParameter = call.Receiver != null ? (symbol.ReducedFrom ?? symbol).Parameters[0] : null;
-        using var sequence = EvaluationOrder.BeginExtensionCall(ref context, call.Receiver, receiverParameter, arguments, symbol);
+        using var sequence = EvaluationOrder.BeginExtensionCall(ref context, node, call.Receiver, receiverParameter, arguments,
+            symbol);
         var writer = context.Emitter.Writer;
         writer.Append(GetFunctionName(call.HasItems, call.Kind, call.CompareMember != null));
         using (writer.Parentheses())

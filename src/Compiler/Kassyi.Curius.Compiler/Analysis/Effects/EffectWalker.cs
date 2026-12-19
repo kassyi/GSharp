@@ -206,6 +206,9 @@ internal struct EffectWalker(SemanticModel model)
     public EffectRoot AddLocation(ExpressionSyntax expression) => expression switch
     {
         ParenthesizedExpressionSyntax parenthesized => AddLocation(parenthesized.Expression),
+        // x! is the variable x in C# as well: ref x! writes x
+        PostfixUnaryExpressionSyntax suppressed when suppressed.IsKind(SyntaxKind.SuppressNullableWarningExpression) =>
+            AddLocation(suppressed.Operand),
         RefExpressionSyntax refExpression => AddLocation(refExpression.Expression),
         ConditionalExpressionSyntax conditional when IsRefConditional(conditional) =>
             LocationEffects.AddConditional(ref this, conditional),

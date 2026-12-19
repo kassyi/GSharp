@@ -564,11 +564,7 @@ auto __curius_seq_2 = __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeature
 auto __curius_seq_3 = __curius_mul_i32(__curius_seq_1,__curius_seq_2);
 return __curius_add_i32(__curius_seq_0,__curius_seq_3);
 }());
-__curius_id_3_r=__curius_add_i32(__curius_id_3_r,([&]() {
-int __curius_seq_4 = __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__curius_id_2_c,4);
-int __curius_seq_5 = __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__curius_id_2_c,5);
-return __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Pair(__curius_seq_4,__curius_seq_5);
-}()));
+__curius_id_3_r=__curius_add_i32(__curius_id_3_r,(__curius_args{static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__curius_id_2_c,4)), static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__curius_id_2_c,5))}.call([&](auto&& __curius_seq_4, auto&& __curius_seq_5) { return __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Pair(__curius_seq_4,__curius_seq_5); })));
 CuriusArray<int> __curius_id_4_arr = __curius_id_1_a;
 int __curius_id_5_i = __curius_add_i32(8,__curius_mul_i32(2,__curius_id_0_t));
 ([&]() {
@@ -615,11 +611,7 @@ auto __curius_seq_2 = __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeature
 auto __curius_seq_3 = __curius_mul_i32(__curius_seq_1,__curius_seq_2);
 return __curius_add_i32(__curius_seq_0,__curius_seq_3);
 }());
-__curius_id_3_r=__curius_add_i32(__curius_id_3_r,([&]() {
-int __curius_seq_4 = __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__curius_ctx->__curius_id_2_c,4);
-int __curius_seq_5 = __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__curius_ctx->__curius_id_2_c,5);
-return __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Pair(__curius_seq_4,__curius_seq_5);
-}()));
+__curius_id_3_r=__curius_add_i32(__curius_id_3_r,(__curius_args{static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__curius_ctx->__curius_id_2_c,4)), static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__curius_ctx->__curius_id_2_c,5))}.call([&](auto&& __curius_seq_4, auto&& __curius_seq_5) { return __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Pair(__curius_seq_4,__curius_seq_5); })));
 CuriusArray<int> __curius_id_4_arr = __curius_ctx->__curius_id_1_a;
 int __curius_id_5_i = __curius_add_i32(8,__curius_mul_i32(2,__curius_ctx->__curius_id_0_t));
 ([&]() {
@@ -3413,11 +3405,7 @@ auto __curius_seq_2 = __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeature
 auto __curius_seq_3 = __curius_mul_i32(__curius_seq_1,__curius_seq_2);
 return __curius_add_i32(__curius_seq_0,__curius_seq_3);
 }());
-__curius_id_4_r=__curius_add_i32(__curius_id_4_r,([&]() {
-int __curius_seq_4 = __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__curius_id_3_c,4);
-int __curius_seq_5 = __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__curius_id_3_c,5);
-return __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Pair(__curius_seq_4,__curius_seq_5);
-}()));
+__curius_id_4_r=__curius_add_i32(__curius_id_4_r,(__curius_args{static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__curius_id_3_c,4)), static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Tick(&__curius_id_3_c,5))}.call([&](auto&& __curius_seq_4, auto&& __curius_seq_5) { return __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__EvalOrderCallsKernels__Pair(__curius_seq_4,__curius_seq_5); })));
 CuriusArray<int> __curius_id_5_arr = __curius_id_1_a;
 int __curius_id_6_i = __curius_add_i32(8,__curius_mul_i32(2,__curius_id_2_t));
 ([&]() {

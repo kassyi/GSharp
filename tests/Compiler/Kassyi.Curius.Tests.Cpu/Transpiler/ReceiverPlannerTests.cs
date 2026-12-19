@@ -818,7 +818,7 @@ public class ReceiverPlannerTests
         Assert.True(plan.IsExtensionReceiver);
     }
 
-    // T5: Address passes &s without spilling when arg mutates s; Copy spills auto __curius_seq_0 before the arg.
+    // T5: Address passes &s without spilling when arg mutates s; Copy evaluates the copy before the arg.
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void BeginReceiverCall_AddressVsCopyInterference_SpillsOnlyWhenCopied()
@@ -840,11 +840,11 @@ public class ReceiverPlannerTests
             out _);
 
         Assert.DoesNotContain("__curius_seq_", addrText, StringComparison.Ordinal);
-        Assert.Contains("__curius_seq_0 = ", copyText, StringComparison.Ordinal);
-        Assert.Contains("(&__curius_seq_0,__curius_seq_1)", copyText, StringComparison.Ordinal);
+        Assert.Contains("__curius_args{__curius_temp_mutable_address(", copyText, StringComparison.Ordinal);
+        Assert.Contains("(__curius_seq_0,__curius_seq_1)", copyText, StringComparison.Ordinal);
     }
 
-    // T5 (Temporary): rvalue receiver reading s spills auto __curius_seq_0 before argument Bump(ref s).
+    // T5 (Temporary): rvalue receiver reading s is evaluated before argument Bump(ref s).
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void BeginReceiverCall_TemporaryInterference_SpillsValueBeforeArgument()
@@ -858,15 +858,15 @@ public class ReceiverPlannerTests
             new StandardCppDialect(),
             out _);
 
-        Assert.Contains("auto __curius_seq_0 = ", tempText, StringComparison.Ordinal);
-        Assert.Contains("(&__curius_seq_0,__curius_seq_1)", tempText, StringComparison.Ordinal);
+        Assert.Contains("__curius_args{__curius_temp_mutable_address(", tempText, StringComparison.Ordinal);
+        Assert.Contains("(__curius_seq_0,__curius_seq_1)", tempText, StringComparison.Ordinal);
     }
 
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("CallAssignReadOnly", "static_cast<")]
-    [InlineData("CallCondReadOnly", "static_cast<")]
-    [InlineData("CallAssignExtReadAfter", "static_cast<")]
+    [InlineData("CallAssignReadOnly", "__curius_value_copy<")]
+    [InlineData("CallCondReadOnly", "__curius_value_copy<")]
+    [InlineData("CallAssignExtReadAfter", "__curius_value_copy<")]
     [InlineData("CallCondChainMutating", "__curius_temp_mutable_address(__curius_ty_")]
     [InlineData("CallAssignChainMutating", "__curius_temp_mutable_address(__curius_ty_")]
     [InlineData("CallMutatingOnRvalueInlineArrayElement", "__curius_temp_mutable_address(__curius_ty_")]
@@ -922,9 +922,9 @@ public class ReceiverPlannerTests
             new StandardCppDialect(),
             out _);
 
-        Assert.Contains("auto __curius_seq_0 = ", text, StringComparison.Ordinal);
-        Assert.Contains("(&__curius_seq_0,__curius_seq_1)", text, StringComparison.Ordinal);
-        Assert.Contains("return __curius_fn_ReceiverPlannerFixture__PlannerStruct__Mutate(&__curius_seq_0,__curius_seq_1);",
+        Assert.Contains("__curius_args{__curius_temp_mutable_address(__curius_ty_", text, StringComparison.Ordinal);
+        Assert.Contains("(__curius_seq_0,__curius_seq_1)", text, StringComparison.Ordinal);
+        Assert.Contains("return __curius_fn_ReceiverPlannerFixture__PlannerStruct__Mutate(__curius_seq_0,__curius_seq_1);",
             text, StringComparison.Ordinal);
     }
 
@@ -1075,7 +1075,7 @@ public class ReceiverPlannerTests
             out _);
 
         Assert.Contains("__curius_temp_address<", emitted, StringComparison.Ordinal);
-        Assert.Contains("static_cast<", emitted, StringComparison.Ordinal);
+        Assert.Contains("__curius_value_copy<", emitted, StringComparison.Ordinal);
         Assert.DoesNotContain("&(", emitted, StringComparison.Ordinal);
     }
 
@@ -1092,9 +1092,9 @@ public class ReceiverPlannerTests
             new StandardCppDialect(),
             out _);
 
-        Assert.Contains("auto __curius_seq_0 = ", emitted, StringComparison.Ordinal);
-        Assert.DoesNotContain("auto&& __curius_seq_0", emitted, StringComparison.Ordinal);
-        Assert.Contains("(&__curius_seq_0,", emitted, StringComparison.Ordinal);
+        Assert.Contains("__curius_args{__curius_temp_address<__curius_ty_", emitted, StringComparison.Ordinal);
+        Assert.Contains(">(__curius_value_copy<__curius_ty_", emitted, StringComparison.Ordinal);
+        Assert.Contains("(__curius_seq_0,", emitted, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1195,7 +1195,7 @@ public class ReceiverPlannerTests
             StringComparison.Ordinal);
         Assert.True(prvalueBodyIndex >= 0);
         Assert.Equal(-1, prvalueText.IndexOf("__curius_temp_mutable_address", prvalueBodyIndex, StringComparison.Ordinal));
-        Assert.Contains("auto __curius_seq_0 = __curius_fn_", prvalueText, StringComparison.Ordinal);
+        Assert.Contains("__curius_args{__curius_fn_", prvalueText, StringComparison.Ordinal);
         Assert.Contains("(__curius_seq_0,__curius_seq_1)", prvalueText, StringComparison.Ordinal);
 
         var (reassignOrder, _, reassignModel) = FindMethod(compilation, "PlannerCases", "OrderPointerReassignArrow");
@@ -1208,8 +1208,8 @@ public class ReceiverPlannerTests
             StringComparison.Ordinal);
         Assert.True(reassignBodyIndex >= 0);
         Assert.Equal(-1, reassignText.IndexOf("__curius_temp_mutable_address", reassignBodyIndex, StringComparison.Ordinal));
-        Assert.Contains("auto __curius_seq_0 = ", reassignText, StringComparison.Ordinal);
-        Assert.DoesNotContain("auto&& __curius_seq_0", reassignText, StringComparison.Ordinal);
+        Assert.Contains("__curius_args{", reassignText, StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_args{&", reassignText, StringComparison.Ordinal);
         Assert.Contains("(__curius_seq_0,__curius_seq_1)", reassignText, StringComparison.Ordinal);
 
         var ptrHolderType = compilation.GetTypeByMetadataName("ReceiverPlannerFixture.PlannerPtrHolder")

@@ -78,7 +78,8 @@ internal static class UnalignedReceiverIsolation
             var parameter = skipped == 0 || arguments[i].NameColon is not null
                 ? callee.FindParameter(arguments, i)
                 : ParameterAt(callee, i + skipped);
-            var argument = model.GetSafeOperation(arguments[i].Expression);
+            // [WHY] Roslyn gives x! no operation of its own, only x
+            var argument = model.GetSafeOperation(arguments[i].Expression.UnwrapParenthesesAndNullForgiving());
             if (parameter is null ||
                 (parameter.RefKind != RefKind.None && argument.IsVariable() && !AreDisjoint(storage, RootOf(argument))) ||
                 !IsUnreachable(storage, ReachOf(parameter.Type)))

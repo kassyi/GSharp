@@ -255,7 +255,7 @@ internal static class CppTypeWriter
     // A delegate type is the std::function of its Invoke signature on the CPU: Func<int, long> is std::function<long(int)>,
     // MyFn(int) returning int is std::function<int(int)>. The signature is read from Invoke, never from the order of the
     // type arguments (the arguments of Func come first and its result last). A delegate with a ref, out or in parameter
-    // takes a pointer for it.
+    // takes a pointer for it, and a pointer to const for in and ref readonly.
     private static bool TryAppendDelegateType<TServices>(in CppTypeContext<TServices> context, ITypeSymbol typeSymbol)
         where TServices : struct, ICppTypeServices
     {
@@ -277,6 +277,12 @@ internal static class CppTypeWriter
             for (var i = 0; i < invoke.Parameters.Length; i++)
             {
                 context.Writer.AppendIf(i > 0, ", ");
+                // The const comes before the type as in the parameter list of a lambda or device function
+                // (MethodSignatureTranspiler.WriteParameterDeclaration): the caller passes the address of a const temporary
+                context.Writer.AppendIf(
+                    invoke.Parameters[i].RefKind is RefKind.In or RefKind.RefReadOnlyParameter &&
+                    !invoke.Parameters[i].Type.IsSharedMemoryType(),
+                    "const ");
                 // A string parameter is a view of UTF-16 code units, as in the parameter list of a device function
                 if (invoke.Parameters[i].Type.SpecialType == SpecialType.System_String)
                 {

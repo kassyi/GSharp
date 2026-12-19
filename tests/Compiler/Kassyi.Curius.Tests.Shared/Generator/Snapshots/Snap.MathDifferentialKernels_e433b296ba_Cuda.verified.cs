@@ -6418,11 +6418,7 @@ __curius_array_at(__curius_id_3_r, __curius_add_i32(__curius_id_8_o,8), 76601459
 __curius_array_at(__curius_id_3_r, __curius_add_i32(__curius_id_8_o,9), 1348999999u)=__curius_rotl64(__curius_id_6_v64,__curius_id_7_s);
 __curius_array_at(__curius_id_3_r, __curius_add_i32(__curius_id_8_o,10), 762664783u)=__curius_rotr32(__curius_id_5_v32,__curius_id_7_s);
 __curius_array_at(__curius_id_3_r, __curius_add_i32(__curius_id_8_o,11), 1050435999u)=__curius_rotr64(__curius_id_6_v64,__curius_id_7_s);
-__curius_array_at(__curius_id_3_r, __curius_add_i32(__curius_id_8_o,12), 809942883u)=([&]() {
-int __curius_seq_0 = __curius_id_7_s;
-unsigned int __curius_seq_1 = __curius_id_5_v32;
-return __curius_rotl32(__curius_seq_1,__curius_seq_0);
-}());
+__curius_array_at(__curius_id_3_r, __curius_add_i32(__curius_id_8_o,12), 809942883u)=(__curius_args{static_cast<int>(__curius_id_7_s), static_cast<unsigned int>(__curius_id_5_v32)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_rotl32(__curius_seq_1,__curius_seq_0); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

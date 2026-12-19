@@ -98,7 +98,7 @@ internal readonly record struct UnalignedReceiver(
         }
 
         var writesBack = !getter.IsReadOnly && !writesNothing && !isDefensiveCopy &&
-                         model.GetSafeOperation(receiver).IsVariable();
+                         GetReceiverOperation(receiver, model).IsVariable();
         plan = new UnalignedReceiver(receiver, path, writesBack, isDefensiveCopy);
         return true;
     }
@@ -126,11 +126,15 @@ internal readonly record struct UnalignedReceiver(
             return false;
         }
 
-        var writesBack = model.GetSafeOperation(receiver) is not { } operation ||
+        var writesBack = GetReceiverOperation(receiver, model) is not { } operation ||
                          !ReadOnlyReceivers.IsReadOnlyVariable(operation);
         plan = new UnalignedReceiver(receiver, path, writesBack, CopiesFirst: false);
         return true;
     }
+
+    // [WHY] Roslyn gives x! no operation of its own, only x
+    private static IOperation? GetReceiverOperation(ExpressionSyntax receiver, SemanticModel model) =>
+        model.GetSafeOperation(receiver.UnwrapParenthesesAndNullForgiving());
 
     // A value that may point into the copy, which ends with the call: a ref-like value (a span over a field) or a
     // pointer (the address of a field)

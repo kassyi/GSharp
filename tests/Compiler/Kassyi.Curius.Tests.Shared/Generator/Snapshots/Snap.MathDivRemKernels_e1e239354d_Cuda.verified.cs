@@ -1404,12 +1404,7 @@ finally
 public const string DivRemEvaluationOrderKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Runtime__MathDivRemKernels__DivRemEvaluationOrderKernel(CuriusArray<int> __curius_id_0_log, CuriusArray<int> __curius_id_1_result, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_tick = 0;
-__curius_array_at(__curius_id_1_result, 1, 75838116u)=([&]() {
-int __curius_seq_0 = __curius_fn_Kassyi__Curius__Tests__Shared__Runtime__MathDivRemKernels__Tick(&__curius_id_2_tick,7,__curius_array_ref(__curius_id_0_log, 626685753u));
-int __curius_seq_1 = __curius_fn_Kassyi__Curius__Tests__Shared__Runtime__MathDivRemKernels__Tick(&__curius_id_2_tick,100,__curius_array_ref(__curius_id_0_log, 1194350643u));
-auto&& __curius_seq_2 = __curius_array_at(__curius_id_1_result, __curius_fn_Kassyi__Curius__Tests__Shared__Runtime__MathDivRemKernels__Tick(&__curius_id_2_tick,2,__curius_array_ref(__curius_id_0_log, 882755045u)), 1656441663u);
-return __curius_divrem_out_i32(__curius_seq_1,__curius_seq_0,&__curius_seq_2,1016095816u);
-}());
+__curius_array_at(__curius_id_1_result, 1, 75838116u)=(__curius_args{static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Runtime__MathDivRemKernels__Tick(&__curius_id_2_tick,7,__curius_array_ref(__curius_id_0_log, 626685753u))), static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Runtime__MathDivRemKernels__Tick(&__curius_id_2_tick,100,__curius_array_ref(__curius_id_0_log, 1194350643u))), &__curius_array_at(__curius_id_1_result, __curius_fn_Kassyi__Curius__Tests__Shared__Runtime__MathDivRemKernels__Tick(&__curius_id_2_tick,2,__curius_array_ref(__curius_id_0_log, 882755045u)), 1656441663u)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_divrem_out_i32(__curius_seq_1,__curius_seq_0,__curius_seq_2,1016095816u); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1570,12 +1565,7 @@ public const string DivRemNamedMinusOneKernel_Source = @"extern ""C"" __global__
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_3_i = (int)threadIdx.x;
 int __curius_id_4_r;
-__curius_array_at(__curius_id_1_quotient, __curius_id_3_i, 1712700168u)=([&]() {
-int __curius_seq_0 = (-1);
-int __curius_seq_1 = __curius_array_at(__curius_id_0_a, __curius_id_3_i, 2111383250u);
-auto&& __curius_seq_2 = __curius_id_4_r;
-return __curius_divrem_out_i32(__curius_seq_1,__curius_seq_0,&__curius_seq_2,1689092577u);
-}());
+__curius_array_at(__curius_id_1_quotient, __curius_id_3_i, 1712700168u)=__curius_divrem_out_i32(__curius_array_at(__curius_id_0_a, __curius_id_3_i, 2111383250u),(-1),&__curius_id_4_r,1689092577u);
 __curius_array_at(__curius_id_2_remainder, __curius_id_3_i, 41282767u)=__curius_id_4_r;
 }
 ";
@@ -1786,12 +1776,7 @@ public const string DivRemNamedDivisorKernel_Source = @"extern ""C"" __global__ 
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_3_i = (int)threadIdx.x;
 int __curius_id_4_r;
-__curius_array_at(__curius_id_1_quotient, __curius_id_3_i, 11684498u)=([&]() {
-int __curius_seq_0 = __curius_array_at(__curius_id_0_divisor, __curius_id_3_i, 1587010447u);
-int __curius_seq_1 = 7;
-auto&& __curius_seq_2 = __curius_id_4_r;
-return __curius_divrem_out_i32(__curius_seq_1,__curius_seq_0,&__curius_seq_2,1693862739u);
-}());
+__curius_array_at(__curius_id_1_quotient, __curius_id_3_i, 11684498u)=__curius_divrem_out_i32(7,__curius_array_at(__curius_id_0_divisor, __curius_id_3_i, 1587010447u),&__curius_id_4_r,1693862739u);
 __curius_array_at(__curius_id_2_remainder, __curius_id_3_i, 1654570409u)=__curius_id_4_r;
 }
 ";

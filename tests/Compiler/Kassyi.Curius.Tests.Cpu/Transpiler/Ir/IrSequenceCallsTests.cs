@@ -91,15 +91,16 @@ public class IrSequenceCallsTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void Sequence_CallThreeAfterLast_LeavesAReadAfterTheLastInterferenceInPlace()
+    public void Sequence_CallThreeAfterLast_SpillsAReadAfterTheLastInterference()
     {
-        // Three(Bump(ref x), x, y): y reads a variable nothing writes, after the last interfering argument
+        // Three(Bump(ref x), x, y): y reads a variable nothing writes, after the last interfering argument. It
+        // moves as well: a temporary of an argument left in the call would end before a reference the call returns
         var (_, sequenced) = Run("CallThreeAfterLast");
         var sequence = Assert.Single(SequencesOf(sequenced.Body));
 
-        Assert.Equal(2, DeclarationsOf(sequence).Length);
-        var argument = Assert.IsType<IrVariableReference>(Assert.IsType<IrCall>(sequence.Value).Arguments[2].Value);
-        Assert.NotEqual(IrVariableKind.Temporary, argument.Variable.Kind);
+        var declarations = DeclarationsOf(sequence);
+        Assert.Equal(3, declarations.Length);
+        AssertReads(Assert.IsType<IrCall>(sequence.Value).Arguments[2].Value, declarations[2]);
     }
 
     [Fact]
@@ -242,7 +243,7 @@ public class IrSequenceCallsTests
     [InlineData("ExtensionInRvalue")]
     [InlineData("CreationInRvalue")]
     [Scenario(TestScenario.Boundary)]
-    public void Sequence_UnconvertedRvalueToInParameter_CopiesWhereTheSyntaxPathBindsAReference(string name)
+    public void Sequence_UnconvertedRvalueToInParameter_CopiesAsTheSyntaxPathDoes(string name)
     {
         const string type = "IrSequenceCases.InRvalueForms";
         var (_, sequenced) = Run(name, Forms, type);
@@ -252,7 +253,6 @@ public class IrSequenceCallsTests
         AssertNamedInt(declarations[0]);
         AssertNamedInt(declarations[1]);
 
-        // The known difference: the same two temporaries, the first one a reference on the syntax path
         var compilation = IrTestCases.Compile(Forms);
         var declaration = compilation.GetTypeByMetadataName(type)?.GetMembers(name).OfType<IMethodSymbol>().Single()
                               .DeclaringSyntaxReferences.Single().GetSyntax() as MethodDeclarationSyntax ??
@@ -260,7 +260,7 @@ public class IrSequenceCallsTests
         var old = IrSequenceTemporaries.OfSyntaxPath(declaration, compilation.GetSemanticModel(declaration.SyntaxTree));
         var ir = IrSequenceTemporaries.Of(sequenced);
         Assert.Equal(ir.Firsts.ToArray(), old.Firsts.ToArray());
-        Assert.Equal(new[] { (0, IrSequenceDeclarationForm.Ref), (1, IrSequenceDeclarationForm.Named) },
+        Assert.Equal(new[] { (0, IrSequenceDeclarationForm.Named), (1, IrSequenceDeclarationForm.Named) },
             old.Declarations.ToArray());
         Assert.Equal(new[] { (0, IrSequenceDeclarationForm.Named), (1, IrSequenceDeclarationForm.Named) },
             ir.Declarations.ToArray());

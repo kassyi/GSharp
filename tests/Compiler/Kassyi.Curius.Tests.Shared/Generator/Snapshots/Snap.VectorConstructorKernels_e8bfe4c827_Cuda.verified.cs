@@ -989,33 +989,10 @@ return __curius_self;
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__VectorConstructorKernels__NamedArgumentsKernel(CuriusArray<float> __curius_id_0_output, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-auto __curius_id_1_v3 = ([&]() {
-float __curius_seq_0 = 3.0f;
-float __curius_seq_1 = 1.0f;
-float __curius_seq_2 = 2.0f;
-return float3{__curius_seq_1, __curius_seq_2, __curius_seq_0};
-}());
-auto __curius_id_2_f3 = ([&]() {
-float __curius_seq_3 = 6.0f;
-float __curius_seq_4 = 4.0f;
-float __curius_seq_5 = 5.0f;
-return float3{__curius_seq_4, __curius_seq_5, __curius_seq_3};
-}());
-auto __curius_id_3_v4 = ([&]() {
-float __curius_seq_6 = 10.0f;
-float3 __curius_seq_7 = ([&]() {
-float __curius_seq_8 = 8.0f;
-float __curius_seq_9 = 9.0f;
-float __curius_seq_10 = 7.0f;
-return float3{__curius_seq_10, __curius_seq_8, __curius_seq_9};
-}());
-return __curius_vector4_create(__curius_seq_7, __curius_seq_6);
-}());
-auto __curius_id_4_scaled = ([&]() {
-int __curius_seq_11 = 1;
-int __curius_seq_12 = 20;
-return __curius_ctor_Kassyi__Curius__Tests__Shared__Syntax__VcScaled(__curius_seq_12, __curius_seq_11);
-}());
+auto __curius_id_1_v3 = float3{1.0f, 2.0f, 3.0f};
+auto __curius_id_2_f3 = float3{4.0f, 5.0f, 6.0f};
+auto __curius_id_3_v4 = __curius_vector4_create(float3{7.0f, 8.0f, 9.0f}, 10.0f);
+auto __curius_id_4_scaled = __curius_ctor_Kassyi__Curius__Tests__Shared__Syntax__VcScaled(20, 1);
 __curius_array_at(__curius_id_0_output, 0, 1330609548u)=__curius_id_1_v3.x;
 __curius_array_at(__curius_id_0_output, 1, 255582020u)=__curius_id_1_v3.y;
 __curius_array_at(__curius_id_0_output, 2, 272975704u)=__curius_id_1_v3.z;
@@ -1142,12 +1119,7 @@ finally
 public const string NamedArgumentsEvaluationOrderKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__VectorConstructorKernels__NamedArgumentsEvaluationOrderKernel(CuriusArray<float> __curius_id_0_buffer, CuriusArray<float> __curius_id_1_output, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_i = 0;
-auto __curius_id_3_v = ([&]() {
-float __curius_seq_0 = __curius_array_at(__curius_id_0_buffer, __curius_sub_i32((__curius_id_2_i=__curius_add_i32(__curius_id_2_i,1)),1), 73824270u);
-float __curius_seq_1 = __curius_array_at(__curius_id_0_buffer, __curius_sub_i32((__curius_id_2_i=__curius_add_i32(__curius_id_2_i,1)),1), 1214643470u);
-float __curius_seq_2 = __curius_array_at(__curius_id_0_buffer, __curius_sub_i32((__curius_id_2_i=__curius_add_i32(__curius_id_2_i,1)),1), 975494629u);
-return float3{__curius_seq_1, __curius_seq_2, __curius_seq_0};
-}());
+auto __curius_id_3_v = (__curius_args{static_cast<float>(__curius_array_at(__curius_id_0_buffer, __curius_sub_i32((__curius_id_2_i=__curius_add_i32(__curius_id_2_i,1)),1), 73824270u)), static_cast<float>(__curius_array_at(__curius_id_0_buffer, __curius_sub_i32((__curius_id_2_i=__curius_add_i32(__curius_id_2_i,1)),1), 1214643470u)), static_cast<float>(__curius_array_at(__curius_id_0_buffer, __curius_sub_i32((__curius_id_2_i=__curius_add_i32(__curius_id_2_i,1)),1), 975494629u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return float3{__curius_seq_1, __curius_seq_2, __curius_seq_0}; }));
 __curius_array_at(__curius_id_1_output, 0, 153839460u)=__curius_id_3_v.x;
 __curius_array_at(__curius_id_1_output, 1, 1390252324u)=__curius_id_3_v.y;
 __curius_array_at(__curius_id_1_output, 2, 1677903304u)=__curius_id_3_v.z;
@@ -1327,11 +1299,7 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__V
 __curius_launch_epoch = __curius_epoch;
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__VcTriple __curius_id_1_t = {};
-auto __curius_id_2_span = ([&]() {
-int __curius_seq_0 = 3;
-auto __curius_seq_1 = &__curius_id_1_t.__curius_mb_A;
-return CuriusArray<int>{__curius_seq_1, __curius_seq_0};
-}());
+auto __curius_id_2_span = CuriusArray<int>{&__curius_id_1_t.__curius_mb_A, 3};
 __curius_id_2_span[0]=7;
 __curius_id_2_span[1]=8;
 __curius_id_2_span[2]=9;
@@ -1474,16 +1442,8 @@ return __curius_self;
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__VectorConstructorKernels__NamedCallArgumentsEvaluationOrderKernel(CuriusArray<float> __curius_id_0_buffer, CuriusArray<float> __curius_id_1_output, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_i = 0;
-auto __curius_id_3_scaled = ([&]() {
-int __curius_seq_0 = __curius_to_i32(__curius_array_at(__curius_id_0_buffer, __curius_sub_i32((__curius_id_2_i=__curius_add_i32(__curius_id_2_i,1)),1), 1236075971u));
-int __curius_seq_1 = __curius_to_i32(__curius_array_at(__curius_id_0_buffer, __curius_sub_i32((__curius_id_2_i=__curius_add_i32(__curius_id_2_i,1)),1), 2125574846u));
-return __curius_ctor_Kassyi__Curius__Tests__Shared__Syntax__VcScaled(__curius_seq_1, __curius_seq_0);
-}());
-auto __curius_id_4_v4 = ([&]() {
-float __curius_seq_2 = __curius_array_at(__curius_id_0_buffer, __curius_sub_i32((__curius_id_2_i=__curius_add_i32(__curius_id_2_i,1)),1), 648637986u);
-float3 __curius_seq_3 = __curius_vector3_create(__curius_array_at(__curius_id_0_buffer, __curius_sub_i32((__curius_id_2_i=__curius_add_i32(__curius_id_2_i,1)),1), 1083763707u));
-return __curius_vector4_create(__curius_seq_3, __curius_seq_2);
-}());
+auto __curius_id_3_scaled = (__curius_args{static_cast<int>(__curius_to_i32(__curius_array_at(__curius_id_0_buffer, __curius_sub_i32((__curius_id_2_i=__curius_add_i32(__curius_id_2_i,1)),1), 1236075971u))), static_cast<int>(__curius_to_i32(__curius_array_at(__curius_id_0_buffer, __curius_sub_i32((__curius_id_2_i=__curius_add_i32(__curius_id_2_i,1)),1), 2125574846u)))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_ctor_Kassyi__Curius__Tests__Shared__Syntax__VcScaled(__curius_seq_1, __curius_seq_0); }));
+auto __curius_id_4_v4 = (__curius_args{static_cast<float>(__curius_array_at(__curius_id_0_buffer, __curius_sub_i32((__curius_id_2_i=__curius_add_i32(__curius_id_2_i,1)),1), 648637986u)), static_cast<float3>(__curius_vector3_create(__curius_array_at(__curius_id_0_buffer, __curius_sub_i32((__curius_id_2_i=__curius_add_i32(__curius_id_2_i,1)),1), 1083763707u)))}.call([&](auto&& __curius_seq_2, auto&& __curius_seq_3) { return __curius_vector4_create(__curius_seq_3, __curius_seq_2); }));
 __curius_array_at(__curius_id_1_output, 0, 1715154180u)=__curius_id_3_scaled.__curius_mb_Sum;
 __curius_array_at(__curius_id_1_output, 1, 1905746464u)=__curius_id_4_v4.x;
 __curius_array_at(__curius_id_1_output, 2, 263731572u)=__curius_id_4_v4.y;

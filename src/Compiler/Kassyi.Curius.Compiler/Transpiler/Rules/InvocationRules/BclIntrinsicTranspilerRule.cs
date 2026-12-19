@@ -12,7 +12,7 @@ internal sealed class BclIntrinsicTranspilerRule : IInvocationTranspilerRule
 
         var arguments = node.ArgumentList.Arguments;
         var matched = ArgumentMatchingHelper.MatchArgumentsToParameters(arguments, symbol);
-        using var sequence = EvaluationOrder.BeginCall(ref context, arguments, symbol, receiver: null,
+        using var sequence = EvaluationOrder.BeginCall(ref context, node, arguments, symbol, receiver: null,
             spillAll: !ArgumentMatchingHelper.IsInParameterOrder(arguments, matched));
         context.Emitter.Writer.Append(mappingInfo.CudaIntrinsicName);
         using (context.Emitter.Writer.Parentheses())
@@ -43,8 +43,10 @@ internal sealed class BclIntrinsicTranspilerRule : IInvocationTranspilerRule
                     }
                     else
                     {
-                        OmittedArgument.Plan(symbol.Parameters[i], node, context.Query.SemanticModel,
-                            isMethodCall: false).Append(symbol.Parameters[i], ref context);
+                        sequence.AppendOmittedArgument(symbol.Parameters[i],
+                            OmittedArgument.Plan(symbol.Parameters[i], node, context.Query.SemanticModel,
+                                isMethodCall: false),
+                            ref context);
                     }
                 }
             }

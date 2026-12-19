@@ -760,11 +760,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-auto __curius_id_2_s = ([&]() {
-int __curius_seq_0 = 1;
-int __curius_seq_1 = __curius_id_1_tid;
-return __curius_ctor_Kassyi__Curius__Tests__Shared__Syntax__CtorScaled_o0(__curius_seq_1, __curius_seq_0);
-}());
+auto __curius_id_2_s = __curius_ctor_Kassyi__Curius__Tests__Shared__Syntax__CtorScaled_o0(__curius_id_1_tid, 1);
 __curius_array_at(__curius_id_0_output, __curius_id_1_tid, 67868736u)=__curius_id_2_s.__curius_mb_Sum;
 __curius_state=-1;
 return;

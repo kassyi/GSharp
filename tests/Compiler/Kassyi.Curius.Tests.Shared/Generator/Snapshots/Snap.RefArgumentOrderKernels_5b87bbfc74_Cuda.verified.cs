@@ -1024,11 +1024,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__RefOrder
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__FieldOfElementIndexWrittenLaterKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Core__RefOrderCell> __curius_id_0_cells, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_j = (int)threadIdx.x*2;
-([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_cells, __curius_id_1_j, 1783803212u).__curius_mb_F;
-int __curius_seq_1 = __curius_sub_i32((__curius_id_1_j=__curius_add_i32(__curius_id_1_j,1)),1);
-return __curius_fn_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__AddAfterBarrier(&__curius_seq_0,__curius_seq_1);
-}());
+(__curius_args{&__curius_array_at(__curius_id_0_cells, __curius_id_1_j, 1783803212u).__curius_mb_F, static_cast<int>(__curius_sub_i32((__curius_id_1_j=__curius_add_i32(__curius_id_1_j,1)),1))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__AddAfterBarrier(__curius_seq_0,__curius_seq_1); }));
 }
 ";
 private static bool __curius_layout_checked_FieldOfElementIndexWrittenLaterKernel;
@@ -1325,11 +1321,7 @@ finally
 public const string ArrayReplacedByLaterArgumentKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__ArrayReplacedByLaterArgumentKernel(CuriusArray<int> __curius_id_0_data, CuriusArray<int> __curius_id_1_other, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 CuriusArray<int> __curius_id_2_d = __curius_id_0_data;
-([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_2_d, (int)threadIdx.x, 713836524u);
-int __curius_seq_1 = __curius_array_ref((__curius_id_2_d=__curius_id_1_other), 1249133802u).length;
-return __curius_fn_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__AddAfterBarrier(&__curius_seq_0,__curius_seq_1);
-}());
+(__curius_args{&__curius_array_at(__curius_id_2_d, (int)threadIdx.x, 713836524u), static_cast<int>(__curius_array_ref((__curius_id_2_d=__curius_id_1_other), 1249133802u).length)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__AddAfterBarrier(__curius_seq_0,__curius_seq_1); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1494,11 +1486,7 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__Ref
 __curius_launch_epoch = __curius_epoch;
 __curius_ty_Kassyi__Curius__Tests__Shared__Core__RefOrderHolder __curius_id_2_holder;
 __curius_id_2_holder.__curius_mb_Data=__curius_id_0_data;
-([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_2_holder.__curius_mb_Data, (int)threadIdx.x, 127068307u);
-int __curius_seq_1 = __curius_array_ref((__curius_id_2_holder.__curius_mb_Data=__curius_id_1_other), 199322065u).length;
-return __curius_fn_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__AddAfterBarrier(&__curius_seq_0,__curius_seq_1);
-}());
+(__curius_args{&__curius_array_at(__curius_id_2_holder.__curius_mb_Data, (int)threadIdx.x, 127068307u), static_cast<int>(__curius_array_ref((__curius_id_2_holder.__curius_mb_Data=__curius_id_1_other), 199322065u).length)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__AddAfterBarrier(__curius_seq_0,__curius_seq_1); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2505,11 +2493,7 @@ finally
 public const string NestedCallWritesIndexKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__NestedCallWritesIndexKernel(CuriusArray<int> __curius_id_0_data, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_i = (int)threadIdx.x*2;
-([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_data, __curius_id_1_i, 344642019u);
-int __curius_seq_1 = __curius_fn_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__WaitAndReturnInt(__curius_sub_i32((__curius_id_1_i=__curius_add_i32(__curius_id_1_i,1)),1));
-return __curius_fn_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__AddAfterBarrier(&__curius_seq_0,__curius_seq_1);
-}());
+(__curius_args{&__curius_array_at(__curius_id_0_data, __curius_id_1_i, 344642019u), static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__WaitAndReturnInt(__curius_sub_i32((__curius_id_1_i=__curius_add_i32(__curius_id_1_i,1)),1)))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__AddAfterBarrier(__curius_seq_0,__curius_seq_1); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2619,11 +2603,7 @@ finally
 public const string NestedCallWritesEarlierValueKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__NestedCallWritesEarlierValueKernel(CuriusArray<int> __curius_id_0_result, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_x = 70;
-([&]() {
-int __curius_seq_0 = __curius_id_1_x;
-int __curius_seq_1 = __curius_fn_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__SetThenReturnOne(&__curius_id_1_x);
-return __curius_fn_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__SumAfterBarrier(__curius_seq_0,__curius_seq_1,__curius_id_0_result);
-}());
+(__curius_args{static_cast<int>(__curius_id_1_x), static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__SetThenReturnOne(&__curius_id_1_x)), static_cast<CuriusArray<int>>(__curius_id_0_result)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__SumAfterBarrier(__curius_seq_0,__curius_seq_1,__curius_seq_2); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2746,11 +2726,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__RefOrder
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__ValueFieldToInParameterKernel(CuriusArray<int> __curius_id_0_result, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_j = 2;
-([&]() {
-auto&& __curius_seq_0 = __curius_fn_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__MakeCell(__curius_sub_i32((__curius_id_1_j=__curius_add_i32(__curius_id_1_j,1)),1)).__curius_mb_F;
-int __curius_seq_1 = __curius_id_1_j;
-return __curius_fn_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__ReadInAfterBarrier(&__curius_seq_0,__curius_seq_1,__curius_id_0_result);
-}());
+(__curius_args{__curius_temp_address<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__MakeCell(__curius_sub_i32((__curius_id_1_j=__curius_add_i32(__curius_id_1_j,1)),1)).__curius_mb_F), static_cast<int>(__curius_id_1_j), static_cast<CuriusArray<int>>(__curius_id_0_result)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__Core__RefArgumentOrderKernels__ReadInAfterBarrier(__curius_seq_0,__curius_seq_1,__curius_seq_2); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

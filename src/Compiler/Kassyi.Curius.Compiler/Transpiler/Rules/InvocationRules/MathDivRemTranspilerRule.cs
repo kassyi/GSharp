@@ -42,7 +42,7 @@ internal sealed class MathDivRemTranspilerRule : IInvocationTranspilerRule
             ? (NullCheckSite?)null
             : ArrayNullCheckEmitter.PlanSite(node, null, DivisorCheck.Message, DivisorCheck.TrapKind, ref context);
 
-        using var sequence = EvaluationOrder.BeginCall(ref context, arguments, symbol, receiver: null,
+        using var sequence = EvaluationOrder.BeginCall(ref context, node, arguments, symbol, receiver: null,
             spillAll: !ArgumentMatchingHelper.IsInParameterOrder(arguments, matched));
         var writer = context.Emitter.Writer;
         if (site is null)

@@ -5059,11 +5059,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_data, __curius_id_2_i, 555228644u);
-int __curius_seq_1 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__Count(__curius_id_1_counts);
-return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__StoreValue(&__curius_seq_0,__curius_seq_1);
-}());
+(__curius_args{&__curius_array_at(__curius_id_0_data, __curius_id_2_i, 555228644u), static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__Count(__curius_id_1_counts))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderDifferentialKernels__StoreValue(__curius_seq_0,__curius_seq_1); }));
 __curius_state=-1;
 return;
 }

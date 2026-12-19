@@ -8060,12 +8060,7 @@ return;
 int __curius_id_4_x = __curius_array_at(__curius_id_0_xs, __curius_id_3_tid, 1560612497u)&0x7F;
 int __curius_id_5_y = __curius_array_at(__curius_id_1_ys, __curius_id_3_tid, 850319499u)&0x7F;
 int __curius_id_6_argTrace = 0;
-int __curius_id_7_namedVal = ([&]() {
-int __curius_seq_0 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__LanguageControlAndResourceDifferentialKernels__StepOrder(&__curius_id_6_argTrace,1,__curius_id_4_x&7);
-int __curius_seq_1 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__LanguageControlAndResourceDifferentialKernels__StepOrder(&__curius_id_6_argTrace,2,__curius_add_i32(__curius_id_5_y&7,1));
-int __curius_seq_2 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__LanguageControlAndResourceDifferentialKernels__StepOrder(&__curius_id_6_argTrace,3,5);
-return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__LanguageControlAndResourceDifferentialKernels__EvalNamedOrder(__curius_seq_1,__curius_seq_2,__curius_seq_0);
-}());
+int __curius_id_7_namedVal = (__curius_args{static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__LanguageControlAndResourceDifferentialKernels__StepOrder(&__curius_id_6_argTrace,1,__curius_id_4_x&7)), static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__LanguageControlAndResourceDifferentialKernels__StepOrder(&__curius_id_6_argTrace,2,__curius_add_i32(__curius_id_5_y&7,1))), static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__LanguageControlAndResourceDifferentialKernels__StepOrder(&__curius_id_6_argTrace,3,5))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__LanguageControlAndResourceDifferentialKernels__EvalNamedOrder(__curius_seq_1,__curius_seq_2,__curius_seq_0); }));
 __curius_array_at(__curius_id_2_r, __curius_id_3_tid, 878903937u)=__curius_add_i32(__curius_mul_i32(__curius_id_7_namedVal,1000),__curius_id_6_argTrace);
 }
 ";

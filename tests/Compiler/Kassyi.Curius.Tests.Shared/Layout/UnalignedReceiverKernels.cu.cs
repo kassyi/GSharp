@@ -69,6 +69,15 @@ public partial struct UnalignedInner
     [GpuDeviceFunction]
     public int Plus(int k) => X + k;
 
+    // Reads its own change through x when x is X
+    [GpuDeviceFunction]
+    public int BumpAndAddThrough(ref int x)
+    {
+        X += 1;
+        x += 10;
+        return X;
+    }
+
     [GpuDeviceFunction]
     public int BumpGet()
     {
@@ -585,6 +594,14 @@ public static partial class UnalignedReceiverKernels
     public static void MayAliasArgumentKernel(UnalignedOuter[] d, int[] r)
     {
         r[0] = d[0].Inner.BumpAndReadThrough(d);
+    }
+
+    // X! is the variable X of the receiver, so neither call is made on a copy (both still fault on CUDA)
+    [GpuKernel]
+    public static void SuppressedAliasArgumentKernel(UnalignedOuter[] d, int[] r)
+    {
+        r[0] = d[0].Inner.BumpAndAddThrough(ref d[0].Inner.X!);
+        r[1] = d[0].Inner!.BumpAndAddThrough(ref d[0].Inner.X!);
     }
 
     // The first call passes an out discard, the second a declared variable; each runs on a copy that is stored back

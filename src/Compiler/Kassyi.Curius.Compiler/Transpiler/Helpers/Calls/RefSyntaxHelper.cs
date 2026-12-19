@@ -1,3 +1,4 @@
+using Kassyi.Curius.Compiler.Analysis;
 using Kassyi.Curius.Compiler.Backends.Cpp;
 using Microsoft.CodeAnalysis.Operations;
 
@@ -41,7 +42,9 @@ internal static class RefSyntaxHelper
             return;
         }
 
-        if (HasExplicitRefSyntax(expression) || IsCppLValue(expression, semanticModel))
+        // An element of an [InlineArray] value (holder.Cells[0] with Cells a property) classifies as C++ storage, but in
+        // C# it is a value: the callee receives a copy, not the location
+        if (NamesLocation(expression, semanticModel) && !NeedsTemporaryValueCopy(expression, semanticModel))
         {
             // A SharedMemory<T> field is the T* itself (StructMemberEmitter), so its address is the T** that a
             // reference to it is (#2406)
@@ -52,13 +55,35 @@ internal static class RefSyntaxHelper
 
         // An auto-property (emitted as its backing field) or a conditional / assignment expression (or member chain on one)
         // is a C++ lvalue even though it is a C# value, so copy it into a temporary rather than aliasing it (#999).
-        AppendTempAddress(ref context, expression, semanticModel, NeedsTemporaryValueCopy(expression, semanticModel));
+        // So does a variable that C# converts to a type with the same C++ spelling, by a cast or implicitly (#2783).
+        AppendTempAddress(ref context, expression, semanticModel,
+            NeedsTemporaryValueCopy(expression, semanticModel) || IsConvertedVariable(expression, semanticModel));
+    }
+
+    /// <summary>
+    /// Whether <paramref name="expression"/>, an argument passed by reference, names the location that the callee
+    /// receives; otherwise it is a value, which the callee receives in a temporary.
+    /// </summary>
+    public static bool NamesLocation(ExpressionSyntax expression, SemanticModel semanticModel) =>
+        HasExplicitRefSyntax(expression) || IsCppLValue(expression, semanticModel);
+
+    // Whether the value of expression is a variable after a conversion: (int)x, or a nint passed to an in long. Where
+    // the two types have one C++ type, the C++ expression can be the variable itself, so the value needs a copy
+    private static bool IsConvertedVariable(ExpressionSyntax expression, SemanticModel model)
+    {
+        var current = UnwrapValueWrappers(expression);
+        while (current is CastExpressionSyntax cast)
+        {
+            current = UnwrapValueWrappers(cast.Expression);
+        }
+
+        return ClassifyStorage(current, model) is not CppLocation.None;
     }
 
     /// <summary>
     /// Emits <c>__curius_temp_address&lt;T&gt;(...)</c> for <paramref name="expression"/>, copying through
-    /// <c>static_cast&lt;T&gt;(...)</c> when <paramref name="forceValueCopy"/> is <see langword="true"/> so a C++
-    /// lvalue does not alias underlying storage.
+    /// <c>__curius_value_copy&lt;T&gt;(...)</c> when <paramref name="forceValueCopy"/> is <see langword="true"/> so a
+    /// C++ lvalue does not alias underlying storage.
     /// </summary>
     public static void AppendTempAddress(ref TranspileContext context, ExpressionSyntax expression,
         SemanticModel semanticModel, bool forceValueCopy)
@@ -79,7 +104,7 @@ internal static class RefSyntaxHelper
             }
             else if (forceValueCopy)
             {
-                context.Emitter.Writer.Append("static_cast");
+                context.Emitter.Writer.Append(CuriusInternalNames.Prelude.ValueCopy);
                 AppendTempAddressTypeArgument(ref context, expression, semanticModel);
                 using (context.Emitter.Writer.Parentheses())
                 {
@@ -133,7 +158,7 @@ internal static class RefSyntaxHelper
             ? originalModel.GetTypeInfo(original)
             : default;
 
-    // static_cast needs the type that a delegate spelled 'auto' lacks
+    // __curius_value_copy<T> needs the type that a delegate spelled 'auto' lacks
     private static bool IsDeducedDelegate(ExpressionSyntax expression, SemanticModel semanticModel, ref TranspileContext context)
     {
         var typeInfo = GetSafeTypeInfo(expression, semanticModel);
@@ -187,7 +212,8 @@ internal static class RefSyntaxHelper
     /// </summary>
     public static CppLocation ClassifyStorage(ExpressionSyntax expression, SemanticModel model)
     {
-        return expression.UnwrapParentheses() switch
+        // x! is the variable x in C# as well
+        return expression.UnwrapParenthesesAndNullForgiving() switch
         {
             DeclarationExpressionSyntax => CppLocation.Storage,
             ThisExpressionSyntax => CppLocation.Storage,
@@ -208,6 +234,8 @@ internal static class RefSyntaxHelper
             PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PointerIndirectionExpression } => CppLocation.Storage,
             ConditionalExpressionSyntax { WhenTrue: RefExpressionSyntax } or ConditionalExpressionSyntax { WhenFalse: RefExpressionSyntax } => CppLocation.Storage,
             InvocationExpressionSyntax invocation => ClassifyInvocation(invocation, model),
+            var keyword when FieldKeywordExpression.TryGetBackingField(keyword, model, out var backingField) =>
+                ClassifySymbol(backingField),
             _ => CppLocation.None
         };
     }
@@ -308,17 +336,24 @@ internal static class RefSyntaxHelper
     /// </summary>
     public static bool NeedsTemporaryValueCopy(ExpressionSyntax expression, SemanticModel semanticModel)
     {
+        // A C# variable is its own location, whatever supplies it: (flag ? a : b)[0] is an element of an array, so a
+        // conditional under it is not a value to copy. x! has no operation of its own, so its operand is asked
+        if (semanticModel.GetSafeOperation(expression.UnwrapParenthesesAndNullForgiving()).IsVariable())
+        {
+            return false;
+        }
+
         if (IsAutoPropertyOrMemberOfAutoProperty(expression, semanticModel))
         {
             return true;
         }
 
-        var current = UnwrapParensAndChecked(expression);
+        var current = UnwrapValueWrappers(expression);
         while (current is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax)
         {
             if (current is MemberAccessExpressionSyntax access)
             {
-                current = UnwrapParensAndChecked(access.Expression);
+                current = UnwrapValueWrappers(access.Expression);
             }
             else if (current is ElementAccessExpressionSyntax element)
             {
@@ -341,7 +376,7 @@ internal static class RefSyntaxHelper
                     }
                 }
 
-                current = UnwrapParensAndChecked(element.Expression);
+                current = UnwrapValueWrappers(element.Expression);
             }
         }
 
@@ -350,11 +385,12 @@ internal static class RefSyntaxHelper
         return current is ConditionalExpressionSyntax { WhenTrue: not RefExpressionSyntax } or AssignmentExpressionSyntax;
     }
 
-    private static ExpressionSyntax UnwrapParensAndChecked(ExpressionSyntax expression)
+    // Strips (x), x! and checked(x), which have the value of x
+    private static ExpressionSyntax UnwrapValueWrappers(ExpressionSyntax expression)
     {
         while (true)
         {
-            expression = expression.UnwrapParentheses();
+            expression = expression.UnwrapParenthesesAndNullForgiving();
             if (expression is CheckedExpressionSyntax checkedExpression)
             {
                 expression = checkedExpression.Expression;

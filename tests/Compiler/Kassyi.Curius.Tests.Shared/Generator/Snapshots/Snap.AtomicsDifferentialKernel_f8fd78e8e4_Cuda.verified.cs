@@ -3938,21 +3938,11 @@ int __curius_id_4_add64LtZero = (__curius_atomicAdd(&__curius_array_at(__curius_
 int __curius_id_5_exch64SarSign = (int)(__curius_atomicExch(&__curius_array_at(__curius_id_0_state64, __curius_add_i32(__curius_mul_i32(__curius_id_3_tid,5),1), 1077144424u),42ll)>>62);
 int __curius_id_6_cas64LtZero = (__curius_atomicCAS(&__curius_array_at(__curius_id_0_state64, __curius_add_i32(__curius_mul_i32(__curius_id_3_tid,5),2), 175588697u),99ll,(-10LL))<0ll?1:0);
 int __curius_id_7_add32WrapMin = (__curius_atomicAdd(&__curius_array_at(__curius_id_1_state32, __curius_mul_i32(__curius_id_3_tid,3)+0, 64926663u),1)==(-2147483647-1)?1:0);
-([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_1_state32, __curius_add_i32(__curius_mul_i32(__curius_id_3_tid,3),1), 893448722u);
-int __curius_seq_1 = 100;
-int __curius_seq_2 = 555;
-return __curius_atomicCAS(&__curius_seq_0,__curius_seq_2,__curius_seq_1);
-}());
+__curius_atomicCAS(&__curius_array_at(__curius_id_1_state32, __curius_add_i32(__curius_mul_i32(__curius_id_3_tid,3),1), 893448722u),555,100);
 int __curius_id_8_casNamedUpdated = __curius_array_at(__curius_id_1_state32, __curius_add_i32(__curius_mul_i32(__curius_id_3_tid,3),1), 680014354u);
 int __curius_id_9_add64WrapMin = (__curius_atomicAdd(&__curius_array_at(__curius_id_0_state64, __curius_add_i32(__curius_mul_i32(__curius_id_3_tid,5),3), 1650142097u),1ll)==(-9223372036854775807LL-1)?1:0);
 int __curius_id_10_add32WrapMax = (__curius_atomicAdd(&__curius_array_at(__curius_id_1_state32, __curius_add_i32(__curius_mul_i32(__curius_id_3_tid,3),2), 186458017u),(-2147483647-1))==2147483647?1:0);
-int __curius_id_11_cas64NamedLtZero = (([&]() {
-auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_state64, __curius_add_i32(__curius_mul_i32(__curius_id_3_tid,5),4), 1959033537u);
-long long __curius_seq_4 = (-7LL);
-long long __curius_seq_5 = (-9876543210LL);
-return __curius_atomicCAS(&__curius_seq_3,__curius_seq_5,__curius_seq_4);
-}())<0ll?1:0);
+int __curius_id_11_cas64NamedLtZero = (__curius_atomicCAS(&__curius_array_at(__curius_id_0_state64, __curius_add_i32(__curius_mul_i32(__curius_id_3_tid,5),4), 1959033537u),(-9876543210LL),(-7LL))<0ll?1:0);
 int __curius_id_12_o = __curius_mul_i32(__curius_id_3_tid,8);
 __curius_array_at(__curius_id_2_output, __curius_id_12_o+0, 950944766u)=__curius_id_4_add64LtZero;
 __curius_array_at(__curius_id_2_output, __curius_add_i32(__curius_id_12_o,1), 2145231146u)=__curius_id_5_exch64SarSign;

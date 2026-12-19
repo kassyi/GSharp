@@ -1104,11 +1104,7 @@ __curius_switch_1_state_0:
 if((int)threadIdx.x==0)
 {
 CuriusArray<int> __curius_id_2_span = __curius_id_0_data;
-__curius_array_at(__curius_id_1_o, 0, 1556438093u)=([&]() {
-auto __curius_seq_0 = Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_source_argument(__curius_id_0_data, 15185871u));
-auto __curius_seq_1 = Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_2_span);
-return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__CountTwo(__curius_seq_0,__curius_seq_1);
-}());
+__curius_array_at(__curius_id_1_o, 0, 1556438093u)=(__curius_args{Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_source_argument(__curius_id_0_data, 15185871u)), Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_2_span)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__CountTwo(__curius_seq_0,__curius_seq_1); }));
 }
 __curius_state=-1;
 return;

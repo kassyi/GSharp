@@ -21,7 +21,13 @@ internal enum IrSequenceDeclarationForm
 /// </summary>
 /// <param name="Firsts">The number of the first temporary of each sequence, in the order the sequences appear.</param>
 /// <param name="Declarations">Each declared temporary by its number, with how it is declared.</param>
-/// <param name="OtherLambdas">The immediately invoked lambdas that do not begin with a temporary.</param>
+/// <param name="OtherLambdas">The immediately invoked lambdas that do not begin with a temporary, and the calls on an
+/// aligned copy of an unaligned receiver, whose lambda also declares the copy (the IR does not write them).</param>
+/// <remarks>
+/// The operands of a call are written as a braced list (<c>__curius_args{&lt;A&gt;, &lt;B&gt;}.call([&amp;](auto&amp;&amp;
+/// __curius_seq_0, auto&amp;&amp; __curius_seq_1) ...)</c>): each is the declaration of the parameter that receives it,
+/// with the form its spelling shows.
+/// </remarks>
 internal sealed record IrSequenceTemporaries(
     ImmutableArray<int> Firsts,
     ImmutableArray<(int Number, IrSequenceDeclarationForm Form)> Declarations,
@@ -41,6 +47,7 @@ internal sealed record IrSequenceTemporaries(
 
     private const string Lambda = "([&]()";
     private const string Temp = "__curius_seq_";
+    private const string List = "__curius_args{";
 
     /// <summary>
     /// The temporaries of the sequences in <paramref name="method"/>, numbered as a writer numbers them.
@@ -86,8 +93,9 @@ internal sealed record IrSequenceTemporaries(
     /// <summary>The temporaries that the C++ text <paramref name="text"/> declares.</summary>
     public static IrSequenceTemporaries Of(string text)
     {
-        var firsts = ImmutableArray.CreateBuilder<int>();
-        var others = 0;
+        var firsts = new List<(int At, int Number)>();
+        var others = CountOf(text, CuriusInternalNames.Prelude.UnalignedCopy + "<") +
+                     CountOf(text, CuriusInternalNames.Prelude.UnalignedStoreBack + "<");
         for (var at = text.IndexOf(Lambda, StringComparison.Ordinal); at >= 0;
              at = text.IndexOf(Lambda, at + Lambda.Length, StringComparison.Ordinal))
         {
@@ -95,7 +103,7 @@ internal sealed record IrSequenceTemporaries(
             var statement = open < 0 ? -1 : SkipSpaces(text, open + 1);
             if (statement >= 0 && Declaration(text, statement) is { } first)
             {
-                firsts.Add(first.Number);
+                firsts.Add((at, first.Number));
             }
             else
             {
@@ -103,25 +111,51 @@ internal sealed record IrSequenceTemporaries(
             }
         }
 
-        var declarations = ImmutableArray.CreateBuilder<(int Number, IrSequenceDeclarationForm Form)>();
-        var reads = ImmutableArray.CreateBuilder<ImmutableArray<int>>();
+        var written = new List<(int At, (int Number, IrSequenceDeclarationForm Form) Declaration, ImmutableArray<int> Reads)>();
         for (var at = text.IndexOf(Temp, StringComparison.Ordinal); at >= 0;
              at = text.IndexOf(Temp, at + Temp.Length, StringComparison.Ordinal))
         {
             var start = StatementStart(text, at);
             if (text.IndexOf(Temp, start, StringComparison.Ordinal) == at && Declaration(text, start) is { } declaration)
             {
-                declarations.Add(declaration);
-                reads.Add(TempsRead(text, at + Temp.Length));
+                var end = text.IndexOf(';', at);
+                written.Add((at, declaration, TempsRead(text, at + Temp.Length, end < 0 ? text.Length : end)));
             }
         }
 
-        return new IrSequenceTemporaries(firsts.ToImmutable(),
-            declarations.OrderBy(static d => d.Number).ToImmutableArray(), others)
+        for (var at = text.IndexOf(List, StringComparison.Ordinal); at >= 0;
+             at = text.IndexOf(List, at + List.Length, StringComparison.Ordinal))
         {
-            WrittenOrder = declarations.Select(static d => d.Number).ToImmutableArray(),
-            WrittenReads = reads.ToImmutable()
+            // A list inside another one that is not in parentheses holds the rest of the operands of that one
+            if (at > 0 && text[at - 1] == '(')
+            {
+                var operands = OperandsOf(text, at);
+                firsts.Add((at, operands[0].Number));
+                written.AddRange(operands.Select(operand => (operand.Start,
+                    (operand.Number, FormOf(text.AsSpan(operand.Start, operand.End - operand.Start))),
+                    TempsRead(text, operand.Start, operand.End))));
+            }
+        }
+
+        written.Sort(static (left, right) => left.At.CompareTo(right.At));
+        return new IrSequenceTemporaries(firsts.OrderBy(static f => f.At).Select(static f => f.Number).ToImmutableArray(),
+            written.Select(static w => w.Declaration).OrderBy(static d => d.Number).ToImmutableArray(), others)
+        {
+            WrittenOrder = written.Select(static w => w.Declaration.Number).ToImmutableArray(),
+            WrittenReads = written.Select(static w => w.Reads).ToImmutableArray()
         };
+    }
+
+    private static int CountOf(string text, string value)
+    {
+        var count = 0;
+        for (var at = text.IndexOf(value, StringComparison.Ordinal); at >= 0;
+             at = text.IndexOf(value, at + value.Length, StringComparison.Ordinal))
+        {
+            count++;
+        }
+
+        return count;
     }
 
     /// <summary>The sequences in a printable form.</summary>
@@ -132,6 +166,102 @@ internal sealed record IrSequenceTemporaries(
     /// <summary>Whether this holds the same sequences as <paramref name="other"/>.</summary>
     public bool SameAs(IrSequenceTemporaries other) =>
         Firsts.SequenceEqual(other.Firsts) && Declarations.SequenceEqual(other.Declarations);
+
+    // The operands of the list that starts at <list>, those of the lists that hold the rest of them included, each with
+    // the number of the parameter that receives it
+    private static List<(int Start, int End, int Number)> OperandsOf(string text, int list)
+    {
+        var spans = new List<(int Start, int End)>();
+        var at = list + List.Length;
+        var end = AppendOperands(text, at, spans);
+        var operands = new List<(int Start, int End, int Number)>();
+        foreach (var (start, stop) in spans)
+        {
+            // The parameters follow the list in the order of the operands, in one lambda per list
+            end = text.IndexOf("auto&& " + Temp, end, StringComparison.Ordinal) + "auto&& ".Length + Temp.Length;
+            if (!char.IsDigit(text[end]))
+            {
+                end = text.IndexOf("auto&& " + Temp, end, StringComparison.Ordinal) + "auto&& ".Length + Temp.Length;
+            }
+
+            operands.Add((start, stop, NumberAt(text, ref end)));
+        }
+
+        return operands;
+    }
+
+    // Adds the operands from <at> to the brace that ends the list, and returns the position after that brace
+    private static int AppendOperands(string text, int at, List<(int Start, int End)> spans)
+    {
+        var depth = 0;
+        var start = at;
+        while (true)
+        {
+            if (depth == 0 && at == start && string.CompareOrdinal(text, at, List, 0, List.Length) == 0)
+            {
+                return AppendOperands(text, at + List.Length, spans) + 1;
+            }
+
+            switch (text[at])
+            {
+                case '"' or '\'':
+                    at = EndOfLiteral(text, at);
+                    break;
+                case '(' or '[' or '{':
+                    depth++;
+                    break;
+                case ')' or ']':
+                    depth--;
+                    break;
+                case '}' when depth > 0:
+                    depth--;
+                    break;
+                case '}':
+                    spans.Add((start, at));
+                    return at + 1;
+                case ',' when depth == 0 && text[at + 1] == ' ':
+                    spans.Add((start, at));
+                    start = at + 2;
+                    at++;
+                    break;
+            }
+
+            at++;
+        }
+    }
+
+    // The closing quote of the literal that starts at <at>
+    private static int EndOfLiteral(string text, int at)
+    {
+        var quote = text[at++];
+        while (text[at] != quote)
+        {
+            at += text[at] == '\\' ? 2 : 1;
+        }
+
+        return at;
+    }
+
+    // An address is a reference, a conversion to a named type or a copy into a temporary of one is named, and any other
+    // operand is deduced
+    private static IrSequenceDeclarationForm FormOf(ReadOnlySpan<char> operand) =>
+        operand.StartsWith("&", StringComparison.Ordinal)
+            ? IrSequenceDeclarationForm.Ref
+            : operand.StartsWith("static_cast<", StringComparison.Ordinal) ||
+              operand.StartsWith("__curius_temp_address<", StringComparison.Ordinal)
+                ? IrSequenceDeclarationForm.Named
+                : IrSequenceDeclarationForm.Deduced;
+
+    private static int NumberAt(string text, ref int at)
+    {
+        var number = 0;
+        while (at < text.Length && char.IsDigit(text[at]))
+        {
+            number = (number * 10) + (text[at++] - '0');
+        }
+
+        return number;
+    }
 
     // "<type> __curius_seq_<n> = " starting at <start>: the number and the form, or null for another statement
     private static (int Number, IrSequenceDeclarationForm Form)? Declaration(string text, int start)
@@ -176,24 +306,18 @@ internal sealed record IrSequenceTemporaries(
         return (number, form);
     }
 
-    // The numbers of the temporaries that the statement reads after the name of the one it declares (which ends at <from>)
-    private static ImmutableArray<int> TempsRead(string text, int from)
+    // The numbers of the temporaries that the text from <from> to <end> reads
+    private static ImmutableArray<int> TempsRead(string text, int from, int end)
     {
-        var end = text.IndexOf(';', from);
-        end = end < 0 ? text.Length : end;
         var numbers = ImmutableArray.CreateBuilder<int>();
         for (var at = text.IndexOf(Temp, from, StringComparison.Ordinal); at >= 0 && at < end;
              at = text.IndexOf(Temp, at + Temp.Length, StringComparison.Ordinal))
         {
             var digits = at + Temp.Length;
-            var number = 0;
-            while (digits < end && char.IsDigit(text[digits]))
+            if (char.IsDigit(text[digits]))
             {
-                number = (number * 10) + (text[digits] - '0');
-                digits++;
+                numbers.Add(NumberAt(text, ref digits));
             }
-
-            numbers.Add(number);
         }
 
         return numbers.ToImmutable();

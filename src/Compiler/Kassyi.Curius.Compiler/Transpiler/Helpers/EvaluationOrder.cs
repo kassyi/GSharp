@@ -1,4 +1,5 @@
 using System.Buffers;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
@@ -16,6 +17,11 @@ namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 /// <c>([&amp;]() { &lt;T0&gt; __curius_seq_0 = &lt;e0&gt;; &lt;T1&gt; __curius_seq_1 = &lt;e1&gt;; return &lt;form over the temporaries&gt;; }())</c>.
 /// Every operand up to the last one that takes part in an interference is stored, constants and other operands without
 /// effects excepted; the operands after it stay in place, since nothing they read or write is touched by another.
+/// </para>
+/// <para>
+/// The arguments of a call are evaluated in a braced list instead (<see cref="SequencedOperands"/>), each written as it
+/// is in the call: the sequence changes when an argument is evaluated, not how it is passed or how long its temporaries
+/// live, which a call that returns one of them by reference shows. The null check of an argument stays in the call.
 /// </para>
 /// <para>
 /// [WHY] The emission stage rather than lowering: CUDA does not go through lowering, an expression in a loop condition or
@@ -111,8 +117,7 @@ internal static class EvaluationOrder
         // conditional expression) is bound as a copy: a reference would dangle past the declaration, or name a variable
         // that C# only reads. A ref conditional (f ? ref a : ref b) is a variable in C#, which the location writes
         context.Emitter.Writer.Append(path.Base is { } valueHolder &&
-                                      RefSyntaxHelper.NeedsTemporaryValueCopy(valueHolder, context.Query.SemanticModel) &&
-                                      !context.Query.SemanticModel.GetSafeOperation(valueHolder).IsVariable()
+                                      RefSyntaxHelper.NeedsTemporaryValueCopy(valueHolder, context.Query.SemanticModel)
             ? "auto"
             : "auto&&");
         var temp = AppendDeclaredName(ref context);
@@ -232,17 +237,19 @@ internal static class EvaluationOrder
     /// Starts the arguments of a call (or of a brace initialization, when <paramref name="isCall"/> is
     /// <see langword="false"/>) whose arguments, in the written order, are <paramref name="arguments"/>: when two of
     /// them interfere, or <paramref name="spillAll"/> (they are passed in another order than written), writes the
-    /// lambda and the temporaries and <c>return </c>. The caller then writes the call, emitting each argument with
-    /// <see cref="CallSequence.AppendArgument"/>.
+    /// operands and the start of the lambda that passes them (<see cref="SequencedOperands"/>). The caller then writes
+    /// the call, emitting each argument with <see cref="CallSequence.AppendArgument"/>.
     /// </summary>
     /// <remarks>
     /// <paramref name="receiver"/> is the receiver of an instance call, which C++ evaluates before the arguments. The
-    /// lambda would evaluate the temporaries first, so the call is left as it is when an argument that would be moved
-    /// into a temporary interferes with the receiver.
+    /// moved arguments would be evaluated first, so the call is left as it is when one of them interferes with the
+    /// receiver. <paramref name="call"/> is the call node, which an omitted argument with caller information reads;
+    /// a call without written arguments has no argument to find it through.
     /// </remarks>
-    public static CallSequence BeginCall(ref TranspileContext context, SeparatedSyntaxList<ArgumentSyntax> arguments,
-        IMethodSymbol? callee, ExpressionSyntax? receiver, bool spillAll, bool isCall = true) =>
-        BeginCallCore(ref context, default, arguments, callee, spillAll, isCall, instanceReceiver: receiver);
+    public static CallSequence BeginCall(ref TranspileContext context, SyntaxNode? call,
+        SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol? callee, ExpressionSyntax? receiver, bool spillAll,
+        bool isCall = true) =>
+        BeginCallCore(ref context, call, default, arguments, callee, spillAll, isCall, instanceReceiver: receiver);
 
     /// <summary>
     /// Whether <see cref="BeginCall"/> would leave the arguments of an instance call on <paramref name="receiver"/> in the
@@ -275,13 +282,14 @@ internal static class EvaluationOrder
 
     /// <summary>
     /// Starts a call in reduced extension form (<c>receiver.M(arguments)</c>) that C++ emits as a static call
-    /// (<c>M(receiver, arguments)</c>): when the receiver and arguments (or two arguments) interfere, writes the lambda
-    /// and the temporaries in the C# evaluation order (receiver first, then arguments left-to-right) and <c>return </c>.
+    /// (<c>M(receiver, arguments)</c>): when the receiver and arguments (or two arguments) interfere, writes them
+    /// in the C# evaluation order (receiver first, then arguments left-to-right) and the start of the lambda that passes them.
     /// The caller then writes the call, emitting the receiver with <see cref="CallSequence.AppendReceiver(ExpressionSyntax, bool, ref TranspileContext)"/> and each
     /// argument with <see cref="CallSequence.AppendArgument"/>.
     /// </summary>
     public static CallSequence BeginExtensionCall(
         ref TranspileContext context,
+        SyntaxNode call,
         ExpressionSyntax? receiver,
         IParameterSymbol? receiverParameter,
         SeparatedSyntaxList<ArgumentSyntax> arguments,
@@ -289,7 +297,7 @@ internal static class EvaluationOrder
     {
         if (receiver == null)
         {
-            return BeginCall(ref context, arguments, callee, receiver: null, spillAll: false);
+            return BeginCall(ref context, call, arguments, callee, receiver: null, spillAll: false);
         }
 
         var byReference = receiverParameter is { RefKind: not RefKind.None };
@@ -301,7 +309,7 @@ internal static class EvaluationOrder
             ReadOnlyCallee: receiverParameter?.RefKind is not RefKind.Ref,
             IsExtensionReceiver: true,
             ValueType: receiverParameter?.Type);
-        return BeginReceiverCall(ref context, in plan, arguments, callee);
+        return BeginReceiverCall(ref context, call, in plan, arguments, callee);
     }
 
     /// <summary>
@@ -310,13 +318,14 @@ internal static class EvaluationOrder
     /// </summary>
     public static CallSequence BeginReceiverCall(
         ref TranspileContext context,
+        SyntaxNode call,
         scoped in ReceiverPlan receiver,
         SeparatedSyntaxList<ArgumentSyntax> arguments,
         IMethodSymbol? callee) =>
         receiver.HasSequencedOperand
-            ? BeginCallCore(ref context, in receiver, arguments, callee, spillAll: false, isCall: true,
+            ? BeginCallCore(ref context, call, in receiver, arguments, callee, spillAll: false, isCall: true,
                 instanceReceiver: null)
-            : BeginCall(ref context, arguments, callee, receiver: null, spillAll: false);
+            : BeginCall(ref context, call, arguments, callee, receiver: null, spillAll: false);
 
     /// <summary>
     /// Evaluates every argument of a call of <paramref name="callee"/> into a temporary, in the written order, inside a
@@ -327,7 +336,8 @@ internal static class EvaluationOrder
     public static CallSequence DeclareArguments(ref TranspileContext context,
         SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol callee)
     {
-        var temps = RentTemps(arguments.Count);
+        // One per argument, then one per parameter that the call may omit (CallSequence.AppendOmittedArgument)
+        var temps = RentTemps(arguments.Count + callee.Parameters.Length);
         for (var i = 0; i < arguments.Count; i++)
         {
             // [WHY] An out discard evaluates nothing; the argument passes the address of its storage
@@ -337,14 +347,15 @@ internal static class EvaluationOrder
                 continue;
             }
 
-            temps[i] = DeclareArgument(ref context, arguments[i], callee.FindParameter(arguments, i), isCall: true);
+            temps[i] = DeclareArgument(ref context, arguments[i], callee.FindParameter(arguments, i));
         }
 
-        return new CallSequence(context.Emitter.Writer, arguments, temps);
+        return new CallSequence(arguments, temps);
     }
 
     private static CallSequence BeginCallCore(
         ref TranspileContext context,
+        SyntaxNode? call,
         scoped in ReceiverPlan receiverPlan,
         SeparatedSyntaxList<ArgumentSyntax> arguments,
         IMethodSymbol? callee,
@@ -366,18 +377,12 @@ internal static class EvaluationOrder
         {
             var effectsSpan = effects.AsSpan(0, total);
             CollectCallEffects(in receiverPlan, arguments, callee, model, effectsSpan);
-            if (!TryDetermineLastSpill(effectsSpan, instanceReceiver, spillAll, model, out var last))
+            if (!NeedsSequence(effectsSpan, instanceReceiver, spillAll, model))
             {
                 return default;
             }
 
-            var temps = RentTemps(count);
-            var lambda = context.Emitter.Writer.ImmediatelyInvokedLambda(GetReturnType(callee));
-            var receiverTemp = DeclareSequencedOperands(ref context, in receiverPlan,
-                arguments, callee, effectsSpan, last, spillAll, isCall, temps.AsSpan(0, count));
-
-            context.Emitter.Writer.Append("return ");
-            return new CallSequence(context.Emitter.Writer, lambda, arguments, temps, receiverTemp, isCall);
+            return SequenceCall(ref context, call, in receiverPlan, arguments, callee, effectsSpan, isCall);
         }
         finally
         {
@@ -424,157 +429,289 @@ internal static class EvaluationOrder
                 : ExpressionEffects.Of(arguments[i].Expression, model);
 
             // The null check of a non-nullable array argument (ArgumentNullCheckEmitter.PlanArgument) is written around the
-            // argument, or around its temporary after every argument when the arguments are sequenced
+            // argument in the call, after every argument is evaluated
             effects[i + offset] = argument.WithThrow(
                 parameter != null && ArgumentNullCheck.ChecksArgument(arguments[i].Expression, parameter, model));
         }
     }
 
-    private static bool TryDetermineLastSpill(
+    private static bool NeedsSequence(
         ReadOnlySpan<ExpressionEffects> effects,
         ExpressionSyntax? instanceReceiver,
         bool spillAll,
-        SemanticModel model,
-        out int last)
+        SemanticModel model)
     {
-        last = spillAll ? effects.Length - 1 : LastSpilledOperand(effects);
-        if (last < 0 && !spillAll)
+        if (spillAll)
         {
-            return false;
+            return true;
         }
 
-        return instanceReceiver == null || spillAll || !InterferesWithReceiver(instanceReceiver, effects, last, model);
+        var last = LastSpilledOperand(effects);
+        return last >= 0 &&
+               (instanceReceiver == null || !InterferesWithReceiver(instanceReceiver, effects, last, model));
     }
+
+    // Writes the operands and the start of the call over them. Every operand is moved, also one after the last that
+    // interferes: the temporaries of an operand that stays in the lambda would end with it, before a reference that the
+    // call returns is read. Only a value without effects (a constant, a default value, a lambda) and the variable that an
+    // out argument declares stay in the call
+    private static CallSequence SequenceCall(
+        ref TranspileContext context,
+        SyntaxNode? call,
+        scoped in ReceiverPlan receiverPlan,
+        SeparatedSyntaxList<ArgumentSyntax> arguments,
+        IMethodSymbol? callee,
+        scoped ReadOnlySpan<ExpressionEffects> effects,
+        bool isCall)
+    {
+        var offset = receiverPlan.HasSequencedOperand ? 1 : 0;
+        var movesReceiver = offset > 0 && (receiverPlan.Form != ReceiverForm.Value || !effects[0].IsEmpty);
+        var parameterCount = callee?.Parameters.Length ?? 0;
+        var temps = RentTemps(arguments.Count + parameterCount);
+
+        var operandCount = movesReceiver ? 1 : 0;
+        var readsReference = false;
+        for (var i = 0; i < arguments.Count; i++)
+        {
+            var parameter = callee?.FindParameter(arguments, i);
+            if (!effects[i + offset].IsEmpty || MayBeReturned(arguments[i], parameter))
+            {
+                temps[i] = MovedOperand;
+                operandCount++;
+                readsReference |= !isCall && IsByReference(arguments[i], parameter);
+            }
+        }
+
+        for (var p = 0; p < parameterCount; p++)
+        {
+            if (isCall && callee is not null && IsOmittedByReference(callee, p, arguments))
+            {
+                temps[arguments.Count + p] = MovedOperand;
+                operandCount++;
+            }
+        }
+
+        if (operandCount < 2 && !readsReference)
+        {
+            // The other arguments, passed in another order than written, are constants: the order shows nowhere. A brace
+            // initialization reads an argument passed by reference through its address, which only the sequence writes
+            ArrayPool<int>.Shared.Return(temps);
+            return default;
+        }
+
+        var operands = new SequencedOperands(context.Emitter.Writer, operandCount);
+        var receiverTemp = -1;
+        if (movesReceiver)
+        {
+            receiverTemp = operands.Next(ref context);
+            AppendReceiverOperand(in receiverPlan, ref context);
+        }
+
+        for (var i = 0; i < arguments.Count; i++)
+        {
+            if (temps[i] == MovedOperand)
+            {
+                temps[i] = operands.Next(ref context);
+                AppendArgumentOperand(arguments[i], callee?.FindParameter(arguments, i), ref context);
+            }
+        }
+
+        for (var p = 0; p < parameterCount; p++)
+        {
+            if (temps[arguments.Count + p] == MovedOperand && callee is not null)
+            {
+                temps[arguments.Count + p] = operands.Next(ref context);
+                OmittedArgument.Plan(callee.Parameters[p], call, context.Query.SemanticModel,
+                        isMethodCall: callee.MethodKind != MethodKind.Constructor)
+                    .Append(callee.Parameters[p], ref context);
+            }
+        }
+
+        operands.OpenCall(GetReturnType(callee));
+        return new CallSequence(operands, arguments, temps, receiverTemp, isCall);
+    }
+
+    // The temporary of an operand that is counted and not written yet
+    private const int MovedOperand = -2;
 
     private static int[] RentTemps(int count)
     {
         var temps = ArrayPool<int>.Shared.Rent(Math.Max(1, count));
-        temps.AsSpan(0, count).Fill(-1);
+        temps.AsSpan().Fill(-1);
         return temps;
     }
 
-    private static int DeclareSequencedOperands(
-        ref TranspileContext context,
-        in ReceiverPlan receiverPlan,
-        SeparatedSyntaxList<ArgumentSyntax> arguments,
-        IMethodSymbol? callee,
-        ReadOnlySpan<ExpressionEffects> effects,
-        int last,
-        bool spillAll,
-        bool isCall,
-        Span<int> temps)
+    // An in or ref readonly parameter that the call omits: its default value is a temporary that the callee may return
+    private static bool IsOmittedByReference(IMethodSymbol callee, int parameterIndex,
+        SeparatedSyntaxList<ArgumentSyntax> arguments)
     {
-        var receiverTemp = -1;
-        var hasReceiver = receiverPlan.HasSequencedOperand;
-        if (hasReceiver && !effects[0].IsEmpty)
+        var parameter = callee.Parameters[parameterIndex];
+        if (parameter.RefKind is not (RefKind.In or RefKind.RefReadOnlyParameter) || !parameter.IsOptional)
         {
-            receiverTemp = DeclareReceiver(ref context, in receiverPlan);
+            return false;
         }
 
-        var offset = hasReceiver ? 1 : 0;
-        var maxArgIndex = last - offset;
-        for (var i = 0; i <= maxArgIndex && i < arguments.Count; i++)
+        for (var i = 0; i < arguments.Count; i++)
         {
-            if (spillAll || !effects[i + offset].IsEmpty)
+            if (callee.FindParameter(arguments, i)?.Ordinal == parameter.Ordinal)
             {
-                temps[i] = DeclareArgument(ref context, arguments[i], callee?.FindParameter(arguments, i), isCall);
+                return false;
             }
         }
 
-        return receiverTemp;
+        return true;
     }
 
-    private static int DeclareReceiver(ref TranspileContext context, in ReceiverPlan receiverPlan)
+    // The receiver as the call writes it: an address, or a value of the parameter type. A stack array is moved as its
+    // address, since the array itself would become a pointer to its first element
+    private static void AppendReceiverOperand(in ReceiverPlan receiver, ref TranspileContext context)
     {
-        var writer = context.Emitter.Writer;
-        var model = context.Query.SemanticModel;
+        if (receiver.Form != ReceiverForm.Value || receiver.Expression is not { } expression)
+        {
+            AppendReceiverInPlace(in receiver, ref context);
+            return;
+        }
 
-        switch (receiverPlan.Form)
+        if (StackArrayLocals.IsStackArrayReference(expression, context.Query.SemanticModel))
+        {
+            context.Emitter.Writer.Append('&');
+            context.Visitor.Visit(expression);
+            return;
+        }
+
+        using (ConvertedTo(receiver.ValueType, ref context))
+        {
+            context.Visitor.Visit(expression);
+        }
+    }
+
+    private static void AppendReceiverInPlace(in ReceiverPlan receiver, ref TranspileContext context)
+    {
+        switch (receiver.Form)
         {
             case ReceiverForm.Address:
-                if (receiverPlan.Expression is { } addrExpr &&
-                    ((NeedsConversion(addrExpr, model) && !StackArrayLocals.IsStackArrayReference(addrExpr, model)) ||
-                     !RefSyntaxHelper.NeedsAddressOf(addrExpr, model)))
+                if (receiver.Expression != null)
                 {
-                    writer.Append("auto");
-                }
-                else
-                {
-                    writer.Append("auto&&");
+                    RefSyntaxHelper.TranspileAsByRefArgument(ref context, receiver.Expression);
                 }
 
-                var addrTemp = AppendDeclaredName(ref context);
-                if (receiverPlan.Expression != null)
-                {
-                    context.Visitor.Visit(receiverPlan.Expression);
-                }
-
-                writer.AppendLine(";");
-                return addrTemp;
+                break;
 
             case ReceiverForm.Copy:
-                writer.Append("auto");
-                var copyTemp = AppendDeclaredName(ref context);
-                if (receiverPlan.CopyType is { } copyType)
+                context.Emitter.Writer.Append(CuriusInternalNames.Prelude.TempMutableAddress);
+                using (context.Emitter.Writer.Parentheses())
                 {
-                    context.Emitter.Dialect.AppendType(ref context, copyType);
-                    using (writer.Parentheses())
+                    if (receiver.CopyType is { } copyType)
                     {
-                        AppendCopySource(in receiverPlan, ref context);
+                        context.Emitter.Dialect.AppendType(ref context, copyType);
+                        using (context.Emitter.Writer.Parentheses())
+                        {
+                            AppendCopySource(in receiver, ref context);
+                        }
+                    }
+                    else
+                    {
+                        AppendCopySource(in receiver, ref context);
                     }
                 }
-                else
-                {
-                    AppendCopySource(in receiverPlan, ref context);
-                }
 
-                writer.AppendLine(";");
-                return copyTemp;
+                break;
 
             case ReceiverForm.Temporary:
-                writer.Append(
-                    receiverPlan.IsExtensionReceiver &&
-                    receiverPlan.Expression is { } extExpr &&
-                    !NeedsConversion(extExpr, model) &&
-                    !RefSyntaxHelper.NeedsTemporaryValueCopy(extExpr, model)
-                        ? "auto&&"
-                        : "auto");
-                var temp = AppendDeclaredName(ref context);
-                if (receiverPlan.Expression != null)
+                if (receiver.ReadOnlyCallee)
                 {
-                    context.Visitor.Visit(receiverPlan.Expression);
+                    if (receiver.Expression is { } readOnlyTempExpr)
+                    {
+                        RefSyntaxHelper.TranspileAsByRefArgument(ref context, readOnlyTempExpr);
+                    }
+
+                    break;
                 }
 
-                writer.AppendLine(";");
-                return temp;
+                context.Emitter.Writer.Append(CuriusInternalNames.Prelude.TempMutableAddress);
+                using (context.Emitter.Writer.Parentheses())
+                {
+                    if (receiver.Expression is { } tempExpr)
+                    {
+                        var needsCopy = receiver.CopyType != null &&
+                                        NeedsMutableAddressCopy(tempExpr, context.Query.SemanticModel);
+                        if (needsCopy && receiver.CopyType is { } tempCopyType)
+                        {
+                            context.Emitter.Dialect.AppendType(ref context, tempCopyType);
+                            using (context.Emitter.Writer.Parentheses())
+                            {
+                                context.Visitor.Visit(tempExpr);
+                            }
+                        }
+                        else
+                        {
+                            context.Visitor.Visit(tempExpr);
+                        }
+                    }
+                }
+
+                break;
+
+            case ReceiverForm.Self:
+                switch (receiver.SelfForm)
+                {
+                    case SelfForm.ReceiverParameter:
+                        context.Emitter.Writer.Append(CuriusInternalNames.Lowering.ReceiverParameter);
+                        break;
+                    case SelfForm.ConstructorSelf:
+                        context.Emitter.Writer.Append($"&{CuriusInternalNames.Lowering.ConstructorSelf}");
+                        break;
+                    default:
+                        context.Emitter.Writer.Append("this");
+                        break;
+                }
+
+                break;
 
             case ReceiverForm.Value:
             default:
-                if (receiverPlan.Expression is { } valExpr &&
-                    StackArrayLocals.IsStackArrayReference(valExpr, model))
+                if (receiver.Expression != null)
                 {
-                    writer.Append("auto&&");
-                }
-                else if (receiverPlan.ValueType == null ||
-                         receiverPlan.ValueType is IPointerTypeSymbol ||
-                         !TypeMapping.HasDirectCppType(receiverPlan.ValueType))
-                {
-                    writer.Append("auto");
-                }
-                else
-                {
-                    context.Emitter.Dialect.AppendType(ref context, receiverPlan.ValueType);
+                    context.Visitor.Visit(receiver.Expression);
                 }
 
-                var valueTemp = AppendDeclaredName(ref context);
-                if (receiverPlan.Expression != null)
-                {
-                    context.Visitor.Visit(receiverPlan.Expression);
-                }
-
-                writer.AppendLine(";");
-                return valueTemp;
+                break;
         }
+    }
+
+    // The argument as the call writes it: an address for one passed by reference, otherwise a value of the parameter
+    // type (converted when it is evaluated, as in C#), deduced for a pointer or a type without a direct C++ type
+    private static void AppendArgumentOperand(ArgumentSyntax argument, IParameterSymbol? parameter,
+        ref TranspileContext context)
+    {
+        if (IsByReference(argument, parameter))
+        {
+            RefSyntaxHelper.TranspileAsByRefArgument(ref context, argument.Expression);
+            return;
+        }
+
+        using (ConvertedTo(parameter?.Type, ref context))
+        {
+            context.Visitor.Visit(argument);
+        }
+    }
+
+    // static_cast<<type>>( ... ), or nothing for a type that the operand deduces: a CUDA delegate has no name to cast to,
+    // and a SharedMemory<T> parameter is the pointer to the memory (T*), whatever the argument spells
+    private static SourceWriterInlineScope ConvertedTo(ITypeSymbol? type, ref TranspileContext context)
+    {
+        if (type is null or IPointerTypeSymbol ||
+            !TypeMapping.HasDirectCppType(type) ||
+            type.IsSharedMemoryType() ||
+            CppTypeWriter.IsSpelledAsAuto(context.Emitter.Dialect, type))
+        {
+            return default;
+        }
+
+        context.Emitter.Writer.Append("static_cast<");
+        context.Emitter.Dialect.AppendType(ref context, type);
+        context.Emitter.Writer.Append('>');
+        return context.Emitter.Writer.Parentheses();
     }
 
     private static void AppendCopySource(in ReceiverPlan receiverPlan, ref TranspileContext context)
@@ -626,15 +763,15 @@ internal static class EvaluationOrder
     }
 
     // <P> __curius_seq_<n> = <argument>; where <P> is the parameter type (a value is converted when it is evaluated, as
-    // in C#), auto for a pointer or a type parameter, auto&& for an argument passed by reference (its location; a
-    // converted rvalue is copied into the parameter type instead)
-    private static int DeclareArgument(ref TranspileContext context, ArgumentSyntax argument, IParameterSymbol? parameter,
-        bool isCall)
+    // in C#), auto for a pointer or a type parameter, auto&& for the location that an argument passed by reference
+    // names. Any other argument passed by reference is a value, which the declaration copies
+    private static int DeclareArgument(ref TranspileContext context, ArgumentSyntax argument, IParameterSymbol? parameter)
     {
         var writer = context.Emitter.Writer;
-        var byReference = IsByReference(argument, parameter);
-        var asLocation = byReference && (!isCall || IsPassedAsLocation(argument, parameter, context.Query.SemanticModel));
-        if (asLocation)
+        var model = context.Query.SemanticModel;
+        // [WHY] A same-type cast (in (int)x) is a value in C#, but MSVC and nvcc on Windows take static_cast<int>(x) as x
+        // itself, which auto&& would bind (RefSyntaxHelper.TranspileAsByRefArgument copies it for the same reason)
+        if (IsPassedAsLocation(argument, parameter, model) && RefSyntaxHelper.NamesLocation(argument.Expression, model))
         {
             writer.Append("auto&&");
         }
@@ -650,7 +787,7 @@ internal static class EvaluationOrder
         }
 
         var temp = AppendDeclaredName(ref context);
-        if (isCall && byReference)
+        if (IsByReference(argument, parameter))
         {
             // A SharedMemory<T> field is the T* itself, the location that the call takes the address of
             // (RefSyntaxHelper.TranspileAsByRefArgument)
@@ -670,6 +807,10 @@ internal static class EvaluationOrder
     private static bool IsByReference(ArgumentSyntax argument, IParameterSymbol? parameter) =>
         argument.RefKindKeyword.IsKind(SyntaxKind.RefKeyword, SyntaxKind.OutKeyword, SyntaxKind.InKeyword) ||
         parameter?.RefKind is RefKind.In or RefKind.RefReadOnlyParameter;
+
+    // Passed by reference so that the callee may return the reference: C# does not let it return an out parameter
+    private static bool MayBeReturned(ArgumentSyntax argument, IParameterSymbol? parameter) =>
+        !argument.RefKindKeyword.IsKind(SyntaxKind.OutKeyword) && IsByReference(argument, parameter);
 
     private static bool IsPassedAsLocation(ArgumentSyntax argument, IParameterSymbol? parameter, SemanticModel model) =>
         IsByReference(argument, parameter) &&
@@ -724,33 +865,33 @@ internal static class EvaluationOrder
     }
 
     /// <summary>
-    /// The arguments of a call started by <see cref="BeginCall"/>: either as written (no temporaries) or the
-    /// temporaries they were evaluated into. Disposing it closes the lambda.
+    /// The arguments of a call started by <see cref="BeginCall"/>: either as written, or the parameters of the lambda
+    /// that receives them evaluated. Disposing it closes the lambda.
     /// </summary>
     public readonly ref struct CallSequence
     {
-        private readonly SourceWriter _writer;
-        private readonly SourceWriterImmediatelyInvokedLambdaScope _lambda;
+        private readonly SequencedOperands _operands;
         private readonly SeparatedSyntaxList<ArgumentSyntax> _arguments;
 
-        // The temporary of each written argument (-1: in place), rented from ArrayPool
+        // The parameter of the lambda that holds each written argument, then each omitted parameter of the callee (-1:
+        // written in the call), rented from ArrayPool
         private readonly int[]? _temps;
 
-        // The temporary of the extension receiver (-1: in place or no receiver)
+        // The parameter that holds the receiver (-1: written in the call, or no receiver)
         private readonly int _receiverTemp;
 
-        // A brace initialization T{...} rather than a call: no argument is passed by address. False in the default
-        // value, which emits the arguments of a call as written.
+        // A brace initialization T{...} rather than a call: an argument passed by reference is read, not passed by
+        // address. False in the default value, which emits the arguments of a call as written.
         private readonly bool _isBraces;
 
-        // The temporaries were declared in a lambda that the caller opened and closes (DeclareArguments)
+        // The temporaries were declared in a lambda that the caller opened and closes (DeclareArguments): the one of an
+        // argument passed by reference is its location or its value, not its address
         private readonly bool _isInCallersLambda;
 
-        public CallSequence(SourceWriter writer, SourceWriterImmediatelyInvokedLambdaScope lambda,
-            SeparatedSyntaxList<ArgumentSyntax> arguments, int[] temps, int receiverTemp, bool isCall)
+        public CallSequence(SequencedOperands operands, SeparatedSyntaxList<ArgumentSyntax> arguments, int[] temps,
+            int receiverTemp, bool isCall)
         {
-            _writer = writer;
-            _lambda = lambda;
+            _operands = operands;
             _arguments = arguments;
             _temps = temps;
             _receiverTemp = receiverTemp;
@@ -758,34 +899,21 @@ internal static class EvaluationOrder
         }
 
         // The arguments of DeclareArguments: temporaries in the caller's lambda
-        internal CallSequence(SourceWriter writer, SeparatedSyntaxList<ArgumentSyntax> arguments, int[] temps)
+        internal CallSequence(SeparatedSyntaxList<ArgumentSyntax> arguments, int[] temps)
         {
-            _writer = writer;
             _arguments = arguments;
             _temps = temps;
             _receiverTemp = -1;
             _isInCallersLambda = true;
         }
 
-        public CallSequence(SourceWriter writer, SeparatedSyntaxList<ArgumentSyntax> arguments, int[] temps,
-            int receiverTemp, bool isCall, string? returnType)
-            : this(writer, writer.ImmediatelyInvokedLambda(returnType), arguments, temps, receiverTemp, isCall)
-        {
-        }
-
-        public CallSequence(SourceWriter writer, SeparatedSyntaxList<ArgumentSyntax> arguments, int[] temps, bool isCall,
-            string? returnType)
-            : this(writer, arguments, temps, receiverTemp: -1, isCall, returnType)
-        {
-        }
-
-        /// <summary>Whether the call is emitted inside a lambda with temporaries.</summary>
+        /// <summary>Whether the operands are evaluated before the call rather than written in it.</summary>
         public bool IsSequenced => _temps != null;
 
         /// <summary>
         /// Writes <paramref name="receiver"/> as the first argument of the static C++ function for an extension call:
-        /// its temporary (by address when <paramref name="byReference"/> is <see langword="true"/>), or the receiver
-        /// itself as written.
+        /// evaluated before the call, or as written (by address when <paramref name="byReference"/> is
+        /// <see langword="true"/>).
         /// </summary>
         public void AppendReceiver(ExpressionSyntax receiver, bool byReference, ref TranspileContext context)
         {
@@ -800,18 +928,23 @@ internal static class EvaluationOrder
         }
 
         /// <summary>
-        /// Writes the temporary of the receiver as the object of a C++ member call
-        /// (<c>__curius_seq_0.get_Item(...)</c>); <see langword="false"/>, with nothing written, when the receiver is
-        /// evaluated in place.
+        /// Writes the receiver that was evaluated before the call, whose address the sequence holds, as the object of a
+        /// C++ member call (<c>(*__curius_seq_0).get_Item(...)</c>); <see langword="false"/>, with nothing written, when
+        /// the receiver is evaluated in place.
         /// </summary>
-        public bool TryAppendReceiverObject()
+        public bool TryAppendReceiverObject(ref TranspileContext context)
         {
             if (_temps == null || _receiverTemp < 0)
             {
                 return false;
             }
 
-            AppendTempName(_writer, _receiverTemp);
+            using (context.Emitter.Writer.Parentheses())
+            {
+                context.Emitter.Writer.Append('*');
+                AppendTempName(context.Emitter.Writer, _receiverTemp);
+            }
+
             return true;
         }
 
@@ -823,124 +956,21 @@ internal static class EvaluationOrder
         {
             if (_temps != null && _receiverTemp >= 0)
             {
-                var emitAddress = receiver.Form != ReceiverForm.Value &&
-                                  (receiver.Form is ReceiverForm.Copy or ReceiverForm.Temporary ||
-                                   receiver.Expression == null ||
-                                   RefSyntaxHelper.NeedsAddressOf(receiver.Expression, context.Query.SemanticModel));
-                context.Emitter.Writer.AppendIf(emitAddress, "&");
+                // A stack array is moved as its address
+                context.Emitter.Writer.AppendIf(
+                    receiver is { Form: ReceiverForm.Value, Expression: { } expression } &&
+                    StackArrayLocals.IsStackArrayReference(expression, context.Query.SemanticModel),
+                    "*");
                 AppendTempName(context.Emitter.Writer, _receiverTemp);
                 return;
             }
 
-            switch (receiver.Form)
-            {
-                case ReceiverForm.Address:
-                    if (receiver.Expression != null)
-                    {
-                        RefSyntaxHelper.TranspileAsByRefArgument(ref context, receiver.Expression);
-                    }
-
-                    break;
-
-                case ReceiverForm.Copy:
-                    context.Emitter.Writer.Append(CuriusInternalNames.Prelude.TempMutableAddress);
-                    using (context.Emitter.Writer.Parentheses())
-                    {
-                        if (receiver.CopyType is { } copyType)
-                        {
-                            context.Emitter.Dialect.AppendType(ref context, copyType);
-                            using (context.Emitter.Writer.Parentheses())
-                            {
-                                AppendCopySource(in receiver, ref context);
-                            }
-                        }
-                        else
-                        {
-                            AppendCopySource(in receiver, ref context);
-                        }
-                    }
-
-                    break;
-
-                case ReceiverForm.Temporary:
-                    if (receiver.ReadOnlyCallee)
-                    {
-                        if (receiver.Expression is { } readOnlyTempExpr)
-                        {
-                            // [WHY] Non-variable [InlineArray] elements (and member chains on them) classify as
-                            // CppLocation.Storage in ClassifyElementAccess so ordinary in-arguments keep their shape;
-                            // for a ReceiverForm.Temporary receiver, force __curius_temp_address<T>(static_cast<T>(...))
-                            // when NeedsTemporaryValueCopy is true so the callee cannot alias underlying storage.
-                            var model = context.Query.SemanticModel;
-                            if (RefSyntaxHelper.NeedsAddressOf(readOnlyTempExpr, model) &&
-                                RefSyntaxHelper.NeedsTemporaryValueCopy(readOnlyTempExpr, model))
-                            {
-                                RefSyntaxHelper.AppendTempAddress(ref context, readOnlyTempExpr, model,
-                                    forceValueCopy: true);
-                            }
-                            else
-                            {
-                                RefSyntaxHelper.TranspileAsByRefArgument(ref context, readOnlyTempExpr);
-                            }
-                        }
-
-                        break;
-                    }
-
-                    context.Emitter.Writer.Append(CuriusInternalNames.Prelude.TempMutableAddress);
-                    using (context.Emitter.Writer.Parentheses())
-                    {
-                        if (receiver.Expression is { } tempExpr)
-                        {
-                            var needsCopy = receiver.CopyType != null &&
-                                            NeedsMutableAddressCopy(tempExpr, context.Query.SemanticModel);
-                            if (needsCopy && receiver.CopyType is { } tempCopyType)
-                            {
-                                context.Emitter.Dialect.AppendType(ref context, tempCopyType);
-                                using (context.Emitter.Writer.Parentheses())
-                                {
-                                    context.Visitor.Visit(tempExpr);
-                                }
-                            }
-                            else
-                            {
-                                context.Visitor.Visit(tempExpr);
-                            }
-                        }
-                    }
-
-                    break;
-
-                case ReceiverForm.Self:
-                    switch (receiver.SelfForm)
-                    {
-                        case SelfForm.ReceiverParameter:
-                            context.Emitter.Writer.Append(CuriusInternalNames.Lowering.ReceiverParameter);
-                            break;
-                        case SelfForm.ConstructorSelf:
-                            context.Emitter.Writer.Append($"&{CuriusInternalNames.Lowering.ConstructorSelf}");
-                            break;
-                        default:
-                            context.Emitter.Writer.Append("this");
-                            break;
-                    }
-
-                    break;
-
-                case ReceiverForm.Value:
-                default:
-                    if (receiver.Expression != null)
-                    {
-                        context.Visitor.Visit(receiver.Expression);
-                    }
-
-                    break;
-            }
+            AppendReceiverInPlace(in receiver, ref context);
         }
 
         /// <summary>
-        /// Writes <paramref name="argument"/> as the argument of <paramref name="parameter"/>: its temporary (by
-        /// address when it is passed by reference to a call), or the argument itself as the call rules write it.
+        /// Writes <paramref name="argument"/> as the argument of <paramref name="parameter"/>: evaluated before
+        /// the call, or as the call rules write it.
         /// </summary>
         public void AppendArgument(ArgumentSyntax argument, IParameterSymbol? parameter, ref TranspileContext context,
             bool convertToParameter = false)
@@ -948,8 +978,9 @@ internal static class EvaluationOrder
             var byReference = IsByReference(argument, parameter);
             if (TryGetTemp(argument, out var temp))
             {
+                context.Emitter.Writer.AppendIf(_isBraces && byReference, "*");
                 context.Emitter.Writer.AppendIf(
-                    !_isBraces && byReference &&
+                    _isInCallersLambda && byReference &&
                     RefSyntaxHelper.NeedsAddressOf(argument.Expression, context.Query.SemanticModel),
                     "&");
                 AppendTempName(context.Emitter.Writer, temp);
@@ -972,6 +1003,22 @@ internal static class EvaluationOrder
             }
 
             context.Visitor.Visit(argument);
+        }
+
+        /// <summary>
+        /// Writes <paramref name="omitted"/>, the argument of <paramref name="parameter"/>, which the call omits: its
+        /// address when it was evaluated before the call, or the value itself.
+        /// </summary>
+        public void AppendOmittedArgument(IParameterSymbol parameter, OmittedArgument omitted,
+            ref TranspileContext context)
+        {
+            if (_temps is { } temps && temps[_arguments.Count + parameter.Ordinal] is >= 0 and var temp)
+            {
+                AppendTempName(context.Emitter.Writer, temp);
+                return;
+            }
+
+            omitted.Append(parameter, ref context);
         }
 
         private bool TryGetTemp(ArgumentSyntax argument, out int temp)
@@ -1001,8 +1048,7 @@ internal static class EvaluationOrder
 
             if (!_isInCallersLambda)
             {
-                _writer.AppendLine(";");
-                _lambda.Dispose();
+                _operands.Dispose();
             }
 
             ArrayPool<int>.Shared.Return(_temps);

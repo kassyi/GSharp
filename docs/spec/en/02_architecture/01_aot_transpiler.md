@@ -131,7 +131,7 @@ For an omitted optional parameter (`IParameterSymbol.HasExplicitDefaultValue`), 
 
 For `params` array arguments, the trailing positional arguments keep the caller's order.
 
-The written order of evaluation is kept. C# evaluates the arguments in the written order; C++ evaluates them in an unspecified order. When an argument changes what another reads (a `ref` argument, an increment, a call that writes memory), or a constructor's arguments are written in another order than its parameters, the call is emitted as an immediately invoked lambda. The lambda stores the arguments in `__curius_seq_<n>` temporaries in the written order and then calls the function (§1.6).
+The written order of evaluation is kept. C# evaluates the arguments in the written order; C++ evaluates them in an unspecified order. When an argument changes what another reads (a `ref` argument, an increment, a call that writes memory), or a constructor's arguments are written in another order than its parameters, the arguments are evaluated in a braced list, in the written order, and a lambda passes them to the function (§1.6). Constants stay in the call.
 
 ### 1.2.6 Identifier Naming (`CppNameResolver`)
 
@@ -549,8 +549,8 @@ output = [&]() {
 
 ### 1.6.1 Evaluation Order Sequences
 
-The same lambda keeps the C# order of evaluation where C++ does not (call arguments, binary operands, the target and
-the value of an assignment). `EvaluationOrder` decides from what each operand reads and writes (`ExpressionEffects`; a
+The same lambda keeps the C# order of evaluation where C++ does not (binary operands, the target and the value of an
+assignment; call arguments use the braced list below). `EvaluationOrder` decides from what each operand reads and writes (`ExpressionEffects`; a
 call by what its callee writes, `DeviceFunctionEffects`) whether two operands interfere, and only then stores them in
 temporaries, up to the last one that interferes:
 
@@ -563,6 +563,19 @@ auto __curius_seq_1 = i;
 int __curius_seq_2 = Next(&i);
 return __curius_array_at(__curius_seq_0, __curius_seq_1, <site>) = __curius_seq_2;
 }());
+```
+
+The arguments of a call are evaluated in a braced list, which C++17 evaluates from left to right, and passed to the
+function by a lambda. The list keeps each argument as the call would write it, and the temporaries of an argument live
+until the end of the full expression. A function that returns one of them by reference can therefore be read by the
+enclosing call:
+
+```cpp
+// Execution Context: Generated C++ (GPU)
+// C#: Plus(in MaxOf(i + 1, i++), 3)   MaxOf returns one of its in parameters by reference
+Plus(&(__curius_args{__curius_temp_address<int>(i + 1), __curius_temp_address<int>(i++)}
+    .call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) -> decltype(auto) {
+        return MaxOf(__curius_seq_0,__curius_seq_1); })), 3);
 ```
 
 The element of a simple assignment is stored through the array and the index in temporaries: C# checks the element

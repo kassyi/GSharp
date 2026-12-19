@@ -825,11 +825,7 @@ finally
 #pragma warning restore CS8500
 public const string CallThenLengthArgumentKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__ThrowOrderDifferentialKernels__CallThenLengthArgumentKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_o, 0, 1042262264u)=([&]() {
-int __curius_seq_0 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__ThrowOrderDifferentialKernels__Bump(__curius_array_ref(__curius_id_0_o, 250382247u));
-int __curius_seq_1 = __curius_array_ref(__curius_id_1_a, 1250798024u).length;
-return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__ThrowOrderDifferentialKernels__Add(__curius_seq_0,__curius_seq_1);
-}());
+__curius_array_at(__curius_id_0_o, 0, 1042262264u)=(__curius_args{static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__ThrowOrderDifferentialKernels__Bump(__curius_array_ref(__curius_id_0_o, 250382247u))), static_cast<int>(__curius_array_ref(__curius_id_1_a, 1250798024u).length)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__ThrowOrderDifferentialKernels__Add(__curius_seq_0,__curius_seq_1); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -988,11 +984,7 @@ finally
 #pragma warning restore CS8500
 public const string CallThenCheckedArgumentKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__ThrowOrderDifferentialKernels__CallThenCheckedArgumentKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_o, 0, 1268045342u)=([&]() {
-int __curius_seq_0 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__ThrowOrderDifferentialKernels__Bump(__curius_array_ref(__curius_id_0_o, 777810945u));
-CuriusArray<int> __curius_seq_1 = __curius_id_1_a;
-return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__ThrowOrderDifferentialKernels__AddLength(__curius_seq_0,__curius_array_ref(__curius_seq_1, 232750793u));
-}());
+__curius_array_at(__curius_id_0_o, 0, 1268045342u)=(__curius_args{static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__ThrowOrderDifferentialKernels__Bump(__curius_array_ref(__curius_id_0_o, 777810945u))), static_cast<CuriusArray<int>>(__curius_id_1_a)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__ThrowOrderDifferentialKernels__AddLength(__curius_seq_0,__curius_array_ref(__curius_seq_1, 232750793u)); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2130,11 +2122,7 @@ finally
 #pragma warning restore CS8500
 public const string LengthArgumentThenCallKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__ThrowOrderDifferentialKernels__LengthArgumentThenCallKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_o, 0, 583518260u)=([&]() {
-int __curius_seq_0 = __curius_array_ref(__curius_id_1_a, 419795082u).length;
-int __curius_seq_1 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__ThrowOrderDifferentialKernels__Bump(__curius_array_ref(__curius_id_0_o, 588417245u));
-return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__ThrowOrderDifferentialKernels__Add(__curius_seq_0,__curius_seq_1);
-}());
+__curius_array_at(__curius_id_0_o, 0, 583518260u)=(__curius_args{static_cast<int>(__curius_array_ref(__curius_id_1_a, 419795082u).length), static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__ThrowOrderDifferentialKernels__Bump(__curius_array_ref(__curius_id_0_o, 588417245u)))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__ThrowOrderDifferentialKernels__Add(__curius_seq_0,__curius_seq_1); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2621,11 +2609,7 @@ finally
 #pragma warning restore CS8500
 public const string CheckedArgumentThenCallKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__ThrowOrderDifferentialKernels__CheckedArgumentThenCallKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_o, 0, 1954568354u)=([&]() {
-CuriusArray<int> __curius_seq_0 = __curius_id_1_a;
-int __curius_seq_1 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__ThrowOrderDifferentialKernels__Bump(__curius_array_ref(__curius_id_0_o, 1486051799u));
-return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__ThrowOrderDifferentialKernels__LengthAdd(__curius_array_ref(__curius_seq_0, 444487963u),__curius_seq_1);
-}());
+__curius_array_at(__curius_id_0_o, 0, 1954568354u)=(__curius_args{static_cast<CuriusArray<int>>(__curius_id_1_a), static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__ThrowOrderDifferentialKernels__Bump(__curius_array_ref(__curius_id_0_o, 1486051799u)))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__ThrowOrderDifferentialKernels__LengthAdd(__curius_array_ref(__curius_seq_0, 444487963u),__curius_seq_1); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

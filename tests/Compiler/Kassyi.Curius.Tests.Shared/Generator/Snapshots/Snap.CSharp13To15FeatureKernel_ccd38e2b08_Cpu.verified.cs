@@ -3158,7 +3158,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_t = (int)threadIdx.x;
-std::function<int(int*)> __curius_id_2_triple = [&](const int* __curius_id_3_x) {
+std::function<int(const int*)> __curius_id_2_triple = [&](const int* __curius_id_3_x) {
 return __curius_mul_i32((*__curius_id_3_x),3);
 }
 ;
@@ -3481,7 +3481,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_t = (int)threadIdx.x;
-std::function<int(int*)> __curius_id_2_read = [&](const int* __curius_id_3_x) {
+std::function<int(const int*)> __curius_id_2_read = [&](const int* __curius_id_3_x) {
 return __curius_add_i32((*__curius_id_3_x),1);
 }
 ;

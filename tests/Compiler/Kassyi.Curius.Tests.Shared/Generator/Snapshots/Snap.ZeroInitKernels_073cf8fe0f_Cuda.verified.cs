@@ -2758,11 +2758,7 @@ public const string StackAllocInitializerOrderKernel_Source = @"extern ""C"" __g
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_x = 0;
 int __curius_stackalloc_1[2];
-__curius_array_at(__curius_id_0_output, 0, 950292909u)=([&]() {
-int __curius_seq_0 = __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Next(&__curius_id_1_x);
-int __curius_seq_1 = __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__SumSpan((__curius_stackalloc_1[0]=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Next(&__curius_id_1_x),__curius_stackalloc_1[1]=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Next(&__curius_id_1_x),__curius_stackalloc_span(__curius_stackalloc_1)));
-return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Pair2(__curius_seq_0,__curius_seq_1);
-}());
+__curius_array_at(__curius_id_0_output, 0, 950292909u)=(__curius_args{static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Next(&__curius_id_1_x)), static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__SumSpan((__curius_stackalloc_1[0]=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Next(&__curius_id_1_x),__curius_stackalloc_1[1]=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Next(&__curius_id_1_x),__curius_stackalloc_span(__curius_stackalloc_1))))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Pair2(__curius_seq_0,__curius_seq_1); }));
 __curius_array_at(__curius_id_0_output, 1, 19524549u)=__curius_id_1_x;
 }
 ";

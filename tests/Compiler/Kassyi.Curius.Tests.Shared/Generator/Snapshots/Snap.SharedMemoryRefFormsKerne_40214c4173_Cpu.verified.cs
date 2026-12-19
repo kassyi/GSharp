@@ -5326,12 +5326,7 @@ __curius_id_3_first.__curius_mb_Memory={ (int*)__curius_allocate_smem_static(0xf
 auto __curius_id_4_second = __curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder>();
 __curius_id_4_second.__curius_mb_Memory={ (int*)__curius_allocate_smem_static(0xfd05727d496cd69full, (8) * sizeof(int), alignof(int)) };
 int __curius_id_5_which = 0;
-([&]() {
-auto&& __curius_seq_0 = ((*(__curius_id_5_which==0?&__curius_id_3_first:&__curius_id_4_second))).__curius_mb_Memory;
-auto __curius_seq_1 = __curius_id_2_a;
-int __curius_seq_2 = __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__Flip(&__curius_id_5_which);
-return __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__PickRefAt(&__curius_seq_0,__curius_seq_1,__curius_seq_2);
-}());
+(__curius_args{&((*(__curius_id_5_which==0?&__curius_id_3_first:&__curius_id_4_second))).__curius_mb_Memory, __curius_id_2_a, static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__Flip(&__curius_id_5_which))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__PickRefAt(__curius_seq_0,__curius_seq_1,__curius_seq_2); }));
 __curius_id_3_first.__curius_mb_Memory[__curius_id_1_tid]=__curius_add_i32(__curius_id_1_tid,1);
 __curius_array_at(__curius_id_0_output, __curius_id_1_tid, 1738806435u)=__curius_id_2_a[__curius_id_1_tid];
 __curius_state=-1;

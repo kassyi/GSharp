@@ -161,11 +161,7 @@ public static partial class AotContexts
 public const string SideEffectKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__SideEffectKernel(CuriusArray<int> __curius_id_0_data, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __shared__ unsigned long long __curius_id_1_bar[1];
-([&]() {
-auto&& __curius_seq_0 = __curius_id_1_bar[0];
-unsigned int __curius_seq_1 = (unsigned int)(__curius_add_i32(__curius_sub_i32((__curius_array_at(__curius_id_0_data, 1, 11542565u)=__curius_add_i32(__curius_array_at(__curius_id_0_data, 1, 11542565u),1)),1),100));
-return __curius_mbarrier_init(&__curius_seq_0,__curius_seq_1);
-}());
+(__curius_args{&__curius_id_1_bar[0], static_cast<unsigned int>((unsigned int)(__curius_add_i32(__curius_sub_i32((__curius_array_at(__curius_id_0_data, 1, 11542565u)=__curius_add_i32(__curius_array_at(__curius_id_0_data, 1, 11542565u),1)),1),100)))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_mbarrier_init(__curius_seq_0,__curius_seq_1); }));
 __curius_array_at(__curius_id_0_data, 2, 94726398u)=7;
 }
 ";
@@ -276,11 +272,7 @@ finally
 public const string OrderKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__OrderKernel(CuriusArray<int> __curius_id_0_data, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __shared__ unsigned long long __curius_id_1_bar[8];
-([&]() {
-auto&& __curius_seq_0 = __curius_id_1_bar[__curius_fn_Kassyi__Curius__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__Tick(__curius_array_ref(__curius_id_0_data, 1178446935u),1)];
-unsigned int __curius_seq_1 = (unsigned int)__curius_fn_Kassyi__Curius__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__Tick(__curius_array_ref(__curius_id_0_data, 207472550u),2);
-return __curius_mbarrier_init(&__curius_seq_0,__curius_seq_1);
-}());
+(__curius_args{&__curius_id_1_bar[__curius_fn_Kassyi__Curius__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__Tick(__curius_array_ref(__curius_id_0_data, 1178446935u),1)], static_cast<unsigned int>((unsigned int)__curius_fn_Kassyi__Curius__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__Tick(__curius_array_ref(__curius_id_0_data, 207472550u),2))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_mbarrier_init(__curius_seq_0,__curius_seq_1); }));
 __curius_array_at(__curius_id_0_data, 3, 137229342u)=7;
 }
 ";
@@ -506,11 +498,7 @@ finally
 public const string WmmaStoreKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__WmmaStoreKernel(CuriusArray<int> __curius_id_0_data, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_wmma_fragment<__curius_wmma_accumulator, 16, 16, 16, int, void> __curius_id_1_acc = {};
-([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_data, __curius_fn_Kassyi__Curius__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__Tick(__curius_array_ref(__curius_id_0_data, 1671793030u),1), 1245659497u);
-unsigned int __curius_seq_1 = (unsigned int)__curius_fn_Kassyi__Curius__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__Tick(__curius_array_ref(__curius_id_0_data, 767912254u),2);
-return __curius_wmma_store<__curius_wmma_shape<16, 16, 16>, int>(&__curius_seq_0,&__curius_id_1_acc,__curius_seq_1,0);
-}());
+(__curius_args{&__curius_array_at(__curius_id_0_data, __curius_fn_Kassyi__Curius__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__Tick(__curius_array_ref(__curius_id_0_data, 1671793030u),1), 1245659497u), &__curius_id_1_acc, static_cast<unsigned int>((unsigned int)__curius_fn_Kassyi__Curius__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__Tick(__curius_array_ref(__curius_id_0_data, 767912254u),2))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_wmma_store<__curius_wmma_shape<16, 16, 16>, int>(__curius_seq_0,__curius_seq_1,__curius_seq_2,0); }));
 __curius_array_at(__curius_id_0_data, 3, 1174464932u)=7;
 }
 ";

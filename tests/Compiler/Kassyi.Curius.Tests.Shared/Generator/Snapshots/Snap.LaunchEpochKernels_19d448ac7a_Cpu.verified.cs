@@ -1157,11 +1157,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_array_at(__curius_id_2_result, 0, 1239196551u)=([&]() {
-auto __curius_seq_0 = Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_source_argument(__curius_id_0_data, 1260940504u));
-int __curius_seq_1 = __curius_array_at(__curius_id_1_index, 0, 685095653u);
-return Kassyi::ZeroAlloc::Linq::StackLinq::ElementAt(__curius_seq_0,__curius_seq_1,988664750u);
-}());
+__curius_array_at(__curius_id_2_result, 0, 1239196551u)=(__curius_args{Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_source_argument(__curius_id_0_data, 1260940504u)), static_cast<int>(__curius_array_at(__curius_id_1_index, 0, 685095653u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return Kassyi::ZeroAlloc::Linq::StackLinq::ElementAt(__curius_seq_0,__curius_seq_1,988664750u); }));
 __curius_state=-1;
 return;
 }

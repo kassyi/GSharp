@@ -154,6 +154,7 @@ public sealed class StackLinqTranspilerRule : IInvocationTranspilerRule
     {
         using var sequence = EvaluationOrder.BeginExtensionCall(
             ref context,
+            node,
             receiver,
             extension.Parameters[0],
             node.ArgumentList.Arguments,
@@ -189,6 +190,7 @@ public sealed class StackLinqTranspilerRule : IInvocationTranspilerRule
     {
         using var sequence = EvaluationOrder.BeginCall(
             ref context,
+            node,
             node.ArgumentList.Arguments,
             symbol,
             receiver: null,

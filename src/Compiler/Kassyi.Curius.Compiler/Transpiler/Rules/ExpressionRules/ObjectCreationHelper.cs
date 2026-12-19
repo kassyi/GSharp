@@ -206,8 +206,8 @@ internal static class ObjectCreationHelper
     {
         var arguments = argumentList?.Arguments ?? default;
         var matched = ArgumentMatchingHelper.MatchArgumentsToParameters(arguments, constructor);
-        using var sequence = EvaluationOrder.BeginCall(ref context, arguments, constructor, receiver: null,
-            spillAll: !IsWrittenInParameterOrder(arguments, matched));
+        using var sequence = EvaluationOrder.BeginCall(ref context, argumentList?.Parent, arguments, constructor,
+            receiver: null, spillAll: !IsWrittenInParameterOrder(arguments, matched));
         context.Emitter.Writer.Append(function);
         using (context.Emitter.Writer.Parentheses())
         {
@@ -231,23 +231,24 @@ internal static class ObjectCreationHelper
             }
             else
             {
-                OmittedArgument.Plan(parameter, creation, context.Query.SemanticModel, isMethodCall: false)
-                    .Append(parameter, ref context);
+                sequence.AppendOmittedArgument(parameter,
+                    OmittedArgument.Plan(parameter, creation, context.Query.SemanticModel, isMethodCall: false),
+                    ref context);
             }
         }
     }
 
-    // T{args}; arguments in another order than the parameters (named arguments) or omitted ones are evaluated into
-    // temporaries in the written order first, so that each lands in its parameter's member:
-    // ([&]() { <P0> __curius_seq_0 = <first written argument>; ...; return T{<temporary or default of each parameter>}; }())
+    // T{args}; arguments in another order than the parameters (named arguments) or omitted ones are evaluated in a
+    // braced list in the written order first (SequencedOperands), so that each lands in its parameter's member:
+    // (__curius_args{<first written argument>, ...}.call([&](auto&& __curius_seq_0, ...) { return T{<temporary or default of each parameter>}; }))
     private static void AppendBraces(ITypeSymbol typeSymbol, IMethodSymbol? constructor, ArgumentListSyntax? argumentList,
         ref TranspileContext context)
     {
         if (constructor != null && !IsInParameterOrder(constructor, argumentList))
         {
             var arguments = argumentList?.Arguments ?? default;
-            using var sequence = EvaluationOrder.BeginCall(ref context, arguments, constructor, receiver: null,
-                spillAll: true, isCall: false);
+            using var sequence = EvaluationOrder.BeginCall(ref context, argumentList?.Parent, arguments, constructor,
+                receiver: null, spillAll: true, isCall: false);
             context.Emitter.Dialect.AppendType(ref context, typeSymbol);
             using (context.Emitter.Writer.Braces())
             {

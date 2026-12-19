@@ -223,7 +223,7 @@ public partial struct CellIn
     }
 }
 
-// An unconverted rvalue passed to an in parameter: the syntax path binds it by reference (auto&&), the IR copies it
+// An unconverted rvalue passed to an in parameter: both paths copy it
 // into a value temporary; both read it before the later argument writes x
 public static class InRvalueForms
 {

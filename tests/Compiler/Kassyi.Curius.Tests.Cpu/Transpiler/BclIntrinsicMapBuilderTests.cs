@@ -183,6 +183,31 @@ public class BclIntrinsicMapBuilderTests
         Assert.DoesNotContain(",)", trailingCuda);
     }
 
+    [Fact]
+    [Category(TestCategory.Compiler)]
+    [Scenario(TestScenario.Boundary)]
+    public void BclIntrinsicTranspilerRule_NoArgumentsAndTwoOmittedInParameters_PassesBothDefaults()
+    {
+        // No argument is written, so the call has no argument to find the call node through; the two defaults are
+        // passed by in, so each is a temporary of the sequence (EvaluationOrder.SequenceCall)
+        var source = RoslynTestUtility.ReadTestCase("Transpiler/BclIntrinsicMap/OmittedInParameterMappings.cs");
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        Assert.Empty(compilation.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
+
+        var tree = compilation.SyntaxTrees.First(static t => t.ToString().Contains("MockBclInCaller", StringComparison.Ordinal));
+        var model = compilation.GetSemanticModel(tree);
+        var method = tree.GetRoot().DescendantNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .First(static m => m.Identifier.Text == "CallWithNoArguments");
+
+        var failures = new List<TranspileFailure>();
+        var cuda = MethodTranspiler.GenerateCudaSource(method, model, failures.Add, isDevice: false,
+            new CuriusCudaDialect(), out _);
+        Assert.Empty(failures);
+        Assert.Contains("__curius_args{__curius_temp_address<int>(7), __curius_temp_address<int>(9)}", cuda);
+        Assert.Contains("return mock_in_compute(__curius_seq_0,__curius_seq_1);", cuda);
+    }
+
     // The same method, intrinsic and cast
     private static readonly IEqualityComparer<Mapping> s_mappingComparer = EqualityComparer<Mapping>.Create(
         static (x, y) => SymbolEqualityComparer.Default.Equals(x.Method, y.Method) &&

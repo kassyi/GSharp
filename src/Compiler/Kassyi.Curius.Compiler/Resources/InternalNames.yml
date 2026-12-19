@@ -181,6 +181,8 @@ Lowering:
     # The temporaries of EvaluationOrder: the emitter declares them, but like the lowering temporaries above they keep
     # the C# order of evaluation, so they share the group
     SequenceTempPrefix: __curius_seq_
+    # The operands of a call after the first seven, which go into a nested __curius_args (SequencedOperands)
+    SequenceRest: __curius_seq_rest
     ConditionTempPrefix: __curius_cond_temp_
     # Marks the operator false or true test of a lowered user-defined && or ||: __curius_truth_test(<left temporary>).
     TruthTest: __curius_truth_test
@@ -638,7 +640,10 @@ Prelude:
     TrailingZeroCountFor32: { Value: __curius_tzc_32, Prelude: MathAndBitOps.hpp }
     TrailingZeroCountFor64: { Value: __curius_tzc_64, Prelude: MathAndBitOps.hpp }
     TempAddress: { Value: __curius_temp_address, Prelude: StandardTypes.hpp }
+    ValueCopy: { Value: __curius_value_copy, Prelude: StandardTypes.hpp }
     TempMutableAddress: { Value: __curius_temp_mutable_address, Prelude: StandardTypes.hpp }
+    # The operands of a call in the order C# evaluates them (SequencedOperands)
+    SequencedArguments: { Value: __curius_args, Prelude: StandardTypes.hpp }
     # A copy of a struct that may lie at an address its alignment does not divide (UnalignedReceiverEmitter)
     UnalignedCopy: { Value: __curius_unaligned_copy, Prelude: StandardTypes.hpp }
     # The store back of that copy, of the bytes the call changed, also when the call throws on a CPU path; Store does it

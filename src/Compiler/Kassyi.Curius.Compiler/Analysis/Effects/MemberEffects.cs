@@ -111,7 +111,7 @@ internal static class MemberEffects
     /// </summary>
     public static bool IsGetterCall(ExpressionSyntax expression, SemanticModel model)
     {
-        expression = expression.UnwrapParentheses();
+        expression = expression.UnwrapParenthesesAndNullForgiving();
         return expression is IdentifierNameSyntax or MemberAccessExpressionSyntax or ElementAccessExpressionSyntax &&
                model.GetSymbol(expression) is IPropertySymbol property &&
                (IsUserAccessorProperty(property) || property is { IsIndexer: true, RefKind: RefKind.None });

@@ -48,7 +48,7 @@ _writer.AppendLine();
 | `WarningSuppressed(id, reason, condition)` | `#pragma warning disable <id> // <reason>` ... `#pragma warning restore <id>` |
 
 To keep the C# order of evaluation, an emitted form whose operands interfere is wrapped by `EvaluationOrder`
-(`BeginCall` for calls, `BeginSequence` with `DeclareTemp` for operators and assignments); see
+(`BeginCall` for calls, which writes a braced list, and `BeginSequence` with `DeclareTemp` for operators and assignments); see
 [generator-invariants.md §9](generator-invariants.md#9-c-order-of-evaluation-in-emitted-c-evaluationorder). Do not
 open a lambda by hand for that purpose.
 

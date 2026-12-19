@@ -151,8 +151,8 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
             ? new ReceiverPlan(ReceiverForm.Value, delegateExpression, default, CopyType: null, ReadOnlyCallee: true)
             : default;
         using var sequence = delegateOperand.Expression is not null
-            ? EvaluationOrder.BeginReceiverCall(ref context, in delegateOperand, node.ArgumentList.Arguments, symbol)
-            : EvaluationOrder.BeginCall(ref context, node.ArgumentList.Arguments, symbol, GetReceiver(node, symbol),
+            ? EvaluationOrder.BeginReceiverCall(ref context, node, in delegateOperand, node.ArgumentList.Arguments, symbol)
+            : EvaluationOrder.BeginCall(ref context, node, node.ArgumentList.Arguments, symbol, GetReceiver(node, symbol),
                 spillAll: false);
         if (stackWarp.Kind == StackWarpCallKind.Collective)
         {
@@ -290,7 +290,7 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
             return;
         }
 
-        using var sequence = EvaluationOrder.BeginReceiverCall(ref context, in receiver, node.ArgumentList.Arguments,
+        using var sequence = EvaluationOrder.BeginReceiverCall(ref context, node, in receiver, node.ArgumentList.Arguments,
             symbol);
         CppNameResolver.AppendSymbolName(callee, ref context);
         using (context.Emitter.Writer.Parentheses())
@@ -450,7 +450,7 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
         }
 
         var arguments = node.ArgumentList.Arguments;
-        using var sequence = EvaluationOrder.BeginCall(ref context, arguments, callee: null, node.Expression,
+        using var sequence = EvaluationOrder.BeginCall(ref context, node, arguments, callee: null, node.Expression,
             spillAll: false);
         context.Visitor.Visit(node.Expression);
         using (context.Emitter.Writer.Parentheses())
@@ -514,7 +514,7 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
 
             if (!hasArgument)
             {
-                AppendOmittedArgument(parameter, call, ref context);
+                sequence.AppendOmittedArgument(parameter, PlanOmittedArgument(parameter, call, ref context), ref context);
             }
 
             if (i < parameters.Length - 1)
@@ -526,8 +526,7 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
 
     // An optional parameter the call omits: the call site's value of a caller-info parameter, its default value, or for
     // [Optional] without one default(T), as C# passes. A params parameter without arguments takes nothing
-    private static void AppendOmittedArgument(IParameterSymbol parameter, InvocationExpressionSyntax call,
+    private static OmittedArgument PlanOmittedArgument(IParameterSymbol parameter, InvocationExpressionSyntax call,
         ref TranspileContext context) =>
-        OmittedArgument.Plan(parameter, call, context.Query.SemanticModel, isMethodCall: true)
-            .Append(parameter, ref context);
+        OmittedArgument.Plan(parameter, call, context.Query.SemanticModel, isMethodCall: true);
 }

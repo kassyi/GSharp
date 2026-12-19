@@ -1906,7 +1906,7 @@ __curius_launch_epoch = __curius_epoch;
 int __curius_id_3_tid = __curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),(int)threadIdx.x);
 int __curius_id_4_x = __curius_array_at(__curius_id_0_xs, __curius_id_3_tid, 75285435u)&0x3FF;
 int __curius_id_5_other = __curius_id_4_x;
-__curius_array_at(__curius_id_1_r, __curius_id_3_tid, 1910584499u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(&__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__MakeInline(__curius_id_4_x,__curius_array_ref(__curius_id_2_calls, 1628498710u),__curius_id_3_tid)[0],&__curius_id_5_other);
+__curius_array_at(__curius_id_1_r, __curius_id_3_tid, 1910584499u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(__curius_temp_address<int>(__curius_value_copy<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__MakeInline(__curius_id_4_x,__curius_array_ref(__curius_id_2_calls, 1628498710u),__curius_id_3_tid)[0])),&__curius_id_5_other);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2772,11 +2772,7 @@ int __curius_id_3_tid = __curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)b
 int* __curius_id_4_start = __curius_id_0_g+(__curius_mul_i32(__curius_id_3_tid,2));
 int* __curius_id_5_p = __curius_id_4_start;
 __curius_id_5_p[0]=__curius_array_at(__curius_id_1_xs, __curius_id_3_tid, 1472104055u)&0x3FF;
-int __curius_id_6_read = ([&]() {
-auto&& __curius_seq_0 = __curius_id_5_p[0];
-auto&& __curius_seq_1 = *__curius_id_5_p++;
-return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(&__curius_seq_0,&__curius_seq_1);
-}());
+int __curius_id_6_read = (__curius_args{&__curius_id_5_p[0], &*__curius_id_5_p++}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(__curius_seq_0,__curius_seq_1); }));
 __curius_array_at(__curius_id_2_r, __curius_id_3_tid, 1821211131u)=__curius_add_i32(__curius_id_6_read,__curius_mul_i32((int)(__curius_id_5_p-__curius_id_4_start),10000));
 }
 ";
@@ -2937,11 +2933,7 @@ int __curius_id_3_tid = __curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)b
 int* __curius_id_4_start = __curius_id_0_g+(__curius_mul_i32(__curius_id_3_tid,2));
 int* __curius_id_5_p = __curius_id_4_start;
 __curius_id_5_p[0]=__curius_array_at(__curius_id_1_xs, __curius_id_3_tid, 1361986373u)&0x3FF;
-int __curius_id_6_read = ([&]() {
-auto&& __curius_seq_0 = __curius_id_5_p[0];
-auto&& __curius_seq_1 = *__curius_id_5_p++;
-return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(&__curius_seq_0,&__curius_seq_1);
-}());
+int __curius_id_6_read = (__curius_args{&__curius_id_5_p[0], &*__curius_id_5_p++}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(__curius_seq_0,__curius_seq_1); }));
 __curius_array_at(__curius_id_2_r, __curius_id_3_tid, 640500351u)=__curius_add_i32(__curius_id_6_read,__curius_mul_i32((int)(__curius_id_5_p-__curius_id_4_start),10000));
 }
 ";

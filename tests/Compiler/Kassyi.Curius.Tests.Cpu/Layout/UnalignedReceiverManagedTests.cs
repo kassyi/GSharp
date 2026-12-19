@@ -34,6 +34,21 @@ public class UnalignedReceiverManagedTests
         }
     }
 
+    // Each call adds 1 to X, then 10 through the argument, which is X as well: C# sees 21 + 11 and 32 + 11
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void SuppressedAliasArgument_NativeAndManaged_ReadTheChangeThroughTheArgument()
+    {
+        foreach (var run in new System.Action<System.Action>[] { UnalignedReceiverScenarios.RunDirect, ManagedKernelRun.Run })
+        {
+            var d = UnalignedReceiverScenarios.NewOuters();
+            var r = new int[2];
+            run(() => UnalignedReceiverKernels.LaunchSuppressedAliasArgumentKernel(d, r, blockDimX: 1));
+            Assert.Equal([32, 43], r);
+            Assert.Equal(43, d[0].Inner.X);
+        }
+    }
+
     // The getter of a compound assignment takes the address of X, which the setter keeps: in C# it is X's own address,
     // so a read through it after X changes gives 77 (on a copy it would read memory that no longer holds the struct)
     [Fact]

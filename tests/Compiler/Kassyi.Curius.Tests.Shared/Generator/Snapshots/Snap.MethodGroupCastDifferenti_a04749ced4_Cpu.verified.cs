@@ -469,12 +469,12 @@ if(__curius_id_2_tid>=__curius_array_ref(__curius_id_0_inputs, 289938978u).lengt
 __curius_state = -1;return;
 }
 int __curius_id_3_v = __curius_array_at(__curius_id_0_inputs, __curius_id_2_tid, 808670751u)%1000;
-std::function<int(int*, int*, int*)> __curius_id_4_accumulate = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__MethodGroupCastDifferentialKernels__Accumulate;
+std::function<int(int*, int*, const int*)> __curius_id_4_accumulate = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__MethodGroupCastDifferentialKernels__Accumulate;
 int __curius_id_5_total = __curius_id_3_v;
 int __curius_id_6_step = 3;
 int __curius_id_8_doubled;
 int __curius_id_7_result = __curius_id_4_accumulate(&__curius_id_5_total,&__curius_id_8_doubled,&__curius_id_6_step);
-auto __curius_id_9_missing = (std::function<int(int*, int*, int*)>)nullptr;
+auto __curius_id_9_missing = (std::function<int(int*, int*, const int*)>)nullptr;
 __curius_array_at(__curius_id_1_r, __curius_id_2_tid, 2116537758u)=__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_id_7_result,__curius_mul_i32(__curius_id_5_total,3)),__curius_id_8_doubled),((__curius_delegate_is_null(__curius_id_9_missing))?1000:0)),((!__curius_delegate_is_null(__curius_id_4_accumulate))?5000:0));
 __curius_state=-1;
 return;

@@ -7,15 +7,17 @@ namespace Kassyi.Curius.Compiler.Ir.Sequencing;
 
 /// <summary>
 /// The sequence of the arguments of a call or a constructor, as <see cref="EvaluationOrder.BeginCall"/> writes them:
-/// the arguments the caller wrote, in the C# order of evaluation, go into temporaries up to the last one that takes
-/// part in an interference (each one, when they are passed in another order than written), then the call reads the
-/// temporaries in parameter order.
+/// when two of them interfere, or they are passed in another order than written, the arguments go into temporaries in the
+/// C# order of evaluation, then the call reads the temporaries in parameter order. Only a value without effects stays in
+/// the call; an argument passed by reference, other than <see langword="out"/>, never does, since the callee may return
+/// it.
 /// </summary>
 /// <remarks>
 /// <para>
 /// The operands are the receiver of an extension method called on it in the reduced form of a device function that
 /// Curius emits (the first argument of the static call), then the written arguments by
-/// <see cref="IrArgument.EvaluationIndex"/>; default values are not operands. An argument passed as a location is
+/// <see cref="IrArgument.EvaluationIndex"/>. The default value of an omitted parameter passed by reference is moved
+/// after them; other default values stay in the call. An argument passed as a location is
 /// counted by what evaluating the location reads (a call does not write it before the others run), and an argument
 /// the call checks for null (a non-nullable array or a struct that holds one, not proven) may throw.
 /// </para>
@@ -72,29 +74,41 @@ internal static class IrArgumentSequencing
         }
 
         var temps = ImmutableArray.CreateBuilder<IrSequenceTempPlan>();
-        for (var index = 0; index <= last; index++)
+        for (var index = 0; index < total; index++)
         {
             if (callReceiver is not null && index == 0)
             {
-                if (!effects[0].IsEmpty)
-                {
-                    temps.Add(new IrSequenceTempPlan(0, KindOfCallReceiver(callReceiver, callMethod, context)));
-                }
-
+                // Passed by address
+                temps.Add(new IrSequenceTempPlan(0, KindOfCallReceiver(callReceiver, callMethod, context)));
                 continue;
             }
 
             var argOperandIndex = index - receiverOffset;
             var receiver = hasExtensionReceiver && argOperandIndex == 0;
-            if ((spillAll && !receiver) || !effects[index].IsEmpty)
+            var argument = arguments[operands[argOperandIndex]];
+            if (!effects[index].IsEmpty || argument.Parameter.RefKind is not (RefKind.None or RefKind.Out))
             {
-                var argument = arguments[operands[argOperandIndex]];
                 temps.Add(new IrSequenceTempPlan(index,
                     receiver ? KindOfReceiver(argument) : KindOfArgument(argument, isCall)));
             }
         }
 
-        return new IrSequencePlan(temps.ToImmutable());
+        if (isCall)
+        {
+            for (var position = 0; position < arguments.Length; position++)
+            {
+                if (IsOmittedByReference(arguments[position]))
+                {
+                    temps.Add(new IrSequenceTempPlan(total++, IrSequenceTempKind.ConvertedValue));
+                }
+            }
+        }
+
+        // One argument that is not a constant: the order shows nowhere. A brace initialization keeps the temporary of an
+        // argument passed by reference, as the syntax path does
+        return temps.Count < 2 && (isCall || temps.Count == 0 || temps[0].Kind == IrSequenceTempKind.ConvertedValue)
+            ? IrSequencePlan.None
+            : new IrSequencePlan(temps.ToImmutable());
     }
 
     /// <summary>
@@ -119,6 +133,7 @@ internal static class IrArgumentSequencing
     {
         var receiver = rewrittenReceiver;
         var result = rewritten.ToBuilder();
+        var omitted = -1;
         var receiverOffset = hasCallReceiver ? 1 : 0;
         foreach (var temp in plan.Temps)
         {
@@ -132,7 +147,11 @@ internal static class IrArgumentSequencing
                 continue;
             }
 
-            var position = operands[temp.OperandIndex - receiverOffset];
+            // The plan names the omitted arguments after the operands, in parameter order
+            var operand = temp.OperandIndex - receiverOffset;
+            var position = operand < operands.Length
+                ? operands[operand]
+                : omitted = NextOmittedByReference(rewritten, omitted + 1);
             var argument = rewritten[position];
             var value = argument.Value;
             IrExpression read = temp.Kind switch
@@ -203,6 +222,21 @@ internal static class IrArgumentSequencing
         parameterType is not IPointerTypeSymbol && CppTypeMapping.HasDirectCppType(parameterType)
             ? IrDeclaredTypeForm.Named
             : IrDeclaredTypeForm.Deduced;
+
+    // The default value of an in or ref readonly parameter: a temporary that the callee may return
+    private static bool IsOmittedByReference(IrArgument argument) =>
+        argument.Kind == IrArgumentKind.DefaultValue &&
+        argument.Parameter.RefKind is RefKind.In or RefKind.RefReadOnlyParameter;
+
+    private static int NextOmittedByReference(ImmutableArray<IrArgument> arguments, int from)
+    {
+        while (!IsOmittedByReference(arguments[from]))
+        {
+            from++;
+        }
+
+        return from;
+    }
 
     private static bool IsOperand(IrArgument argument, bool withExtensionReceiver) => argument.Kind switch
     {

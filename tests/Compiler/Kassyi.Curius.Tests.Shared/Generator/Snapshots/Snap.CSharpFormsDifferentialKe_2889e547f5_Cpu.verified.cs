@@ -1185,11 +1185,7 @@ return __curius_self;
 }
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__FormsPoint __curius_ctor_Kassyi__Curius__Tests__Shared__Differential__FormsPoint_o0(int __curius_id_0_value) {
 int __curius_id_1_half;
-__curius_ty_Kassyi__Curius__Tests__Shared__Differential__FormsPoint __curius_self = ([&]() {
-int __curius_seq_0 = (__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__Half(__curius_id_0_value,&__curius_id_1_half)?__curius_id_1_half:0);
-int __curius_seq_1 = __curius_add_i32(__curius_id_1_half,1);
-return __curius_ctor_Kassyi__Curius__Tests__Shared__Differential__FormsPoint_o1(__curius_seq_0, __curius_seq_1);
-}());
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__FormsPoint __curius_self = (__curius_args{static_cast<int>((__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__Half(__curius_id_0_value,&__curius_id_1_half)?__curius_id_1_half:0)), static_cast<int>(__curius_add_i32(__curius_id_1_half,1))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_ctor_Kassyi__Curius__Tests__Shared__Differential__FormsPoint_o1(__curius_seq_0, __curius_seq_1); }));
 return __curius_self;
 }
 #endif
@@ -1574,11 +1570,7 @@ return __curius_self;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__FormsChained __curius_ctor_Kassyi__Curius__Tests__Shared__Differential__FormsChained_o0(int __curius_id_0_v) {
 int __curius_id_1_k;
 int __curius_id_2_m;
-__curius_ty_Kassyi__Curius__Tests__Shared__Differential__FormsChained __curius_self = ([&]() {
-int __curius_seq_0 = (__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__Half(__curius_id_0_v,&__curius_id_1_k)?__curius_id_1_k:0);
-int __curius_seq_1 = (__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__Half(__curius_add_i32(__curius_id_0_v,1),&__curius_id_2_m)?__curius_add_i32(__curius_id_2_m,__curius_id_1_k):0);
-return __curius_ctor_Kassyi__Curius__Tests__Shared__Differential__FormsChained_o1(__curius_seq_0, __curius_seq_1);
-}());
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__FormsChained __curius_self = (__curius_args{static_cast<int>((__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__Half(__curius_id_0_v,&__curius_id_1_k)?__curius_id_1_k:0)), static_cast<int>((__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__Half(__curius_add_i32(__curius_id_0_v,1),&__curius_id_2_m)?__curius_add_i32(__curius_id_2_m,__curius_id_1_k):0))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_ctor_Kassyi__Curius__Tests__Shared__Differential__FormsChained_o1(__curius_seq_0, __curius_seq_1); }));
 return __curius_self;
 }
 #endif
