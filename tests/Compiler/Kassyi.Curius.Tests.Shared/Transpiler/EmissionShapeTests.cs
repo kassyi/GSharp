@@ -269,6 +269,37 @@ public partial class EmissionShapeTests
         }
     }
 
+    // Gpu.ForUnroll inside Gpu.ForUnroll: the suffix of an iteration is added after the one of the outer iteration, so the
+    // copies of the inner body do not share a label (C++ labels are scoped to the function)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu", "LabelInNestedUnrollKernel", 4)]
+    [InlineData("Cuda", "LabelInNestedUnrollKernel", 4)]
+    [InlineData("Cpu", "LabelInTripleUnrollKernel", 8)]
+    [InlineData("Cuda", "LabelInTripleUnrollKernel", 8)]
+    public void NestedForUnroll_LabelInInnerBody_GivesEachCopyItsOwnLabel(string dialect, string kernel, int copies)
+    {
+        var body = KernelSource(Generate("NestedUnrollLabelKernels", dialect), kernel);
+
+#pragma warning disable RS0030 // Generated C++ has no syntax tree; labels must be unique, a rule no snapshot states
+        var labels = LabelRegex().Matches(body).Select(static m => m.Groups[1].Value).ToList();
+#pragma warning restore RS0030
+#pragma warning disable RS0030 // Generated C++ has no syntax tree; every goto must name a label of the same kernel
+        var gotos = GotoRegex().Matches(body).Select(static m => m.Groups[1].Value).ToList();
+#pragma warning restore RS0030
+
+        Assert.Equal(labels.Count, labels.Distinct(StringComparer.Ordinal).Count());
+        Assert.All(gotos, target => Assert.Contains(target, labels));
+        Assert.Equal(gotos.Count, gotos.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(copies, labels.Count(static l => l.Contains("_L_", StringComparison.Ordinal)));
+        Assert.Equal(copies, gotos.Count(static g => g.Contains("_L_", StringComparison.Ordinal)));
+        if (kernel == "LabelInTripleUnrollKernel")
+        {
+            Assert.Contains(labels, static l => l.EndsWith("_L_Unroll_m1_Unroll_0_Unroll_1", StringComparison.Ordinal));
+            Assert.Equal(2, labels.Count(static l => l.Contains("_M_Unroll_", StringComparison.Ordinal)));
+        }
+    }
+
     // What the transpiler cannot emit is stated as #error in the generated source, once per failure, at the place the
     // analyzer reports it: an instance device function, a function pointer parameter (of a suspending device function
     // on the CPU), a device function returning a managed type, and a host static field read by a kernel
