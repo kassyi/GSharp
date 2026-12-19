@@ -303,6 +303,43 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         Assert.True(GetErrors(output).Length == 0, GetErrors(output));
     }
 
+    // An operator of an extension block: CURI0060 names the class around the block, not the block (whose name is empty)
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task Analyzers_OperatorOfExtensionBlock_ReportsCURI0060WithTheClassAroundTheBlock(string dialect)
+    {
+        var run = await KernelDiagnostics.RunCompilationAsync(CreateCompilation("ExtensionBlockOperators"), dialect);
+
+        var reported = run.Analyzer
+            .Where(static d => d.Id == "CURI0060")
+            .Select(static d => d.GetMessage(System.Globalization.CultureInfo.InvariantCulture))
+            .ToList();
+
+        Assert.Equal(5, reported.Count);
+        foreach (var message in reported)
+        {
+            Assert.Contains("of 'VecExt'", message, StringComparison.Ordinal);
+            Assert.DoesNotContain("of ''", message, StringComparison.Ordinal);
+        }
+    }
+
+    // The analyzer is off in the test projects, so the text that the transpiler writes into the generated code is fixed here
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public void Generator_OperatorOfExtensionBlock_StatesTheClassAroundTheBlockInTheGeneratedCode(string dialect)
+    {
+        var (result, _, _) = Run("ExtensionBlockOperators", dialect);
+
+        Assert.Null(result.Exception);
+        var sources = GetAllSources(result);
+        Assert.Contains("The user-defined operator 'op_Addition' of 'VecExt'", sources, StringComparison.Ordinal);
+        Assert.DoesNotContain("of ''", sources, StringComparison.Ordinal);
+    }
+
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public async Task Analyzers_StaticAccessorOfExtensionBlock_ReportsCURI0065WithTheClassAroundTheBlock()
