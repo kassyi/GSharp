@@ -937,6 +937,14 @@
   defaultSeverity: Warning
   isEnabledByDefault: true
 
+- name: ManagedCopyOfStructMemberUnavailable
+  id: CURI0134
+  title: "Curius cannot write the managed copy of a struct member"
+  messageFormat: "'{0}' holds {1}, which only the managed path's copy of it expands, and Curius cannot write that copy: {2}. A kernel that reaches it cannot run on the managed path of the CPU dialect: its managed launch throws. The GPU and the native CPU path are not affected."
+  category: CuriusCompiler
+  defaultSeverity: Warning
+  isEnabledByDefault: true
+
 - name: StackLinqChainTooDeep
   id: SLQ0001
   title: "StackLinq method chain is too deep"

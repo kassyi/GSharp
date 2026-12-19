@@ -882,7 +882,6 @@ int x = flag + 5;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref data[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__GotoScopeKernels__GotoOverLabeledBlockKernel) = x;
 }
 
-#pragma warning restore CS0164
 skip:
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref data[1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__GotoScopeKernels__GotoOverLabeledBlockKernel + 1) = 7;
 __curius_ctx.__curius_state = -1;
@@ -897,7 +896,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("GotoScopeKernels.cs", 65, 13, "G
 new global::Kassyi.Curius.Core.ManagedRaceSite("GotoScopeKernels.cs", 70, 9, "GotoOverLabeledBlockKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__GotoScopeKernels__GotoOverLabeledBlockKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__GotoScopeKernels__GotoOverLabeledBlockKernel);
-#pragma warning restore CS0164
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_GotoOverLabeledBlockKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, global::System.Int32 flag);

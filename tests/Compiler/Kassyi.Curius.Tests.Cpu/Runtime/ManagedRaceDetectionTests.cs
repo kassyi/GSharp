@@ -148,6 +148,21 @@ public class ManagedRaceDetectionTests
         AssertThreadsInOrder(race, "(0, 0, 0)", "(1, 0, 0)");
     }
 
+    // The set accessor reports its receiver as a whole, which the detector does not check (a property of a struct says more
+    // than the accessor touches): setting properties of elements, one thread each, is no race
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReadonlySetterOfOwnElementKernel_EachThreadSetsAPropertyOfItsOwnElement_RunsWithoutARace()
+    {
+        var a = new RaceReadonlySetterPoint[2];
+        a[0].Sink = new int[1];
+        a[1].Sink = new int[1];
+
+        Quiet(() => ManagedRaceDetectionKernels.LaunchReadonlySetterOfOwnElementKernel(a, blockDimX: Threads));
+
+        Assert.Equal((1, 2), (a[0].Sink[0], a[1].Sink[0]));
+    }
+
     // A volatile field is not a plain access on the GPU: the detector does not check it
     [Fact]
     [Scenario(TestScenario.Boundary)]

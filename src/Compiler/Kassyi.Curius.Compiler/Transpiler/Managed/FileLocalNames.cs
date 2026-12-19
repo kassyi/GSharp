@@ -166,6 +166,16 @@ internal static class FileLocalNames
                     continue;
                 }
 
+                // A struct member that it runs through a using, whose copy its copy calls
+                var member = site.Callee.OriginalDefinition;
+                if (ManagedMemberKinds.Classify(member) != ManagedMemberKind.None &&
+                    ManagedMemberAnalysis.NeedOf(member, compilation) != ManagedCopyNeed.None)
+                {
+                    return $"it runs '{FormatMethod(member)}', which needs the managed path's own rewrite of what it " +
+                           "holds (an operator macro, a float or double StackLinq Sum, Gpu.InlinePtx or an integer " +
+                           "division or remainder)";
+                }
+
                 if (site.Callee.MethodKind is not (MethodKind.Ordinary or MethodKind.ReducedExtension) ||
                     !site.Callee.HasDeviceFunctionAttribute())
                 {

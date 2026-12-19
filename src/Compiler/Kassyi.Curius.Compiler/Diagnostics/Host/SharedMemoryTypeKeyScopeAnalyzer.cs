@@ -1,10 +1,12 @@
 using Kassyi.Curius.Compiler.Models;
+using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 
 /// <summary>
 /// Reports the uses of a property or an indexer of a generic struct that declares <c>SharedMemory&lt;T&gt;</c> that
-/// managed execution runs outside the type-key scope of their closed struct (CURI0128).
+/// managed execution runs outside the type-key scope of their closed struct (CURI0128), and the same for a conversion
+/// or a truth test (<c>operator true</c>) of such a struct.
 /// </summary>
 /// <remarks>
 /// [WHY] CUDA and the native CPU path emit such an accessor for each closed struct type, so its declarations are one
@@ -16,13 +18,21 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 /// have no scope either. A device function that such a member calls runs as written too, without the scopes of its copy
 /// (<see cref="TypeKeyedUnscopedCalls"/>). The warning stands only where the project builds the CPU paths: CUDA gives
 /// every use its own closed type's buffer.
+/// <para>
+/// A conversion or a truth test has no member access to wrap; the managed copy wraps the expression that C# converts or
+/// tests (<see cref="ManagedTypeKeyedMembers.FindOperatorScopes"/>). The ones that run without an expression of their
+/// own (the elements of a <c>foreach</c>, the conversions of a compound assignment, the items of a spread element, the
+/// test of the left operand of <c>&amp;&amp;</c> and <c>||</c>) and the ones whose result is a ref struct have no
+/// scope, so they are reported where a copied body holds them.
+/// </para>
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
 {
     private enum MemberKind
     {
-        // A property or indexer accessor, or a constructor: it runs inside the scope of its own closed struct
+        // A property or indexer accessor, a constructor, a conversion or a truth operator: it runs inside the scope of
+        // its own closed struct
         OwnScope,
 
         // A [GpuKernel] or [GpuDeviceFunction] method, whose body the managed path copies and scopes
@@ -58,6 +68,9 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
             start.RegisterSyntaxNodeAction(AnalyzeUnwrappableUse, SyntaxKind.SimpleMemberAccessExpression,
                 SyntaxKind.ElementAccessExpression, SyntaxKind.MemberBindingExpression,
                 SyntaxKind.ElementBindingExpression);
+            start.RegisterOperationAction(AnalyzeOperatorCalls, OperationKind.Conversion, OperationKind.Unary,
+                OperationKind.Binary, OperationKind.CompoundAssignment, OperationKind.Loop,
+                OperationKind.CollectionExpression);
         });
     }
 
@@ -229,6 +242,137 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
             "it returns a pointer by reference, which managed execution cannot pass through a scope");
     }
 
+    // A conversion or a truth test that C# runs on an operation. In a body that the managed path copies it is reported
+    // when the rewrite cannot pass it through a scope; in any other member of a struct, unless it is the member of the
+    // same closed struct that runs in the scope (a conversion, a truth operator, an accessor, a constructor)
+    private static void AnalyzeOperatorCalls(OperationAnalysisContext context)
+    {
+        var calls = ImmutableArray.CreateBuilder<OperatorCall>();
+        FindOperatorCalls(context.Operation, context.Compilation, calls);
+        if (calls.Count == 0)
+        {
+            return;
+        }
+
+        var syntax = context.Operation.Syntax;
+        var model = context.Operation.SemanticModel;
+        if (model is null || syntax.FirstAncestorOrSelf<MemberDeclarationSyntax>() is not { } member ||
+            NameofOperator.Encloses(syntax, model) ||
+            !IsInDeviceBody(syntax, model, context.CancellationToken))
+        {
+            return;
+        }
+
+        var kind = Classify(member, model, context.CancellationToken);
+        var self = model.GetDeclaredSymbol(member, context.CancellationToken)?.ContainingType;
+        foreach (var call in calls)
+        {
+            if (ManagedTypeKeyedMembers.AsOperatorScopeStruct(call.Method, context.Compilation) is not { } closedStruct)
+            {
+                continue;
+            }
+
+            if (kind == MemberKind.Copied)
+            {
+                if (!call.HasExpression || !IsWrapped(syntax, closedStruct, model))
+                {
+                    context.ReportDiagnostic(CuriusDiagnostics.TypeKeyedSharedMemoryUseOutsideScope, syntax,
+                        call.Label, closedStruct.GetFullyQualifiedCsharpName(), call.Reason);
+                }
+            }
+            else if (self is null || !IsInOwnScope(kind, closedStruct, self))
+            {
+                context.ReportDiagnostic(CuriusDiagnostics.TypeKeyedSharedMemoryUseOutsideScope, syntax, call.Label,
+                    closedStruct.GetFullyQualifiedCsharpName(),
+                    GetCallerScopeReason(member, model, context.CancellationToken));
+            }
+        }
+    }
+
+    // Whether the managed copy wraps the conversion or the truth test that C# runs on syntax in the scope of
+    // closedStruct
+    private static bool IsWrapped(SyntaxNode syntax, INamedTypeSymbol closedStruct, SemanticModel model)
+    {
+        if (syntax is not ExpressionSyntax expression)
+        {
+            return false;
+        }
+
+        var scopes = ImmutableArray.CreateBuilder<TypeKeyedOperator>();
+        ManagedTypeKeyedMembers.FindOperatorScopes(expression, model, scopes);
+        return scopes
+            .AsStackEnumerable()
+            .Any(closedStruct, static (scope, expected) => SymbolEqualityComparer.Default.Equals(scope.Struct, expected));
+    }
+
+    private const string NoExpressionReason =
+        "this conversion has no expression of its own, so managed execution cannot pass it through a scope";
+
+    // The conversions and the truth tests that C# runs for operation, and whether each is a call on an expression
+    // (the rewrite wraps it) or has no expression of its own
+    private static void FindOperatorCalls(IOperation operation, Compilation compilation,
+        ImmutableArray<OperatorCall>.Builder calls)
+    {
+        switch (operation)
+        {
+            case IConversionOperation { OperatorMethod: { } conversion }:
+                calls.Add(new OperatorCall(conversion, true, "conversion",
+                    "managed execution cannot pass a ref struct through a scope"));
+                break;
+            case IUnaryOperation { OperatorKind: UnaryOperatorKind.True, IsImplicit: true, OperatorMethod: { } test }:
+                calls.Add(new OperatorCall(test, true, "truth test",
+                    "managed execution cannot pass a ref struct through a scope"));
+                break;
+            case IBinaryOperation { OperatorKind: BinaryOperatorKind.ConditionalAnd or BinaryOperatorKind.ConditionalOr }
+                binary when OperatorMacroSyntax.FindTest(binary) is { } leftTest:
+                calls.Add(new OperatorCall(leftTest, false, "truth test",
+                    "the test of the left operand has no expression of its own, so managed execution cannot pass " +
+                    "it through a scope"));
+                break;
+            case ICompoundAssignmentOperation compound:
+                AddConversion(compound.InConversion.MethodSymbol, calls);
+                AddConversion(compound.OutConversion.MethodSymbol, calls);
+                break;
+            case IForEachLoopOperation { Syntax: CommonForEachStatementSyntax statement } forEach:
+                var info = forEach.SemanticModel?.GetForEachStatementInfo(statement);
+                if (info is { } elements)
+                {
+                    AddConversion(elements.ElementConversion.MethodSymbol, calls);
+                    AddConversion(elements.CurrentConversion.MethodSymbol, calls);
+                }
+
+                break;
+            case ICollectionExpressionOperation collection:
+                // The items of a spread element are converted to the element type of the collection (an array, a span
+                // or a list), or to the parameter of the Add of a struct
+                foreach (var element in collection.Elements)
+                {
+                    if (element is ISpreadOperation spread)
+                    {
+                        AddConversion(spread.ElementConversion.MethodSymbol, calls);
+                    }
+                }
+
+                foreach (var call in ImplicitAddCalls.Of(collection, compilation))
+                {
+                    AddConversion(call.ItemConversion, calls);
+                }
+
+                break;
+        }
+    }
+
+    private static void AddConversion(IMethodSymbol? conversion, ImmutableArray<OperatorCall>.Builder calls)
+    {
+        if (conversion is not null && !calls.AsStackEnumerable().Any(conversion,
+                static (call, method) => SymbolEqualityComparer.Default.Equals(call.Method, method)))
+        {
+            calls.Add(new OperatorCall(conversion, false, "conversion", NoExpressionReason));
+        }
+    }
+
+    private readonly record struct OperatorCall(IMethodSymbol Method, bool HasExpression, string Label, string Reason);
+
     private static void Report(SyntaxNodeAnalysisContext context, ExpressionSyntax use, string label,
         INamedTypeSymbol closedStruct, string reason) =>
         context.ReportDiagnostic(CuriusDiagnostics.TypeKeyedSharedMemoryUseOutsideScope, use, label,
@@ -250,6 +394,9 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
         member switch
         {
             BasePropertyDeclarationSyntax => MemberKind.OwnScope,
+            ConversionOperatorDeclarationSyntax => MemberKind.OwnScope,
+            OperatorDeclarationSyntax { OperatorToken.RawKind: (int)SyntaxKind.TrueKeyword or
+                (int)SyntaxKind.FalseKeyword } => MemberKind.OwnScope,
             ConstructorDeclarationSyntax constructor when !constructor.Modifiers.Any(SyntaxKind.StaticKeyword) =>
                 MemberKind.OwnScope,
             // A field initializer runs in a constructor

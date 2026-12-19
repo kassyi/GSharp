@@ -131,6 +131,34 @@ public class ManagedRaceAccessPlanTests
     public void Plan_MutatingGetter_ReadsAndWritesTheVariableUnlessItIsReadOnly(string name, string expected) =>
         Assert.Equal(expected, Describe(name));
 
+    // A readonly set accessor cannot change its receiver, which C# lets it run on even where the variable is readonly: the
+    // receiver is read by reference, whatever is assigned to the property and however
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("ReadonlySetterWrite", "ReadReference")]
+    [InlineData("ReadonlySetterWriteElement", "ReadReference")]
+    [InlineData("ReadonlySetterCompound", "ReadReference")]
+    [InlineData("ReadonlySetterIncrement", "ReadReference")]
+    [InlineData("ReadonlySetterDeconstruction", "ReadReference Write")]
+    [InlineData("ReadonlySetterCoalesce", "ReadReference")]
+    public void Plan_ReadonlySetterOfAnUnchangedReceiver_IsAReadByReference(string name, string expected) =>
+        Assert.Equal(expected, Describe(name));
+
+    // The getter of a compound assignment, ++, -- and ??= runs on the variable and may change it: that use stays a read and
+    // a write, except on a readonly variable, where the getter works on a copy; a simple assignment never runs the getter
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("ReadonlySetterMutatingGetterWrite", "ReadReference")]
+    [InlineData("ReadonlySetterMutatingGetterCompound", "Update")]
+    [InlineData("ReadonlySetterMutatingGetterIncrement", "Update")]
+    [InlineData("ReadonlySetterMutatingGetterCoalesce", "Update")]
+    [InlineData("ReadonlySetterMutatingGetterCompoundOnIn", "ReadReference")]
+    [InlineData("ReadonlySetterMutatingGetterRead", "Update")]
+    [InlineData("ReadonlySetterRead", "Read")]
+    public void Plan_ReadonlySetterWithAGetterThatChangesTheReceiver_KeepsTheReadAndWriteWhereTheGetterRuns(
+        string name, string expected) =>
+        Assert.Equal(expected, Describe(name));
+
     // A method that takes the receiver by reference reports itself: a readonly method of a readonly location, any
     // method of a writable one
     [Theory]
@@ -437,6 +465,15 @@ public class ManagedRaceAccessPlanTests
 
         Assert.Equal(core.OrderBy(static p => p.Value), compiler.OrderBy(static p => p.Value));
     }
+
+    // A read through a reference is reported to the table of sites as a read, never as a write
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void SiteKind_ReadReference_IsARead() =>
+        Assert.Equal(
+            RaceSiteKind.Read,
+            new RaceLocationPlan(RaceUse.ReadReference, s_compilation.GetSpecialType(SpecialType.System_Int32), false)
+                .SiteKind);
 
     private static string Describe(string name) => DescribeMember("ManagedRaceAccessCases.Accesses", name);
 

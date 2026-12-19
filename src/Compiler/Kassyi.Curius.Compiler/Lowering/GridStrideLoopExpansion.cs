@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Transpiler;
+
 namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
@@ -40,6 +42,11 @@ internal static class GridStrideLoopExpansion
         }
 
         var names = LoopNames.For(expansionCounter++);
+        if (semanticModel != null)
+        {
+            loop = loop with { Lambda = ManagedShadowedLocals.RenameMacroBody(invocation, loop.Lambda, semanticModel) };
+        }
+
         var annotations = MacroExpansionSyntax.GetOriginalSpans(node);
         var body = MacroExpansionSyntax.SubstituteBody(loop, semanticModel, names.Index, annotations);
 

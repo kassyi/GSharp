@@ -232,6 +232,12 @@ internal sealed class GpuKernelValidationWalker : PooledWalker<GpuKernelValidati
         base.VisitAnonymousMethodExpression(node);
     }
 
+    public override void VisitUsingStatement(UsingStatementSyntax node)
+    {
+        Analyze(node);
+        base.VisitUsingStatement(node);
+    }
+
     public override void VisitCollectionExpression(CollectionExpressionSyntax node)
     {
         Analyze(node);

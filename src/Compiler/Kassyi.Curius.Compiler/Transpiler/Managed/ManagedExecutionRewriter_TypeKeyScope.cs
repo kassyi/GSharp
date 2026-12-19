@@ -44,6 +44,59 @@ internal sealed partial class ManagedExecutionRewriter
         return wrapped.WithTriviaFrom(rewritten);
     }
 
+    // A user-defined conversion or an operator true that C# runs on the value of a use enters the type-key scope of its
+    // closed struct too (ManagedTypeKeyedMembers.FindOperatorScopes), the conversion and the truth test of the same
+    // value from the inside out:
+    //   <context>.EndTypeKeyScope<<result>>(<context>.BeginTypeKeyScope<<struct>>(), <use>)
+    //   <context>.EndTypeKeyScope<bool>(<context>.BeginTypeKeyScope<<struct>>(), (<use>) ? true : false)
+    // C# applies the conversion where the use is passed as the argument, and the operator true to the condition of ?:
+    private SyntaxNode? WrapTypeKeyedOperator(SyntaxNode? node, SyntaxNode? visited)
+    {
+        if (node is not ExpressionSyntax use || visited is not ExpressionSyntax rewritten)
+        {
+            return visited;
+        }
+
+        var scopes = ImmutableArray.CreateBuilder<TypeKeyedOperator>();
+        ManagedTypeKeyedMembers.FindOperatorScopes(use, semanticModel, scopes);
+        if (scopes.Count == 0)
+        {
+            return visited;
+        }
+
+        var wrapped = rewritten.WithoutTrivia();
+        foreach (var scope in scopes)
+        {
+            wrapped = EndOperator(use, scope, wrapped);
+        }
+
+        return wrapped.WithTriviaFrom(visited);
+    }
+
+    private ExpressionSyntax EndOperator(ExpressionSyntax use, TypeKeyedOperator scope, ExpressionSyntax value)
+    {
+        var argument = SyntaxFactory.Argument(value);
+        switch (scope.Result)
+        {
+            case null:
+                // (<use>) ? true : false
+                var test = SyntaxFactory.ConditionalExpression(SyntaxFactory.ParenthesizedExpression(value),
+                    SyntaxFactory.LiteralExpression(SyntaxKind.TrueLiteralExpression),
+                    SyntaxFactory.LiteralExpression(SyntaxKind.FalseLiteralExpression));
+                return EndTypeKeyScope(EndTypeKeyScopeOf(SyntaxFactory.PredefinedType(
+                    SyntaxFactory.Token(SyntaxKind.BoolKeyword))), scope.Struct, SyntaxFactory.Argument(test));
+            // C# takes no pointer as a type argument (CS0306)
+            case { TypeKind: TypeKind.Pointer or TypeKind.FunctionPointer } pointer:
+                return EndPointerTypeKeyScope(use, pointer, scope.Struct, argument);
+            case { } result:
+                return EndTypeKeyScope(EndTypeKeyScopeOf(result.ToCsharpTypeSyntax()), scope.Struct, argument);
+        }
+    }
+
+    private static GenericNameSyntax EndTypeKeyScopeOf(TypeSyntax type) =>
+        SyntaxFactory.GenericName(SyntaxFactory.Identifier("EndTypeKeyScope"),
+            SyntaxFactory.TypeArgumentList(SyntaxFactory.SingletonSeparatedList(type)));
+
     // (<pointer type>)<context>.EndPointerTypeKeyScope(<begin>, <use>): C# takes no pointer as a type argument
     // (CS0306). A use whose value is dropped is the call alone
     private ExpressionSyntax EndPointerTypeKeyScope(ExpressionSyntax use, ITypeSymbol pointer,

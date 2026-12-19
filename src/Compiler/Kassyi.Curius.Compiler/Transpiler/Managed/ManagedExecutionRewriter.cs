@@ -76,7 +76,8 @@ internal sealed partial class ManagedExecutionRewriter(
             visited = WrapRaceReport(node, visited, access);
         }
 
-        return ManagedSegmentSource.Rewrite(node, WrapTypeKeyedMemberUse(node, visited, byReference: false));
+        return ManagedSegmentSource.Rewrite(node,
+            WrapTypeKeyedOperator(node, WrapTypeKeyedMemberUse(node, visited, byReference: false)));
     }
 
     // A loop that PreLoweringExpander made of a barrier-bearing ForUnroll already uses these names. Its variable lives
@@ -353,6 +354,11 @@ internal sealed partial class ManagedExecutionRewriter(
             return ManagedNames.CreateMemberAccess(divRemGroup.Helper).WithTriviaFrom(node);
         }
 
+        if (TryRewriteSelfMemberAccess(node) is { } selfMember)
+        {
+            return selfMember;
+        }
+
         var visited = base.VisitMemberAccessExpression(node);
         if (TryRouteMemberAccess(node, visited) is { } routed)
         {
@@ -416,7 +422,7 @@ internal sealed partial class ManagedExecutionRewriter(
             _ when ManagedDivision.PlanDivRemMethodGroup(node, semanticModel) is { } divRemGroup =>
                 ManagedNames.CreateMemberAccess(divRemGroup.Helper).WithTriviaFrom(node),
             // The generated file has none of the user's using directives
-            _ => RouteOrQualify(node, base.VisitIdentifierName(node))
+            _ => RewriteImplicitSelf(node, RouteOrQualify(node, base.VisitIdentifierName(node)))
         };
     }
 

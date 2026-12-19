@@ -15,3 +15,4 @@
 - ["Semantics/Numeric/IntegerSemantics.cs:IntegerSemantics.GetConstant", "Semantics/Numeric/IntegerSemantics.cs:IntegerSemantics.GetConstant"]
 - ["Transpiler/Helpers/SortComparisonMembers.cs:SortComparisonMembers.TryGetBody", "Transpiler/UsingTranspiler.cs:UsingTranspiler.TryGetDisposeBody"]
 - ["Transpiler/Managed/ManagedShadowedLocals.cs:ManagedShadowedLocals.Rewriter.VisitCatchDeclaration", "Transpiler/Managed/ManagedShadowedLocals.cs:ManagedShadowedLocals.Rewriter.VisitSingleVariableDesignation"]
+- ["Transpiler/Managed/ManagedTypeKeyedMembers.cs:ManagedTypeKeyedMembers.AsOperatorScopeStruct", "Transpiler/Managed/ManagedTypeKeyedMembers.cs:ManagedTypeKeyedMembers.GetScopeStruct"]

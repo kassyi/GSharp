@@ -216,7 +216,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("TrailingDirectiveKernels.cs", 16
 new global::Kassyi.Curius.Core.ManagedRaceSite("TrailingDirectiveKernels.cs", 19, 9, "TrailingPragmaNoBarrierKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaNoBarrierKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaNoBarrierKernel);
-#pragma warning restore CS0219
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_TrailingPragmaNoBarrierKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);
@@ -546,7 +545,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("TrailingDirectiveKernels.cs", 31
 new global::Kassyi.Curius.Core.ManagedRaceSite("TrailingDirectiveKernels.cs", 34, 22, "TrailingPragmaWithBarrierKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaWithBarrierKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaWithBarrierKernel);
-#pragma warning restore CS0219
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_TrailingPragmaWithBarrierKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);
@@ -915,7 +913,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("TrailingDirectiveKernels.cs", 45
 new global::Kassyi.Curius.Core.ManagedRaceSite("TrailingDirectiveKernels.cs", 48, 26, "TrailingPragmaLoopWithBarrierKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaLoopWithBarrierKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaLoopWithBarrierKernel);
-#pragma warning restore CS0219
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_TrailingPragmaLoopWithBarrierKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);

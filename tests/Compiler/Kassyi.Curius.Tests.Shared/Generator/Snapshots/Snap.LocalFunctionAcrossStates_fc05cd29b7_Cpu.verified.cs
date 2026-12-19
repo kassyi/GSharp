@@ -1198,7 +1198,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionAcrossStatesKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionAcrossStatesKernels.cs", 65, 9, "UnreachableFirstUseKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__UnreachableFirstUseKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__UnreachableFirstUseKernel);
-#pragma warning restore CS0162
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_UnreachableFirstUseKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);

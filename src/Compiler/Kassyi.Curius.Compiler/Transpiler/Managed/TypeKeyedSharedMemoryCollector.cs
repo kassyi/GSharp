@@ -88,8 +88,8 @@ internal static class TypeKeyedSharedMemoryCollector
         constantCount == null;
 
     // What [CallerMemberName] gives a creation: ".ctor" for a constructor, the property for an accessor (an indexer is
-    // Item); a local function or a lambda belongs to the member around it. A method, an operator or a conversion has no
-    // name here: it takes no key
+    // Item), the conversion or the truth operator for an operator; a local function or a lambda belongs to the member
+    // around it. A method or any other operator has no name here: it takes no key
     private static string? GetCallerMemberName(SyntaxNode creation, SemanticModel model)
     {
         for (var current = creation.Parent; current != null; current = current.Parent)
@@ -102,6 +102,13 @@ internal static class TypeKeyedSharedMemoryCollector
                     return constructor.Modifiers.Any(SyntaxKind.StaticKeyword)
                         ? null
                         : CallerInfoSiteKey.ConstructorMemberName;
+                // A conversion and operator true / false run in the type-key scope of a use (op_Implicit, op_Explicit,
+                // op_True, op_False); any other operator is emitted once for the definition and takes no key
+                case ConversionOperatorDeclarationSyntax conversion:
+                    return model.GetDeclaredSymbol(conversion)?.MetadataName;
+                case OperatorDeclarationSyntax { OperatorToken.RawKind: (int)SyntaxKind.TrueKeyword or
+                    (int)SyntaxKind.FalseKeyword } truthOperator:
+                    return model.GetDeclaredSymbol(truthOperator)?.MetadataName;
                 case BaseMethodDeclarationSyntax:
                     return null;
                 case ArrowExpressionClauseSyntax { Parent: PropertyDeclarationSyntax property }:

@@ -115,6 +115,18 @@ internal static class TypeKeyedUnscopedCalls
             return closedStruct;
         }
 
+        // A conversion or a truth test that the expression runs enters the scope of its struct too
+        var operators = ImmutableArray.CreateBuilder<TypeKeyedOperator>();
+        ManagedTypeKeyedMembers.FindOperatorScopes(expression, model, operators);
+        foreach (var scope in operators)
+        {
+            if (typeArguments.Substitute(scope.Struct) is INamedTypeSymbol closedOperand &&
+                !SymbolEqualityComparer.Default.Equals(closedOperand, openScope))
+            {
+                return closedOperand;
+            }
+        }
+
         return expression is SimpleNameSyntax name && model.GetSymbol(name) is IMethodSymbol called &&
                FindCallee(name, called, model, typeArguments) is { } callee &&
                callee.HasDeviceFunctionAttribute() && !NameofOperator.Encloses(name, model)

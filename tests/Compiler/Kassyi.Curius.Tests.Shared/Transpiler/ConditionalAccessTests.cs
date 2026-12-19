@@ -1,4 +1,5 @@
 #nullable enable
+using Kassyi.Curius.Compiler.Transpiler;
 using Kassyi.Curius.Compiler.Transpiler.Helpers.NullChecks;
 using Kassyi.Curius.Tests.Shared.Helpers;
 
@@ -90,5 +91,44 @@ public class ConditionalAccessTests
         Assert.Equal(ConditionalResultForm.Statement, plan.Form);
         Assert.Null(plan.ResultType);
         Assert.Null(plan.Problem);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void CheckBindings_RewriteThatKeepsTheBinding_IsReturnedAsItIs()
+    {
+        var (node, _) = FindAccess("ArrayElement");
+
+        // mutant: ManagedConditionalAccess.CheckBindings: throw for every access
+        Assert.Same(node, ManagedConditionalAccess.CheckBindings(node, node));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void CheckBindings_RewriteThatIsNotAnAccess_IsReturnedAsItIs()
+    {
+        var (node, _) = FindAccess("ArrayElement");
+        var rewritten = SyntaxFactory.IdentifierName("rewritten");
+
+        Assert.Same(rewritten, ManagedConditionalAccess.CheckBindings(node, rewritten));
+        Assert.Null(ManagedConditionalAccess.CheckBindings(node, null));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void CheckBindings_RewriteThatPassesTheBindingToACall_ThrowsInsteadOfWritingBrokenCode()
+    {
+        var (node, _) = FindAccess("ArrayLength");
+        var wrapper = SyntaxFactory.InvocationExpression(
+            SyntaxFactory.IdentifierName("wrap"),
+            SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(
+                SyntaxFactory.Argument(node.WhenNotNull)
+                    .WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.InKeyword)))));
+        var wrapped = node.WithWhenNotNull(wrapper);
+
+        // mutant: ManagedConditionalAccess.IsRootedInBinding: return true
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => ManagedConditionalAccess.CheckBindings(node, wrapped));
+        Assert.Contains("NeedsReceiverVariable", exception.Message);
     }
 }

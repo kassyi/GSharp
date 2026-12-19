@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Transpiler;
+
 namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
@@ -34,6 +36,11 @@ internal static class ForUnrollExpansion
 
         var id = expansionCounter++;
         var indexName = $"{CuriusInternalNames.Lowering.UnrollIndexPrefix}{id}";
+        if (semanticModel != null)
+        {
+            loop = loop with { Lambda = ManagedShadowedLocals.RenameMacroBody(invocation, loop.Lambda, semanticModel) };
+        }
+
         var annotations = MacroExpansionSyntax.GetOriginalSpans(node);
         var bodyBlock = MacroExpansionSyntax.SubstituteBody(loop, semanticModel, indexName, annotations);
         return CreateLoop(indexName, startExpr, boundExpr, bodyBlock, annotations);

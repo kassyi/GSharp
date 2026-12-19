@@ -256,6 +256,46 @@ public struct ReadOnlyGetters
     private static int Add(in int x) => x;
 }
 
+// A readonly set accessor runs on a readonly variable too, where it cannot change the struct: the receiver is only read.
+// Value reads nothing of the struct, Counted has a getter that changes it
+public struct ReadonlySetterBox
+{
+    public int[] Data;
+    public int Calls;
+
+    public int Value
+    {
+        get => Data[0];
+        readonly set => Data[0] = value;
+    }
+
+    public int Counted
+    {
+        get
+        {
+            Calls++;
+            return Data[0];
+        }
+        readonly set => Data[0] = value;
+    }
+
+    public int? Optional
+    {
+        get => Data[0] == 0 ? null : Data[0];
+        readonly set => Data[0] = value ?? 0;
+    }
+
+    public int? CountedOptional
+    {
+        get
+        {
+            Calls++;
+            return Data[0] == 0 ? null : Data[0];
+        }
+        readonly set => Data[0] = value ?? 0;
+    }
+}
+
 public static unsafe class Accesses
 {
     public static int GenericGetter(GenericBox<int>[] a, int i) => a[i].Next;
@@ -398,6 +438,36 @@ public static unsafe class Accesses
     public static void PropertyCompound(Pair[] a, int i, int v) => a[i].Prop += v;
 
     public static void PropertyIncrement(Pair[] a, int i) => a[i].Prop++;
+
+    // A readonly set accessor does not change its receiver, so the receiver is read by reference (the variable of a
+    // getter that changes it is still read and written)
+    public static void ReadonlySetterWrite(in ReadonlySetterBox r, int v) => r.Value = v;
+
+    public static void ReadonlySetterWriteElement(ReadonlySetterBox[] a, int i, int v) => a[i].Value = v;
+
+    public static void ReadonlySetterCompound(in ReadonlySetterBox r, int v) => r.Value += v;
+
+    public static void ReadonlySetterIncrement(in ReadonlySetterBox r) => r.Value++;
+
+    public static void ReadonlySetterDeconstruction(in ReadonlySetterBox r, int[] scratch) =>
+        (r.Value, scratch[0]) = (3, 4);
+
+    public static int ReadonlySetterRead(ReadonlySetterBox[] a, int i) => a[i].Value;
+
+    public static void ReadonlySetterMutatingGetterWrite(ReadonlySetterBox[] a, int i, int v) => a[i].Counted = v;
+
+    public static void ReadonlySetterMutatingGetterCompound(ReadonlySetterBox[] a, int i, int v) => a[i].Counted += v;
+
+    public static void ReadonlySetterMutatingGetterIncrement(ReadonlySetterBox[] a, int i) => a[i].Counted++;
+
+    public static void ReadonlySetterMutatingGetterCompoundOnIn(in ReadonlySetterBox r, int v) => r.Counted += v;
+
+    public static int ReadonlySetterMutatingGetterRead(ReadonlySetterBox[] a, int i) => a[i].Counted;
+
+    public static int? ReadonlySetterCoalesce(ReadonlySetterBox[] a, int i) => a[i].Optional ??= 7;
+
+    public static int? ReadonlySetterMutatingGetterCoalesce(ReadonlySetterBox[] a, int i) =>
+        a[i].CountedOptional ??= 7;
 
     // A get accessor that may change its receiver works on the variable, or on a copy of a readonly one
     public static int MutatingGetterRead(Pair[] a, int i) => a[i].Next;

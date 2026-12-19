@@ -32,23 +32,19 @@ public class TrailingDirectiveTests : TranspilerTestBase
     [InlineData(nameof(TrailingDirectiveKernels.TrailingPragmaNoBarrierKernel))]
     [InlineData(nameof(TrailingDirectiveKernels.TrailingPragmaWithBarrierKernel))]
     [InlineData(nameof(TrailingDirectiveKernels.TrailingPragmaLoopWithBarrierKernel))]
-    public void TrailingPragma_ManagedCopy_RestoresWarningExactlyOnceAfterDisable(string kernelName)
+    public void TrailingPragma_ManagedCopy_NeverRestoresAWarningOfTheFileHeader(string kernelName)
     {
         var managed = GenerateManagedSource(kernelName);
         const string disableDirective = "#pragma warning disable CS0219";
         const string restoreDirective = "#pragma warning restore CS0219";
 
+        // CS0219 is one of the warnings that the generated file disables at its top, so the copy keeps the user's
+        // disable and writes no restore that would switch the warning on again for the rest of the file
         int disableCount = CountOccurrences(managed, disableDirective);
         int restoreCount = CountOccurrences(managed, restoreDirective);
 
         Assert.Equal(1, disableCount);
-        Assert.Equal(1, restoreCount);
-
-        int disableIndex = managed.IndexOf(disableDirective, StringComparison.Ordinal);
-        int restoreIndex = managed.IndexOf(restoreDirective, StringComparison.Ordinal);
-        Assert.True(
-            restoreIndex > disableIndex,
-            $"Expected '{restoreDirective}' (at {restoreIndex}) to appear after '{disableDirective}' (at {disableIndex}).");
+        Assert.Equal(0, restoreCount);
 
         // Guard against #if / #region directives leaking into managed source
         Assert.DoesNotContain("#if", managed);

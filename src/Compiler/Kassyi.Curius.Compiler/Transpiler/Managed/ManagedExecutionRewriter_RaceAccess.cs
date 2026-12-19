@@ -295,6 +295,7 @@ internal sealed partial class ManagedExecutionRewriter
         var (name, keyword) = location.Use switch
         {
             RaceUse.Read => (CuriusInternalNames.RaceAccess.Load, SyntaxKind.InKeyword),
+            RaceUse.ReadReference => (CuriusInternalNames.RaceAccess.ReadReference, SyntaxKind.InKeyword),
             RaceUse.Write when location.IsOutput => (CuriusInternalNames.RaceAccess.WriteOutput, SyntaxKind.OutKeyword),
             RaceUse.Write => (CuriusInternalNames.RaceAccess.WriteReference, SyntaxKind.RefKeyword),
             _ => (CuriusInternalNames.RaceAccess.UpdateReference, SyntaxKind.RefKeyword)

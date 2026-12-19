@@ -107,6 +107,7 @@ internal sealed partial class ManagedExecutionRewriter
                 "A Gpu.SyncGrid(body) statement lost its body when binding copies to source.");
         }
 
+        body = ManagedShadowedLocals.RenameMacroBody(annotated.Expression, body, semanticModel);
         var expanded = SyncGridExpansion.Expand(annotated, body, semanticModel, ref _nextSyncGridId);
         // [WHY] SyncGridExpansion declares guarded locals and moved out variables at the top of the block without
         // initializers; StackBodyLocals gives them default(<type>) so the stack body satisfies C# definite assignment.
@@ -324,6 +325,11 @@ internal sealed partial class ManagedExecutionRewriter
     public override SyntaxNode? VisitUsingStatement(UsingStatementSyntax node)
     {
         var rewritten = base.VisitUsingStatement(node);
+        if (rewritten is UsingStatementSyntax lowerable && TryLowerUsingStatement(node, lowerable) is { } lowered)
+        {
+            return lowered;
+        }
+
         if (rewritten is not UsingStatementSyntax visited ||
             visited is not { Declaration: null, Expression: IdentifierNameSyntax variable })
         {

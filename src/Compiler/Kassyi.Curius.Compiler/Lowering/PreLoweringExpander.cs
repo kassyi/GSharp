@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Transpiler;
+
 namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
@@ -35,6 +37,11 @@ public sealed class PreLoweringExpander(SemanticModel? semanticModel = null) : C
     {
         if (SyncGridBody.TryGetBody(node, semanticModel, out var syncGridBody))
         {
+            if (semanticModel != null)
+            {
+                syncGridBody = ManagedShadowedLocals.RenameMacroBody(node.Expression, syncGridBody, semanticModel);
+            }
+
             return SyncGridExpansion.Expand(node, syncGridBody, semanticModel, ref _expansionCounter);
         }
 

@@ -1,3 +1,5 @@
+using Microsoft.CodeAnalysis.Operations;
+
 namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
@@ -30,6 +32,41 @@ internal static class StructTruthOperatorEmitter
             comp.ContainsSymbolsWithName(WellKnownMemberNames.TrueOperatorName, SymbolFilter.Member) ||
             comp.ContainsSymbolsWithName(WellKnownMemberNames.FalseOperatorName, SymbolFilter.Member) ||
             ImportedStructMembers.HasImportedTruthOperators(comp))).Value;
+
+    /// <summary>
+    /// The user-defined <c>operator true</c> that C# calls to test <paramref name="operation"/> as a condition of an
+    /// <c>if</c>, <c>while</c>, <c>do</c>, <c>for</c> or <c>?:</c> (the implicit True operation over the same syntax),
+    /// looking through the implicit conversions of the same expression (a struct converted to the nullable parameter
+    /// of a lifted operator); <see langword="null"/> when there is none.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] Roslyn does not give that call a syntax node of its own, so the native path
+    /// (<see cref="Rules.ExpressionInterceptors.TruthOperatorInterceptor"/>) and the managed type-key scope
+    /// (<see cref="ManagedTypeKeyedMembers.FindOperatorScopes"/>) find it here and cannot disagree.
+    /// </remarks>
+    public static IMethodSymbol? FindImplicitTest(IOperation? operation)
+    {
+        if (operation == null)
+        {
+            return null;
+        }
+
+        var parent = operation.Parent;
+        while (parent is IConversionOperation { IsImplicit: true } conversion &&
+               conversion.Syntax == operation.Syntax)
+        {
+            parent = parent.Parent;
+        }
+
+        return parent is IUnaryOperation
+        {
+            OperatorKind: UnaryOperatorKind.True,
+            IsImplicit: true,
+            OperatorMethod: { } truthOperator
+        } && IsTruthOperator(truthOperator)
+            ? truthOperator
+            : null;
+    }
 
     /// <summary>
     /// Whether <paramref name="method"/> is a user-defined <c>operator true</c> or <c>operator false</c>.

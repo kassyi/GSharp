@@ -11,7 +11,8 @@ internal sealed partial class ManagedExecutionRewriter
     // a?[i].M() with an extension method M becomes (a is { } t ? (R)(global::N.C.M(t[i])) : default(R)); any other
     // access stays a null-conditional access
     public override SyntaxNode? VisitConditionalAccessExpression(ConditionalAccessExpressionSyntax node) =>
-        ConditionalAccessWriter.TryVisitAccess(node) ?? base.VisitConditionalAccessExpression(node);
+        ConditionalAccessWriter.TryVisitAccess(node) ??
+        ManagedConditionalAccess.CheckBindings(node, base.VisitConditionalAccessExpression(node));
 
     /// <summary>
     /// The block body of a void method whose expression body is a null-conditional access that calls an extension

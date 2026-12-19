@@ -5,14 +5,6 @@ namespace Kassyi.Curius.Compiler.Marshaling;
 /// <summary>Generates host-side C# wrapper classes that load and invoke GPU kernels.</summary>
 internal static class WrapperEmitter
 {
-    // CS0162 = Lowered state machines emit statements or 'goto case' transitions immediately after unconditional throw or goto
-    // CS0164 = Lowered state machines preserve user labels (e.g. sync:) or synthesized branch targets (__curius_sg_next_<n>) that no jump targets
-    // CS0219 = Lowered state machines declare locals (e.g. int unused = 0) that are assigned but never read
-    // CS0649 = Internal frame fields are populated by the runtime rather than C# assignment
-    // CS1718 = Lowered switch/pattern dispatch performs __curius_switch_temp_<n> != __curius_switch_temp_<n> self-comparisons for NaN detection
-    private const string GeneratedCSharpWarningSuppressions =
-        "#pragma warning disable CS0162, CS0164, CS0219, CS0649, CS1718";
-
     // namespace <namespace> { <outer partial declarations> <accessibility> partial <keyword> <name>, without the
     // namespace for the global namespace. The generated part must declare the accessibility of the user's part, or the
     // compiler reports CS0262, and its kind (class, record), or CS0261. Each outer declaration gets its warmup relays
@@ -77,7 +69,7 @@ internal static class WrapperEmitter
             using static {ManagedNames.Context};
             """);
         writer.AppendLineIf(referencesStackLinq, "using global::Kassyi.ZeroAlloc.Linq;");
-        writer.AppendLine(GeneratedCSharpWarningSuppressions);
+        writer.AppendLine(GeneratedWarningCodes.DisableDirective);
         writer.AppendLine();
 
         WriteClassDeclaration(writer, header);
@@ -90,6 +82,42 @@ internal static class WrapperEmitter
         }
 
         CloseClassDeclaration(writer, header);
+        return writer.ToString();
+    }
+
+    /// <summary>
+    /// Emits the file of a holder class that is a top-level class of <paramref name="namespaceName"/>
+    /// (<see cref="ManagedMemberHolders"/>).
+    /// </summary>
+    /// <param name="namespaceName">The namespace of the holder.</param>
+    /// <param name="definedSymbols">The symbols that the user's file of the struct defines (<see cref="HostClassHeader.DefinedSymbols"/>).</param>
+    /// <param name="source">The holder class.</param>
+    /// <param name="referencesStackLinq">Whether the compilation references StackLinq.</param>
+    public static string GenerateManagedMemberHolder(string namespaceName, EquatableArray<string> definedSymbols,
+        string source, bool referencesStackLinq)
+    {
+        var writer = new SourceWriter();
+        writer.AppendGeneratedFileHeader(enableNullable: false);
+        foreach (var symbol in definedSymbols)
+        {
+            writer.AppendLine($"#define {symbol}");
+        }
+
+        writer.AppendLine("#nullable enable annotations");
+        writer.AppendLine($"""
+            using System;
+            using global::Kassyi.Curius.Core;
+            using static {ManagedNames.Context};
+            """);
+        writer.AppendLineIf(referencesStackLinq, "using global::Kassyi.ZeroAlloc.Linq;");
+        writer.AppendLine(GeneratedWarningCodes.DisableDirective);
+        writer.AppendLine();
+        writer.AppendLine($"namespace {namespaceName}");
+        using (writer.Scope())
+        {
+            writer.AppendLine(source);
+        }
+
         return writer.ToString();
     }
 
@@ -132,7 +160,7 @@ internal static class WrapperEmitter
             CpuHostLaunchEmitter.WriteModuleContextAlias(writer, moduleName);
         }
 
-        writer.AppendLine(GeneratedCSharpWarningSuppressions);
+        writer.AppendLine(GeneratedWarningCodes.DisableDirective);
 
         writer.AppendLine();
 

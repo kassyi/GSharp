@@ -405,6 +405,14 @@ internal static class ManagedRaceAccess
             current = parent;
         }
 
+        // A set accessor that is readonly does not change its receiver, and C# lets it run on a readonly variable,
+        // which a reference to write could not name: the receiver is read, by reference
+        if (property.SetMethod is { IsReadOnly: true } &&
+            GetReadonlySetterUse(current, property, receiver, model) is { } readonlySetterUse)
+        {
+            return readonlySetterUse;
+        }
+
         return current.Parent switch
         {
             AssignmentExpressionSyntax assignment when assignment.Left == current => assignment.Kind() switch
@@ -428,6 +436,34 @@ internal static class ManagedRaceAccess
             _ when MayChangeReceiver(property.GetMethod, model.Compilation) && !IsReadOnlyLocation(receiver) =>
                 RaceUse.Update,
             _ => RaceUse.Read
+        };
+    }
+
+    // The use of the receiver of an assignment to a property whose set accessor is readonly: it is read by reference. The
+    // get accessor that a compound assignment, ++, -- or ??= runs first may change the variable it works on (not a
+    // readonly one, where C# works on a copy), which is a read and a write of it; a simple assignment and a deconstruction
+    // run no getter. Null for any other use, which the caller decides as for any property
+    private static RaceUse? GetReadonlySetterUse(SyntaxNode target, IPropertySymbol property, IOperation? receiver,
+        SemanticModel model)
+    {
+        var getterChanges = MayChangeReceiver(property.GetMethod, model.Compilation) && !IsReadOnlyLocation(receiver);
+        return target.Parent switch
+        {
+            AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression } assignment
+                when assignment.Left == target => RaceUse.ReadReference,
+            AssignmentExpressionSyntax assignment when assignment.Left == target =>
+                getterChanges ? RaceUse.Update : RaceUse.ReadReference,
+            PrefixUnaryExpressionSyntax
+            {
+                RawKind: (int)SyntaxKind.PreIncrementExpression or (int)SyntaxKind.PreDecrementExpression
+            } => getterChanges ? RaceUse.Update : RaceUse.ReadReference,
+            PostfixUnaryExpressionSyntax
+            {
+                RawKind: (int)SyntaxKind.PostIncrementExpression or (int)SyntaxKind.PostDecrementExpression
+            } => getterChanges ? RaceUse.Update : RaceUse.ReadReference,
+            ArgumentSyntax { Parent: TupleExpressionSyntax tuple } when IsDeconstructionTarget(tuple) =>
+                RaceUse.ReadReference,
+            _ => null
         };
     }
 

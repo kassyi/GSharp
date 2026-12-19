@@ -23,7 +23,7 @@ internal sealed class TruthOperatorInterceptor : IExpressionInterceptor
         if (expression is ParenthesizedExpressionSyntax ||
             context.Emitter.SuppressTruthOperatorNode == expression ||
             !StructTruthOperatorEmitter.HasTruthOperators(model.Compilation) ||
-            FindImplicitTruthOperator(model.GetSafeOperation(expression)) is not { } found)
+            FindEmittedTruthOperator(model.GetSafeOperation(expression)) is not { } found)
         {
             return false;
         }
@@ -80,30 +80,10 @@ internal sealed class TruthOperatorInterceptor : IExpressionInterceptor
         }
     }
 
-    // The operator of the implicit True operation that tests the operation, looking through the implicit conversions of
-    // the same expression (a struct converted to the nullable parameter of a lifted operator)
-    private static IMethodSymbol? FindImplicitTruthOperator(IOperation? operation)
-    {
-        if (operation == null)
-        {
-            return null;
-        }
-
-        var parent = operation.Parent;
-        while (parent is IConversionOperation { IsImplicit: true } conversion &&
-               conversion.Syntax == operation.Syntax)
-        {
-            parent = parent.Parent;
-        }
-
-        return parent is IUnaryOperation
-        {
-            OperatorKind: UnaryOperatorKind.True,
-            IsImplicit: true,
-            OperatorMethod: { } truthOperator
-        } && StructTruthOperatorEmitter.IsTruthOperator(truthOperator) &&
-            EmittedUserTypes.IsEmittedUserType(truthOperator.ContainingType)
+    // The operator that tests the operation (StructTruthOperatorEmitter.FindImplicitTest), when its struct is emitted
+    private static IMethodSymbol? FindEmittedTruthOperator(IOperation? operation) =>
+        StructTruthOperatorEmitter.FindImplicitTest(operation) is { } truthOperator &&
+        EmittedUserTypes.IsEmittedUserType(truthOperator.ContainingType)
             ? truthOperator
             : null;
-    }
 }

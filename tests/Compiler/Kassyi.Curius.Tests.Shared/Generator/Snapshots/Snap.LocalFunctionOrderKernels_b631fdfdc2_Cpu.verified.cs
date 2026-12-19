@@ -2014,7 +2014,6 @@ if (false)
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref data[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallBeforeCapturedDeclarationKernel) = Captured();
 }
 
-#pragma warning restore CS0162
 int z = 5;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref data[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallBeforeCapturedDeclarationKernel + 1) += Captured();
 int Captured() => z;
@@ -2030,7 +2029,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionOrderKernels.cs", 9
 new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionOrderKernels.cs", 98, 9, "UnreachableCallBeforeCapturedDeclarationKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallBeforeCapturedDeclarationKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallBeforeCapturedDeclarationKernel);
-#pragma warning restore CS0162
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_UnreachableCallBeforeCapturedDeclarationKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);
@@ -2343,7 +2341,6 @@ if (false)
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(data, tid, Total(), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallTwoCapturedLocalsKernel);
 }
 
-#pragma warning restore CS0162
 int a = 3;
 int[] alias = data;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref data[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallTwoCapturedLocalsKernel + 1) += Total();
@@ -2360,7 +2357,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionOrderKernels.cs", 1
 new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionOrderKernels.cs", 117, 9, "UnreachableCallTwoCapturedLocalsKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallTwoCapturedLocalsKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallTwoCapturedLocalsKernel);
-#pragma warning restore CS0162
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_UnreachableCallTwoCapturedLocalsKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);
@@ -2671,7 +2667,6 @@ if (false)
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref data[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallThroughAFunctionKernel) = Outer();
 }
 
-#pragma warning restore CS0162
 int z = 2;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref data[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallThroughAFunctionKernel + 1) += Outer();
 int Outer() => Inner() * 2;
@@ -2688,7 +2683,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionOrderKernels.cs", 1
 new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionOrderKernels.cs", 135, 9, "UnreachableCallThroughAFunctionKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallThroughAFunctionKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallThroughAFunctionKernel);
-#pragma warning restore CS0162
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_UnreachableCallThroughAFunctionKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);
@@ -3012,7 +3006,6 @@ if (false)
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref data[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallInSwitchSectionKernel) = Captured();
 }
 
-#pragma warning restore CS0162
 int z = 4;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref data[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallInSwitchSectionKernel + 1) += Captured();
 break;
@@ -3035,7 +3028,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionOrderKernels.cs", 1
 new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionOrderKernels.cs", 162, 17, "UnreachableCallInSwitchSectionKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallInSwitchSectionKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallInSwitchSectionKernel);
-#pragma warning restore CS0162
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_UnreachableCallInSwitchSectionKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);
@@ -3347,7 +3339,6 @@ if (false)
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref data[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallInLoopBodyKernel) = Captured();
 }
 
-#pragma warning restore CS0162
 int z = i + 1;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref data[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallInLoopBodyKernel + 1) += Captured();
 int Captured() => z;
@@ -3365,7 +3356,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionOrderKernels.cs", 1
 new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionOrderKernels.cs", 182, 13, "UnreachableCallInLoopBodyKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallInLoopBodyKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionOrderKernels__UnreachableCallInLoopBodyKernel);
-#pragma warning restore CS0162
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_UnreachableCallInLoopBodyKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);

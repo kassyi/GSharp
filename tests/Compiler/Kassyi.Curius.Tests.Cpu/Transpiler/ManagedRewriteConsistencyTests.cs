@@ -80,7 +80,7 @@ public class ManagedRewriteConsistencyTests
 
     // The direct rewrites of the classifier are the operator macro assignments, the float/double StackLinq sums,
     // Gpu.InlinePtx, the int or long divisions that may divide the minimum by -1, Math.DivRem named as a method group
-    // and the uses of a member of a generic struct that declares SharedMemory<T>
+    // and the uses of a member, the conversions and the truth tests of a generic struct that declares SharedMemory<T>
     [Fact]
     public void Rewrite_SemanticRewriteCandidate_IsAListedRewrite()
     {
@@ -102,6 +102,7 @@ public class ManagedRewriteConsistencyTests
         Assert.True(kinds.GetValueOrDefault("sum") > 0);
         Assert.True(kinds.GetValueOrDefault("division") > 0);
         Assert.True(kinds.GetValueOrDefault("divRemGroup") > 0);
+        Assert.True(kinds.GetValueOrDefault("typekeyOperator") > 0);
     }
 
     // Which listed rewrite a node the classifier reports is; fails for a node that is none of them
@@ -115,6 +116,11 @@ public class ManagedRewriteConsistencyTests
         if (node is ExpressionSyntax use && ManagedTypeKeyedMembers.FindScopeStruct(use, model) is not null)
         {
             return "typekey";
+        }
+
+        if (node is ExpressionSyntax conversionOrTest && ManagedTypeKeyedMembers.HasOperatorScope(conversionOrTest, model))
+        {
+            return "typekeyOperator";
         }
 
         if (node is AssignmentExpressionSyntax assignment)

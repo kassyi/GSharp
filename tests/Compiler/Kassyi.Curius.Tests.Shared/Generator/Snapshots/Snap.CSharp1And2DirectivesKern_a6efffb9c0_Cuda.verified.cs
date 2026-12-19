@@ -1041,14 +1041,13 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
-#pragma warning restore CS0219, CS1030
+#pragma warning restore CS1030
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__PragmaLineWarningKernels__PragmaLineWarningAfterBarrier(int t, int[] a)
 {
 #pragma warning disable CS0219
 int unused = 5;
-#pragma warning restore CS0219
 int r = t;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("CSharp1And2DirectivesKernels.cs(124,13)");
 #line 5000 "line-directive.cs"
@@ -1063,7 +1062,7 @@ r += 2;
 r += 3;
 return r;
 }
-#pragma warning restore CS0219, CS1030
+#pragma warning restore CS1030
 
 }
 }

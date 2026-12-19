@@ -18,7 +18,13 @@ internal enum RaceUse
     /// <summary>
     /// The location is the target of <c>??=</c>: it is always read, and written only when the value is assigned.
     /// </summary>
-    Coalesce
+    Coalesce,
+
+    /// <summary>
+    /// The value of the location is read through a reference: the receiver of a set accessor that is readonly, which
+    /// cannot change it (C# lets such an accessor run on a readonly variable).
+    /// </summary>
+    ReadReference
 }
 
 /// <summary>
@@ -154,7 +160,7 @@ internal readonly record struct RaceLocationPlan(
     /// <summary>The kind the table of sites records for the access.</summary>
     public RaceSiteKind SiteKind => Use switch
     {
-        RaceUse.Read => RaceSiteKind.Read,
+        RaceUse.Read or RaceUse.ReadReference => RaceSiteKind.Read,
         RaceUse.Write => RaceSiteKind.Write,
         _ => RaceSiteKind.ReadWrite
     };

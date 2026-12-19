@@ -322,6 +322,62 @@ internal static class ManagedCSharpTranspiler
         return writer.ToString();
     }
 
+    /// <summary>
+    /// Emits the copy of a struct member into its holder class (<see cref="ManagedMemberHolders"/>): a static method named
+    /// <see cref="ManagedMemberRoute.GeneratedName"/> that takes the struct by reference as <c>__curius_copy_self</c>, whose
+    /// body is the user's body after the managed rewrites (<see cref="ManagedExecutionRewriter"/>), written with
+    /// <paramref name="accessors"/> for what the holder cannot name, and the table of its access sites.
+    /// </summary>
+    public static string GenerateMemberCopy(IMethodSymbol member, in ManagedMemberRoute route,
+        in ManagedHolderPlan plan, ManagedAccessorSet accessors, SemanticModel semanticModel)
+    {
+        if (!member.TryGetDeclaringSyntax<MethodDeclarationSyntax>(out var declaration))
+        {
+            throw new InvalidOperationException($"The struct member '{member.Name}' has no body to copy.");
+        }
+
+        var raceNames = new ManagedRaceSiteNames(
+            CuriusInternalNames.RaceAccess.SitesPrefix + route.GeneratedName,
+            CuriusInternalNames.RaceAccess.FirstSitePrefix + route.GeneratedName);
+        var rewriter = new ManagedExecutionRewriter(semanticModel, ManagedBodyKind.ManagedVersion, accessors)
+        {
+            SelfType = member.ContainingType,
+            RaceFirstSiteName = raceNames.FirstSite
+        };
+
+        // <public|internal> static [unsafe] void <name>(ref <struct> __curius_copy_self) <body>; "in" for a readonly member,
+        // whose call of a member that changes the struct runs on a copy as in C#
+        var modifiers = SyntaxFactory.TokenList(
+            SyntaxFactory.Token(plan.Keywords == "public" ? SyntaxKind.PublicKeyword : SyntaxKind.InternalKeyword),
+            SyntaxFactory.Token(SyntaxKind.StaticKeyword));
+        if (ManagedStateMachineAvailability.NeedsUnsafe(member, declaration))
+        {
+            modifiers = modifiers.Add(SyntaxFactory.Token(SyntaxKind.UnsafeKeyword));
+        }
+
+        var self = SyntaxFactory.Parameter(SyntaxFactory.Identifier(CuriusInternalNames.ManagedCopy.Self))
+            .WithModifiers(SyntaxFactory.TokenList(
+                SyntaxFactory.Token(route.IsReadOnly ? SyntaxKind.InKeyword : SyntaxKind.RefKeyword)))
+            .WithType(SyntaxFactory.ParseTypeName(member.ContainingType.GetFullyQualifiedCsharpName()));
+        var method = declaration
+            .WithAttributeLists(default)
+            .WithModifiers(modifiers)
+            .WithReturnType(SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.VoidKeyword)))
+            .WithExplicitInterfaceSpecifier(null)
+            .WithIdentifier(SyntaxFactory.Identifier(route.GeneratedName))
+            .WithTypeParameterList(null)
+            .WithParameterList(SyntaxFactory.ParameterList(SyntaxFactory.SingletonSeparatedList(self)))
+            .WithConstraintClauses(default);
+        method = WriteBody(method, declaration, rewriter, semanticModel).WithoutTrivia();
+
+        using var writer = new SourceWriter();
+        writer.AppendLine(ManagedStateMachineEmitter.ToSource(method));
+        writer.AppendLine();
+        ManagedRaceSiteTable.Write(writer, raceNames, rewriter.RaceSites, member.ContainingType.Name);
+        ManagedWarningRestore.Append(writer, ManagedWarningRestore.Create(declaration));
+        return writer.ToString();
+    }
+
     // [WHY] The lanes of a method that reaches Warp.ActiveMask() wait for each other where a thread-dependent branch
     // ends, at the places where the state machine puts its regions: the lowering for the stacks runs the passes of the
     // state machine up to the regions (AstLoweringPipeline.LowerForStack), so both models meet in the same places

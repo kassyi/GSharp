@@ -2,8 +2,8 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Renames the locals of a macro lambda body (<c>Gpu.GridStrideLoop</c>, <c>Gpu.ForUnroll</c>,
-/// <c>Gpu.SingleThread</c>) that shadow a local or parameter in scope at the macro call, before the managed rewrite
-/// copies the body into the enclosing method.
+/// <c>Gpu.SingleThread</c>, <c>Gpu.SyncGrid</c>) that shadow a local or parameter in scope at the macro call, before
+/// the managed rewrite or the lowering of a barrier copies the body into the enclosing method.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -80,6 +80,29 @@ internal static class ManagedShadowedLocals
             ? body
             : new Rewriter(renames, semanticModel).Visit(body) as TNode
               ?? throw new InvalidOperationException("Renaming the shadowing locals of a macro body removed a node.");
+    }
+
+    /// <summary>
+    /// <paramref name="lambda"/>, the body of the macro call <paramref name="call"/> that is expanded into the method
+    /// (<c>Gpu.SyncGrid</c>, or a <c>Gpu.ForUnroll</c> or <c>Gpu.GridStrideLoop</c> that holds a barrier), with the
+    /// locals that shadow a name in scope at the call renamed (<see cref="Rename"/>), and those of each
+    /// <c>Gpu.SyncGrid(body)</c> inside it, which is expanded into the same block.
+    /// </summary>
+    public static LambdaExpressionSyntax RenameMacroBody(SyntaxNode call, LambdaExpressionSyntax lambda,
+        SemanticModel semanticModel)
+    {
+        var nested = new NestedSyncGridRenamer(semanticModel).Visit(lambda.Body) as CSharpSyntaxNode ?? lambda.Body;
+        return lambda.WithBody(Rename(nested, GetNamesInScope(call, semanticModel), semanticModel));
+    }
+
+    // The body of a Gpu.SyncGrid in the body is a block of the method too (SyncGridBody.Flatten), so its locals are
+    // renamed against the names in scope at that call
+    private sealed class NestedSyncGridRenamer(SemanticModel semanticModel) : CSharpSyntaxRewriter
+    {
+        public override SyntaxNode? VisitExpressionStatement(ExpressionStatementSyntax node) =>
+            SyncGridBody.TryGetBody(node, semanticModel, out var inner)
+                ? node.ReplaceNode(inner, RenameMacroBody(node.Expression, inner, semanticModel))
+                : base.VisitExpressionStatement(node);
     }
 
     private static bool IsLocalFunction(ISymbol symbol) =>

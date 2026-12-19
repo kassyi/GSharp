@@ -17,6 +17,7 @@
 - "ImportedDeviceFunctionTraps (Analysis/ImportedDeviceFunctionTraps.cs) -> DeviceExportTable (Transpiler/DeviceExportTable.cs)"
 - "ImportedDeviceFunctionTraps (Analysis/ImportedDeviceFunctionTraps.cs) -> ImportedDeviceRecord (Transpiler/ImportedDeviceRecord.cs)"
 - "LivenessSplitPlacement (Analysis/Flow/LivenessSplitPlacement.cs) -> SpilledArguments (Lowering/SpilledArguments.cs)"
+- "ManagedMemberAnalysis (Analysis/ManagedMemberAnalysis.cs) -> ManagedRewriteClassifier (Transpiler/Managed/ManagedRewriteClassifier.cs)"
 - "ManagedVersionAnalysis (Analysis/ManagedVersionAnalysis.cs) -> DeviceExportTable (Transpiler/DeviceExportTable.cs)"
 - "ManagedVersionAnalysis (Analysis/ManagedVersionAnalysis.cs) -> FileLocalNames (Transpiler/Managed/FileLocalNames.cs)"
 - "ManagedVersionAnalysis (Analysis/ManagedVersionAnalysis.cs) -> ImportedDeviceRecord (Transpiler/ImportedDeviceRecord.cs)"

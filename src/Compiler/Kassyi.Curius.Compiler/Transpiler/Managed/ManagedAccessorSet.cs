@@ -24,17 +24,42 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// <c>[UnsafeAccessor(UnsafeAccessorKind.Field, Name = "&lt;P&gt;k__BackingField")] private static extern ref F Target(ref S _); internal static ref F Invoke(in S p0) =&gt; ref Target(ref Unsafe.AsRef(in p0));</c>.
 /// </para>
 /// </remarks>
-internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compilation, bool isStackForm = false)
+internal sealed class ManagedAccessorSet
 {
     private const string AttributeNamespace = "global::System.Runtime.CompilerServices.";
+
+    private readonly Compilation _compilation;
+    private readonly IMethodSymbol? _caller;
+    private readonly bool _isStackForm;
+    private readonly ManagedHolderPlan _holderPlan;
+
+    /// <summary>The stubs of the body of <paramref name="caller"/>, nested in the type that holds the body.</summary>
+    public ManagedAccessorSet(IMethodSymbol caller, Compilation compilation, bool isStackForm = false)
+    {
+        _caller = caller;
+        _compilation = compilation;
+        _isStackForm = isStackForm;
+    }
+
+    /// <summary>
+    /// The stubs of a copy of a struct member, nested in the holder class that <paramref name="holder"/> plans
+    /// (<see cref="ManagedMemberHolders"/>).
+    /// </summary>
+    public ManagedAccessorSet(in ManagedHolderPlan holder, Compilation compilation)
+    {
+        _holderPlan = holder;
+        _compilation = compilation;
+    }
 
     private readonly Dictionary<ISymbol, string> _holders = new(SymbolEqualityComparer.Default);
     private readonly ImmutableArray<(ISymbol Target, string TargetName, string Holder)>.Builder _stubs =
         ImmutableArray.CreateBuilder<(ISymbol, string, string)>();
 
-    /// <summary>Whether the body may name <paramref name="callee"/> directly.</summary>
-    public bool IsAccessible(IMethodSymbol callee) =>
-        caller.ContainingType is not { } within || compilation.IsSymbolAccessibleWithin(callee, within);
+    /// <summary>Whether the body may name <paramref name="symbol"/> directly.</summary>
+    public bool IsAccessible(ISymbol symbol) =>
+        _caller is null
+            ? _holderPlan.CanName(symbol, _compilation)
+            : _caller.ContainingType is not { } within || _compilation.IsSymbolAccessibleWithin(symbol, within);
 
     /// <summary>
     /// The callee of a call of <paramref name="callee"/> through its stub, which calls the method named
@@ -71,22 +96,52 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
         );
     }
 
+    /// <summary>
+    /// A reference to <paramref name="field"/> of the struct that <paramref name="receiver"/> (storage) names, for a
+    /// field that the body cannot name:
+    /// <c>global::&lt;holder&gt;.__curius_accessor_&lt;n&gt;.Invoke(in &lt;receiver&gt;)</c>, which returns it by
+    /// reference.
+    /// </summary>
+    public ExpressionSyntax SpellField(IFieldSymbol field, ExpressionSyntax receiver)
+    {
+        var definition = field.OriginalDefinition;
+        var invoke = SpellInvoke(definition, field.ContainingType, field.Name);
+
+        // <invoke>(in <receiver>)
+        return SyntaxFactory.InvocationExpression(
+            invoke,
+            SyntaxFactory.ArgumentList(
+                SyntaxFactory.SingletonSeparatedList(
+                    SyntaxFactory.Argument(receiver).WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.InKeyword))
+                )
+            )
+        );
+    }
+
     // global::<body type>.<holder>[<type arguments>].Invoke, with the stub of <definition> handed out once
     private ExpressionSyntax SpellInvoke(ISymbol definition, INamedTypeSymbol? declaringType, string targetName)
     {
         if (!_holders.TryGetValue(definition, out var holder))
         {
-            var prefix = isStackForm
+            var prefix = _isStackForm
                 ? CuriusInternalNames.StackModel.AccessorPrefix
                 : CuriusInternalNames.ManagedVersion.AccessorPrefix;
-            holder = GlobalCppNames.GetKernelDerivedName(prefix, caller) + "_" +
+            holder = (_caller is null ? prefix : GlobalCppNames.GetKernelDerivedName(prefix, _caller)) + "_" +
                      _stubs.Count.ToString(CultureInfo.InvariantCulture);
             _holders.Add(definition, holder);
             _stubs.Add((definition, targetName, holder));
         }
 
         using var writer = new SourceWriter();
-        writer.AppendFullyQualifiedCsharpName(caller.ContainingType);
+        if (_caller is null)
+        {
+            writer.Append(_holderPlan.FullName);
+        }
+        else
+        {
+            writer.AppendFullyQualifiedCsharpName(_caller.ContainingType);
+        }
+
         writer.Append($".{holder}");
         var typeArguments = GetTypeArguments(declaringType);
         if (typeArguments.Length > 0)
@@ -132,7 +187,11 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
                 }
                 else if (target is IPropertySymbol property)
                 {
-                    WriteFieldStub(writer, property, targetName);
+                    WriteFieldStub(writer, property.Type, property.ContainingType, targetName);
+                }
+                else if (target is IFieldSymbol field)
+                {
+                    WriteFieldStub(writer, field.Type, field.ContainingType, targetName);
                 }
             }
 
@@ -192,19 +251,21 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
     // [WHY] The struct comes by 'in', so that a readonly variable (an in parameter, a ref readonly local) passes as well;
     // the caller reads the field through the reference, or writes it when it passes the result by 'ref', as the device
     // writes the field
-    private static void WriteFieldStub(SourceWriter writer, IPropertySymbol property, string fieldName)
+    private static void WriteFieldStub(SourceWriter writer, ITypeSymbol fieldType, INamedTypeSymbol structType,
+        string fieldName)
     {
         writer.AppendLine(
-            $"[{AttributeNamespace}UnsafeAccessor({AttributeNamespace}UnsafeAccessorKind.Field, Name = \"{fieldName}\")]");
+            $"[{AttributeNamespace}UnsafeAccessor({AttributeNamespace}UnsafeAccessorKind.Field, " +
+            $"Name = \"{fieldName}\")]");
         writer.Append("private static extern ref ");
-        writer.AppendCsharpTypeName(property.Type);
+        writer.AppendCsharpTypeName(fieldType);
         writer.Append(" Target(ref ");
-        writer.AppendCsharpTypeName(property.ContainingType);
+        writer.AppendCsharpTypeName(structType);
         writer.AppendLine(" _);");
         writer.Append("internal static ref ");
-        writer.AppendCsharpTypeName(property.Type);
+        writer.AppendCsharpTypeName(fieldType);
         writer.Append(" Invoke(in ");
-        writer.AppendCsharpTypeName(property.ContainingType);
+        writer.AppendCsharpTypeName(structType);
         writer.AppendLine($" p0) => ref Target(ref {AttributeNamespace}Unsafe.AsRef(in p0));");
     }
 

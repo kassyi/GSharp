@@ -23,6 +23,7 @@ internal static class DiagnosticRuleRegistry
         KernelSignatureRule.Instance,
         LinqNotSupportedRule.Instance,
         ManualEnumeratorRule.Instance,
+        ManagedStructMemberCopyRule.Instance,
         ManualUnmanagedAllocationRule.Instance,
         MathClampBoundsRule.Instance,
         OversizedSharedMemoryTargetRule.Instance,

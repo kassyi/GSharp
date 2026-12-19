@@ -13,6 +13,11 @@ public class SharedMemoryTypeKeyScopeAnalyzerTests : TranspilerTestBase
     private const string OutsideScope = "Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs";
     private const string InScope = "Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseInScopeKernels.cu.cs";
 
+    private const string OperatorOutsideScope =
+        "Analyzers/SharedMemoryTypeKeyScope/TypeKeyedOperatorOutsideScopeKernels.cu.cs";
+
+    private const string OperatorInScope = "Analyzers/SharedMemoryTypeKeyScope/TypeKeyedOperatorInScopeKernels.cu.cs";
+
     private static readonly SharedMemoryTypeKeyScopeAnalyzer s_analyzer = new();
 
     [Fact]
@@ -46,6 +51,34 @@ public class SharedMemoryTypeKeyScopeAnalyzerTests : TranspilerTestBase
     public async Task TypeKeyedUses_InTheScopeOfTheirClosedStruct_HaveNoDiagnostics()
     {
         await GeneratorTestRunner.TestAnalyzer(InScope, s_analyzer)
+                               .WithDialect("Cpu")
+                               .ReportsNoDiagnosticsAsync();
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task TypeKeyedOperators_WithoutAnExpressionToWrap_ReportCURI0128()
+    {
+        var diagnostics = await GeneratorTestRunner.TestAnalyzer(OperatorOutsideScope, s_analyzer)
+                                                   .WithDialect("Cpu")
+                                                   .GetDiagnosticsAsync();
+
+        // In order: a conversion in the operator of another closed struct, a foreach element, a ref struct result and
+        // a spread element
+        // mutant: no operation action (all four are missing); no spread row (the last is missing)
+        Assert.All(diagnostics, diagnostic => Assert.Equal("CURI0128", diagnostic.Id));
+        Assert.Equal(
+            [
+                "029:22-029:32", "067:9-070:10", "082:38-082:42", "091:23-091:33"
+            ],
+            diagnostics.Select(diagnostic => Describe(diagnostic)).OrderBy(line => line, StringComparer.Ordinal));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public async Task TypeKeyedOperators_InTheScopeOfTheirClosedStruct_HaveNoDiagnostics()
+    {
+        await GeneratorTestRunner.TestAnalyzer(OperatorInScope, s_analyzer)
                                .WithDialect("Cpu")
                                .ReportsNoDiagnosticsAsync();
     }

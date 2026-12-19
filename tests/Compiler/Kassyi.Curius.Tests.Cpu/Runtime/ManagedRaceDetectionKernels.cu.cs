@@ -22,6 +22,19 @@ public struct RaceDetectionPoint
     public int Y { get; set; }
 }
 
+/// <summary>An element with a field and a readonly set accessor, which cannot change the field.</summary>
+public struct RaceReadonlySetterPoint
+{
+    public int FieldX;
+    public int[] Sink;
+
+    public int Mirror
+    {
+        get => FieldX;
+        readonly set => Sink[0] = value;
+    }
+}
+
 /// <summary>
 /// Kernels that the race detector of the managed path judges (<see cref="ManagedRaceDetectionTests"/>): each one is
 /// either free of a data race or has exactly the race its comment names, so that the detector is right when a launch
@@ -124,6 +137,18 @@ public static partial class ManagedRaceDetectionKernels
         if (t < 2)
         {
             a[0].FieldX = t;
+        }
+    }
+
+    // Thread 0 sets a property of an element through its readonly set accessor and thread 1 does the same to another
+    // element: no race
+    [GpuKernel]
+    public static void ReadonlySetterOfOwnElementKernel(RaceReadonlySetterPoint[] a)
+    {
+        int t = ThreadIndex.X;
+        if (t < 2)
+        {
+            a[t].Mirror = t + 1;
         }
     }
 

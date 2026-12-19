@@ -28,6 +28,16 @@ public class GpuKernelGenerator : IIncrementalGenerator
     /// <summary>The tracking name of the input of the output that emits each class's managed device state machines.</summary>
     public const string DeviceStateMachinesTrackingName = "GpuDeviceStateMachinesInput";
 
+    /// <summary>
+    /// The tracking name of the step that finds the structs with a member to copy for the managed path (#1073). It reads
+    /// the syntax only; the holder classes are rendered from the compilation on every edit
+    /// (<see cref="ManagedMemberHoldersTrackingName"/>).
+    /// </summary>
+    public const string ManagedMemberSitesTrackingName = "GpuManagedMemberSites";
+
+    /// <summary>The tracking name of the input of the output that emits the holder classes of the struct members (#1073).</summary>
+    public const string ManagedMemberHoldersTrackingName = "GpuManagedMemberHoldersInput";
+
     /// <summary>The tracking name of the input of the output that writes the AOT artifact.</summary>
     public const string AotArtifactTrackingName = "GpuAotArtifactInput";
 
@@ -272,6 +282,22 @@ public class GpuKernelGenerator : IIncrementalGenerator
             .SelectMany(static (input, _) =>
                 DeviceStateMachineGroups.Create(GetDistinctDeviceMethods(input.Left), input.Right.Devices));
         StateMachineFallbackPipeline.Register(context, allKernels, allDevices, stackForms, configProvider);
+
+        // A member of a user struct that the managed path runs as a copy (a Dispose that holds an operator macro, #1073) is
+        // copied into a static class beside the struct. The copies depend on the device functions and members they call
+        // in other files, so they are rendered from the compilation, on each edit; the output compares by text
+        var managedMemberHolders = context.SyntaxProvider
+            .CreateSyntaxProvider(
+                predicate: static (node, _) => ManagedMemberHolders.IsCandidate(node),
+                transform: static (ctx, _) => new ManagedMemberSite(ctx.Node.SyntaxTree, ctx.Node.Span))
+            .WithTrackingName(ManagedMemberSitesTrackingName)
+            .Collect()
+            .Combine(context.CompilationProvider)
+            .Select(static (input, _) => ManagedMemberHolders.Render(input.Left, input.Right,
+                ReferencesAssembly(input.Right, WrapperEmitter.StackLinqAssemblyName)));
+        context.RegisterSourceOutput(
+            managedMemberHolders.Combine(configProvider).Combine(hasKernels).WithTrackingName(ManagedMemberHoldersTrackingName),
+            static (spc, input) => EmitManagedMemberHolders(spc, input.Left.Left, input.Left.Right, input.Right));
 
         // The on-demand prelude headers that the kernel sources need (a string, for one); equal across edits that keep them
         var kernelMarks = allKernels.Combine(configProvider)
@@ -777,6 +803,22 @@ public class GpuKernelGenerator : IIncrementalGenerator
         context.AddSource(group.Class.HintName[..^".g.cs".Length] + ".DeviceStateMachines.g.cs",
             SourceText.From(WrapperEmitter.GenerateDeviceStateMachines(group.Class, sources, referencesStackLinq),
                 Encoding.UTF8));
+    }
+
+    // The holder classes of the struct members that the managed fallback calls (ManagedMemberHolders); the gate is the one
+    // of the state machines of the device functions, which call them
+    private static void EmitManagedMemberHolders(SourceProductionContext context,
+        EquatableArray<ManagedMemberSource> holders, GeneratorConfig config, bool hasKernels)
+    {
+        if (!config.ExportDeviceCode && (!hasKernels || config.IsCuda))
+        {
+            return;
+        }
+
+        foreach (var holder in holders)
+        {
+            context.AddSource(holder.HintName, SourceText.From(holder.Text, Encoding.UTF8));
+        }
     }
 
     private static bool ReferencesAssembly(Compilation compilation, string assemblyName)
