@@ -446,7 +446,8 @@ function foundByProblem(command, dialect) {
 // has to show the result with them on. Each issue is judged by its own title, body and body file (read from the
 // directory that command runs in); a body read from stdin (--body-file -) is not known here and counts as empty.
 const diagnosticClaim = /\b(?:no|without(?: a| any)?)(?: Curius)? diagnostics?\b|\bworks on (?:the )?(?:CUDA|GPU)\b/i;
-const analyzerEvidence = /\bCURI\d{4}\b|\banalyzers? on\b/i;
+// A GSH#### ID is what a build from before the Curius rename (#2797) reports, so it counts as evidence too. (curius-rename: keep)
+const analyzerEvidence = /\b(?:CURI|GSH)\d{4}\b|\banalyzers? on\b/i; // curius-rename: keep
 function diagnosticClaimProblem(command, dialect, cwd) {
     return firstIssueCreateProblem(command, dialect, ({ labels, title, body, bodyFile }, dir) => {
         if (!labels.flatMap(l => l.split(',')).some(l => l.trim().toLowerCase() === 'bug')) return null;
@@ -457,7 +458,7 @@ function diagnosticClaimProblem(command, dialect, cwd) {
             : 'The issue says a form gets no diagnostic or works on CUDA or the GPU, but shows no analyzer result. '
                 + 'Analyzers are off under tests/ (.editorconfig [tests/**]), so build the repro outside tests/ with '
                 + 'analyzers on, and quote the CURI diagnostics it reports, or write "Analyzers on: no diagnostic" '
-                + 'in the body.';
+                + 'in the body. A GSH ID quoted from a build before the Curius rename counts too.'; // curius-rename: keep
     }, cwd);
 }
 
@@ -646,6 +647,11 @@ function selfTest() {
         test('diagnostic claim: a CURI id or "Analyzers on" in the body is allowed', () => {
             assert.strictEqual(hook(`${feature} --body "No diagnostic; CURI0003 is reported for the other form"`), null);
             assert.strictEqual(hook(`${feature} --body-file tmp/claim-shown.md`), null);
+        });
+        test('diagnostic claim: a GSH id quoted from a build before the rename is allowed', () => { // curius-rename: keep
+            const formerId = 'GSH0003'; // curius-rename: keep
+            assert.strictEqual(hook(`${feature} --body "No diagnostic at head; the commit before the rename reports ${formerId}"`), null);
+            assert.ok(claimDenied(`${feature} --body "No diagnostic; see GSHX0003"`)); // curius-rename: keep
         });
         test('diagnostic claim: the M2 milestone name and other commands are not a claim', () => {
             assert.strictEqual(hook(`${feature} --milestone ${'"M2 Build Failures & Missing Diagnostics"'} --body y`), null);

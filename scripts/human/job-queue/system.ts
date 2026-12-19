@@ -5,7 +5,17 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { createRequire } from "node:module";
-import { KillGraceMs, PortVariable, StateDirectoryVariable } from "./constants.ts";
+import {
+  KeepBuildServersWarmVariable,
+  KillGraceMs,
+  MemoryHeadroomVariable,
+  MemoryVariable,
+  MemoryWatchVariable,
+  PolicyVariable,
+  PortVariable,
+  SlotsVariable,
+  StateDirectoryVariable,
+} from "./constants.ts";
 import { findMarkedProcesses, stopMarkedWindows } from "./command-marker.ts";
 import { errorCode, errorMessage } from "./history.ts";
 import type { MainCheckoutModule, ProcessEntry, ProcessLivenessModule } from "./lib/types.ts";
@@ -75,6 +85,12 @@ export function currentSchedulerFiles(configPath: string): SchedulerFiles {
 const FormerQueueVariables = [
   ["GSHARP_JOB_QUEUE_STATE_DIR", StateDirectoryVariable], // curius-rename: keep
   ["GSHARP_JOB_QUEUE_PORT", PortVariable], // curius-rename: keep
+  ["GSHARP_JOB_QUEUE_SLOTS", SlotsVariable], // curius-rename: keep
+  ["GSHARP_JOB_QUEUE_MEMORY_MB", MemoryVariable], // curius-rename: keep
+  ["GSHARP_JOB_QUEUE_POLICY", PolicyVariable], // curius-rename: keep
+  ["GSHARP_JOB_QUEUE_MEMORY_WATCH", MemoryWatchVariable], // curius-rename: keep
+  ["GSHARP_JOB_QUEUE_MEMORY_HEADROOM", MemoryHeadroomVariable], // curius-rename: keep
+  ["GSHARP_JOB_QUEUE_REMOTE_WARM_SERVERS", KeepBuildServersWarmVariable], // curius-rename: keep
 ] as const;
 
 /**

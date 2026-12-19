@@ -72,7 +72,7 @@ function checkShellHelpers(): void {
   checkFormerQueueVariables();
 }
 
-/** A state-directory or port override under the former project name is refused, not ignored. */
+/** A queue setting under the former project name is refused, not ignored. */
 function checkFormerQueueVariables(): void {
   assert.strictEqual(formerQueueVariableError({}), null);
   assert.strictEqual(formerQueueVariableError({ CURIUS_JOB_QUEUE_PORT: "47001" }), null);
@@ -81,6 +81,12 @@ function checkFormerQueueVariables(): void {
   assert.strictEqual(formerQueueVariableError({ [formerStateDir]: "" }), null, "an empty value counts as unset");
   assert.match(formerQueueVariableError({ [formerStateDir]: "/tmp/q" }) ?? "", /reads CURIUS_JOB_QUEUE_STATE_DIR/);
   assert.match(formerQueueVariableError({ [formerPort]: "47001" }) ?? "", /reads CURIUS_JOB_QUEUE_PORT/);
+  const settings = ["SLOTS", "MEMORY_MB", "POLICY", "MEMORY_WATCH", "MEMORY_HEADROOM", "REMOTE_WARM_SERVERS"];
+  for (const setting of settings) {
+    const former = `GSHARP_JOB_QUEUE_${setting}`; // curius-rename: keep
+    const refusal = `${former} is set, but Curius reads CURIUS_JOB_QUEUE_${setting}.`;
+    assert.ok(formerQueueVariableError({ [former]: "0" })?.startsWith(refusal), setting);
+  }
 }
 
 /** The hardware defaults that follow the machine and configured pool ratios. */
