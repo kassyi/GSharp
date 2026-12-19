@@ -64,6 +64,7 @@ const allSteps = [
   'sanitized-linux', // ~4m on remote Ubuntu worker, ~7m44s in WSL (ASan + UBSan)
   'stability', // 3h04m (--stability 3h)
   'coverage', // 3m11s
+  'cuda-both-stacks', // ~9m (build 5m14s, tests 3m26s); Tests.Cuda with both CPU paths on stacks
   'mutate-compiler', // 16h50m (CPU-only; runs in parallel with GPU lane in an isolated worktree)
   'mutate-gpumath', // 8h47m (in the parallel GPU lane)
   'mutate-compiler-cuda', // 1h15m (build 2m13s); CPU-only snapshot tests, serial in the GPU lane
@@ -71,7 +72,9 @@ const allSteps = [
 
 const stepAliases = { 'sanitized-wsl': 'sanitized-linux' };
 const benchStepNames = new Set(['bench-generator', 'bench-compute', 'bench-pi']);
-const gpuLaneStepNames = new Set(['fuzz', 'stability', 'coverage', 'mutate-gpumath', 'mutate-compiler-cuda']);
+const gpuLaneStepNames = new Set([
+  'fuzz', 'stability', 'coverage', 'cuda-both-stacks', 'mutate-gpumath', 'mutate-compiler-cuda',
+]);
 
 // P:\a\b -> /mnt/p/a/b, for running the same checkout inside WSL.
 function toWslPath(windowsPath) {
@@ -201,6 +204,10 @@ function buildSteps(options, outDir, isolateMutateCompiler) {
       { gpu: true, lane: 'gpu', target: 'local:gpu' },
     ),
     coverage: queuedStep(['--gpu-exclusive'], 'just', ['test-coverage'], { gpu: true, lane: 'gpu', target: 'local:gpu' }),
+    'cuda-both-stacks': queuedStep(
+      ['--gpu-exclusive'], 'just', ['test-cuda-both-stacks'],
+      { gpu: true, lane: 'gpu', target: 'local:gpu' },
+    ),
     'mutate-compiler': queuedStep(
       isolateMutateCompiler ? ['--local', '--weight', String(ParallelMutateCompilerWeight)] : ['--local'],
       'node',

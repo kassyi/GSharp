@@ -71,6 +71,13 @@ diff-barrier-models models="native" *args="":
 time-barrier-models runs="3" config="Release" *args="":
     {{queue}} -- node scripts/human/time-barrier-models.js --runs "{{runs}}" --config "{{config}}" {{args}}
 
+# Tests.Cuda with both CPU paths on stacks (CURIUS_BOTH_STACKS), in an output folder of its own: the CUDA runs of the
+# forms only the stacks keep, compared with the C# oracle. The GPU alone: a -p: build is not a shared form
+test-cuda-both-stacks *args="":
+    {{queue}} --gpu-exclusive -- dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda/Kassyi.Curius.Tests.Cuda.csproj \
+        -p:CuriusNativeBarrierModel=Stack -p:CuriusManagedBarrierModel=Stack -p:CuriusOutputVariant=both-stack \
+        --filter "{{normal_tests}}" {{blame_crash}} {{args}}
+
 # Differential tests: C# oracle vs CUDA
 test-differential-cuda *args="":
     {{queue}} --gpu -- dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda/Kassyi.Curius.Tests.Cuda.csproj \
