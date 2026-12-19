@@ -102,20 +102,16 @@ internal static class CrossBarrierChecks
             return;
         }
 
-        var hasLiftedCandidate = false;
         foreach (var local in locals)
         {
             if (local.Descriptor.Id == CuriusDiagnostics.IteratorBodyConstructNotSupported.Id)
             {
                 scan.Context.ReportDiagnostic(local.Descriptor, local.Location, local.Name);
             }
-            else
-            {
-                hasLiftedCandidate = true;
-            }
         }
 
-        if (!hasLiftedCandidate || scan.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(scan.Method) is not { } method)
+        var held = StateMachineOnlyFormFinder.OfHeldLocals(locals);
+        if (held.IsEmpty || scan.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(scan.Method) is not { } method)
         {
             return;
         }
@@ -126,21 +122,21 @@ internal static class CrossBarrierChecks
             return;
         }
 
-        foreach (var local in locals)
+        foreach (var finding in held)
         {
-            if (local.Descriptor.Id == CuriusDiagnostics.CrossBarrierRefStructProhibited.Id)
+            if (finding.Form == StateMachineOnlyForm.HeldRefStruct)
             {
                 scan.Context.ReportDiagnostic(
-                    local.Descriptor,
-                    local.Location,
-                    local.Name,
+                    CuriusDiagnostics.CrossBarrierRefStructProhibited,
+                    finding.Location,
+                    finding.Name,
                     StackOnlyExecution.FormatRefStructReason(method, reason, models));
             }
-            else if (local.Descriptor.Id == CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id)
+            else
             {
                 scan.Context.ReportDiagnostic(
-                    local.Descriptor,
-                    local.Location,
+                    CuriusDiagnostics.CrossBarrierLocalPointerProhibited,
+                    finding.Location,
                     StackOnlyExecution.FormatLocalPointerReason(method, reason, models));
             }
         }

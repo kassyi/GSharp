@@ -47,20 +47,17 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
         }
 
         var sites = ImmutableArray.CreateBuilder<HeldRefLocalSite>();
-        foreach (var held in lowered.HeldRefLocals)
+        foreach (var finding in StateMachineOnlyFormFinder.FindHeldRefForms(lowered, semanticModel))
         {
-            if (!held.IsReportedLive)
+            // A finding of the lowering always has its node (HeldRefLocal: the ref local; HeldRefStruct: the span)
+            if (finding.Node is not { } node)
             {
-                sites.Add(Create(held.Declarator, semanticModel));
+                continue;
             }
-        }
 
-        foreach (var span in lowered.SpansAcrossStates)
-        {
-            sites.Add(Create(span, semanticModel) with
-            {
-                SpanName = span.Identifier.ValueText
-            });
+            sites.Add(finding.Form == StateMachineOnlyForm.HeldRefStruct
+                ? Create(node, semanticModel) with { SpanName = finding.Name }
+                : Create(node, semanticModel));
         }
 
         foreach (var (location, jump) in
@@ -149,6 +146,26 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
             .FirstOrDefault(Path, static (tree, path) => tree.FilePath == path);
     }
 
+    /// <summary>
+    /// Where CURI0003 or CURI0039 is reported for the declarator <paramref name="declarator"/> of a lowered body: the
+    /// identifier it declares, in the user's source (<see cref="SemanticModelExtensions.GetReportLocation"/>).
+    /// </summary>
+    internal static Location IdentifierLocation(SyntaxNode declarator, SemanticModel semanticModel) =>
+        NarrowToIdentifier(semanticModel.GetReportLocation(declarator));
+
+    private static Location NarrowToIdentifier(Location location) =>
+        location.SourceTree is { } tree ? Location.Create(tree, IdentifierSpan(tree, location.SourceSpan)) : location;
+
+    // The identifier of the declarator (<name> = <initializer>), or of the foreach statement whose iteration variable
+    // ForEachRewriter declared, at span; otherwise span
+    private static TextSpan IdentifierSpan(SyntaxTree tree, TextSpan span) =>
+        tree.GetRoot().FindNode(span) switch
+        {
+            VariableDeclaratorSyntax declarator => declarator.Identifier.Span,
+            ForEachStatementSyntax forEach => forEach.Identifier.Span,
+            _ => span
+        };
+
     // The site of <node> at its report location. A node of a closed copy of a generic declaration reports in the user's
     // tree, which the derived compilation of the copy does not hold: the ordinal is that of the copy's tree, which
     // replaced the user's tree at the same position, so that a tree without a path is still found
@@ -170,12 +187,7 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
             return new HeldRefLocalSite("", -1, default, default);
         }
 
-        var span = tree.GetRoot().FindNode(location.SourceSpan) switch
-        {
-            VariableDeclaratorSyntax declarator => declarator.Identifier.Span,
-            ForEachStatementSyntax forEach => forEach.Identifier.Span,
-            _ => location.SourceSpan
-        };
+        var span = IdentifierSpan(tree, location.SourceSpan);
         var lineSpan = tree.GetLineSpan(span);
         var ordinal = SemanticModelExtensions.GetSyntaxTreeOrdinal(compilation, tree);
         return new HeldRefLocalSite(lineSpan.Path, ordinal, span, lineSpan.Span);

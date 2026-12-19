@@ -101,45 +101,15 @@ internal sealed class CapturedVariableOutlivesScopeRule : ISyntaxValidationRule<
             return;
         }
 
-        var tracked = ImmutableArray.CreateBuilder<ISymbol>();
-        foreach (var copy in plans.Copies)
-        {
-            tracked.Add(copy.Variable);
-            if (copy.Holder != null)
-            {
-                tracked.Add(copy.Holder);
-            }
-        }
-
-        // Without liveness (the body does not bind), every variable may be in the frame
-        var live = new MethodFlowGraph(context.SemanticModel, method).TryGetLiveness(out var graph, out var liveness)
-            ? CrossBarrierLiveness.FindLiveAcrossSplit(graph, liveness, tracked)
-            : null;
         var kind = symbol.HasAttribute(KnownAttributes.GpuKernel) ? "kernel" : "device function";
-        var reported = new HashSet<(SyntaxNode, ISymbol)>();
-        var next = 0;
-        foreach (var copy in plans.Copies)
+        foreach (var finding in StateMachineOnlyFormFinder.FindCapturedCopies(method, plans, context.SemanticModel))
         {
-            // Unknown liveness counts as in the frame
-            var inFrame = live is null;
-            if (live is not null)
-            {
-                inFrame = live[next++];
-                if (copy.Holder != null)
-                {
-                    inFrame |= live[next++];
-                }
-            }
-
-            if (inFrame && reported.Add((copy.Node, copy.Variable)))
-            {
-                context.ReportDiagnostic(
-                    CuriusDiagnostics.CapturedVariableOutlivesScope,
-                    copy.Node,
-                    copy.Variable.Name,
-                    $"and the {kind} '{KernelHostNames.GetMessageName(symbol)}' runs on the CPU state machine, " +
-                    $"which keeps '{copy.Variable.Name}' in its frame ({reason.Sentence})");
-            }
+            context.ReportDiagnostic(
+                CuriusDiagnostics.CapturedVariableOutlivesScope,
+                finding.Location,
+                finding.Name,
+                $"and the {kind} '{KernelHostNames.GetMessageName(symbol)}' runs on the CPU state machine, " +
+                $"which keeps '{finding.Name}' in its frame ({reason.Sentence})");
         }
     }
 }

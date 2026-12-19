@@ -514,6 +514,58 @@ public class CrossAssemblyDiagnosticsTests
         Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "managed state machine"));
     }
 
+    // The finder of the forms that only the state machine cannot keep finds the use of a stack-only library function
+    // where the analyzer reports it, and also when both CPU barrier models are Stack, where nothing is reported: the
+    // form exists whatever the models, only the report depends on them. A CUDA kernel calls its CUDA text, so it has
+    // none
+    [Theory]
+    [InlineData("Cpu", null, 1)]
+    [InlineData("Cpu", "Stack", 1)]
+    [InlineData("Cuda", null, 0)]
+    [Scenario(TestScenario.SadPath)]
+    public async Task FindInSource_StackOnlyImportedFunction_FindsTheUseWhereTheAnalyzerReportsIt(
+        string dialect,
+        string? models,
+        int expected)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_library,
+            HandWrittenExportRecords.Read(Folder + "HandWrittenStackOnlyRecord.cs"));
+        var compilation = DeviceLibraryBuilder.CreateConsumer(ConsumerOfTwiceOnly(), library);
+        var isCuda = dialect == "Cuda";
+        var tree = compilation.SyntaxTrees.Single(static tree =>
+            tree.FilePath.EndsWith("consumer.cs", StringComparison.Ordinal));
+        var model = compilation.GetSemanticModel(tree);
+        var context = new StateMachineOnlySourceContext(BuildsCpuPaths: !isCuda, IsCuda: isCuda,
+            NeedsManagedStateMachines: !isCuda);
+
+        var findings = tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
+            .SelectMany(method => StateMachineOnlyFormFinder.FindInSource(method, model, context))
+            .Where(static finding => finding.Form == StateMachineOnlyForm.StackOnlyImport)
+            .ToArray();
+
+        Assert.Equal(expected, findings.Length);
+        Assert.All(findings, static finding =>
+        {
+            var span = finding.Location.GetLineSpan().Span;
+            Assert.Equal((11, 43, 11, 48),
+                (span.Start.Line + 1, span.Start.Character + 1, span.End.Line + 1, span.End.Character + 1));
+            Assert.Equal("LibMath.Twice", finding.Name);
+            Assert.Equal("XasmLib", finding.Detail);
+        });
+
+        // With both models on the stacks the same consumer is reported by nothing
+        var options = models is null
+            ? null
+            : new Dictionary<string, string>
+            {
+                ["build_property.CuriusNativeBarrierModel"] = models,
+                ["build_property.CuriusManagedBarrierModel"] = models
+            };
+        var diagnostics = await RunAsync(dialect, compilation, options);
+        Assert.Equal(models is null ? expected : 0,
+            diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "runs only on the stack models").Count);
+    }
+
     // The consumer without the struct use (the hand-written library records only Twice)
     private static string ConsumerOfTwiceOnly() =>
         s_consumer

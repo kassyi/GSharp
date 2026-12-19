@@ -205,30 +205,32 @@ internal static class HeldRefLocalReports
     {
         foreach (var target in targets)
         {
-            foreach (var local in CrossBarrierLocals.Find(target.Declaration, target.Model))
+            foreach (var finding in StateMachineOnlyFormFinder.FindHeldLocals(target.Declaration, target.Model))
             {
-                if (local.Descriptor.Id == CuriusDiagnostics.IteratorBodyConstructNotSupported.Id ||
-                    !reported.Add((local.Descriptor.Id, local.Location)))
+                var descriptor = finding.Form == StateMachineOnlyForm.HeldRefStruct
+                    ? CuriusDiagnostics.CrossBarrierRefStructProhibited
+                    : CuriusDiagnostics.CrossBarrierLocalPointerProhibited;
+                if (!reported.Add((descriptor.Id, finding.Location)))
                 {
                     continue;
                 }
 
-                if (local.Descriptor.Id == CuriusDiagnostics.CrossBarrierRefStructProhibited.Id)
+                if (finding.Form == StateMachineOnlyForm.HeldRefStruct)
                 {
                     context.ReportDiagnostic(Diagnostic.Create(
-                        local.Descriptor,
-                        local.Location,
-                        local.Name,
+                        descriptor,
+                        finding.Location,
+                        finding.Name,
                         StackOnlyExecution.FormatSafetyNetRefStructReason(
                             target.Context.KernelMessageName,
                             target.Context.PathLabel,
                             target.Context.WhySentence)));
                 }
-                else if (local.Descriptor.Id == CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id)
+                else
                 {
                     context.ReportDiagnostic(Diagnostic.Create(
-                        local.Descriptor,
-                        local.Location,
+                        descriptor,
+                        finding.Location,
                         StackOnlyExecution.FormatSafetyNetLocalPointerReason(
                             target.Context.KernelMessageName,
                             target.Context.PathLabel,

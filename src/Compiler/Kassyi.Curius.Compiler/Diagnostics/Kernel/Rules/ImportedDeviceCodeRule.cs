@@ -35,58 +35,108 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         CuriusDiagnostics.DeviceExportUnusable,
         CuriusDiagnostics.DeviceExportNameCollision);
 
-    public void Analyze(InvocationExpressionSyntax node, ref ValidationContext context)
-    {
-        if (context.SemanticModel.GetSymbol(node) is not IMethodSymbol symbol)
-        {
-            return;
-        }
-
-        var location = node.Expression switch
-        {
-            MemberAccessExpressionSyntax access => access.Name.GetLocation(),
-            _ => node.Expression.GetLocation()
-        };
-        CheckCall(symbol, location, ref context);
-    }
+    public void Analyze(InvocationExpressionSyntax node, ref ValidationContext context) => CheckUses(node, ref context);
 
     // The Add that C# calls for each element of a collection expression of a struct is a call like a written one, and
     // the user-defined conversion it calls on each item of a spread element a conversion like a written one
-    public void Analyze(CollectionExpressionSyntax node, ref ValidationContext context)
-    {
-        foreach (var call in ImplicitAddCalls.Of(node, context.SemanticModel))
-        {
-            if (call.ItemConversion is { } conversion)
-            {
-                CheckConversion(conversion, call.Site.GetLocation(), ref context);
-            }
+    public void Analyze(CollectionExpressionSyntax node, ref ValidationContext context) => CheckUses(node, ref context);
 
-            CheckCall(call.Add, call.Site.GetLocation(), ref context);
+    // A constructor with a body runs it in C#; the struct's record brings the emitted constructor. A target-typed
+    // new(...) is a creation as well; both are reported at their new keyword
+    public void Analyze(BaseObjectCreationExpressionSyntax node, ref ValidationContext context) =>
+        CheckUses(node, ref context);
+
+    // A computed property is a member function of the struct's definition, which the struct's record brings
+    public void Analyze(MemberAccessExpressionSyntax node, ref ValidationContext context) =>
+        CheckUses(node, ref context);
+
+    // A user-defined conversion operator (implicit or explicit), or the operator true that a condition calls, of an
+    // imported struct comes with the struct's record. An implicit operator macro conversion of a ref struct has none:
+    // the consumer writes its first-field member itself, as ImportedStructMembers and the exporter leave it out
+    public void Analyze(MethodDeclarationSyntax node, ref ValidationContext context) => CheckUses(node, ref context);
+
+    /// <summary>
+    /// The uses of device code of another assembly at <paramref name="node"/>, each with the declaration its record is
+    /// found by, the declaration its message names and where it is reported: the one list of what this rule checks,
+    /// which the rule reports and <see cref="FindStackOnlyUses"/> asks. Empty for a node of any other kind than the
+    /// ones <see cref="GpuKernelValidationWalker"/> gives to the rule.
+    /// </summary>
+    internal static ImmutableArray<ImportedUse> FindUses(SyntaxNode node, SemanticModel model)
+    {
+        UseList uses = default;
+        switch (node)
+        {
+            case InvocationExpressionSyntax invocation when model.GetSymbol(invocation) is IMethodSymbol symbol:
+                var location = invocation.Expression switch
+                {
+                    MemberAccessExpressionSyntax access => access.Name.GetLocation(),
+                    _ => invocation.Expression.GetLocation()
+                };
+                AddCall(symbol, location, model, ref uses);
+                break;
+            case CollectionExpressionSyntax collection:
+                foreach (var call in ImplicitAddCalls.Of(collection, model))
+                {
+                    if (call.ItemConversion is { } conversion)
+                    {
+                        AddConversion(conversion, call.Site.GetLocation(), model, ref uses);
+                    }
+
+                    AddCall(call.Add, call.Site.GetLocation(), model, ref uses);
+                }
+
+                break;
+            case BaseObjectCreationExpressionSyntax creation:
+                AddCreation(creation, model, ref uses);
+                break;
+            case MemberAccessExpressionSyntax memberAccess when
+                model.GetSymbol(memberAccess) is IPropertySymbol { IsStatic: false } property &&
+                property.ContainingType is { } type && StructAbiMembers.HasAccessorFunctions(property) &&
+                IsImportedStruct(type, model.Compilation):
+                uses.Add(new ImportedUse(type, type, memberAccess.Name.GetLocation()));
+                break;
+            case MethodDeclarationSyntax method:
+                AddOperatorUses(method, model, ref uses);
+                break;
+            case LocalDeclarationStatementSyntax local when local.UsingKeyword.IsKind(SyntaxKind.UsingKeyword):
+                AddDisposed(local.Declaration.Type, local.UsingKeyword.GetLocation(), model, ref uses);
+                break;
+            case VariableDeclarationSyntax { Parent: UsingStatementSyntax statement } declaration:
+                AddDisposed(declaration.Type, statement.UsingKeyword.GetLocation(), model, ref uses);
+                break;
+        }
+
+        return uses.ToImmutable();
+    }
+
+    private static void CheckUses(SyntaxNode node, ref ValidationContext context)
+    {
+        foreach (var use in FindUses(node, context.SemanticModel))
+        {
+            Check(use.Symbol, use.Named, use.Location, ref context);
         }
     }
 
     // An iterator of another assembly is CURI0003 (it is expanded where it is enumerated, from its body)
-    private static void CheckCall(IMethodSymbol symbol, Location location, ref ValidationContext context)
+    private static void AddCall(IMethodSymbol symbol, Location location, SemanticModel model, ref UseList uses)
     {
         var function = (symbol.ReducedFrom ?? symbol).OriginalDefinition;
         if (!function.HasAttribute(KnownAttributes.GpuDeviceFunction) ||
-            !DeviceExportTable.IsOutside(function, context.SemanticModel.Compilation) ||
+            !DeviceExportTable.IsOutside(function, model.Compilation) ||
             IteratorTypeResolver.IsExternalIteratorCandidate(function))
         {
             return;
         }
 
-        Check(function, function, location, ref context);
+        uses.Add(new ImportedUse(function, function, location));
     }
 
-    // A constructor with a body runs it in C#; the struct's record brings the emitted constructor. A target-typed
-    // new(...) is a creation as well; both are reported at their new keyword
-    public void Analyze(BaseObjectCreationExpressionSyntax node, ref ValidationContext context)
+    private static void AddCreation(BaseObjectCreationExpressionSyntax node, SemanticModel model, ref UseList uses)
     {
-        if (context.SemanticModel.GetSymbol(node) is IMethodSymbol { IsImplicitlyDeclared: false } constructor &&
-            constructor.ContainingType is { } type && IsImportedStruct(type, context.SemanticModel.Compilation))
+        if (model.GetSymbol(node) is IMethodSymbol { IsImplicitlyDeclared: false } constructor &&
+            constructor.ContainingType is { } type && IsImportedStruct(type, model.Compilation))
         {
-            Check(constructor, type, node.NewKeyword.GetLocation(), ref context);
+            uses.Add(new ImportedUse(constructor, type, node.NewKeyword.GetLocation()));
         }
 
         // The Add that C# calls for each element of a collection initializer is a call like a written one
@@ -101,31 +151,17 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
                 initializer.IsKind(SyntaxKind.CollectionInitializerExpression) &&
                 initializer.FirstAncestorOrSelf<BaseObjectCreationExpressionSyntax>() == node)
             {
-                foreach (var call in ImplicitAddCalls.Of(initializer, context.SemanticModel))
+                foreach (var call in ImplicitAddCalls.Of(initializer, model))
                 {
-                    CheckCall(call.Add, call.Site.GetLocation(), ref context);
+                    AddCall(call.Add, call.Site.GetLocation(), model, ref uses);
                 }
             }
         }
     }
 
-    // A computed property is a member function of the struct's definition, which the struct's record brings
-    public void Analyze(MemberAccessExpressionSyntax node, ref ValidationContext context)
+    private static void AddOperatorUses(MethodDeclarationSyntax node, SemanticModel model, ref UseList uses)
     {
-        if (context.SemanticModel.GetSymbol(node) is IPropertySymbol { IsStatic: false } property &&
-            property.ContainingType is { } type && StructAbiMembers.HasAccessorFunctions(property) &&
-            IsImportedStruct(type, context.SemanticModel.Compilation))
-        {
-            Check(type, type, node.Name.GetLocation(), ref context);
-        }
-    }
-
-    // A user-defined conversion operator (implicit or explicit), or the operator true that a condition calls, of an
-    // imported struct comes with the struct's record. An implicit operator macro conversion of a ref struct has none: the
-    // consumer writes its first-field member itself, as ImportedStructMembers and the exporter leave it out
-    public void Analyze(MethodDeclarationSyntax node, ref ValidationContext context)
-    {
-        if (context.SemanticModel.GetOperation(node) is not { } rootOperation)
+        if (model.GetOperation(node) is not { } rootOperation)
         {
             return;
         }
@@ -135,7 +171,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
             if (operation is IConversionOperation { Conversion.IsUserDefined: true } conversion &&
                 (conversion.Conversion.MethodSymbol ?? conversion.OperatorMethod) is { } method)
             {
-                CheckConversion(method, conversion.Syntax.GetLocation(), ref context);
+                AddConversion(method, conversion.Syntax.GetLocation(), model, ref uses);
             }
             else if (operation is IUnaryOperation
                      {
@@ -144,22 +180,22 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
                          OperatorMethod: { ContainingType: { } truthType } truthOperator
                      } unary &&
                      StructTruthOperatorEmitter.IsTruthOperator(truthOperator) &&
-                     IsImportedStruct(truthType, context.SemanticModel.Compilation))
+                     IsImportedStruct(truthType, model.Compilation))
             {
                 // The operator that C# calls to test a struct in a condition (if, while, ?:)
-                Check(truthOperator, truthOperator, unary.Syntax.GetLocation(), ref context);
+                uses.Add(new ImportedUse(truthOperator, truthOperator, unary.Syntax.GetLocation()));
             }
         }
     }
 
     // A user-defined conversion declared in a struct of another assembly
-    private static void CheckConversion(IMethodSymbol method, Location location, ref ValidationContext context)
+    private static void AddConversion(IMethodSymbol method, Location location, SemanticModel model, ref UseList uses)
     {
         if (method is { MethodKind: MethodKind.Conversion, ContainingType: { } type } &&
             !IsFirstFieldMacroConversion(method, type) &&
-            IsImportedStruct(type, context.SemanticModel.Compilation))
+            IsImportedStruct(type, model.Compilation))
         {
-            Check(method, method, location, ref context);
+            uses.Add(new ImportedUse(method, method, location));
         }
     }
 
@@ -248,34 +284,24 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
     }
 
     // using var x = ...: the Dispose of a struct of another assembly comes with its record
-    public void Analyze(LocalDeclarationStatementSyntax node, ref ValidationContext context)
-    {
-        if (node.UsingKeyword.IsKind(SyntaxKind.UsingKeyword))
-        {
-            CheckDisposed(node.Declaration.Type, node.UsingKeyword.GetLocation(), ref context);
-        }
-    }
+    public void Analyze(LocalDeclarationStatementSyntax node, ref ValidationContext context) =>
+        CheckUses(node, ref context);
 
     // using (var x = ...) { }
     public void Analyze(VariableDeclarationSyntax node, ref ValidationContext context)
     {
-        if (node.Parent is UsingStatementSyntax statement)
-        {
-            CheckDisposed(node.Type, statement.UsingKeyword.GetLocation(), ref context);
-        }
-
+        CheckUses(node, ref context);
         CheckTypeUse(node.Type, ref context);
     }
 
     // [WHY] Without a record the transpiler reports the Dispose as CURI0003 (no body in this compilation); with one that
     // cannot be used (another Curius, failed in the dialect) this rule reports it, and the transpiler stays silent
-    private static void CheckDisposed(TypeSyntax typeSyntax, Location location, ref ValidationContext context)
+    private static void AddDisposed(TypeSyntax typeSyntax, Location location, SemanticModel model, ref UseList uses)
     {
-        var compilation = context.SemanticModel.Compilation;
-        if (context.SemanticModel.GetTypeInfo(typeSyntax).Type is INamedTypeSymbol type &&
-            IsImportedStruct(type, compilation) && DeviceExportTable.TryFind(type, out _))
+        if (model.GetTypeInfo(typeSyntax).Type is INamedTypeSymbol type &&
+            IsImportedStruct(type, model.Compilation) && DeviceExportTable.TryFind(type, out _))
         {
-            Check(type, type, location, ref context);
+            uses.Add(new ImportedUse(type, type, location));
         }
     }
 
@@ -333,6 +359,51 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         }
     }
 
+    /// <summary>
+    /// Whether a use of <paramref name="imported"/> is a use of a function that has only a stack form, by a caller that
+    /// runs a managed state machine (<paramref name="needsManagedStateMachine"/>): the use that CURI0089 reports unless
+    /// both CPU paths run on stacks. A record that is not compatible or failed in the dialect is another CURI0089 and
+    /// not this form (<see cref="ReferenceIndex.CheckRecord"/> returns that problem first).
+    /// </summary>
+    internal static bool IsStackOnlyUse(ImportedDeviceRecord imported, bool isCuda, bool needsManagedStateMachine) =>
+        needsManagedStateMachine && imported.IsCompatible && !imported.FailedFor(isCuda) &&
+        imported.Record is { Kind: DeviceExportRecord.FunctionKind, Traits.StackOnly: true };
+
+    /// <summary>
+    /// The uses in <paramref name="method"/> of a function of another assembly that has only a stack form
+    /// (<see cref="IsStackOnlyUse"/>), at the places this rule reports them: the walk of
+    /// <see cref="GpuKernelValidationWalker"/> over the same nodes, asking <see cref="FindUses"/> at each.
+    /// </summary>
+    /// <param name="method">The kernel or device function.</param>
+    /// <param name="model">The semantic model of its tree.</param>
+    /// <param name="isCuda">Whether the dialect is CUDA.</param>
+    /// <param name="needsManagedStateMachines">
+    /// Whether the method runs a managed state machine (<see cref="ValidationContext.NeedsManagedStateMachines"/>).
+    /// </param>
+    internal static ImmutableArray<StackOnlyUse> FindStackOnlyUses(SyntaxNode method, SemanticModel model, bool isCuda,
+        bool needsManagedStateMachines)
+    {
+        if (!needsManagedStateMachines)
+        {
+            return ImmutableArray<StackOnlyUse>.Empty;
+        }
+
+        var found = ImmutableArray.CreateBuilder<StackOnlyUse>();
+        foreach (var node in method.DescendantNodesAndSelf())
+        {
+            foreach (var use in FindUses(node, model))
+            {
+                if (DeviceExportTable.TryFind(use.Symbol, out var imported) &&
+                    IsStackOnlyUse(imported, isCuda, needsManagedStateMachines))
+                {
+                    found.Add(new StackOnlyUse(use.Location, FormatName(use.Named), imported.AssemblyName));
+                }
+            }
+        }
+
+        return found.ToImmutable();
+    }
+
     internal static string FormatName(ISymbol symbol) => symbol switch
     {
         IMethodSymbol { MethodKind: MethodKind.Constructor } constructor => constructor.ContainingType.Name,
@@ -342,6 +413,29 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
 
     /// <summary>A diagnostic to report at the use, with its message arguments; none when the descriptor is null.</summary>
     internal readonly record struct Problem(DiagnosticDescriptor? Descriptor, object[] Arguments);
+
+    /// <summary>
+    /// A use of device code of another assembly: <see cref="Symbol"/> is what its record is found by (a function, a
+    /// struct, a constructor or a conversion), <see cref="Named"/> what the message names, <see cref="Location"/> where
+    /// it is reported.
+    /// </summary>
+    internal readonly record struct ImportedUse(ISymbol Symbol, ISymbol Named, Location Location);
+
+    /// <summary>
+    /// A use of a function that has only a stack form: the name the message gives it, the assembly that declares it and
+    /// where it is reported.
+    /// </summary>
+    internal readonly record struct StackOnlyUse(Location Location, string FunctionName, string AssemblyName);
+
+    // The uses of one node; most nodes have none, so the builder is made on the first
+    private struct UseList
+    {
+        private ImmutableArray<ImportedUse>.Builder? _uses;
+
+        public void Add(ImportedUse use) => (_uses ??= ImmutableArray.CreateBuilder<ImportedUse>()).Add(use);
+
+        public readonly ImmutableArray<ImportedUse> ToImmutable() => _uses?.ToImmutable() ?? [];
+    }
 
     /// <summary>
     /// The records of every assembly that a compilation references, by the C++ names they define, and the problems of
@@ -414,8 +508,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
 
             // A stack-only function has no state machine: only a caller that would run one needs both CPU paths on the
             // stacks (a CUDA kernel calls the CUDA text, which has no state machine either)
-            if (needsManagedStateMachine &&
-                imported.Record is { Kind: DeviceExportRecord.FunctionKind, Traits.StackOnly: true })
+            if (IsStackOnlyUse(imported, isCuda, needsManagedStateMachine))
             {
                 if (!bothOnStacks)
                 {

@@ -548,15 +548,17 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
     // array would live on the heap, which device code does not have (CURI0001), or has more than one dimension (CURI0003)
     public override void VisitArrayCreationExpression(ArrayCreationExpressionSyntax node)
     {
-        if (GpuCodeConstraints.GetStackArrayShapeProblem(node, null, Context.Query.SemanticModel) is
-            GpuCodeConstraints.MultidimensionalArray)
-        {
-            Context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.MultidimensionalArray);
-        }
-        else if (IsContextFieldValue(node))
+        // The form is found as StateMachineOnlyFormFinder.FindAfterLowering finds it, before the state machine is
+        // written
+        if (GpuCodeConstraints.IsStackArrayAcrossBarrier(node, Context.Query.SemanticModel))
         {
             Context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node,
                 GpuCodeConstraints.StackArrayAcrossBarrier);
+        }
+        else if (GpuCodeConstraints.GetStackArrayShapeProblem(node, null, Context.Query.SemanticModel) is
+                 GpuCodeConstraints.MultidimensionalArray)
+        {
+            Context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.MultidimensionalArray);
         }
         else
         {
@@ -571,19 +573,6 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
         Context.Reporter.Fail(CuriusDiagnostics.ObjectCreationNotSupported, node, GpuCodeConstraints.ObjectCreation);
         AppendUnsupportedPlaceholder(node);
     }
-
-    // The state machine moves a local that lives across a barrier into its context struct, and its initializer becomes
-    // __curius_ctx->name = <initializer>, which is no longer a declaration that writes a stack array
-    private static bool IsContextFieldValue(ExpressionSyntax node) =>
-        node.Parent is AssignmentExpressionSyntax
-        {
-            RawKind: (int)SyntaxKind.SimpleAssignmentExpression,
-            Left: MemberAccessExpressionSyntax
-            {
-                RawKind: (int)SyntaxKind.PointerMemberAccessExpression,
-                Expression: IdentifierNameSyntax { Identifier.ValueText: CuriusInternalNames.StateMachine.Context }
-            }
-        } assignment && assignment.Right == node;
 
     // A stackalloc that is not the initializer of a stack array declaration (which writes T name[N] itself) fills the
     // storage that the statement prelude declared (StackAllocEmitter)

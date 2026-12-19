@@ -25491,6 +25491,14 @@
     "IrConstant/Literal": {matched: 2}
     "IrConstant/Value": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Analysis/StateMachineOnlyArrayShapeCases.cs":
+  "Kernels.FlatKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Kernels.GridKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Analyzers/ActiveMaskMethodGroupSadPath.cs":
   "ActiveMaskMethodGroupSadPath.LambdaKernel":
     "IrBinary/Plain": {unobservable: 1}

@@ -98,11 +98,12 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         }
 
         var models = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
-        if (FrameUnholdableSplitContexts.FindRefReturnTargetSplit(
-                (AssignmentExpressionSyntax)context.Node, context.SemanticModel, models.BuildsCpuPaths) is { } report &&
+        var assignment = (AssignmentExpressionSyntax)context.Node;
+        if (StateMachineOnlyFormFinder.FindRefReturnTargetValue(
+                assignment, context.SemanticModel, models.BuildsCpuPaths) is { } finding &&
             !IsStackOnlyKernel(context, models))
         {
-            ReportFrameUnholdable(context, report);
+            ReportFrameUnholdable(context, finding);
         }
     }
 
@@ -116,11 +117,11 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         }
 
         var models = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
-        if (FrameUnholdableSplitContexts.FindHeldRefStructValue(invocation, context.SemanticModel,
-                models.BuildsCpuPaths) is { } report &&
+        if (StateMachineOnlyFormFinder.FindAfterRefStructValue(invocation, context.SemanticModel,
+                models.BuildsCpuPaths) is { } finding &&
             !IsStackOnlyKernel(context, models))
         {
-            ReportFrameUnholdable(context, report);
+            ReportFrameUnholdable(context, finding);
         }
     }
 
@@ -150,10 +151,9 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
          StackBodies.Get(declaration, model, kernel.OriginalDefinition, isDeviceFunction: false).Body is { } body &&
          body.IrLoweredStatements.Contains(statement.Span));
 
-    private static void ReportFrameUnholdable(SyntaxNodeAnalysisContext context,
-        FrameUnholdableSplitContexts.Report report) =>
-        context.ReportDiagnostic(CuriusDiagnostics.SuspendingCallInUnsupportedContext, report.Node.GetLocation(),
-            report.CalleeName, report.Context, report.Placement);
+    private static void ReportFrameUnholdable(SyntaxNodeAnalysisContext context, StateMachineOnlyFinding finding) =>
+        context.ReportDiagnostic(CuriusDiagnostics.SuspendingCallInUnsupportedContext, finding.Location,
+            finding.Name, StateMachineOnlyForms.ContextOf(finding.Form), finding.Detail);
 
     private static void AnalyzeKernelMethod(SyntaxNodeAnalysisContext context)
     {
