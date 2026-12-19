@@ -30,6 +30,10 @@ namespace Kassyi.Curius.Compiler.Marshaling;
 /// <c>[Conditional]</c> calls that a <c>#define</c> of the user's file keeps
 /// (<see cref="RemovedCalls.GetSymbolsToDefine"/>).
 /// </param>
+/// <param name="ExternAliases">
+/// The names of the <c>extern alias</c> directives in force in the declarations of the class, which the generated
+/// files repeat so that the <c>Alias::Type</c> names of the copied code bind (<see cref="ExternAliasDirectives"/>).
+/// </param>
 internal readonly record struct HostClassHeader(
     string HintName,
     string Namespace,
@@ -40,7 +44,8 @@ internal readonly record struct HostClassHeader(
     EquatableArray<string> OuterDeclarations,
     string FullyQualifiedName,
     EquatableArray<string> DefinedSymbols = default,
-    EquatableArray<string> WarmupRelayHosts = default)
+    EquatableArray<string> WarmupRelayHosts = default,
+    EquatableArray<string> ExternAliases = default)
 {
     public bool IsGlobalNamespace => Namespace.Length == 0;
 
@@ -60,7 +65,8 @@ internal readonly record struct HostClassHeader(
             type.DeclaredAccessibility == Microsoft.CodeAnalysis.Accessibility.Public,
             CreateOuterDeclarations(type),
             type.GetFullyQualifiedCsharpName(),
-            RemovedCalls.GetSymbolsToDefine(type, compilation));
+            RemovedCalls.GetSymbolsToDefine(type, compilation),
+            ExternAliases: ExternAliasDirectives.GetNamesInScope(type));
     }
 
     /// <summary>

@@ -69,6 +69,7 @@ internal static class WrapperEmitter
         var writer = new SourceWriter();
         writer.AppendGeneratedFileHeader(enableNullable: false);
         WriteDefinedSymbols(writer, header);
+        WriteExternAliases(writer, header);
         // #nullable enable annotations = Preserves user type annotations without emitting warnings for unassigned generated fields
         writer.AppendLine("#nullable enable annotations");
         writer.AppendLine($"""
@@ -93,6 +94,16 @@ internal static class WrapperEmitter
         return writer.ToString();
     }
 
+    // extern alias <name>; for each directive of the class's declarations, after the #define lines and before the first
+    // using, as C# requires; the copied code names types as Alias::Type, which binds only with the directive (CS0432)
+    private static void WriteExternAliases(SourceWriter writer, in HostClassHeader header)
+    {
+        foreach (var alias in header.ExternAliases)
+        {
+            writer.AppendLine($"extern alias {alias};");
+        }
+    }
+
     // #define <symbol> for each symbol that the user's files of the class define and the kept [Conditional] calls
     // of the copied bodies need; before the first token of the file, as C# requires (CS1032)
     private static void WriteDefinedSymbols(SourceWriter writer, in HostClassHeader header)
@@ -112,6 +123,7 @@ internal static class WrapperEmitter
         var writer = new SourceWriter();
         writer.AppendGeneratedFileHeader(enableNullable: false);
         WriteDefinedSymbols(writer, model.Class);
+        WriteExternAliases(writer, model.Class);
         // #nullable enable annotations = Preserves user type annotations without emitting warnings for unassigned generated fields
         writer.AppendLine("#nullable enable annotations");
         writer.AppendLine($"""

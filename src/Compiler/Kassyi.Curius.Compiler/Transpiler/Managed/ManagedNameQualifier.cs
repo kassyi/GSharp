@@ -197,7 +197,8 @@ internal static class ManagedNameQualifier
     /// <remarks>
     /// [WHY] The alias is a <c>using</c> directive of the user's file, which the generated file does not have (CS0432);
     /// the alias of a simple name is written as what it names for the same reason (<see cref="QualifyName"/>). An extern
-    /// alias would need its <c>extern alias</c> directive in the generated file and is not supported.
+    /// alias cannot be written as a path (its assembly may have no <c>global</c> alias), so it stays as written and the
+    /// generated file repeats its <c>extern alias</c> directive (<see cref="Marshaling.HostClassHeader.ExternAliases"/>).
     /// </remarks>
     public static SyntaxNode? QualifyAliasName(AliasQualifiedNameSyntax node, SyntaxNode? visited,
         SemanticModel semanticModel)
